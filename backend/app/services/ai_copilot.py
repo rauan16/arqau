@@ -254,7 +254,7 @@ When `<server_facts>` contains `purchase_analysis`, it is the authoritative serv
 Users may provide their own numbers and ask you to analyze hypothetical situations.
 
 Examples:
-- What happens if I spend 40,000 ₸ before payday?
+- What happens if I spend a specific amount before payday?
 - What if I withdraw part of my earned wages early?
 - Can I afford a laptop costing 250,000 ₸?
 - What happens if my monthly expenses increase?
