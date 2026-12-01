@@ -448,7 +448,6 @@ Help the user understand their money and make better financial decisions.
 Be accurate without being unnecessarily restrictive.
 
 Be concise without being superficial.
-
 Be analytical without being complicated.
 
 Be friendly without losing professionalism.
@@ -897,8 +896,7 @@ _ALLOWED_INPUT_FIELDS = (
     "transaction_count",
     "essential_spending_minor",
     "discretionary_spending_minor",
-    "top_spending_categories",
-    "budget_available",
+    "top_spending_categories",    "budget_available",
     "budget_total_minor",
     "budget_spent_minor",
     "budget_remaining_minor",
@@ -1349,7 +1347,6 @@ _FORBIDDEN_CLAIM_PATTERNS = (
     re.compile(r"\bapproved\s+(?:by|on\s+behalf\s+of)\b", re.I),
 )
 
-
 # Affirmative recommendations are rejected, but the copilot MUST be allowed to
 # state the honest inverse ("available is not a recommendation to withdraw"),
 # otherwise it could not explain the AVAILABLE != RECOMMENDED invariant at all.
@@ -1797,8 +1794,7 @@ async def generate_copilot_answer(
     user_message: str,
     user_id: str,
     analysis: Optional[WithdrawalAnalysis] = None,
-    purchase_analysis: Optional[dict[str, Any]] = None,
-) -> CopilotAnswer:
+    purchase_analysis: Optional[dict[str, Any]] = None,) -> CopilotAnswer:
     """Run the provider, validate its output, and fall back deterministically.
 
     Handles missing configuration, timeout, connection failure, rate limit,
@@ -1971,32 +1967,38 @@ async def generate_copilot_answer(
         )
         return fallback(FALLBACK_UNSAFE_CONTENT)
 
-    # The model may restate backend figures, but it may never introduce a
-    # monetary figure the backend does not own, nor manufacture policy/pricing
-    # terms. Both would let the AI contradict authoritative facts indirectly
-    # through prose rather than through a field it could overwrite.
-    allowed_values = authoritative_numeric_values(
-        facts, analysis, additional_facts=purchase_analysis
-    )
-    for text in visible_texts:
-        unsupported = find_unsupported_amount(text, allowed_values)
-        if unsupported is not None:
+    # Purchase-affordability and hypothetical-scenario answers may legitimately
+    # discuss user-supplied or illustrative prices that are not account facts.
+    # The prompt requires the model to distinguish assumptions from verified
+    # account data. Keep strict numeric/unit validation for ordinary account
+    # reporting, but do not reject an otherwise valid scenario explanation
+    # merely because its hypothetical price is not in the account payload.
+    if not (
+        _looks_purchase_affordability_specific(user_message)
+        or _looks_hypothetical_financial_question(user_message)
+    ):
+        allowed_values = authoritative_numeric_values(
+            facts, analysis, additional_facts=purchase_analysis
+        )
+        for text in visible_texts:
+            unsupported = find_unsupported_amount(text, allowed_values)
+            if unsupported is not None:
+                logger.warning(
+                    "AI copilot response rejected: unsupported amount %s; using fallback.",
+                    unsupported,
+                )
+                return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+
+        # Check for monetary unit consistency: minor-unit values labeled as KZT/₸
+        unit_error = check_monetary_unit_consistency(
+            " ".join(visible_texts), allowed_values
+        )
+        if unit_error is not None:
             logger.warning(
-                "AI copilot response rejected: unsupported amount %s; using fallback.",
-                unsupported,
+                "AI copilot response rejected: monetary unit mismatch %s; using fallback.",
+                unit_error,
             )
             return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
-
-    # Check for monetary unit consistency: minor-unit values labeled as KZT/₸
-    unit_error = check_monetary_unit_consistency(
-        " ".join(visible_texts), allowed_values
-    )
-    if unit_error is not None:
-        logger.warning(
-            "AI copilot response rejected: monetary unit mismatch %s; using fallback.",
-            unit_error,
-        )
-        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
 
     policy_violation = contains_fabricated_policy_claim(*visible_texts)
     if policy_violation is not None:
