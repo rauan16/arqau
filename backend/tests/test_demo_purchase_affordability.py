@@ -70,6 +70,8 @@ class DemoSnapshotDateTests(unittest.TestCase):
         provider_input = build_demo_sanitized_input()
 
         self.assertEqual(context.available_amount, 0)
+        self.assertEqual(context.salary_amount, 187_400)
+        self.assertEqual(context.earned_amount, 187_400)
         self.assertEqual(context.income_amount, 187_400)
         self.assertEqual(context.expense_amount, 81_000)
         self.assertEqual(context.net_amount, 106_400)
