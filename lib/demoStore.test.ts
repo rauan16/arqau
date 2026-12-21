@@ -10,6 +10,7 @@ import {
   loadDemoState,
   upcomingBills,
 } from "./demoStore";
+import { buildDemoOverview } from "./demoOverview";
 
 describe("demo snapshot clock and financial consistency", () => {
   beforeEach(() => {
@@ -52,6 +53,22 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(bills.every((bill) => bill.dueDate > "2026-12-21")).toBe(true);
     expect(computeUpcomingTotal()).toBe(57400);
     expect(bills.reduce((sum, bill) => sum + bill.amount, 0)).toBe(57400);
+  });
+
+
+  it("maps the public demo to the same disabled EWA policy as the backend", () => {
+    const state = createSeedDemoState(new Date(2026, 11, 21, 12));
+    const overview = buildDemoOverview(state);
+
+    expect(overview.calculation.available_amount_minor).toBe(0);
+    expect(overview.calculation.paid_amount_minor).toBe(0);
+    expect(overview.calculation.eligible).toBe(false);
+    expect(overview.calculation.eligibility_reasons).toContain("NO_EWA_POLICY");
+    expect(overview.context.ewa.available_amount_minor).toBe(0);
+    expect(overview.context.ewa.paid_amount_minor).toBe(0);
+    expect(overview.context.ewa.eligibility_reasons).toContain("NO_EWA_POLICY");
+    expect(overview.context.data_quality.has_ewa_policy).toBe(false);
+    expect(overview.context.data_quality.missing_data).toContain("ewa_policy");
   });
 
   it("migrates old browser snapshots without retaining stale dates or EWA capacity", () => {
