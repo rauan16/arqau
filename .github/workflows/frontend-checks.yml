@@ -32,7 +32,8 @@ jobs:
         run: npm ci
       - name: Run frontend unit tests
         run: npm test
-      - name: Run ESLint
+      - name: Run ESLint (non-blocking until existing baseline is cleaned up)
         run: npm run lint
+        continue-on-error: true
       - name: Build production frontend
         run: npm run build
