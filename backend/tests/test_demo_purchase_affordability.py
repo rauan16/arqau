@@ -52,6 +52,18 @@ class DemoSnapshotDateTests(unittest.TestCase):
         self.assertEqual(facts.pay_period_end, context.pay_period_end)
         self.assertTrue(all(date.fromisoformat(bill["due_date"]) > today for bill in context.upcoming_bills))
 
+
+    def test_snapshot_refreshes_when_the_process_crosses_a_payday(self) -> None:
+        before_payday = build_demo_financial_context(date(2027, 1, 10))
+        on_next_cycle = build_demo_financial_context(date(2027, 1, 16))
+
+        self.assertEqual(before_payday.payday_date, "2026-12-16")
+        self.assertEqual(before_payday.calculation_date, "2027-01-10")
+        self.assertEqual(before_payday.days_to_payday, 5)
+        self.assertEqual(on_next_cycle.payday_date, "2027-01-16")
+        self.assertEqual(on_next_cycle.calculation_date, "2027-01-16")
+        self.assertEqual(on_next_cycle.days_to_payday, 30)
+
     def test_public_demo_has_no_ewa_capacity_without_an_employer_policy(self) -> None:
         context = build_demo_financial_context()
         result = evaluate_demo_affordability(50_000)
