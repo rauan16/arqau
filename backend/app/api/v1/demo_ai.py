@@ -788,6 +788,30 @@ def _build_demo_fallback_answer(
     # --- Key facts (system prompt §3: keep tables independent, one per heading) ---
     key_facts = [
         CopilotFact(
+            code="income_summary",
+            text=(
+                f"Доход за период: {ctx.income_amount} ₸."
+                if locale == "ru"
+                else f"Income this period: {ctx.income_amount} KZT."
+            ),
+        ),
+        CopilotFact(
+            code="expense_summary",
+            text=(
+                f"Расходы за период: {ctx.expense_amount} ₸."
+                if locale == "ru"
+                else f"Expenses this period: {ctx.expense_amount} KZT."
+            ),
+        ),
+        CopilotFact(
+            code="net_summary",
+            text=(
+                f"Чистый результат периода: {ctx.net_amount} ₸."
+                if locale == "ru"
+                else f"Net result this period: {ctx.net_amount} KZT."
+            ),
+        ),
+        CopilotFact(
             code="available_amount",
             text=(
                 f"Доступная сумма EWA: {ewa_available_kzt} ₸; работодатель не настроил EWA-политику."
