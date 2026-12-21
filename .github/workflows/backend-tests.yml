@@ -7,7 +7,7 @@ on:
       - ".github/workflows/backend-tests.yml"
   push:
     branches:
-      - fix/demo-snapshot-date-alignment
+      - main
 
 jobs:
   test:
