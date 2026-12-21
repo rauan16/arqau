@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   computeCurrentPeriodCategories,
   computeCurrentPeriodTotals,
+  computeDemoSavings,
   computeUpcomingTotal,
   createSeedDemoState,
   demoStorageKey,
