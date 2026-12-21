@@ -234,9 +234,9 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
             response={
                 "response": (
                     "No, not from the demo period-flow buffer alone: a 500,000 KZT "
-                    "purchase exceeds the 14,400 KZT headroom after unpaid bills and "
-                    "the 60,000 KZT reserve by 485,600 KZT. The 131,800 KZT period "
-                    "surplus minus 57,400 KZT in bills leaves 74,400 KZT. Actual "
+                    "purchase exceeds the 0 KZT headroom after unpaid bills and "
+                    "the 60,000 KZT reserve by 500,000 KZT. The 106,400 KZT period "
+                    "net result minus 57,400 KZT in bills leaves 49,000 KZT. Actual "
                     "bank savings are unknown."
                 ),
                 "key_facts": [],
@@ -262,7 +262,7 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             provider.last_payload["purchase_analysis"]["purchase_headroom_minor"],
-            1_440_000,
+            0,
         )
         self.assertIn("500,000 KZT", response.response)
 
@@ -275,15 +275,16 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(response.ai_metadata.fallback_used)
         self.assertFalse(response.ai_metadata.generated)
-        self.assertIn("14,400 KZT", response.response)
+        self.assertIn("0 KZT", response.response)
         self.assertIn("57,400 KZT", response.response)
-        self.assertIn("74,400 KZT", response.response)
+        self.assertIn("49,000 KZT", response.response)
+        self.assertIn("11,000 KZT", response.response)
         self.assertIn("Available EWA is **0 KZT**", response.response)
         self.assertIn("actual bank balance", response.response.lower())
         self.assertNotIn("Major expense categories", response.response)
         self.assertEqual(
             response.key_facts[0].text,
-            "Planning headroom after bills and reserve: 14,400 KZT.",
+            "Planning headroom after bills and reserve: 0 KZT.",
         )
 
     async def test_available_funds_question_supports_russian(self) -> None:
@@ -294,7 +295,9 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(response.ai_metadata.fallback_used)
-        self.assertIn("14 400 ₸", response.response)
+        self.assertIn("0 ₸", response.response)
+        self.assertIn("49 000 ₸", response.response)
+        self.assertIn("11 000 ₸", response.response)
         self.assertIn("Доступная сумма EWA — **0 ₸**", response.response)
         self.assertIn("банковский баланс", response.response.lower())
 
@@ -308,8 +311,8 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertIn("500,000 KZT", response.response)
-        self.assertIn("485,600 KZT", response.response)
-        self.assertIn("14,400 KZT", response.response)
+        self.assertIn("500,000 KZT", response.response)
+        self.assertIn("0 KZT", response.response)
         self.assertIn(
             "bank balance and savings are unknown",
             response.data_limitations[0],
@@ -330,15 +333,15 @@ class DemoFinancialOverviewFallbackTests(unittest.TestCase):
                 self.assertNotIn("100%", response.response)
                 if locale == "en":
                     self.assertIn("surplus exceeds the target by 71800 KZT", response.response)
-                    self.assertIn("the calculated remainder is 74400 KZT", response.response)
-                    self.assertIn("planning headroom is 14400 KZT", response.response)
+                    self.assertIn("the calculated remainder is 49000 KZT", response.response)
+                    self.assertIn("planning headroom is -11000 KZT", response.response)
                 else:
-                    self.assertIn("остаток превышает целевой резерв на 71800 ₸", response.response)
-                    self.assertIn("расчетный остаток составляет 74400 ₸", response.response)
-                    self.assertIn("планируемый запас составляет 14400 ₸", response.response)
+                    self.assertIn("остаток после счетов ниже целевого резерва на 11000 ₸", response.response)
+                    self.assertIn("расчетный остаток составляет 49000 ₸", response.response)
+                    self.assertIn("что на 11000 ₸ ниже целевого резерва", response.response)
 
                 self.assertIn(
-                    "Reserve-target coverage is calculated from period surplus, not confirmed savings.",
+                    "Reserve progress is based on income after recorded expenses and unpaid bills, not confirmed savings.",
                     response.data_limitations,
                 )
 
