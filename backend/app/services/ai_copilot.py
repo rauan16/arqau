@@ -1646,6 +1646,14 @@ def _fallback_key_facts(facts: AuthoritativeCopilotFacts) -> list[CopilotFact]:
             "earned_amount",
             f"Salary earned this pay period: {facts.earned_amount_minor} minor units.",
         )
+    if facts.income_amount_minor is not None:
+        add("income_summary", f"Income this period: {facts.income_amount_minor} minor units.")
+    if facts.expense_amount_minor is not None:
+        add("expense_summary", f"Expenses this period: {facts.expense_amount_minor} minor units.")
+    if facts.net_amount_minor is not None:
+        add("net_summary", f"Net result this period: {facts.net_amount_minor} minor units.")
+    if facts.period_net_surplus_minor is not None:
+        add("surplus_summary", f"Period net surplus: {facts.period_net_surplus_minor} minor units.")
     add(
         "available_amount",
         f"Deterministic available EWA capacity: {facts.available_amount_minor} "
@@ -1675,14 +1683,6 @@ def _fallback_key_facts(facts: AuthoritativeCopilotFacts) -> list[CopilotFact]:
             else " (no configured per-period limit)."
         ),
     )
-    if facts.income_amount_minor is not None:
-        add("income_summary", f"Income this period: {facts.income_amount_minor} minor units.")
-    if facts.expense_amount_minor is not None:
-        add("expense_summary", f"Expenses this period: {facts.expense_amount_minor} minor units.")
-    if facts.net_amount_minor is not None:
-        add("net_summary", f"Net result this period: {facts.net_amount_minor} minor units.")
-    if facts.period_net_surplus_minor is not None:
-        add("surplus_summary", f"Period surplus: {facts.period_net_surplus_minor} minor units.")
     if facts.total_spending_minor is not None:
         add(
             "spending",
