@@ -1169,6 +1169,7 @@ _PURCHASE_AFFORDABILITY_KEYWORDS = (
     "покуп",
     "позволить себе",
     "потратить",
+    "потрач",
     "стоимость",
     "цена",
     "приобрести",
@@ -1200,7 +1201,7 @@ _NON_HYPOTHETICAL_MARKERS = (
 _AMOUNT_CONTEXT_RE = re.compile(
     r"(?:[\u20b8$\u20ac\u00a3]\s*"
     r"|spend(?:ing)?\s+"
-    r"|потрат\w*\s+"
+    r"|потра[чт]\w*\s+"
     r"|amount\s+of\s+"
     r"|amount\s+"
     r"|withdraw(?:al|als)?\s+of\s+"
@@ -1283,6 +1284,7 @@ def extract_hypothetical_amount_minor(message: str) -> Optional[int]:
     """
     if not _looks_hypothetical_financial_question(message):
         return None
+    message = message.replace("\\u00a0", " ").replace("\\u202f", " ")
     match = _AMOUNT_CONTEXT_RE.search(message)
     if match is None:
         return None
@@ -1973,10 +1975,10 @@ async def generate_copilot_answer(
     # account data. Keep strict numeric/unit validation for ordinary account
     # reporting, but do not reject an otherwise valid scenario explanation
     # merely because its hypothetical price is not in the account payload.
-    if not (
-        _looks_purchase_affordability_specific(user_message)
-        or _looks_hypothetical_financial_question(user_message)
-    ):
+    # Only bypass strict amount validation when a concrete hypothetical amount
+    # has been independently parsed into a server-owned analysis. Generic
+    # withdrawal questions must not let the model invent a plausible balance.
+    if purchase_analysis is None and analysis is None:
         allowed_values = authoritative_numeric_values(
             facts, analysis, additional_facts=purchase_analysis
         )

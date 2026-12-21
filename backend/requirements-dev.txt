@@ -13,5 +13,11 @@ pytest==9.1.1
 # (httpx.AsyncClient + ASGITransport). Not required at runtime.
 httpx==0.28.1
 
+# JWT compatibility tests import PyJWT directly; runtime auth uses python-jose.
+PyJWT==2.10.1
+
+# Some schema/config tests import YAML helpers directly.
+PyYAML==6.0.3
+
 # Linter. Run as `ruff check .` / `ruff format .`
 ruff==0.16.10

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import httpx2
 from sqlalchemy import select
 from unittest.mock import patch
 
@@ -869,7 +870,7 @@ class TestP351_ProviderPolicy(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(str(client.base_url), "https://openrouter.ai/api/v1/")
 
     def test_P5_decision_timeout_constant_is_structured(self) -> None:
-        self.assertIsInstance(DECISION_TIMEOUT, httpx.Timeout)
+        self.assertIsInstance(DECISION_TIMEOUT, httpx2.Timeout)
         self.assertEqual(DECISION_TIMEOUT.connect, 5.0)
         self.assertEqual(DECISION_TIMEOUT.read, 20.0)
         self.assertEqual(DECISION_TIMEOUT.write, 10.0)

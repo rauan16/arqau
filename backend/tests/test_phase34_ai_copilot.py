@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 import httpx
+import httpx2
 from openai import APIConnectionError, APIStatusError, APITimeoutError, RateLimitError
 from sqlalchemy import select
 from unittest.mock import patch
@@ -1493,7 +1494,7 @@ class TestP351_CopilotProviderPolicy(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(provider._supports_structured_output)
 
     def test_P5_copilot_timeout_constant_is_structured(self) -> None:
-        self.assertIsInstance(COPILOT_TIMEOUT, httpx.Timeout)
+        self.assertIsInstance(COPILOT_TIMEOUT, httpx2.Timeout)
         self.assertEqual(COPILOT_TIMEOUT.connect, 5.0)
         self.assertEqual(COPILOT_TIMEOUT.read, 20.0)
         self.assertEqual(COPILOT_TIMEOUT.write, 10.0)

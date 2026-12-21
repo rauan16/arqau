@@ -1328,12 +1328,20 @@ addMessage({
         )}
       </form>
 
-      <Link
-        href="/demo/get-money"
-        className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 px-4 py-2 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50 mt-4"
-      >
-        {ai.getAmount.replace("{amount}", fmt(state.available))} <ArrowRight size={13} />
-      </Link>
+      {state.available > 0 ? (
+        <Link
+          href="/demo/get-money"
+          className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 px-4 py-2 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50 mt-4"
+        >
+          {ai.getAmount.replace("{amount}", fmt(state.available))} <ArrowRight size={13} />
+        </Link>
+      ) : (
+        <p className="mt-4 rounded-[12px] border border-orange/20 bg-orange-soft/50 px-4 py-3 text-[12px] leading-relaxed text-orange-dark">
+          {locale === "ru"
+            ? "Досрочная выплата (EWA) пока недоступна: работодатель ещё не настроил соответствующую политику."
+            : "Early wage access (EWA) is unavailable because the employer has not configured an EWA policy yet."}
+        </p>
+      )}
     </div>
   );
 }
@@ -1377,6 +1385,14 @@ export function DemoWhatIfPage() {
           <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-ink-soft">{w.subtitle}</p>
         </div>
       </div>
+
+      {state.available <= 0 && (
+        <div role="status" className="rounded-[14px] border border-orange/25 bg-orange-soft/60 px-4 py-3 text-[13px] leading-relaxed text-orange-dark">
+          {locale === "ru"
+            ? "Это демонстрационный сценарий досрочной выплаты. Сейчас EWA недоступен, потому что работодатель не настроил политику. Фактическую заявку создать нельзя."
+            : "This is an illustrative early-wage-access scenario. EWA is currently unavailable because the employer has not configured a policy. No real withdrawal can be requested."}
+        </div>
+      )}
 
       <section className={panel}>
         <div className="flex flex-col gap-4">
@@ -1538,6 +1554,14 @@ export function DemoGetMoneyPage() {
           </div>
         </div>
       </section>
+
+      {state.available <= 0 && (
+        <div role="status" className="rounded-[14px] border border-orange/25 bg-orange-soft/60 px-4 py-3 text-[13px] leading-relaxed text-orange-dark">
+          {locale === "ru"
+            ? "EWA сейчас недоступен: работодатель не настроил политику досрочной выплаты. Поэтому создать или подтвердить заявку нельзя."
+            : "EWA is currently unavailable because the employer has not configured an early-wage-access policy. A withdrawal request cannot be created or confirmed."}
+        </div>
+      )}
 
       {flowStep === "amount" ? (
         <section className={panel}>

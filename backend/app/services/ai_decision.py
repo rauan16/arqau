@@ -18,7 +18,7 @@ deterministic fallback is used so financial analysis remains available.
 
 from __future__ import annotations
 
-import httpx
+import httpx2 as httpx
 import json
 import logging
 from abc import ABC, abstractmethod
