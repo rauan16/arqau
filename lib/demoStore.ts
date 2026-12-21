@@ -432,11 +432,11 @@ export interface DemoSavings {
 }
 
 export function computeDemoSavings(state: DemoState): DemoSavings {
-  const currentPeriodExpense = computeCurrentPeriodTotals(state).expense;
+  const currentPeriodNet = computeCurrentPeriodTotals(state).net;
   const unpaidBills = computeUpcomingUnpaidTotal();
-  // Only money remaining after recorded expenses and unpaid committed bills
-  // can count toward the reserve target; this is still not a bank balance.
-  const saved = Math.max(0, state.earned - currentPeriodExpense - unpaidBills);
+  // Derive reserve coverage from recorded period income minus expenses and
+  // unpaid bills, never from the separate EWA earned-wage figure.
+  const saved = Math.max(0, currentPeriodNet - unpaidBills);
   const remaining = Math.max(0, state.reserveTarget - saved);
   return {
     saved,
