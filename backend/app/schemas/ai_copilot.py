@@ -130,6 +130,7 @@ class AuthoritativeCopilotFacts(BaseModel):
     # Period net result and reserve coverage after unpaid bills; not confirmed savings.
     reserve_target_minor: Optional[int] = None
     period_net_surplus_minor: Optional[int] = None
+    reserve_available_after_bills_minor: Optional[int] = None
     reserve_shortfall_minor: Optional[int] = None
     reserve_progress_ratio: Optional[float] = None
     upcoming_bills_total_minor: Optional[int] = None
