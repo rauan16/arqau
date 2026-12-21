@@ -176,9 +176,9 @@ def _build_demo_authoritative_facts(
     ]
 
     return AuthoritativeCopilotFacts(
-        calculation_date=ctx.data_as_of[:10],
+        calculation_date=ctx.calculation_date,
         pay_period_start=ctx.payday_date,
-        pay_period_end="2026-11-16",
+        pay_period_end=ctx.pay_period_end,
         salary_amount_minor=salary,
         currency=ctx.currency,
         earned_amount_minor=earned,
