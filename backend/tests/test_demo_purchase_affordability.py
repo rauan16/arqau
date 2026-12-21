@@ -70,13 +70,21 @@ class DemoSnapshotDateTests(unittest.TestCase):
         provider_input = build_demo_sanitized_input()
 
         self.assertEqual(context.available_amount, 0)
+        self.assertEqual(context.income_amount, 187_400)
+        self.assertEqual(context.expense_amount, 81_000)
+        self.assertEqual(context.net_amount, 106_400)
+        self.assertEqual(context.reserve_saved, 131_800)
+        self.assertEqual(context.upcoming_bills_unpaid_total, 57_400)
         self.assertFalse(result.requestable)
         self.assertEqual(result.remaining_available, 0)
         self.assertEqual(provider_input["available_amount_minor"], 0)
+        self.assertEqual(provider_input["total_spending_minor"], 8_100_000)
+        self.assertEqual(provider_input["transaction_count"], 4)
         self.assertFalse(provider_input["eligible"])
         self.assertIn("NO_EWA_POLICY", provider_input["eligibility_reasons"])
         self.assertEqual(provider_input["pay_period_end"], context.pay_period_end)
         self.assertEqual(provider_input["calculation_date"], context.calculation_date)
+        self.assertEqual(evaluate_demo_purchase_affordability().purchase_headroom_minor, 1_440_000)
 
 
 class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
