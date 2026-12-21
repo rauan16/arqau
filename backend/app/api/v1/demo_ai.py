@@ -839,6 +839,14 @@ def _build_demo_fallback_answer(
             ),
         ),
         CopilotFact(
+            code="reserve_after_bills",
+            text=(
+                f"Остаток после расходов и неоплаченных счетов: {ctx.reserve_saved} ₸."
+                if locale == "ru"
+                else f"Remaining after expenses and unpaid bills: {ctx.reserve_saved} KZT."
+            ),
+        ),
+        CopilotFact(
             code="days_to_payday",
             text=(
                 f"Дней до зарплаты: {ctx.days_to_payday}."
