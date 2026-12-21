@@ -149,7 +149,7 @@ export function createSeedDemoState(today: Date = new Date()): DemoState {
     version: DEMO_STATE_VERSION,
     transactions: shiftedTransactions,
     salary: 187400,
-    earned: 212800,
+    earned: 187400,
     // EWA is disabled in this public demo until an employer policy is configured.
     available: 0,
     reserveTarget: 60000,
@@ -429,8 +429,10 @@ export interface DemoSavings {
 
 export function computeDemoSavings(state: DemoState): DemoSavings {
   const currentPeriodExpense = computeCurrentPeriodTotals(state).expense;
-  // Anything earned but not spent in the current period is treated as saved.
-  const saved = Math.max(0, state.earned - currentPeriodExpense);
+  const unpaidBills = computeUpcomingUnpaidTotal();
+  // Only money remaining after recorded expenses and unpaid committed bills
+  // can count toward the reserve target.
+  const saved = Math.max(0, state.earned - currentPeriodExpense - unpaidBills);
   const remaining = Math.max(0, state.reserveTarget - saved);
   return {
     saved,
