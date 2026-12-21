@@ -216,7 +216,7 @@ class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
             "57,400 KZT",
             "49,000 KZT",
             "60,000 KZT",
-            "10,000 KZT",
+            "11,000 KZT",
         ):
             with self.subTest(amount=amount):
                 self.assertIsNone(find_unsupported_amount(amount, allowed))
@@ -275,10 +275,10 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(response.ai_metadata.fallback_used)
         self.assertFalse(response.ai_metadata.generated)
-        self.assertIn("0 KZT", response.response)
+        self.assertIn("no planning headroom remains", response.response.lower())
         self.assertIn("57,400 KZT", response.response)
         self.assertIn("49,000 KZT", response.response)
-        self.assertIn("11,000 KZT", response.response)
+        self.assertIn("Planning headroom after bills and reserve: 0 KZT", response.key_facts[0].text)
         self.assertIn("Available EWA is **0 KZT**", response.response)
         self.assertIn("actual bank balance", response.response.lower())
         self.assertNotIn("Major expense categories", response.response)
@@ -295,9 +295,9 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(response.ai_metadata.fallback_used)
-        self.assertIn("0 ₸", response.response)
+        self.assertIn("свободного запаса для дополнительных трат не остается", response.response)
         self.assertIn("49 000 ₸", response.response)
-        self.assertIn("11 000 ₸", response.response)
+        self.assertIn("Свободный запас после счетов и целевого резерва: 0 ₸", response.key_facts[0].text)
         self.assertIn("Доступная сумма EWA — **0 ₸**", response.response)
         self.assertIn("банковский баланс", response.response.lower())
 
@@ -312,7 +312,7 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIn("500,000 KZT", response.response)
         self.assertIn("500,000 KZT", response.response)
-        self.assertIn("0 KZT", response.response)
+        self.assertIn("49,000 KZT", response.response)
         self.assertIn(
             "bank balance and savings are unknown",
             response.data_limitations[0],
