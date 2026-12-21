@@ -198,9 +198,9 @@ class DemoFinancialContext:
     warnings: list[str]
 
 
-def build_demo_financial_context() -> DemoFinancialContext:
+def build_demo_financial_context(today: date | None = None) -> DemoFinancialContext:
     """Build the unified demo financial context from trusted seed data."""
-    _refresh_demo_snapshot()
+    _refresh_demo_snapshot(today)
     period_start = date.fromisoformat(DEMO_PAYDAY_DATE)
     period_end = period_start + timedelta(days=DEMO_PERIOD_DAYS - 1)
     next_payday = period_start + timedelta(days=DEMO_PERIOD_DAYS)
