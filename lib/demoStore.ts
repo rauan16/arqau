@@ -234,6 +234,9 @@ export function loadDemoState(): DemoState {
       ...parsed,
       version: DEMO_STATE_VERSION,
       available: 0,
+      // earned is a seeded payroll fact, not a user-entered balance. Normalize
+      // older snapshots that still carry the inconsistent 212,800 KZT seed.
+      earned: currentSeed.earned,
       paydayDate: currentSeed.paydayDate,
       daysToPayday: currentSeed.daysToPayday,
       transactions: parsed.transactions.map((tx) => ({
@@ -244,6 +247,7 @@ export function loadDemoState(): DemoState {
     const needsSave =
       parsed.version !== DEMO_STATE_VERSION ||
       parsed.available !== 0 ||
+      parsed.earned !== normalized.earned ||
       parsed.paydayDate !== normalized.paydayDate ||
       parsed.daysToPayday !== normalized.daysToPayday ||
       parsed.transactions.some((tx, index) => tx.date !== normalized.transactions[index]?.date);
