@@ -65,6 +65,11 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(overview.calculation.paid_amount_minor).toBe(0);
     expect(overview.calculation.eligible).toBe(false);
     expect(overview.calculation.eligibility_reasons).toContain("NO_EWA_POLICY");
+    expect(overview.context.spending.total_spending_minor).toBe(8100000);
+    expect(overview.context.spending.transaction_count).toBe(3);
+    expect(
+      overview.context.spending.category_breakdown.reduce((sum, row) => sum + row.transaction_count, 0),
+    ).toBe(3);
     expect(overview.context.ewa.available_amount_minor).toBe(0);
     expect(overview.context.ewa.paid_amount_minor).toBe(0);
     expect(overview.context.ewa.eligibility_reasons).toContain("NO_EWA_POLICY");
