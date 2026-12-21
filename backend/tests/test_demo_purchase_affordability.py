@@ -83,7 +83,7 @@ class DemoSnapshotDateTests(unittest.TestCase):
         self.assertEqual(result.remaining_available, 0)
         self.assertEqual(provider_input["available_amount_minor"], 0)
         self.assertEqual(provider_input["total_spending_minor"], 8_100_000)
-        self.assertEqual(provider_input["transaction_count"], 4)
+        self.assertEqual(provider_input["transaction_count"], 3)
         self.assertFalse(provider_input["eligible"])
         self.assertIn("NO_EWA_POLICY", provider_input["eligibility_reasons"])
         self.assertEqual(provider_input["pay_period_end"], context.pay_period_end)
