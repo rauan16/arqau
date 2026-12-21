@@ -107,6 +107,7 @@ describe("demo snapshot clock and financial consistency", () => {
       JSON.stringify({
         ...oldState,
         version: 2,
+        earned: 212800,
         available: 120000,
         daysToPayday: 22,
         paydayDate: "2026-10-16",
@@ -127,6 +128,8 @@ describe("demo snapshot clock and financial consistency", () => {
 
     expect(migrated.version).toBe(3);
     expect(migrated.available).toBe(0);
+    expect(migrated.earned).toBe(187400);
+    expect(migrated.salary).toBe(187400);
     expect(migrated.paydayDate).toBe("2026-12-16");
     expect(migrated.daysToPayday).toBe(25);
     expect(migrated.transactions.find((tx) => tx.id === "seed-21")?.date).toBe("2026-12-16");
