@@ -13,5 +13,9 @@ pytest==9.1.1
 # (httpx.AsyncClient + ASGITransport). Not required at runtime.
 httpx==0.28.1
 
+# Test-only compatibility dependencies used by auth/config regression tests.
+PyJWT==2.10.1
+PyYAML==6.0.3
+
 # Linter. Run as `ruff check .` / `ruff format .`
 ruff==0.16.10
