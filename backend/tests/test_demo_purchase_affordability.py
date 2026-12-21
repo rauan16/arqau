@@ -23,9 +23,22 @@ from app.services.ai_copilot import (
     sanitize_provider_payload,
 )
 from app.services.demo_financial_context import (
+    build_demo_financial_context,
     build_demo_sanitized_input,
     evaluate_demo_purchase_affordability,
 )
+
+
+class DemoSnapshotDateTests(unittest.TestCase):
+    def test_demo_snapshot_dates_match_the_frontend_scenario_clock(self) -> None:
+        context = build_demo_financial_context()
+        facts = _build_demo_authoritative_facts("en")
+
+        self.assertEqual(context.payday_date, "2026-10-16")
+        self.assertEqual(context.pay_period_end, "2026-11-14")
+        self.assertEqual(context.calculation_date, "2026-10-24")
+        self.assertEqual(facts.calculation_date, context.calculation_date)
+        self.assertEqual(facts.pay_period_end, context.pay_period_end)
 
 
 class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
