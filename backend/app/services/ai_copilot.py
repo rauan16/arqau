@@ -384,6 +384,7 @@ Allowed `key_facts[].code` values (exactly 21):
 | `spending` | Расходы текущего периода | `total_spending_minor` (÷100); `transaction_count` — только как счётчик, не денежный показатель |
 | `budget` | Статус бюджета | `budget_total_minor`, `budget_spent_minor`, `budget_remaining_minor` (÷100) |
 | `reserve_target` | Целевой резерв | `reserve_target_minor` (÷100) |
+| `reserve_after_bills` | Остаток после расходов и неоплаченных счетов, доступный для резерва | `reserve_available_after_bills_minor` (÷100) |
 | `upcoming_bills` | Предстоящие обязательные платежи | `upcoming_bills_total`, `upcoming_bills_unpaid_total` (÷100) |
 | `days_to_payday` | Дней до зарплаты | `days_to_payday` |
 | `income_summary` | Доход за период | `income_amount_minor` (÷100) |
@@ -403,6 +404,7 @@ Mapping rules:
 - **Income / доход за период** → `income_summary` (предпочтительно; `income` допускается как синоним).
 - **Expenses / расходы за период** → `expense_summary` (НЕ `expense`, НЕ `spending` — `spending` только для `total_spending_minor`).
 - **Surplus / разница доходов и расходов** → `surplus_summary`.
+- **Amount remaining after unpaid bills / остаток после счетов** → `reserve_after_bills`.
 - **Reserve progress / прогресс резерва** → `reserve_progress`.
 If no code in this table fits a fact you want to include, OMIT that fact from `key_facts`.
 Do NOT create new codes. The backend will reject any unknown code and fall back to
@@ -912,6 +914,7 @@ _ALLOWED_INPUT_FIELDS = (
     "missing_data",
     "period_net_surplus_minor",
     "reserve_target_minor",
+    "reserve_available_after_bills_minor",
     "reserve_shortfall_minor",
     "reserve_progress_ratio",
     "days_to_payday",
@@ -1576,6 +1579,7 @@ _ALLOWED_KEY_FACT_CODES = frozenset({
     "budget",
     # From _build_demo_fallback_answer
     "reserve_target",
+    "reserve_after_bills",
     "upcoming_bills",
     "days_to_payday",
     # Inferred from authoritative fact field names (model-generated)
