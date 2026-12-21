@@ -113,6 +113,9 @@ class AuthoritativeCopilotFacts(BaseModel):
     pay_period_end: Optional[str] = None
 
     salary_amount_minor: Optional[int] = None
+    income_amount_minor: Optional[int] = None
+    net_amount_minor: Optional[int] = None
+    expense_amount_minor: Optional[int] = None
     currency: Optional[str] = None
 
     earned_amount_minor: Optional[int] = None
