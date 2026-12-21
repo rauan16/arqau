@@ -113,6 +113,9 @@ class AuthoritativeCopilotFacts(BaseModel):
     pay_period_end: Optional[str] = None
 
     salary_amount_minor: Optional[int] = None
+    income_amount_minor: Optional[int] = None
+    net_amount_minor: Optional[int] = None
+    expense_amount_minor: Optional[int] = None
     currency: Optional[str] = None
 
     earned_amount_minor: Optional[int] = None
@@ -124,9 +127,10 @@ class AuthoritativeCopilotFacts(BaseModel):
     minimum_withdrawal_minor: Optional[int] = None
     maximum_withdrawal_minor: Optional[int] = None
 
-    # Reserve tracking (period surplus vs target, not actual savings)
+    # Period net result and reserve coverage after unpaid bills; not confirmed savings.
     reserve_target_minor: Optional[int] = None
     period_net_surplus_minor: Optional[int] = None
+    reserve_available_after_bills_minor: Optional[int] = None
     reserve_shortfall_minor: Optional[int] = None
     reserve_progress_ratio: Optional[float] = None
     upcoming_bills_total_minor: Optional[int] = None

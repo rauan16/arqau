@@ -384,6 +384,7 @@ Allowed `key_facts[].code` values (exactly 21):
 | `spending` | Расходы текущего периода | `total_spending_minor` (÷100); `transaction_count` — только как счётчик, не денежный показатель |
 | `budget` | Статус бюджета | `budget_total_minor`, `budget_spent_minor`, `budget_remaining_minor` (÷100) |
 | `reserve_target` | Целевой резерв | `reserve_target_minor` (÷100) |
+| `reserve_after_bills` | Остаток после расходов и неоплаченных счетов, доступный для резерва | `reserve_available_after_bills_minor` (÷100) |
 | `upcoming_bills` | Предстоящие обязательные платежи | `upcoming_bills_total`, `upcoming_bills_unpaid_total` (÷100) |
 | `days_to_payday` | Дней до зарплаты | `days_to_payday` |
 | `income_summary` | Доход за период | `income_amount_minor` (÷100) |
@@ -403,6 +404,7 @@ Mapping rules:
 - **Income / доход за период** → `income_summary` (предпочтительно; `income` допускается как синоним).
 - **Expenses / расходы за период** → `expense_summary` (НЕ `expense`, НЕ `spending` — `spending` только для `total_spending_minor`).
 - **Surplus / разница доходов и расходов** → `surplus_summary`.
+- **Amount remaining after unpaid bills / остаток после счетов** → `reserve_after_bills`.
 - **Reserve progress / прогресс резерва** → `reserve_progress`.
 If no code in this table fits a fact you want to include, OMIT that fact from `key_facts`.
 Do NOT create new codes. The backend will reject any unknown code and fall back to
@@ -912,12 +914,14 @@ _ALLOWED_INPUT_FIELDS = (
     "missing_data",
     "period_net_surplus_minor",
     "reserve_target_minor",
+    "reserve_available_after_bills_minor",
     "reserve_shortfall_minor",
     "reserve_progress_ratio",
     "days_to_payday",
     "payday_date",
     "income_amount_minor",
     "net_amount_minor",
+    "expense_amount_minor",
     "upcoming_bills_total_minor",
     "upcoming_bills_unpaid_minor",
     "purchase_analysis",
@@ -1093,12 +1097,14 @@ def build_sanitized_input(
         # Demo-specific fields (not present in production context; default to None/0)
         "period_net_surplus_minor": None,
         "reserve_target_minor": None,
+        "reserve_available_after_bills_minor": None,
         "reserve_shortfall_minor": None,
         "reserve_progress_ratio": None,
         "days_to_payday": None,
         "payday_date": None,
         "income_amount_minor": None,
         "net_amount_minor": None,
+        "expense_amount_minor": None,
         "product_search_results": product_search_results or [],
         "upcoming_bills_total_minor": None,
         "upcoming_bills_unpaid_minor": None,
@@ -1575,6 +1581,7 @@ _ALLOWED_KEY_FACT_CODES = frozenset({
     "budget",
     # From _build_demo_fallback_answer
     "reserve_target",
+    "reserve_after_bills",
     "upcoming_bills",
     "days_to_payday",
     # Inferred from authoritative fact field names (model-generated)
@@ -1645,6 +1652,14 @@ def _fallback_key_facts(facts: AuthoritativeCopilotFacts) -> list[CopilotFact]:
             "earned_amount",
             f"Salary earned this pay period: {facts.earned_amount_minor} minor units.",
         )
+    if facts.income_amount_minor is not None:
+        add("income_summary", f"Income this period: {facts.income_amount_minor} minor units.")
+    if facts.expense_amount_minor is not None:
+        add("expense_summary", f"Expenses this period: {facts.expense_amount_minor} minor units.")
+    if facts.net_amount_minor is not None:
+        add("net_summary", f"Net result this period: {facts.net_amount_minor} minor units.")
+    if facts.period_net_surplus_minor is not None:
+        add("surplus_summary", f"Period net surplus: {facts.period_net_surplus_minor} minor units.")
     add(
         "available_amount",
         f"Deterministic available EWA capacity: {facts.available_amount_minor} "
@@ -1729,13 +1744,22 @@ def _fallback_response_text(
             )
         ).strip()
 
-    parts = [
+    parts: list[str] = []
+    if facts.income_amount_minor is not None:
+        parts.append(f"Income this period is {facts.income_amount_minor} minor units.")
+    if facts.expense_amount_minor is not None:
+        parts.append(f"Recorded expenses this period are {facts.expense_amount_minor} minor units.")
+    if facts.net_amount_minor is not None:
+        parts.append(f"Net result this period is {facts.net_amount_minor} minor units.")
+    if facts.period_net_surplus_minor is not None:
+        parts.append(f"Period net surplus is {facts.period_net_surplus_minor} minor units.")
+    parts.extend([
         f"Salary earned this pay period is {facts.earned_amount_minor} minor units.",
         f"The backend reports {facts.available_amount_minor} minor units of "
         "available EWA capacity and a deterministic maximum requestable of "
         f"{facts.max_requestable_amount_minor} minor units.",
         "Available capacity is not a recommendation to withdraw that amount.",
-    ]
+    ])
     if analysis is not None:
         if analysis.requestability.requestable:
             parts.append(

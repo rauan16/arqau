@@ -149,7 +149,7 @@ export function createSeedDemoState(today: Date = new Date()): DemoState {
     version: DEMO_STATE_VERSION,
     transactions: shiftedTransactions,
     salary: 187400,
-    earned: 212800,
+    earned: 187400,
     // EWA is disabled in this public demo until an employer policy is configured.
     available: 0,
     reserveTarget: 60000,
@@ -234,6 +234,9 @@ export function loadDemoState(): DemoState {
       ...parsed,
       version: DEMO_STATE_VERSION,
       available: 0,
+      // earned is a seeded payroll fact, not a user-entered balance. Normalize
+      // older snapshots that still carry the inconsistent 212,800 KZT seed.
+      earned: currentSeed.earned,
       paydayDate: currentSeed.paydayDate,
       daysToPayday: currentSeed.daysToPayday,
       transactions: parsed.transactions.map((tx) => ({
@@ -244,6 +247,7 @@ export function loadDemoState(): DemoState {
     const needsSave =
       parsed.version !== DEMO_STATE_VERSION ||
       parsed.available !== 0 ||
+      parsed.earned !== normalized.earned ||
       parsed.paydayDate !== normalized.paydayDate ||
       parsed.daysToPayday !== normalized.daysToPayday ||
       parsed.transactions.some((tx, index) => tx.date !== normalized.transactions[index]?.date);
@@ -419,7 +423,7 @@ export function computeCurrentPeriodCategories(state: DemoState): CategoryTotal[
 }
 
 export interface DemoSavings {
-  /** Money set aside this period from the demo transactions. */
+  /** Amount remaining after expenses and unpaid bills, available toward the reserve; not confirmed savings. */
   saved: number;
   target: number;
   /** 0–1, capped at 1 so the bar stays meaningful. */
@@ -428,9 +432,11 @@ export interface DemoSavings {
 }
 
 export function computeDemoSavings(state: DemoState): DemoSavings {
-  const currentPeriodExpense = computeCurrentPeriodTotals(state).expense;
-  // Anything earned but not spent in the current period is treated as saved.
-  const saved = Math.max(0, state.earned - currentPeriodExpense);
+  const currentPeriodNet = computeCurrentPeriodTotals(state).net;
+  const unpaidBills = computeUpcomingUnpaidTotal();
+  // Derive reserve coverage from recorded period income minus expenses and
+  // unpaid bills, never from the separate EWA earned-wage figure.
+  const saved = Math.max(0, currentPeriodNet - unpaidBills);
   const remaining = Math.max(0, state.reserveTarget - saved);
   return {
     saved,

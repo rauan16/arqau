@@ -57,7 +57,7 @@ export interface DemoFinancialContext {
   upcomingBillsUnpaidTotal: number;
   /** Target reserve amount. */
   reserveTarget: number;
-  /** Amount already set aside toward the reserve this period. */
+  /** Amount remaining after recorded expenses and unpaid bills, available for the reserve; not confirmed savings. */
   reserveSaved: number;
   /** Reserve target minus amount saved (capped at 0). */
   reserveRemaining: number;

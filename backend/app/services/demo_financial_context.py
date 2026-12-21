@@ -21,7 +21,7 @@ DEMO_CURRENCY = "KZT"
 DEMO_DATA_SOURCE = "demo"
 
 DEMO_SALARY = 187_400
-DEMO_EARNED = 212_800
+DEMO_EARNED = 187_400
 # No employer policy is configured in the public demo, so EWA is unavailable.
 DEMO_AVAILABLE = 0
 DEMO_RESERVE_TARGET = 60_000
@@ -163,9 +163,9 @@ def _compute_upcoming_unpaid_total() -> int:
     return sum(b["amount"] for b in DEMO_UPCOMING_BILLS if not b["is_paid"])
 
 
-def _compute_reserve_saved(current_period: dict[str, int]) -> int:
-    """Anything earned but not spent in the current period is treated as saved."""
-    return max(0, DEMO_EARNED - current_period["expense"])
+def _compute_reserve_saved(current_period: dict[str, int], unpaid_bills: int) -> int:
+    """Count only the amount remaining after expenses and unpaid committed bills."""
+    return max(0, current_period["net"] - unpaid_bills)
 
 
 # ---------------------------------------------------------------------------
@@ -196,6 +196,8 @@ class DemoFinancialContext:
     source: str
     is_demo: bool
     warnings: list[str]
+    transaction_count: int
+    top_spending_categories: list[dict[str, Any]]
 
 
 def build_demo_financial_context(today: date | None = None) -> DemoFinancialContext:
@@ -209,7 +211,13 @@ def build_demo_financial_context(today: date | None = None) -> DemoFinancialCont
     current_period = _compute_current_period_totals()
     bills_total = _compute_upcoming_total()
     bills_unpaid_total = _compute_upcoming_unpaid_total()
-    reserve_saved = _compute_reserve_saved(current_period)
+    top_categories = _compute_current_period_top_categories()
+    # Spending transaction_count excludes income rows, matching the frontend
+    # FinancialContext.spending.transaction_count contract.
+    transaction_count = sum(
+        1 for tx in _current_period_transactions() if tx["type"] == "expense"
+    )
+    reserve_saved = _compute_reserve_saved(current_period, bills_unpaid_total)
     reserve_remaining = max(0, DEMO_RESERVE_TARGET - reserve_saved)
     reserve_progress = min(1.0, reserve_saved / DEMO_RESERVE_TARGET) if DEMO_RESERVE_TARGET > 0 else 0.0
 
@@ -244,6 +252,8 @@ def build_demo_financial_context(today: date | None = None) -> DemoFinancialCont
         source=DEMO_DATA_SOURCE,
         is_demo=True,
         warnings=warnings,
+        transaction_count=transaction_count,
+        top_spending_categories=top_categories,
     )
 
 
@@ -335,7 +345,7 @@ def evaluate_demo_purchase_affordability(
         raise ValueError("purchase_amount_minor must be a positive integer or None")
 
     ctx = build_demo_financial_context()
-    period_surplus_minor = ctx.reserve_saved * 100
+    period_surplus_minor = ctx.net_amount * 100
     upcoming_bills_unpaid_minor = ctx.upcoming_bills_unpaid_total * 100
     amount_after_bills_minor = period_surplus_minor - upcoming_bills_unpaid_minor
     reserve_target_minor = ctx.reserve_target * 100
@@ -411,10 +421,10 @@ def build_demo_sanitized_input(
         "paid_withdrawal_amount_minor": 0,
         "spending_available": True,
         "total_spending_minor": ctx.expense_amount * 100,
-        "transaction_count": len(_current_period_transactions()),
+        "transaction_count": ctx.transaction_count,
         "essential_spending_minor": None,
         "discretionary_spending_minor": None,
-        "top_spending_categories": _compute_current_period_top_categories(),
+        "top_spending_categories": ctx.top_spending_categories,
         "budget_available": False,
         "budget_total_minor": None,
         "budget_spent_minor": None,
@@ -428,20 +438,22 @@ def build_demo_sanitized_input(
         "has_transactions": True,
         "has_budget": False,
         "has_goals": False,
-        "missing_data": [],
+        "missing_data": ["ewa_policy"],
         "availability_note": (
             "available_amount_minor is deterministic remaining EWA capacity in tiyin "
             "(100 tiyin = 1 KZT). To express in KZT, divide by 100. "
             "Not a recommended amount."
         ),
-        "period_net_surplus_minor": ctx.reserve_saved * 100,
+        "period_net_surplus_minor": ctx.net_amount * 100,
         "reserve_target_minor": ctx.reserve_target * 100,
+        "reserve_available_after_bills_minor": ctx.reserve_saved * 100,
         "reserve_shortfall_minor": ctx.reserve_remaining * 100,
         "reserve_progress_ratio": ctx.reserve_progress,
         "days_to_payday": ctx.days_to_payday,
         "payday_date": ctx.payday_date,
         "income_amount_minor": ctx.income_amount * 100,
         "net_amount_minor": ctx.net_amount * 100,
+        "expense_amount_minor": ctx.expense_amount * 100,
         "upcoming_bills_total_minor": ctx.upcoming_bills_total * 100,
         "upcoming_bills_unpaid_minor": ctx.upcoming_bills_unpaid_total * 100,
         "purchase_analysis": purchase_analysis,

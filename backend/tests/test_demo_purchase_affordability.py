@@ -70,21 +70,40 @@ class DemoSnapshotDateTests(unittest.TestCase):
         provider_input = build_demo_sanitized_input()
 
         self.assertEqual(context.available_amount, 0)
+        self.assertEqual(context.salary_amount, 187_400)
+        self.assertEqual(context.earned_amount, 187_400)
         self.assertEqual(context.income_amount, 187_400)
         self.assertEqual(context.expense_amount, 81_000)
         self.assertEqual(context.net_amount, 106_400)
-        self.assertEqual(context.reserve_saved, 131_800)
+        self.assertEqual(context.reserve_saved, 49_000)
         self.assertEqual(context.upcoming_bills_unpaid_total, 57_400)
+        self.assertEqual(context.reserve_remaining, 11_000)
+        self.assertAlmostEqual(context.reserve_progress, 49_000 / 60_000)
         self.assertFalse(result.requestable)
         self.assertEqual(result.remaining_available, 0)
         self.assertEqual(provider_input["available_amount_minor"], 0)
         self.assertEqual(provider_input["total_spending_minor"], 8_100_000)
-        self.assertEqual(provider_input["transaction_count"], 4)
+        self.assertEqual(provider_input["transaction_count"], 3)
         self.assertFalse(provider_input["eligible"])
         self.assertIn("NO_EWA_POLICY", provider_input["eligibility_reasons"])
         self.assertEqual(provider_input["pay_period_end"], context.pay_period_end)
         self.assertEqual(provider_input["calculation_date"], context.calculation_date)
-        self.assertEqual(evaluate_demo_purchase_affordability().purchase_headroom_minor, 1_440_000)
+        self.assertEqual(provider_input["income_amount_minor"], 18_740_000)
+        self.assertEqual(provider_input["net_amount_minor"], 10_640_000)
+        self.assertEqual(provider_input["expense_amount_minor"], 8_100_000)
+        self.assertEqual(provider_input["period_net_surplus_minor"], 10_640_000)
+        self.assertEqual(provider_input["reserve_available_after_bills_minor"], 4_900_000)
+        self.assertEqual(provider_input["reserve_shortfall_minor"], 1_100_000)
+        self.assertIn("ewa_policy", provider_input["missing_data"])
+        self.assertEqual(evaluate_demo_purchase_affordability().purchase_headroom_minor, 0)
+        authoritative = _build_demo_authoritative_facts("en")
+        self.assertEqual(authoritative.income_amount_minor, 18_740_000)
+        self.assertEqual(authoritative.net_amount_minor, 10_640_000)
+        self.assertEqual(authoritative.expense_amount_minor, 8_100_000)
+        self.assertEqual(authoritative.period_net_surplus_minor, 10_640_000)
+        self.assertEqual(authoritative.reserve_available_after_bills_minor, 4_900_000)
+        self.assertEqual(authoritative.reserve_shortfall_minor, 1_100_000)
+        self.assertIn("ewa_policy", authoritative.missing_data)
 
 
 class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
@@ -140,25 +159,25 @@ class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
         result = evaluate_demo_purchase_affordability(50_000_000)
 
         self.assertEqual(result.purchase_amount_minor, 50_000_000)
-        self.assertEqual(result.period_surplus_minor, 13_180_000)
+        self.assertEqual(result.period_surplus_minor, 10_640_000)
         self.assertEqual(result.upcoming_bills_unpaid_minor, 5_740_000)
-        self.assertEqual(result.amount_after_bills_minor, 7_440_000)
+        self.assertEqual(result.amount_after_bills_minor, 4_900_000)
         self.assertEqual(result.reserve_target_minor, 6_000_000)
-        self.assertEqual(result.purchase_headroom_minor, 1_440_000)
-        self.assertEqual(result.shortfall_minor, 48_560_000)
+        self.assertEqual(result.purchase_headroom_minor, 0)
+        self.assertEqual(result.shortfall_minor, 50_000_000)
         self.assertEqual(
-            result.remaining_after_purchase_and_bills_minor, -42_560_000
+            result.remaining_after_purchase_and_bills_minor, -45_100_000
         )
         self.assertFalse(result.fits_period_buffer)
         self.assertFalse(result.bank_balance_confirmed)
 
-    def test_purchase_at_exact_headroom_fits_period_buffer(self) -> None:
-        result = evaluate_demo_purchase_affordability(1_440_000)
+    def test_positive_purchase_does_not_fit_when_headroom_is_zero(self) -> None:
+        result = evaluate_demo_purchase_affordability(1)
 
-        self.assertTrue(result.fits_period_buffer)
-        self.assertEqual(result.shortfall_minor, 0)
+        self.assertFalse(result.fits_period_buffer)
+        self.assertEqual(result.shortfall_minor, 1)
 
-    def test_affordable_purchase_fallback_reports_positive_case(self) -> None:
+    def test_purchase_fallback_reports_no_headroom(self) -> None:
         analysis = asdict(evaluate_demo_purchase_affordability(1_000_000))
         response = _build_demo_fallback_answer(
             _build_demo_authoritative_facts("en"),
@@ -167,15 +186,14 @@ class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
             purchase_analysis=analysis,
         )
 
-        self.assertIn("fits", response.response)
+        self.assertIn("does not fit", response.response)
         self.assertIn("10,000 KZT", response.response)
-        self.assertNotIn("does not fit", response.response)
 
     def test_purchase_headroom_is_available_without_a_price(self) -> None:
         result = evaluate_demo_purchase_affordability()
 
         self.assertIsNone(result.purchase_amount_minor)
-        self.assertEqual(result.purchase_headroom_minor, 1_440_000)
+        self.assertEqual(result.purchase_headroom_minor, 0)
         self.assertIsNone(result.fits_period_buffer)
         self.assertIsNone(result.shortfall_minor)
 
@@ -198,12 +216,11 @@ class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
         )
         for amount in (
             "500,000 KZT",
-            "131,800 KZT",
+            "106,400 KZT",
             "57,400 KZT",
-            "74,400 KZT",
+            "49,000 KZT",
             "60,000 KZT",
-            "14,400 KZT",
-            "485,600 KZT",
+            "11,000 KZT",
         ):
             with self.subTest(amount=amount):
                 self.assertIsNone(find_unsupported_amount(amount, allowed))
@@ -221,9 +238,9 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
             response={
                 "response": (
                     "No, not from the demo period-flow buffer alone: a 500,000 KZT "
-                    "purchase exceeds the 14,400 KZT headroom after unpaid bills and "
-                    "the 60,000 KZT reserve by 485,600 KZT. The 131,800 KZT period "
-                    "surplus minus 57,400 KZT in bills leaves 74,400 KZT. Actual "
+                    "purchase exceeds the 0 KZT headroom after unpaid bills and "
+                    "the 60,000 KZT reserve by 500,000 KZT. The 106,400 KZT period "
+                    "net result minus 57,400 KZT in bills leaves 49,000 KZT. Actual "
                     "bank savings are unknown."
                 ),
                 "key_facts": [],
@@ -249,7 +266,7 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             provider.last_payload["purchase_analysis"]["purchase_headroom_minor"],
-            1_440_000,
+            0,
         )
         self.assertIn("500,000 KZT", response.response)
 
@@ -262,15 +279,16 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(response.ai_metadata.fallback_used)
         self.assertFalse(response.ai_metadata.generated)
-        self.assertIn("14,400 KZT", response.response)
+        self.assertIn("no planning headroom remains", response.response.lower())
         self.assertIn("57,400 KZT", response.response)
-        self.assertIn("74,400 KZT", response.response)
+        self.assertIn("49,000 KZT", response.response)
+        self.assertIn("Planning headroom after bills and reserve: 0 KZT", response.key_facts[0].text)
         self.assertIn("Available EWA is **0 KZT**", response.response)
         self.assertIn("actual bank balance", response.response.lower())
         self.assertNotIn("Major expense categories", response.response)
         self.assertEqual(
             response.key_facts[0].text,
-            "Planning headroom after bills and reserve: 14,400 KZT.",
+            "Planning headroom after bills and reserve: 0 KZT.",
         )
 
     async def test_available_funds_question_supports_russian(self) -> None:
@@ -281,7 +299,9 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(response.ai_metadata.fallback_used)
-        self.assertIn("14 400 ₸", response.response)
+        self.assertIn("свободного запаса для дополнительных трат не остается", response.response)
+        self.assertIn("49 000 ₸", response.response)
+        self.assertIn("Свободный запас после счетов и целевого резерва: 0 ₸", response.key_facts[0].text)
         self.assertIn("Доступная сумма EWA — **0 ₸**", response.response)
         self.assertIn("банковский баланс", response.response.lower())
 
@@ -295,8 +315,8 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertIn("500,000 KZT", response.response)
-        self.assertIn("485,600 KZT", response.response)
-        self.assertIn("14,400 KZT", response.response)
+        self.assertIn("500,000 KZT", response.response)
+        self.assertIn("49,000 KZT", response.response)
         self.assertIn(
             "bank balance and savings are unknown",
             response.data_limitations[0],
@@ -305,7 +325,7 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
 
 
 class DemoFinancialOverviewFallbackTests(unittest.TestCase):
-    def test_reserve_summary_reports_amount_above_target_not_capped_percentage(self) -> None:
+    def test_reserve_summary_reports_shortfall_after_unpaid_bills(self) -> None:
         for locale in ("en", "ru"):
             with self.subTest(locale=locale):
                 response = _build_demo_fallback_answer(
@@ -316,16 +336,16 @@ class DemoFinancialOverviewFallbackTests(unittest.TestCase):
 
                 self.assertNotIn("100%", response.response)
                 if locale == "en":
-                    self.assertIn("surplus exceeds the target by 71800 KZT", response.response)
-                    self.assertIn("the calculated remainder is 74400 KZT", response.response)
-                    self.assertIn("planning headroom is 14400 KZT", response.response)
+                    self.assertIn("the amount remaining after bills is 11000 KZT below the reserve target", response.response)
+                    self.assertIn("the calculated remainder is 49000 KZT", response.response)
+                    self.assertIn("which is 11000 KZT below the reserve target", response.response)
                 else:
-                    self.assertIn("остаток превышает целевой резерв на 71800 ₸", response.response)
-                    self.assertIn("расчетный остаток составляет 74400 ₸", response.response)
-                    self.assertIn("планируемый запас составляет 14400 ₸", response.response)
+                    self.assertIn("остаток после счетов ниже целевого резерва на 11000 ₸", response.response)
+                    self.assertIn("расчетный остаток составляет 49000 ₸", response.response)
+                    self.assertIn("что на 11000 ₸ ниже целевого резерва", response.response)
 
                 self.assertIn(
-                    "Reserve-target coverage is calculated from period surplus, not confirmed savings.",
+                    "Reserve progress is based on income after recorded expenses and unpaid bills, not confirmed savings.",
                     response.data_limitations,
                 )
 

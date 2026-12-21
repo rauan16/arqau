@@ -12,6 +12,7 @@ import {
   upcomingBills,
 } from "./demoStore";
 import { buildDemoOverview } from "./demoOverview";
+import { buildDemoFinancialContext } from "./demoFinancialContext";
 
 describe("demo snapshot clock and financial consistency", () => {
   beforeEach(() => {
@@ -26,6 +27,8 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(state.paydayDate).toBe("2026-12-16");
     expect(state.daysToPayday).toBe(25);
     expect(state.available).toBe(0);
+    expect(state.salary).toBe(187400);
+    expect(state.earned).toBe(187400);
     expect(state.transactions.every((tx) => tx.date <= "2026-12-21")).toBe(true);
     expect(computeCurrentPeriodTotals(state)).toEqual({
       income: 187400,
@@ -62,6 +65,9 @@ describe("demo snapshot clock and financial consistency", () => {
     const overview = buildDemoOverview(state);
 
     expect(overview.calculation.available_amount_minor).toBe(0);
+    expect(overview.calculation.salary_amount_minor).toBe(18740000);
+    expect(overview.calculation.earned_amount_minor).toBe(18740000);
+    expect(overview.context.income.salary_amount_minor).toBe(18740000);
     expect(overview.calculation.paid_amount_minor).toBe(0);
     expect(overview.calculation.eligible).toBe(false);
     expect(overview.calculation.eligibility_reasons).toContain("NO_EWA_POLICY");
@@ -77,6 +83,25 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(overview.context.data_quality.missing_data).toContain("ewa_policy");
   });
 
+
+  it("counts unpaid bills before allocating money to the reserve", () => {
+    const state = createSeedDemoState(new Date(2026, 11, 21, 12));
+    const context = buildDemoFinancialContext(state, "en");
+
+    expect(context.incomeAmount).toBe(187400);
+    expect(context.expenseAmount).toBe(81000);
+    expect(context.netAmount).toBe(106400);
+    expect(context.upcomingBillsUnpaidTotal).toBe(57400);
+    expect(context.reserveSaved).toBe(49000);
+    expect(context.reserveRemaining).toBe(11000);
+    expect(context.reserveProgress).toBeCloseTo(49 / 60);
+
+    // Reserve coverage must use posted period income, not the separate EWA
+    // earned-wage field, even if an old snapshot still contains its stale value.
+    const staleEarnedSnapshot = { ...state, earned: 212800 };
+    expect(buildDemoFinancialContext(staleEarnedSnapshot, "en").reserveSaved).toBe(49000);
+  });
+
   it("migrates old browser snapshots without retaining stale dates or EWA capacity", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 21, 12));
@@ -87,6 +112,7 @@ describe("demo snapshot clock and financial consistency", () => {
       JSON.stringify({
         ...oldState,
         version: 2,
+        earned: 212800,
         available: 120000,
         daysToPayday: 22,
         paydayDate: "2026-10-16",
@@ -107,6 +133,8 @@ describe("demo snapshot clock and financial consistency", () => {
 
     expect(migrated.version).toBe(3);
     expect(migrated.available).toBe(0);
+    expect(migrated.earned).toBe(187400);
+    expect(migrated.salary).toBe(187400);
     expect(migrated.paydayDate).toBe("2026-12-16");
     expect(migrated.daysToPayday).toBe(25);
     expect(migrated.transactions.find((tx) => tx.id === "seed-21")?.date).toBe("2026-12-16");
