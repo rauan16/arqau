@@ -170,9 +170,7 @@ def _build_demo_authoritative_facts(
     salary = ctx.salary_amount * 100
 
     top_categories = [
-        SpendingCategoryFact(category="Housing", amount_minor=45_000 * 100, transaction_count=1),
-        SpendingCategoryFact(category="Food", amount_minor=(22_000) * 100, transaction_count=1),
-        SpendingCategoryFact(category="Transport", amount_minor=14_000 * 100, transaction_count=1),
+        SpendingCategoryFact(**item) for item in ctx.top_spending_categories
     ]
 
     return AuthoritativeCopilotFacts(
@@ -180,6 +178,9 @@ def _build_demo_authoritative_facts(
         pay_period_start=ctx.payday_date,
         pay_period_end=ctx.pay_period_end,
         salary_amount_minor=salary,
+        income_amount_minor=ctx.income_amount * 100,
+        net_amount_minor=ctx.net_amount * 100,
+        expense_amount_minor=ctx.expense_amount * 100,
         currency=ctx.currency,
         earned_amount_minor=earned,
         policy_limit_minor=0,
@@ -191,7 +192,7 @@ def _build_demo_authoritative_facts(
         maximum_withdrawal_minor=None,
         # Reserve tracking (period surplus vs target, not actual savings)
         reserve_target_minor=ctx.reserve_target * 100,
-        period_net_surplus_minor=ctx.reserve_saved * 100,
+        period_net_surplus_minor=ctx.net_amount * 100,
         reserve_shortfall_minor=ctx.reserve_remaining * 100,
         reserve_progress_ratio=ctx.reserve_progress,
         upcoming_bills_total_minor=ctx.upcoming_bills_total * 100,
@@ -208,7 +209,7 @@ def _build_demo_authoritative_facts(
         paid_withdrawal_amount_minor=0,
         spending_available=True,
         total_spending_minor=ctx.expense_amount * 100,
-        transaction_count=3,
+        transaction_count=ctx.transaction_count,
         top_spending_categories=top_categories,
         budget_available=False,
         budget_total_minor=None,
@@ -223,7 +224,7 @@ def _build_demo_authoritative_facts(
         has_transactions=True,
         has_budget=False,
         has_goals=False,
-        missing_data=[],
+        missing_data=["ewa_policy"],
         availability_note=(
             "available_amount_minor is deterministic remaining EWA capacity, not a "
             "recommended amount."
