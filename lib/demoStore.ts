@@ -515,11 +515,12 @@ export function upcomingBills(locale: Locale, today: Date = new Date()): DemoBil
 }
 
 export function computeUpcomingTotal(): number {
-  return UPCOMING_BILLS.reduce((sum, bill) => sum + bill.amount, 0);
+  return UPCOMING_BILL_TEMPLATES.reduce((sum, bill) => sum + bill.amount, 0);
 }
 
 export function computeUpcomingUnpaidTotal(): number {
-  return UPCOMING_BILLS.filter((bill) => !bill.isPaid).reduce((sum, bill) => sum + bill.amount, 0);
+  // The public demo seed has no paid bills, so every listed bill remains due.
+  return computeUpcomingTotal();
 }
 
 export function evaluateDemoScenario(state: DemoState, amount: number): DemoScenario {
