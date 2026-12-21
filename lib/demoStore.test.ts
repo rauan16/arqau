@@ -12,6 +12,7 @@ import {
   upcomingBills,
 } from "./demoStore";
 import { buildDemoOverview } from "./demoOverview";
+import { buildDemoFinancialContext } from "./demoFinancialContext";
 
 describe("demo snapshot clock and financial consistency", () => {
   beforeEach(() => {
@@ -64,6 +65,9 @@ describe("demo snapshot clock and financial consistency", () => {
     const overview = buildDemoOverview(state);
 
     expect(overview.calculation.available_amount_minor).toBe(0);
+    expect(overview.calculation.salary_amount_minor).toBe(18740000);
+    expect(overview.calculation.earned_amount_minor).toBe(18740000);
+    expect(overview.context.income.salary_amount_minor).toBe(18740000);
     expect(overview.calculation.paid_amount_minor).toBe(0);
     expect(overview.calculation.eligible).toBe(false);
     expect(overview.calculation.eligibility_reasons).toContain("NO_EWA_POLICY");
@@ -77,6 +81,20 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(overview.context.ewa.eligibility_reasons).toContain("NO_EWA_POLICY");
     expect(overview.context.data_quality.has_ewa_policy).toBe(false);
     expect(overview.context.data_quality.missing_data).toContain("ewa_policy");
+  });
+
+
+  it("counts unpaid bills before allocating money to the reserve", () => {
+    const state = createSeedDemoState(new Date(2026, 11, 21, 12));
+    const context = buildDemoFinancialContext(state, "en");
+
+    expect(context.incomeAmount).toBe(187400);
+    expect(context.expenseAmount).toBe(81000);
+    expect(context.netAmount).toBe(106400);
+    expect(context.upcomingBillsUnpaidTotal).toBe(57400);
+    expect(context.reserveSaved).toBe(49000);
+    expect(context.reserveRemaining).toBe(11000);
+    expect(context.reserveProgress).toBeCloseTo(49 / 60);
   });
 
   it("migrates old browser snapshots without retaining stale dates or EWA capacity", () => {
