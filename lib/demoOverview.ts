@@ -122,7 +122,10 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
     date: `${tx.date}T00:00:00`,
   }));
 
-  const expenseCount = state.transactions.filter((tx) => tx.type === "expense").length;
+  const currentPeriodExpenseTransactions = state.transactions.filter(
+    (tx) => tx.type === "expense" && tx.date >= periodStart && tx.date < nextPayday,
+  );
+  const expenseCount = currentPeriodExpenseTransactions.length;
   const currentExpenseMinor = Math.round(currentPeriod.expense * MINOR);
 
   const context: FinancialContext = {
@@ -182,7 +185,7 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
       category_breakdown: currentPeriodCategories.map((row) => ({
         category: row.category,
         amount_minor: Math.round(row.amount * MINOR),
-        transaction_count: Math.max(1, Math.round(row.share * expenseCount)),
+        transaction_count: currentPeriodExpenseTransactions.filter((tx) => tx.category === row.category).length,
       })),
     },
     budget: {
