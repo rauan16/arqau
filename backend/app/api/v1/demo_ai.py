@@ -648,21 +648,22 @@ def _build_demo_fallback_answer(
         intro = _fallback_reason_text(fallback_reason, locale)
 
     ewa_available_kzt = facts.available_amount_minor // 100
+    # reserve_saved is already net of recorded expenses and unpaid bills.
     reserve_delta = ctx.reserve_saved - ctx.reserve_target
-    surplus_after_bills = ctx.reserve_saved - ctx.upcoming_bills_unpaid_total
+    surplus_after_bills = ctx.reserve_saved
     planning_headroom = surplus_after_bills - ctx.reserve_target
 
     # The progress indicator is intentionally capped at 100%, but a text
     # summary must not label a larger surplus/target ratio as exactly 100%.
     if reserve_delta > 0:
-        reserve_status_en = f"surplus exceeds the target by {reserve_delta} KZT"
-        reserve_status_ru = f"остаток превышает целевой резерв на {reserve_delta} ₸"
+        reserve_status_en = f"the amount remaining after bills exceeds the reserve target by {reserve_delta} KZT"
+        reserve_status_ru = f"остаток после счетов превышает целевой резерв на {reserve_delta} ₸"
     elif reserve_delta < 0:
-        reserve_status_en = f"surplus is {abs(reserve_delta)} KZT below the target"
-        reserve_status_ru = f"остаток ниже целевого резерва на {abs(reserve_delta)} ₸"
+        reserve_status_en = f"the amount remaining after bills is {abs(reserve_delta)} KZT below the reserve target"
+        reserve_status_ru = f"остаток после счетов ниже целевого резерва на {abs(reserve_delta)} ₸"
     else:
-        reserve_status_en = "surplus exactly meets the target"
-        reserve_status_ru = "остаток в точности достигает целевого резерва"
+        reserve_status_en = "the amount remaining after bills exactly meets the reserve target"
+        reserve_status_ru = "остаток после счетов в точности достигает целевого резерва"
 
     if planning_headroom >= 0:
         bill_impact_en = (
@@ -693,15 +694,17 @@ def _build_demo_fallback_answer(
     # State the actual difference from the target, not the capped UI progress.
     if locale == "ru":
         lead = (
-            f"Финансовый обзор: за период заработано **{facts.earned_amount_minor // 100} ₸**, "
-            f"потрачено **{ctx.expense_amount} ₸**, остаток периода — **{ctx.reserve_saved} ₸**. "
-            f"Целевой резерв — **{ctx.reserve_target} ₸**; {reserve_status_ru}."
+            f"Финансовый обзор: зарплата и заработанная сумма — **{facts.earned_amount_minor // 100} ₸**, "
+            f"доход за период — **{ctx.income_amount} ₸**, расходы — **{ctx.expense_amount} ₸**, "
+            f"чистый результат — **{ctx.net_amount} ₸**. После неоплаченных счетов остается "
+            f"**{ctx.reserve_saved} ₸** на целевой резерв **{ctx.reserve_target} ₸**; {reserve_status_ru}."
         )
     else:
         lead = (
-            f"Financial overview: earned this period **{facts.earned_amount_minor // 100} KZT**, "
-            f"expenses **{ctx.expense_amount} KZT**, period surplus **{ctx.reserve_saved} KZT**. "
-            f"Reserve target is **{ctx.reserve_target} KZT**; {reserve_status_en}."
+            f"Financial overview: salary and earned wages **{facts.earned_amount_minor // 100} KZT**, "
+            f"income **{ctx.income_amount} KZT**, expenses **{ctx.expense_amount} KZT**, "
+            f"net result **{ctx.net_amount} KZT**. After unpaid bills, **{ctx.reserve_saved} KZT** "
+            f"remains toward the **{ctx.reserve_target} KZT** reserve target; {reserve_status_en}."
         )
 
     # --- Analysis & status (system prompt §2 order: analysis, then status/limitation) ---
@@ -758,8 +761,9 @@ def _build_demo_fallback_answer(
             "will be configured. Until then, early wage access is unavailable."
         )
         rec2 = (
-            "2. The period surplus is a calculated difference between earnings and expenses, "
-            "not confirmed savings. The actual bank balance is unknown."
+            "2. The period net result is calculated income minus recorded expenses; "
+            f"after unpaid bills, {ctx.reserve_saved} KZT remains toward the reserve. "
+            "This is not confirmed savings. The actual bank balance is unknown."
         )
         rec3 = (
             f"3. {bill_impact_en} This is a demo-profile cash-flow calculation, "
@@ -772,12 +776,12 @@ def _build_demo_fallback_answer(
     # --- Limitation (system prompt §2: status/limitation section) ---
     if locale == "ru":
         parts.append(
-            f"Ограничение: достижение целевого резерва рассчитано по остатку периода "
-            f"и не подтверждает фактические накопления или баланс банковского счета."
+            f"Ограничение: прогресс резерва рассчитан по денежному потоку после расходов и неоплаченных счетов; "
+            f"он не подтверждает фактические накопления или баланс банковского счета."
         )
     else:
         parts.append(
-            "Limitation: reserve-target coverage is calculated from period surplus; "
+            "Limitation: reserve progress is calculated from income after recorded expenses and unpaid bills; "
             "it does not confirm actual savings or a bank-account balance."
         )
 
@@ -802,9 +806,11 @@ def _build_demo_fallback_answer(
         CopilotFact(
             code="reserve_target",
             text=(
-                f"Целевой резерв: {ctx.reserve_target} ₸, остаток за период: {ctx.reserve_saved} ₸."
+                f"Целевой резерв: {ctx.reserve_target} ₸, доступно после счетов: {ctx.reserve_saved} ₸, "
+                f"нехватка: {ctx.reserve_remaining} ₸."
                 if locale == "ru"
-                else f"Reserve target: {ctx.reserve_target} KZT, period surplus: {ctx.reserve_saved} KZT."
+                else f"Reserve target: {ctx.reserve_target} KZT, remaining after bills: {ctx.reserve_saved} KZT, "
+                f"shortfall: {ctx.reserve_remaining} KZT."
             ),
         ),
         CopilotFact(
@@ -821,7 +827,7 @@ def _build_demo_fallback_answer(
         response="\n\n".join(parts),
         key_facts=key_facts,
         data_limitations=[
-            "Reserve-target coverage is calculated from period surplus, not confirmed savings.",
+            "Reserve progress is based on income after recorded expenses and unpaid bills, not confirmed savings.",
             "EWA is unavailable because the employer policy is not configured.",
             "Actual bank balance and savings are not confirmed.",
         ],
