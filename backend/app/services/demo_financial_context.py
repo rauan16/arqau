@@ -39,21 +39,14 @@ def _current_payday_date(today: date | None = None) -> date:
     return previous_month_end.replace(day=16)
 
 
+DEMO_PAYDAY_DATE = ""
+DEMO_DAYS_TO_PAYDAY = 0
 _DEMO_TODAY = date.today()
 _DEMO_PAYDAY = _current_payday_date(_DEMO_TODAY)
-DEMO_PAYDAY_DATE = _DEMO_PAYDAY.isoformat()
-DEMO_DAYS_TO_PAYDAY = max(
-    0,
-    (_DEMO_PAYDAY + timedelta(days=DEMO_PERIOD_DAYS) - _DEMO_TODAY).days,
-)
+DEMO_UPCOMING_BILLS: list[dict[str, Any]] = []
+DEMO_TRANSACTIONS: list[dict[str, Any]] = []
 
-DEMO_UPCOMING_BILLS: list[dict[str, Any]] = [
-    {"id": "rent", "amount": 45_000, "due_date": (_DEMO_TODAY + timedelta(days=11)).isoformat(), "is_paid": False},
-    {"id": "utilities", "amount": 9_000, "due_date": (_DEMO_TODAY + timedelta(days=15)).isoformat(), "is_paid": False},
-    {"id": "phone", "amount": 3_400, "due_date": (_DEMO_TODAY + timedelta(days=17)).isoformat(), "is_paid": False},
-]
-
-DEMO_TRANSACTIONS: list[dict[str, Any]] = [
+_BASE_DEMO_TRANSACTIONS: list[dict[str, Any]] = [
     {"id": "seed-1", "type": "income", "amount": 150_000, "category": "Salary", "merchant": "Employer payroll", "date": "2026-09-16", "description": "Advance paid on payday"},
     {"id": "seed-2", "type": "expense", "amount": 45_000, "category": "Housing", "merchant": "Home Rent", "date": "2026-09-17"},
     {"id": "seed-3", "type": "expense", "amount": 25_000, "category": "Food", "merchant": "City Market", "date": "2026-09-21"},
@@ -83,20 +76,37 @@ DEMO_TRANSACTIONS: list[dict[str, Any]] = [
     {"id": "seed-20", "type": "expense", "amount": 3_990, "category": "Lifestyle", "merchant": "Streaming Plus", "date": "2026-08-06"},
 ]
 
-# Rebase the fixed illustrative history to the current 16th-to-15th pay cycle.
-# Clamp the most recent sample transactions to the snapshot date so the demo
-# never displays transactions dated in the future.
-_DEMO_DATE_SHIFT = (_DEMO_PAYDAY - DEMO_BASE_PAYDAY_DATE).days
-DEMO_TRANSACTIONS = [
-    {
-        **transaction,
-        "date": min(
-            date.fromisoformat(transaction["date"]) + timedelta(days=_DEMO_DATE_SHIFT),
-            _DEMO_TODAY,
-        ).isoformat(),
-    }
-    for transaction in DEMO_TRANSACTIONS
-]
+def _refresh_demo_snapshot(today: date | None = None) -> None:
+    """Refresh rolling dates so a long-running API process never serves stale demo data."""
+    global _DEMO_TODAY, _DEMO_PAYDAY, DEMO_PAYDAY_DATE
+    global DEMO_DAYS_TO_PAYDAY, DEMO_UPCOMING_BILLS, DEMO_TRANSACTIONS
+
+    _DEMO_TODAY = today or date.today()
+    _DEMO_PAYDAY = _current_payday_date(_DEMO_TODAY)
+    DEMO_PAYDAY_DATE = _DEMO_PAYDAY.isoformat()
+    next_payday = _DEMO_PAYDAY + timedelta(days=DEMO_PERIOD_DAYS)
+    DEMO_DAYS_TO_PAYDAY = max(0, (next_payday - _DEMO_TODAY).days)
+
+    DEMO_UPCOMING_BILLS = [
+        {"id": "rent", "amount": 45_000, "due_date": (_DEMO_TODAY + timedelta(days=11)).isoformat(), "is_paid": False},
+        {"id": "utilities", "amount": 9_000, "due_date": (_DEMO_TODAY + timedelta(days=15)).isoformat(), "is_paid": False},
+        {"id": "phone", "amount": 3_400, "due_date": (_DEMO_TODAY + timedelta(days=17)).isoformat(), "is_paid": False},
+    ]
+
+    date_shift = (_DEMO_PAYDAY - DEMO_BASE_PAYDAY_DATE).days
+    DEMO_TRANSACTIONS = [
+        {
+            **transaction,
+            "date": min(
+                date.fromisoformat(transaction["date"]) + timedelta(days=date_shift),
+                _DEMO_TODAY,
+            ).isoformat(),
+        }
+        for transaction in _BASE_DEMO_TRANSACTIONS
+    ]
+
+
+_refresh_demo_snapshot()
 
 
 # ---------------------------------------------------------------------------
@@ -190,6 +200,7 @@ class DemoFinancialContext:
 
 def build_demo_financial_context() -> DemoFinancialContext:
     """Build the unified demo financial context from trusted seed data."""
+    _refresh_demo_snapshot()
     period_start = date.fromisoformat(DEMO_PAYDAY_DATE)
     period_end = period_start + timedelta(days=DEMO_PERIOD_DAYS - 1)
     next_payday = period_start + timedelta(days=DEMO_PERIOD_DAYS)
