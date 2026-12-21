@@ -321,7 +321,7 @@ class DemoPurchaseAffordabilityChatTests(unittest.IsolatedAsyncioTestCase):
 
 
 class DemoFinancialOverviewFallbackTests(unittest.TestCase):
-    def test_reserve_summary_reports_amount_above_target_not_capped_percentage(self) -> None:
+    def test_reserve_summary_reports_shortfall_after_unpaid_bills(self) -> None:
         for locale in ("en", "ru"):
             with self.subTest(locale=locale):
                 response = _build_demo_fallback_answer(
@@ -332,9 +332,9 @@ class DemoFinancialOverviewFallbackTests(unittest.TestCase):
 
                 self.assertNotIn("100%", response.response)
                 if locale == "en":
-                    self.assertIn("surplus exceeds the target by 71800 KZT", response.response)
+                    self.assertIn("the amount remaining after bills is 11000 KZT below the reserve target", response.response)
                     self.assertIn("the calculated remainder is 49000 KZT", response.response)
-                    self.assertIn("planning headroom is -11000 KZT", response.response)
+                    self.assertIn("which is 11000 KZT below the reserve target", response.response)
                 else:
                     self.assertIn("остаток после счетов ниже целевого резерва на 11000 ₸", response.response)
                     self.assertIn("расчетный остаток составляет 49000 ₸", response.response)
