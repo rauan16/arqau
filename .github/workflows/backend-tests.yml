@@ -20,7 +20,7 @@ jobs:
       SECRET_KEY: ci-test-secret-with-more-than-thirty-two-characters
       OPENAI_API_KEY: test-key
       DATABASE_URL: sqlite+aiosqlite:///./ci.db
-      CORS_ORIGINS: https://localhost:3000
+      CORS_ORIGINS: https://arqau.vercel.app
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
