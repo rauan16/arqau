@@ -95,6 +95,11 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(context.reserveSaved).toBe(49000);
     expect(context.reserveRemaining).toBe(11000);
     expect(context.reserveProgress).toBeCloseTo(49 / 60);
+
+    // Reserve coverage must use posted period income, not the separate EWA
+    // earned-wage field, even if an old snapshot still contains its stale value.
+    const staleEarnedSnapshot = { ...state, earned: 212800 };
+    expect(buildDemoFinancialContext(staleEarnedSnapshot, "en").reserveSaved).toBe(49000);
   });
 
   it("migrates old browser snapshots without retaining stale dates or EWA capacity", () => {
