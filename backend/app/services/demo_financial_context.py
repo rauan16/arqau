@@ -212,7 +212,11 @@ def build_demo_financial_context(today: date | None = None) -> DemoFinancialCont
     bills_total = _compute_upcoming_total()
     bills_unpaid_total = _compute_upcoming_unpaid_total()
     top_categories = _compute_current_period_top_categories()
-    transaction_count = len(_current_period_transactions())
+    # Spending transaction_count excludes income rows, matching the frontend
+    # FinancialContext.spending.transaction_count contract.
+    transaction_count = sum(
+        1 for tx in _current_period_transactions() if tx["type"] == "expense"
+    )
     reserve_saved = _compute_reserve_saved(current_period, bills_unpaid_total)
     reserve_remaining = max(0, DEMO_RESERVE_TARGET - reserve_saved)
     reserve_progress = min(1.0, reserve_saved / DEMO_RESERVE_TARGET) if DEMO_RESERVE_TARGET > 0 else 0.0
