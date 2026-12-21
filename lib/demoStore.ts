@@ -419,7 +419,7 @@ export function computeCurrentPeriodCategories(state: DemoState): CategoryTotal[
 }
 
 export interface DemoSavings {
-  /** Money set aside this period from the demo transactions. */
+  /** Amount remaining after expenses and unpaid bills, available toward the reserve; not confirmed savings. */
   saved: number;
   target: number;
   /** 0–1, capped at 1 so the bar stays meaningful. */
@@ -431,7 +431,7 @@ export function computeDemoSavings(state: DemoState): DemoSavings {
   const currentPeriodExpense = computeCurrentPeriodTotals(state).expense;
   const unpaidBills = computeUpcomingUnpaidTotal();
   // Only money remaining after recorded expenses and unpaid committed bills
-  // can count toward the reserve target.
+  // can count toward the reserve target; this is still not a bank balance.
   const saved = Math.max(0, state.earned - currentPeriodExpense - unpaidBills);
   const remaining = Math.max(0, state.reserveTarget - saved);
   return {
