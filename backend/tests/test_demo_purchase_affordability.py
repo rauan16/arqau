@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import date, timedelta
 import unittest
 
 from app.api.v1.demo_ai import (
@@ -25,20 +26,65 @@ from app.services.ai_copilot import (
 from app.services.demo_financial_context import (
     build_demo_financial_context,
     build_demo_sanitized_input,
+    evaluate_demo_affordability,
     evaluate_demo_purchase_affordability,
 )
 
 
 class DemoSnapshotDateTests(unittest.TestCase):
-    def test_demo_snapshot_dates_match_the_frontend_scenario_clock(self) -> None:
+    def test_demo_snapshot_dates_follow_the_current_pay_cycle(self) -> None:
+        today = date.today()
+        current_month_payday = today.replace(day=16)
+        if today >= current_month_payday:
+            expected_start = current_month_payday
+        else:
+            expected_start = (today.replace(day=1) - timedelta(days=1)).replace(day=16)
+        next_payday = expected_start + timedelta(days=30)
+
         context = build_demo_financial_context()
         facts = _build_demo_authoritative_facts("en")
 
-        self.assertEqual(context.payday_date, "2026-10-16")
-        self.assertEqual(context.pay_period_end, "2026-11-14")
-        self.assertEqual(context.calculation_date, "2026-10-24")
+        self.assertEqual(context.payday_date, expected_start.isoformat())
+        self.assertEqual(context.pay_period_end, (expected_start + timedelta(days=29)).isoformat())
+        self.assertEqual(context.calculation_date, today.isoformat())
+        self.assertEqual(context.days_to_payday, (next_payday - today).days)
         self.assertEqual(facts.calculation_date, context.calculation_date)
         self.assertEqual(facts.pay_period_end, context.pay_period_end)
+        self.assertTrue(all(date.fromisoformat(bill["due_date"]) > today for bill in context.upcoming_bills))
+
+
+    def test_snapshot_refreshes_when_the_process_crosses_a_payday(self) -> None:
+        before_payday = build_demo_financial_context(date(2027, 1, 10))
+        on_next_cycle = build_demo_financial_context(date(2027, 1, 16))
+
+        self.assertEqual(before_payday.payday_date, "2026-12-16")
+        self.assertEqual(before_payday.calculation_date, "2027-01-10")
+        self.assertEqual(before_payday.days_to_payday, 5)
+        self.assertEqual(on_next_cycle.payday_date, "2027-01-16")
+        self.assertEqual(on_next_cycle.calculation_date, "2027-01-16")
+        self.assertEqual(on_next_cycle.days_to_payday, 30)
+
+    def test_public_demo_has_no_ewa_capacity_without_an_employer_policy(self) -> None:
+        context = build_demo_financial_context()
+        result = evaluate_demo_affordability(50_000)
+        provider_input = build_demo_sanitized_input()
+
+        self.assertEqual(context.available_amount, 0)
+        self.assertEqual(context.income_amount, 187_400)
+        self.assertEqual(context.expense_amount, 81_000)
+        self.assertEqual(context.net_amount, 106_400)
+        self.assertEqual(context.reserve_saved, 131_800)
+        self.assertEqual(context.upcoming_bills_unpaid_total, 57_400)
+        self.assertFalse(result.requestable)
+        self.assertEqual(result.remaining_available, 0)
+        self.assertEqual(provider_input["available_amount_minor"], 0)
+        self.assertEqual(provider_input["total_spending_minor"], 8_100_000)
+        self.assertEqual(provider_input["transaction_count"], 4)
+        self.assertFalse(provider_input["eligible"])
+        self.assertIn("NO_EWA_POLICY", provider_input["eligibility_reasons"])
+        self.assertEqual(provider_input["pay_period_end"], context.pay_period_end)
+        self.assertEqual(provider_input["calculation_date"], context.calculation_date)
+        self.assertEqual(evaluate_demo_purchase_affordability().purchase_headroom_minor, 1_440_000)
 
 
 class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):

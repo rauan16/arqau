@@ -268,7 +268,7 @@ export function DemoFinancePage() {
   );
 
   const totals = useMemo(() => computeDemoTotals(state), [state]);
-  const chartData = useMemo(() => buildChartData(transactions, metric, period, locale, new Date("2026-10-25T00:00:00")), [
+  const chartData = useMemo(() => buildChartData(transactions, metric, period, locale, new Date()), [
     transactions,
     metric,
     period,

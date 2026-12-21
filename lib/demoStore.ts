@@ -15,7 +15,43 @@ import { formatMajorAsTenge } from "./money";
 import { useSyncExternalStore } from "react";
 
 export const demoStorageKey = "arqau-demo-state";
-const DEMO_STATE_VERSION = 2;
+const DEMO_STATE_VERSION = 3;
+const DEMO_BASE_PAYDAY_DATE = "2026-10-16";
+const DEMO_PERIOD_DAYS = 30;
+
+function toLocalISODate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function addIsoDays(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return toLocalISODate(new Date(year, month - 1, day + days));
+}
+
+function daysBetween(start: string, end: string): number {
+  const [startYear, startMonth, startDay] = start.split("-").map(Number);
+  const [endYear, endMonth, endDay] = end.split("-").map(Number);
+  const startUtc = Date.UTC(startYear, startMonth - 1, startDay);
+  const endUtc = Date.UTC(endYear, endMonth - 1, endDay);
+  return Math.round((endUtc - startUtc) / 86_400_000);
+}
+
+/** Returns the latest 16th-of-month payday on or before the supplied date. */
+export function getCurrentDemoPaydayDate(today: Date = new Date()): string {
+  const currentMonthPayday = new Date(today.getFullYear(), today.getMonth(), 16);
+  const payday = today >= currentMonthPayday
+    ? currentMonthPayday
+    : new Date(today.getFullYear(), today.getMonth() - 1, 16);
+  return toLocalISODate(payday);
+}
+
+/** Days remaining until the next 30-day-cycle payday. */
+export function getDemoDaysToPayday(paydayDate: string, today: Date = new Date()): number {
+  return Math.max(0, daysBetween(toLocalISODate(today), addIsoDays(paydayDate, DEMO_PERIOD_DAYS)));
+}
 
 export type DemoTransactionType = "income" | "expense";
 
@@ -65,11 +101,12 @@ export interface DemoState {
  * Dates are relative to `paydayDate` so the scenario stays coherent without a
  * fixed calendar year.
  */
-export function createSeedDemoState(): DemoState {
-  const paydayDate = "2026-10-16";
+export function createSeedDemoState(today: Date = new Date()): DemoState {
+  const paydayDate = getCurrentDemoPaydayDate(today);
+  const dateShift = daysBetween(DEMO_BASE_PAYDAY_DATE, paydayDate);
 
   const transactions: DemoTransaction[] = [
-    // --- Current period (16 Oct – 16 Nov) ---
+    // --- Current and historical periods, rebased to the current snapshot ---
     { id: "seed-1", type: "income", amount: 150000, category: "Salary", merchant: "Employer payroll", date: "2026-09-16", description: "Advance paid on payday" },
     { id: "seed-2", type: "expense", amount: 45000, category: "Housing", merchant: "Home Rent", date: "2026-09-17" },
     { id: "seed-3", type: "expense", amount: 25000, category: "Food", merchant: "City Market", date: "2026-09-21" },
@@ -79,7 +116,7 @@ export function createSeedDemoState(): DemoState {
     { id: "seed-7", type: "expense", amount: 6500, category: "Lifestyle", merchant: "Streaming Plus", date: "2026-10-07" },
     { id: "seed-8", type: "expense", amount: 13000, category: "Health", merchant: "Pharmacy", date: "2026-10-09" },
 
-    // --- New period (16 Oct – 25 Oct demo snapshot) ---
+    // --- Current pay period ---
     { id: "seed-21", type: "income", amount: 187400, category: "Salary", merchant: "Employer payroll", date: "2026-10-16", description: "Salary" },
     { id: "seed-22", type: "expense", amount: 45000, category: "Housing", merchant: "Home Rent", date: "2026-10-17" },
     { id: "seed-23", type: "expense", amount: 22000, category: "Food", merchant: "City Market", date: "2026-10-20" },
@@ -102,15 +139,21 @@ export function createSeedDemoState(): DemoState {
     { id: "seed-20", type: "expense", amount: 3990, category: "Lifestyle", merchant: "Streaming Plus", date: "2026-08-06" },
   ];
 
+  const snapshotDate = toLocalISODate(today);
+  const shiftedTransactions = transactions.map((tx) => ({
+    ...tx,
+    date: [addIsoDays(tx.date, dateShift), snapshotDate].sort()[0],
+  }));
+
   return {
     version: DEMO_STATE_VERSION,
-    transactions,
+    transactions: shiftedTransactions,
     salary: 187400,
     earned: 212800,
     // EWA is disabled in this public demo until an employer policy is configured.
     available: 0,
     reserveTarget: 60000,
-    daysToPayday: 22,
+    daysToPayday: getDemoDaysToPayday(paydayDate, today),
     paydayDate,
   };
 }
@@ -182,18 +225,29 @@ export function loadDemoState(): DemoState {
     // Corrupt, truncated or unreadable state falls back to the seed rather than
     // rendering nonsense numbers.
     if (!isValidDemoState(parsed)) return createSeedDemoState();
-    // Migrate existing browser snapshots and enforce the server's current demo
-    // policy: there is no configured EWA policy, so requestable capacity is 0.
-    // Preserve editable transactions and salary context; only clear the stale
-    // mock withdrawal capacity that previously contradicted the backend.
+    // Rebase seeded transactions to the current pay period, refresh the
+    // countdown, and enforce the server's no-policy EWA state. Preserve
+    // user-edited amounts and custom transactions in this browser's demo.
+    const currentSeed = createSeedDemoState();
+    const currentSeedDates = new Map(currentSeed.transactions.map((tx) => [tx.id, tx.date]));
     const normalized: DemoState = {
       ...parsed,
       version: DEMO_STATE_VERSION,
       available: 0,
+      paydayDate: currentSeed.paydayDate,
+      daysToPayday: currentSeed.daysToPayday,
+      transactions: parsed.transactions.map((tx) => ({
+        ...tx,
+        date: currentSeedDates.get(tx.id) ?? tx.date,
+      })),
     };
-    if (parsed.version !== DEMO_STATE_VERSION || parsed.available !== 0) {
-      saveDemoState(normalized);
-    }
+    const needsSave =
+      parsed.version !== DEMO_STATE_VERSION ||
+      parsed.available !== 0 ||
+      parsed.paydayDate !== normalized.paydayDate ||
+      parsed.daysToPayday !== normalized.daysToPayday ||
+      parsed.transactions.some((tx, index) => tx.date !== normalized.transactions[index]?.date);
+    if (needsSave) saveDemoState(normalized);
     return normalized;
   } catch {
     return createSeedDemoState();
@@ -290,9 +344,8 @@ export function computeDemoTotals(state: DemoState): DemoTotals {
 }
 
 /**
- * Compute totals for the current pay period only.
- * The current period runs from paydayDate (inclusive) to the next payday (exclusive).
- * Since paydayDate is the first day of the period, we include transactions on or after paydayDate.
+ * Compute totals for the current 30-day pay period only.
+ * The period runs from paydayDate (inclusive) to the next payday (exclusive).
  */
 export interface CurrentPeriodTotals {
   income: number;
@@ -301,11 +354,12 @@ export interface CurrentPeriodTotals {
 }
 
 export function computeCurrentPeriodTotals(state: DemoState): CurrentPeriodTotals {
-  const periodStart = state.paydayDate; // e.g., "2026-09-16"
+  const periodStart = state.paydayDate;
+  const periodEnd = addIsoDays(periodStart, DEMO_PERIOD_DAYS);
   let income = 0;
   let expense = 0;
   for (const tx of state.transactions) {
-    if (tx.date >= periodStart) {
+    if (tx.date >= periodStart && tx.date < periodEnd) {
       if (tx.type === "income") income += tx.amount;
       else expense += tx.amount;
     }
@@ -346,11 +400,12 @@ export function computeDemoCategories(state: DemoState): CategoryTotal[] {
  */
 export function computeCurrentPeriodCategories(state: DemoState): CategoryTotal[] {
   const periodStart = state.paydayDate;
+  const periodEnd = addIsoDays(periodStart, DEMO_PERIOD_DAYS);
   const totals = new Map<string, number>();
   let expenseTotal = 0;
   for (const tx of state.transactions) {
     if (tx.type !== "expense") continue;
-    if (tx.date < periodStart) continue;
+    if (tx.date < periodStart || tx.date >= periodEnd) continue;
     expenseTotal += tx.amount;
     totals.set(tx.category, (totals.get(tx.category) ?? 0) + tx.amount);
   }
@@ -441,26 +496,31 @@ export interface DemoScenario {
   shareOfEarned: number;
 }
 
-const UPCOMING_BILLS: DemoBill[] = [
-  { id: "rent", label: "", amount: 45000, dueDate: "2026-11-01", isPaid: false },
-  { id: "utilities", label: "", amount: 9000, dueDate: "2026-11-05", isPaid: false },
-  { id: "phone", label: "", amount: 3400, dueDate: "2026-11-07", isPaid: false },
-];
+const UPCOMING_BILL_TEMPLATES = [
+  { id: "rent", amount: 45000, daysFromToday: 11 },
+  { id: "utilities", amount: 9000, daysFromToday: 15 },
+  { id: "phone", amount: 3400, daysFromToday: 17 },
+] as const;
 
-/** Get localized upcoming bills. */
-export function upcomingBills(locale: Locale): DemoBill[] {
-  return UPCOMING_BILLS.map((bill) => ({
-    ...bill,
+/** Get localized upcoming bills with dates relative to the current snapshot. */
+export function upcomingBills(locale: Locale, today: Date = new Date()): DemoBill[] {
+  const snapshotDate = toLocalISODate(today);
+  return UPCOMING_BILL_TEMPLATES.map((bill) => ({
+    id: bill.id,
+    amount: bill.amount,
+    dueDate: addIsoDays(snapshotDate, bill.daysFromToday),
+    isPaid: false,
     label: locales[locale].demo[`bill${bill.id.charAt(0).toUpperCase() + bill.id.slice(1)}` as keyof typeof locales.en.demo] as string,
   }));
 }
 
 export function computeUpcomingTotal(): number {
-  return UPCOMING_BILLS.reduce((sum, bill) => sum + bill.amount, 0);
+  return UPCOMING_BILL_TEMPLATES.reduce((sum, bill) => sum + bill.amount, 0);
 }
 
 export function computeUpcomingUnpaidTotal(): number {
-  return UPCOMING_BILLS.filter((bill) => !bill.isPaid).reduce((sum, bill) => sum + bill.amount, 0);
+  // The public demo seed has no paid bills, so every listed bill remains due.
+  return computeUpcomingTotal();
 }
 
 export function evaluateDemoScenario(state: DemoState, amount: number): DemoScenario {

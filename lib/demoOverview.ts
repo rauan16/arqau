@@ -30,7 +30,7 @@ import {
 const MINOR = 100;
 
 /** The demo pay period is a monthly cycle, matching a monthly salary. */
-const PERIOD_DAYS = 31;
+const PERIOD_DAYS = 30;
 
 const DEMO_USER_ID = "demo";
 
@@ -94,13 +94,14 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
     earned_amount_minor: Math.round(earned * MINOR),
     policy_limit_minor: 0,
     reserved_amount_minor: 0,
-    paid_amount_minor: Math.round(Math.max(0, earned - available) * MINOR),
+    // The public demo has no employer EWA policy and no withdrawal history.
+    paid_amount_minor: 0,
     available_amount_minor: Math.round(available * MINOR),
     pay_period_start: `${periodStart}T00:00:00`,
     pay_period_end: `${periodEnd}T00:00:00`,
     calculation_date: `${calculationDate}T00:00:00`,
     eligible: available > 0,
-    eligibility_reasons: [],
+    eligibility_reasons: ["NO_EWA_POLICY"],
     minimum_withdrawal_minor: null,
     maximum_withdrawal_minor: null,
     // A demo never creates a real request.
@@ -121,7 +122,10 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
     date: `${tx.date}T00:00:00`,
   }));
 
-  const expenseCount = state.transactions.filter((tx) => tx.type === "expense").length;
+  const currentPeriodExpenseTransactions = state.transactions.filter(
+    (tx) => tx.type === "expense" && tx.date >= periodStart && tx.date < nextPayday,
+  );
+  const expenseCount = currentPeriodExpenseTransactions.length;
   const currentExpenseMinor = Math.round(currentPeriod.expense * MINOR);
 
   const context: FinancialContext = {
@@ -152,7 +156,7 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
       calculation_date: calculationDate,
       salary_amount_minor: calculation.salary_amount_minor,
       eligible: calculation.eligible,
-      eligibility_reasons: [],
+      eligibility_reasons: ["NO_EWA_POLICY"],
       minimum_withdrawal_minor: null,
       maximum_withdrawal_minor: null,
       can_request_withdrawal: false,
@@ -181,7 +185,7 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
       category_breakdown: currentPeriodCategories.map((row) => ({
         category: row.category,
         amount_minor: Math.round(row.amount * MINOR),
-        transaction_count: Math.max(1, Math.round(row.share * expenseCount)),
+        transaction_count: currentPeriodExpenseTransactions.filter((tx) => tx.category === row.category).length,
       })),
     },
     budget: {
@@ -203,7 +207,7 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
       has_transactions: state.transactions.length > 0,
       has_budget: false,
       has_goals: false,
-      missing_data: [],
+      missing_data: ["ewa_policy"],
     },
   };
 
