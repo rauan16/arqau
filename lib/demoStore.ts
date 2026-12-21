@@ -106,7 +106,7 @@ export function createSeedDemoState(today: Date = new Date()): DemoState {
   const dateShift = daysBetween(DEMO_BASE_PAYDAY_DATE, paydayDate);
 
   const transactions: DemoTransaction[] = [
-    // --- Current period (16 Oct – 16 Nov) ---
+    // --- Current and historical periods, rebased to the current snapshot ---
     { id: "seed-1", type: "income", amount: 150000, category: "Salary", merchant: "Employer payroll", date: "2026-09-16", description: "Advance paid on payday" },
     { id: "seed-2", type: "expense", amount: 45000, category: "Housing", merchant: "Home Rent", date: "2026-09-17" },
     { id: "seed-3", type: "expense", amount: 25000, category: "Food", merchant: "City Market", date: "2026-09-21" },
@@ -116,7 +116,7 @@ export function createSeedDemoState(today: Date = new Date()): DemoState {
     { id: "seed-7", type: "expense", amount: 6500, category: "Lifestyle", merchant: "Streaming Plus", date: "2026-10-07" },
     { id: "seed-8", type: "expense", amount: 13000, category: "Health", merchant: "Pharmacy", date: "2026-10-09" },
 
-    // --- New period (16 Oct – 25 Oct demo snapshot) ---
+    // --- Current pay period ---
     { id: "seed-21", type: "income", amount: 187400, category: "Salary", merchant: "Employer payroll", date: "2026-10-16", description: "Salary" },
     { id: "seed-22", type: "expense", amount: 45000, category: "Housing", merchant: "Home Rent", date: "2026-10-17" },
     { id: "seed-23", type: "expense", amount: 22000, category: "Food", merchant: "City Market", date: "2026-10-20" },
@@ -139,9 +139,10 @@ export function createSeedDemoState(today: Date = new Date()): DemoState {
     { id: "seed-20", type: "expense", amount: 3990, category: "Lifestyle", merchant: "Streaming Plus", date: "2026-08-06" },
   ];
 
+  const snapshotDate = toLocalISODate(today);
   const shiftedTransactions = transactions.map((tx) => ({
     ...tx,
-    date: addIsoDays(tx.date, dateShift),
+    date: [addIsoDays(tx.date, dateShift), snapshotDate].sort()[0],
   }));
 
   return {
@@ -343,9 +344,8 @@ export function computeDemoTotals(state: DemoState): DemoTotals {
 }
 
 /**
- * Compute totals for the current pay period only.
- * The current period runs from paydayDate (inclusive) to the next payday (exclusive).
- * Since paydayDate is the first day of the period, we include transactions on or after paydayDate.
+ * Compute totals for the current 30-day pay period only.
+ * The period runs from paydayDate (inclusive) to the next payday (exclusive).
  */
 export interface CurrentPeriodTotals {
   income: number;
