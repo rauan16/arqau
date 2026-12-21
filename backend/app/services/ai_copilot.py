@@ -1738,13 +1738,22 @@ def _fallback_response_text(
             )
         ).strip()
 
-    parts = [
+    parts: list[str] = []
+    if facts.income_amount_minor is not None:
+        parts.append(f"Income this period is {facts.income_amount_minor} minor units.")
+    if facts.expense_amount_minor is not None:
+        parts.append(f"Recorded expenses this period are {facts.expense_amount_minor} minor units.")
+    if facts.net_amount_minor is not None:
+        parts.append(f"Net result this period is {facts.net_amount_minor} minor units.")
+    if facts.period_net_surplus_minor is not None:
+        parts.append(f"Period net surplus is {facts.period_net_surplus_minor} minor units.")
+    parts.extend([
         f"Salary earned this pay period is {facts.earned_amount_minor} minor units.",
         f"The backend reports {facts.available_amount_minor} minor units of "
         "available EWA capacity and a deterministic maximum requestable of "
         f"{facts.max_requestable_amount_minor} minor units.",
         "Available capacity is not a recommendation to withdraw that amount.",
-    ]
+    ])
     if analysis is not None:
         if analysis.requestability.requestable:
             parts.append(
