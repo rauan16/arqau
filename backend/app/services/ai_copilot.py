@@ -1097,6 +1097,7 @@ def build_sanitized_input(
         # Demo-specific fields (not present in production context; default to None/0)
         "period_net_surplus_minor": None,
         "reserve_target_minor": None,
+        "reserve_available_after_bills_minor": None,
         "reserve_shortfall_minor": None,
         "reserve_progress_ratio": None,
         "days_to_payday": None,
