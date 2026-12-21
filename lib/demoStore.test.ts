@@ -26,6 +26,8 @@ describe("demo snapshot clock and financial consistency", () => {
     expect(state.paydayDate).toBe("2026-12-16");
     expect(state.daysToPayday).toBe(25);
     expect(state.available).toBe(0);
+    expect(state.salary).toBe(187400);
+    expect(state.earned).toBe(187400);
     expect(state.transactions.every((tx) => tx.date <= "2026-12-21")).toBe(true);
     expect(computeCurrentPeriodTotals(state)).toEqual({
       income: 187400,
