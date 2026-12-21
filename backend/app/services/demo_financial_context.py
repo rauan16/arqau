@@ -446,6 +446,7 @@ def build_demo_sanitized_input(
         ),
         "period_net_surplus_minor": ctx.net_amount * 100,
         "reserve_target_minor": ctx.reserve_target * 100,
+        "reserve_available_after_bills_minor": ctx.reserve_saved * 100,
         "reserve_shortfall_minor": ctx.reserve_remaining * 100,
         "reserve_progress_ratio": ctx.reserve_progress,
         "days_to_payday": ctx.days_to_payday,
