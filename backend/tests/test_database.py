@@ -107,8 +107,9 @@ class DatabaseTests(unittest.IsolatedAsyncioTestCase):
         production_settings = config.Settings(
             environment="production",
             database_url="postgresql+asyncpg://user:password@localhost/arqau",
-            secret_key="production-secret",
+            secret_key="production-test-secret-with-more-than-32-characters",
             openai_api_key="server-key",
+            cors_origins="https://arqau.vercel.app",
         )
         with patch.object(main, "settings", production_settings):
             async with app.router.lifespan_context(app):
