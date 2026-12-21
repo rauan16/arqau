@@ -15,7 +15,7 @@ import { formatMajorAsTenge } from "./money";
 import { useSyncExternalStore } from "react";
 
 export const demoStorageKey = "arqau-demo-state";
-const DEMO_STATE_VERSION = 1;
+const DEMO_STATE_VERSION = 2;
 
 export type DemoTransactionType = "income" | "expense";
 
@@ -107,7 +107,8 @@ export function createSeedDemoState(): DemoState {
     transactions,
     salary: 187400,
     earned: 212800,
-    available: 120000,
+    // EWA is disabled in this public demo until an employer policy is configured.
+    available: 0,
     reserveTarget: 60000,
     daysToPayday: 22,
     paydayDate,
@@ -181,7 +182,19 @@ export function loadDemoState(): DemoState {
     // Corrupt, truncated or unreadable state falls back to the seed rather than
     // rendering nonsense numbers.
     if (!isValidDemoState(parsed)) return createSeedDemoState();
-    return parsed;
+    // Migrate existing browser snapshots and enforce the server's current demo
+    // policy: there is no configured EWA policy, so requestable capacity is 0.
+    // Preserve editable transactions and salary context; only clear the stale
+    // mock withdrawal capacity that previously contradicted the backend.
+    const normalized: DemoState = {
+      ...parsed,
+      version: DEMO_STATE_VERSION,
+      available: 0,
+    };
+    if (parsed.version !== DEMO_STATE_VERSION || parsed.available !== 0) {
+      saveDemoState(normalized);
+    }
+    return normalized;
   } catch {
     return createSeedDemoState();
   }
