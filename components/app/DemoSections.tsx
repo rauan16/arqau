@@ -1386,6 +1386,14 @@ export function DemoWhatIfPage() {
         </div>
       </div>
 
+      {state.available <= 0 && (
+        <div role="status" className="rounded-[14px] border border-orange/25 bg-orange-soft/60 px-4 py-3 text-[13px] leading-relaxed text-orange-dark">
+          {locale === "ru"
+            ? "Это демонстрационный сценарий досрочной выплаты. Сейчас EWA недоступен, потому что работодатель не настроил политику. Фактическую заявку создать нельзя."
+            : "This is an illustrative early-wage-access scenario. EWA is currently unavailable because the employer has not configured a policy. No real withdrawal can be requested."}
+        </div>
+      )}
+
       <section className={panel}>
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
