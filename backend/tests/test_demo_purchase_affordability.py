@@ -92,6 +92,7 @@ class DemoSnapshotDateTests(unittest.TestCase):
         self.assertEqual(provider_input["net_amount_minor"], 10_640_000)
         self.assertEqual(provider_input["expense_amount_minor"], 8_100_000)
         self.assertEqual(provider_input["period_net_surplus_minor"], 10_640_000)
+        self.assertEqual(provider_input["reserve_available_after_bills_minor"], 4_900_000)
         self.assertEqual(provider_input["reserve_shortfall_minor"], 1_100_000)
         self.assertIn("ewa_policy", provider_input["missing_data"])
         self.assertEqual(evaluate_demo_purchase_affordability().purchase_headroom_minor, 0)
@@ -100,6 +101,7 @@ class DemoSnapshotDateTests(unittest.TestCase):
         self.assertEqual(authoritative.net_amount_minor, 10_640_000)
         self.assertEqual(authoritative.expense_amount_minor, 8_100_000)
         self.assertEqual(authoritative.period_net_surplus_minor, 10_640_000)
+        self.assertEqual(authoritative.reserve_available_after_bills_minor, 4_900_000)
         self.assertEqual(authoritative.reserve_shortfall_minor, 1_100_000)
         self.assertIn("ewa_policy", authoritative.missing_data)
 
