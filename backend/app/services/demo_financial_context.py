@@ -117,10 +117,10 @@ def _compute_current_period_totals() -> dict[str, int]:
     income = 0
     expense = 0
     for tx in _current_period_transactions():
-            if tx["type"] == "income":
-                income += tx["amount"]
-            else:
-                expense += tx["amount"]
+        if tx["type"] == "income":
+            income += tx["amount"]
+        else:
+            expense += tx["amount"]
     return {"income": income, "expense": expense, "net": income - expense}
 
 
