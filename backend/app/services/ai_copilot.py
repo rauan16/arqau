@@ -1103,6 +1103,7 @@ def build_sanitized_input(
         "payday_date": None,
         "income_amount_minor": None,
         "net_amount_minor": None,
+        "expense_amount_minor": None,
         "product_search_results": product_search_results or [],
         "upcoming_bills_total_minor": None,
         "upcoming_bills_unpaid_minor": None,
