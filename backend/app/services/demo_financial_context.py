@@ -10,7 +10,7 @@ Read-only: no database writes, no financial mutations, no real account access.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -22,15 +22,35 @@ DEMO_DATA_SOURCE = "demo"
 
 DEMO_SALARY = 187_400
 DEMO_EARNED = 212_800
-DEMO_AVAILABLE = 120_000
+# No employer policy is configured in the public demo, so EWA is unavailable.
+DEMO_AVAILABLE = 0
 DEMO_RESERVE_TARGET = 60_000
-DEMO_DAYS_TO_PAYDAY = 22
-DEMO_PAYDAY_DATE = "2026-10-16"
+DEMO_PERIOD_DAYS = 30
+DEMO_BASE_PAYDAY_DATE = date(2026, 10, 16)
+
+
+def _current_payday_date(today: date | None = None) -> date:
+    snapshot_date = today or date.today()
+    current_month_payday = snapshot_date.replace(day=16)
+    if snapshot_date >= current_month_payday:
+        return current_month_payday
+    first_of_month = snapshot_date.replace(day=1)
+    previous_month_end = first_of_month - timedelta(days=1)
+    return previous_month_end.replace(day=16)
+
+
+_DEMO_TODAY = date.today()
+_DEMO_PAYDAY = _current_payday_date(_DEMO_TODAY)
+DEMO_PAYDAY_DATE = _DEMO_PAYDAY.isoformat()
+DEMO_DAYS_TO_PAYDAY = max(
+    0,
+    (_DEMO_PAYDAY + timedelta(days=DEMO_PERIOD_DAYS) - _DEMO_TODAY).days,
+)
 
 DEMO_UPCOMING_BILLS: list[dict[str, Any]] = [
-    {"id": "rent", "amount": 45_000, "due_date": "2026-11-01", "is_paid": False},
-    {"id": "utilities", "amount": 9_000, "due_date": "2026-11-05", "is_paid": False},
-    {"id": "phone", "amount": 3_400, "due_date": "2026-11-07", "is_paid": False},
+    {"id": "rent", "amount": 45_000, "due_date": (_DEMO_TODAY + timedelta(days=11)).isoformat(), "is_paid": False},
+    {"id": "utilities", "amount": 9_000, "due_date": (_DEMO_TODAY + timedelta(days=15)).isoformat(), "is_paid": False},
+    {"id": "phone", "amount": 3_400, "due_date": (_DEMO_TODAY + timedelta(days=17)).isoformat(), "is_paid": False},
 ]
 
 DEMO_TRANSACTIONS: list[dict[str, Any]] = [
@@ -63,18 +83,40 @@ DEMO_TRANSACTIONS: list[dict[str, Any]] = [
     {"id": "seed-20", "type": "expense", "amount": 3_990, "category": "Lifestyle", "merchant": "Streaming Plus", "date": "2026-08-06"},
 ]
 
+# Rebase the fixed illustrative history to the current 16th-to-15th pay cycle.
+# Clamp the most recent sample transactions to the snapshot date so the demo
+# never displays transactions dated in the future.
+_DEMO_DATE_SHIFT = (_DEMO_PAYDAY - DEMO_BASE_PAYDAY_DATE).days
+DEMO_TRANSACTIONS = [
+    {
+        **transaction,
+        "date": min(
+            date.fromisoformat(transaction["date"]) + timedelta(days=_DEMO_DATE_SHIFT),
+            _DEMO_TODAY,
+        ).isoformat(),
+    }
+    for transaction in DEMO_TRANSACTIONS
+]
+
 
 # ---------------------------------------------------------------------------
 # Pure computation helpers
 # ---------------------------------------------------------------------------
 
+def _current_period_transactions() -> list[dict[str, Any]]:
+    period_start = DEMO_PAYDAY_DATE
+    period_end = (_DEMO_PAYDAY + timedelta(days=DEMO_PERIOD_DAYS)).isoformat()
+    return [
+        tx for tx in DEMO_TRANSACTIONS
+        if period_start <= tx["date"] < period_end
+    ]
+
+
 def _compute_current_period_totals() -> dict[str, int]:
     """Income and expense for the current pay period (payday_date onward)."""
-    period_start = DEMO_PAYDAY_DATE
     income = 0
     expense = 0
-    for tx in DEMO_TRANSACTIONS:
-        if tx["date"] >= period_start:
+    for tx in _current_period_transactions():
             if tx["type"] == "income":
                 income += tx["amount"]
             else:
@@ -88,10 +130,9 @@ def _compute_current_period_top_categories() -> list[dict[str, Any]]:
     Matches the same period boundaries and expense filtering as total_spending_minor.
     Returns list sorted by amount descending, then category name, limited to 5.
     """
-    period_start = DEMO_PAYDAY_DATE
     cat_totals: dict[str, dict[str, int]] = {}
-    for tx in DEMO_TRANSACTIONS:
-        if tx["date"] >= period_start and tx["type"] == "expense":
+    for tx in _current_period_transactions():
+        if tx["type"] == "expense":
             cat = tx["category"]
             if cat not in cat_totals:
                 cat_totals[cat] = {"amount": 0, "count": 0}
@@ -150,9 +191,9 @@ class DemoFinancialContext:
 def build_demo_financial_context() -> DemoFinancialContext:
     """Build the unified demo financial context from trusted seed data."""
     period_start = date.fromisoformat(DEMO_PAYDAY_DATE)
-    period_end = period_start + timedelta(days=29)
-    next_payday = period_start + timedelta(days=30)
-    calculation_date = next_payday - timedelta(days=DEMO_DAYS_TO_PAYDAY)
+    period_end = period_start + timedelta(days=DEMO_PERIOD_DAYS - 1)
+    next_payday = period_start + timedelta(days=DEMO_PERIOD_DAYS)
+    calculation_date = _DEMO_TODAY
 
     current_period = _compute_current_period_totals()
     bills_total = _compute_upcoming_total()
@@ -188,7 +229,7 @@ def build_demo_financial_context() -> DemoFinancialContext:
         calculation_date=calculation_date.isoformat(),
         days_to_payday=DEMO_DAYS_TO_PAYDAY,
         currency=DEMO_CURRENCY,
-        data_as_of=datetime.utcnow().isoformat() + "Z",
+        data_as_of=datetime.now(timezone.utc).isoformat(),
         source=DEMO_DATA_SOURCE,
         is_demo=True,
         warnings=warnings,
@@ -336,8 +377,8 @@ def build_demo_sanitized_input(
         "salary_amount_minor": ctx.salary_amount * 100,
         "currency": ctx.currency,
         "pay_period_start": ctx.payday_date,
-        "pay_period_end": "2026-11-16",
-        "calculation_date": "2026-10-25",
+        "pay_period_end": ctx.pay_period_end,
+        "calculation_date": ctx.calculation_date,
         "earned_amount_minor": ctx.earned_amount * 100,
         "policy_limit_minor": 0,
         "reserved_amount_minor": 0,
@@ -359,7 +400,7 @@ def build_demo_sanitized_input(
         "paid_withdrawal_amount_minor": 0,
         "spending_available": True,
         "total_spending_minor": ctx.expense_amount * 100,
-        "transaction_count": 8,
+        "transaction_count": len(_current_period_transactions()),
         "essential_spending_minor": None,
         "discretionary_spending_minor": None,
         "top_spending_categories": _compute_current_period_top_categories(),
