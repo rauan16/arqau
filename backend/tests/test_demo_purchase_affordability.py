@@ -93,6 +93,13 @@ class DemoSnapshotDateTests(unittest.TestCase):
         self.assertEqual(provider_input["reserve_shortfall_minor"], 1_100_000)
         self.assertIn("ewa_policy", provider_input["missing_data"])
         self.assertEqual(evaluate_demo_purchase_affordability().purchase_headroom_minor, 0)
+        authoritative = _build_demo_authoritative_facts("en")
+        self.assertEqual(authoritative.income_amount_minor, 18_740_000)
+        self.assertEqual(authoritative.net_amount_minor, 10_640_000)
+        self.assertEqual(authoritative.expense_amount_minor, 8_100_000)
+        self.assertEqual(authoritative.period_net_surplus_minor, 10_640_000)
+        self.assertEqual(authoritative.reserve_shortfall_minor, 1_100_000)
+        self.assertIn("ewa_policy", authoritative.missing_data)
 
 
 class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
@@ -160,13 +167,13 @@ class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
         self.assertFalse(result.fits_period_buffer)
         self.assertFalse(result.bank_balance_confirmed)
 
-    def test_purchase_at_exact_headroom_fits_period_buffer(self) -> None:
+    def test_positive_purchase_does_not_fit_when_headroom_is_zero(self) -> None:
         result = evaluate_demo_purchase_affordability(1)
 
-        self.assertTrue(result.fits_period_buffer)
+        self.assertFalse(result.fits_period_buffer)
         self.assertEqual(result.shortfall_minor, 1)
 
-    def test_affordable_purchase_fallback_reports_positive_case(self) -> None:
+    def test_purchase_fallback_reports_no_headroom(self) -> None:
         analysis = asdict(evaluate_demo_purchase_affordability(1_000_000))
         response = _build_demo_fallback_answer(
             _build_demo_authoritative_facts("en"),
@@ -209,8 +216,7 @@ class DemoPurchaseAffordabilityCalculationTests(unittest.TestCase):
             "57,400 KZT",
             "49,000 KZT",
             "60,000 KZT",
-            "0 KZT",
-            "500,000 KZT",
+            "10,000 KZT",
         ):
             with self.subTest(amount=amount):
                 self.assertIsNone(find_unsupported_amount(amount, allowed))
