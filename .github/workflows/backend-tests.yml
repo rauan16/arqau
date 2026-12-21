@@ -17,9 +17,10 @@ jobs:
         working-directory: backend
     env:
       APP_ENV: testing
-      SECRET_KEY: test-secret
+      SECRET_KEY: ci-test-secret-with-more-than-thirty-two-characters
       OPENAI_API_KEY: test-key
       DATABASE_URL: sqlite+aiosqlite:///./ci.db
+      CORS_ORIGINS: https://localhost:3000
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,5 +32,9 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - name: Install dependencies
         run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: Create legacy SQLite fixture for migration tests
+        env:
+          DATABASE_URL: sqlite+aiosqlite:///./arqau.db
+        run: python -m alembic upgrade 20260911_0001
       - name: Run backend tests
         run: python -m pytest -q
