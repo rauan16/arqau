@@ -30,7 +30,7 @@ import {
 const MINOR = 100;
 
 /** The demo pay period is a monthly cycle, matching a monthly salary. */
-const PERIOD_DAYS = 31;
+const PERIOD_DAYS = 30;
 
 const DEMO_USER_ID = "demo";
 
