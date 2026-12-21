@@ -94,13 +94,14 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
     earned_amount_minor: Math.round(earned * MINOR),
     policy_limit_minor: 0,
     reserved_amount_minor: 0,
-    paid_amount_minor: Math.round(Math.max(0, earned - available) * MINOR),
+    // The public demo has no employer EWA policy and no withdrawal history.
+    paid_amount_minor: 0,
     available_amount_minor: Math.round(available * MINOR),
     pay_period_start: `${periodStart}T00:00:00`,
     pay_period_end: `${periodEnd}T00:00:00`,
     calculation_date: `${calculationDate}T00:00:00`,
     eligible: available > 0,
-    eligibility_reasons: [],
+    eligibility_reasons: ["NO_EWA_POLICY"],
     minimum_withdrawal_minor: null,
     maximum_withdrawal_minor: null,
     // A demo never creates a real request.
@@ -152,7 +153,7 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
       calculation_date: calculationDate,
       salary_amount_minor: calculation.salary_amount_minor,
       eligible: calculation.eligible,
-      eligibility_reasons: [],
+      eligibility_reasons: ["NO_EWA_POLICY"],
       minimum_withdrawal_minor: null,
       maximum_withdrawal_minor: null,
       can_request_withdrawal: false,
@@ -203,7 +204,7 @@ export function buildDemoOverview(state: DemoState): DemoOverview {
       has_transactions: state.transactions.length > 0,
       has_budget: false,
       has_goals: false,
-      missing_data: [],
+      missing_data: ["ewa_policy"],
     },
   };
 
