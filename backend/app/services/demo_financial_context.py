@@ -10,7 +10,7 @@ Read-only: no database writes, no financial mutations, no real account access.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -137,6 +137,8 @@ class DemoFinancialContext:
     reserve_remaining: int
     reserve_progress: float
     payday_date: str
+    pay_period_end: str
+    calculation_date: str
     days_to_payday: int
     currency: str
     data_as_of: str
@@ -147,6 +149,11 @@ class DemoFinancialContext:
 
 def build_demo_financial_context() -> DemoFinancialContext:
     """Build the unified demo financial context from trusted seed data."""
+    period_start = date.fromisoformat(DEMO_PAYDAY_DATE)
+    period_end = period_start + timedelta(days=29)
+    next_payday = period_start + timedelta(days=30)
+    calculation_date = next_payday - timedelta(days=DEMO_DAYS_TO_PAYDAY)
+
     current_period = _compute_current_period_totals()
     bills_total = _compute_upcoming_total()
     bills_unpaid_total = _compute_upcoming_unpaid_total()
@@ -177,6 +184,8 @@ def build_demo_financial_context() -> DemoFinancialContext:
         reserve_remaining=reserve_remaining,
         reserve_progress=reserve_progress,
         payday_date=DEMO_PAYDAY_DATE,
+        pay_period_end=period_end.isoformat(),
+        calculation_date=calculation_date.isoformat(),
         days_to_payday=DEMO_DAYS_TO_PAYDAY,
         currency=DEMO_CURRENCY,
         data_as_of=datetime.utcnow().isoformat() + "Z",
