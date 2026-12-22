@@ -28,6 +28,7 @@ export default function PersonalFinancePage() {
   const [budgetLimit, setBudgetLimit] = useState("");
   const [goalTitle, setGoalTitle] = useState("");
   const [goalTarget, setGoalTarget] = useState("");
+  const [goalContributions, setGoalContributions] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setError("");
@@ -118,6 +119,18 @@ export default function PersonalFinancePage() {
     finally { setSaving(false); }
   }
 
+  async function addGoalProgress(goal: Goal) {
+    const major = Number(goalContributions[goal.id]);
+    if (!Number.isFinite(major) || major <= 0) { setError("Enter a positive amount to track."); return; }
+    setSaving(true); setError("");
+    try {
+      await api.finance.updateGoal(goal.id, { current_minor: goal.current_minor + majorToMinor(major) });
+      setGoalContributions((current) => ({ ...current, [goal.id]: "" }));
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not update goal progress."); }
+    finally { setSaving(false); }
+  }
+
   if (loading) return <div className="space-y-5"><div className="h-12 w-60 animate-pulse rounded-xl bg-white/70"/><div className="h-48 animate-pulse rounded-2xl bg-white/70"/></div>;
 
   return (
@@ -166,7 +179,7 @@ export default function PersonalFinancePage() {
             <input className={field} type="number" min="0.01" step="0.01" value={goalTarget} onChange={e=>setGoalTarget(e.target.value)} placeholder="Target, KZT" required/>
             <button disabled={saving} className="btn-primary justify-center" type="submit"><Plus size={14}/> Add goal</button>
           </form>
-          <div className="mt-4 space-y-2">{goals.length===0?<p className="text-[13px] text-ink-soft">No goals yet.</p>:goals.map(g=><div key={g.id} className="rounded-xl border border-ink/[0.07] p-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[13px] font-bold">{g.title}</p><p className="mt-1 text-[11px] text-ink-soft">{fmt(g.current_minor)} / {fmt(g.target_minor)}</p></div><button aria-label={`Delete ${g.title} goal`} onClick={()=>void removeGoal(g.id)} className="text-ink-soft hover:text-red-600"><Trash2 size={15}/></button></div><div className="mt-2 h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-orange" style={{width:`${Math.min(100,Math.max(0,g.progress_pct))}%`}}/></div></div>)}</div>
+          <div className="mt-4 space-y-2">{goals.length===0?<p className="text-[13px] text-ink-soft">No goals yet.</p>:goals.map(g=><div key={g.id} className="rounded-xl border border-ink/[0.07] p-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[13px] font-bold">{g.title}</p><p className="mt-1 text-[11px] text-ink-soft">{fmt(g.current_minor)} / {fmt(g.target_minor)} · {Math.min(100,g.progress_pct)}%</p></div><button aria-label={`Delete ${g.title} goal`} onClick={()=>void removeGoal(g.id)} className="text-ink-soft hover:text-red-600"><Trash2 size={15}/></button></div><div className="mt-2 h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-orange" style={{width:`${Math.min(100,Math.max(0,g.progress_pct))}%`}}/></div><div className="mt-3 flex gap-2"><input className={field+" min-w-0"} type="number" min="0.01" step="0.01" value={goalContributions[g.id]??""} onChange={e=>setGoalContributions(current=>({...current,[g.id]:e.target.value}))} placeholder="Saved amount, KZT" aria-label={`Add saved amount to ${g.title}`}/><button type="button" disabled={saving} onClick={()=>void addGoalProgress(g)} className="btn-secondary shrink-0 text-[12px]">Update</button></div><p className="mt-2 text-[10px] text-ink-soft">Progress tracking only. No money is transferred.</p></div>)}</div>
         </section>
       </div>
     </div>
