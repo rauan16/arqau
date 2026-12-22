@@ -38,6 +38,7 @@ import {
   resetDemoState,
   useDemoState,
   evaluateDemoScenario,
+  evaluateDemoWhatIfScenario,
   demoRecommendedAmount,
   computeDemoSavings,
   computeUpcomingTotal,
@@ -1268,9 +1269,11 @@ addMessage({
                       </div>
                     </div>
                   )}
-                  {msg.fallbackUsed && (
+                  {!msg.error && (
                     <p className="mt-2 text-[11px] text-ink-soft/70">
-                      {locale === "ru" ? "Использован детерминированный расчёт." : "Deterministic calculation used."}
+                      {msg.fallbackUsed
+                        ? locale === "ru" ? "Показан детерминированный расчёт ARQAU." : "ARQAU deterministic fallback shown."
+                        : locale === "ru" ? "Ответ сгенерирован ИИ и проверен финансовыми правилами ARQAU." : "AI-generated response, checked against ARQAU financial rules."}
                     </p>
                   )}
                   {process.env.NODE_ENV === "development" && !isUser && (
@@ -1357,13 +1360,13 @@ export function DemoWhatIfPage() {
   const d = t.demo;
   const state = useDemoState();
 
-  const upcomingUnpaidTotal = computeUpcomingUnpaidTotal();
-  const comfortableAmount = Math.max(0, state.available - upcomingUnpaidTotal - state.reserveTarget);
-  const [amount, setAmount] = useState(() => comfortableAmount);
-  const scenario = evaluateDemoScenario(state, amount);
-  const savings = computeDemoSavings(state);
-  const upcomingTotal = computeUpcomingTotal();
-  const bills = upcomingBills(locale);
+  // If there is no EWA policy, let visitors explore a clearly hypothetical
+  // amount up to earned wages without implying that a real withdrawal is available.
+  const simulationLimit = state.available > 0
+    ? Math.min(state.available, state.earned)
+    : Math.max(0, state.earned);
+  const [amount, setAmount] = useState(0);
+  const scenario = evaluateDemoWhatIfScenario(state, amount);
   const fmt = (value: number) => formatDemoAmount(value, locale);
 
   const statusLabel =
@@ -1371,10 +1374,7 @@ export function DemoWhatIfPage() {
   const statusTone =
     scenario.status === "comfortable" ? "bg-green-100 text-green-700" : scenario.status === "caution" ? "bg-orange-soft text-orange-dark" : "bg-red-100 text-red-600";
 
-  const basePresets = [30000, 50000, 60000, 100000].filter((value) => value <= state.available);
-  const presets = comfortableAmount > 0 && !basePresets.includes(comfortableAmount)
-    ? [comfortableAmount, ...basePresets]
-    : basePresets;
+  const presets = [10000, 30000, 50000, 100000].filter((value) => value <= simulationLimit);
 
   return (
     <div className="space-y-6">
@@ -1389,8 +1389,8 @@ export function DemoWhatIfPage() {
       {state.available <= 0 && (
         <div role="status" className="rounded-[14px] border border-orange/25 bg-orange-soft/60 px-4 py-3 text-[13px] leading-relaxed text-orange-dark">
           {locale === "ru"
-            ? "Это демонстрационный сценарий досрочной выплаты. Сейчас EWA недоступен, потому что работодатель не настроил политику. Фактическую заявку создать нельзя."
-            : "This is an illustrative early-wage-access scenario. EWA is currently unavailable because the employer has not configured a policy. No real withdrawal can be requested."}
+            ? "Это только гипотетическая симуляция: EWA недоступен, потому что работодатель не настроил политику. Лимит симуляции основан на заработанной сумме; реальную заявку создать нельзя."
+            : "This is a hypothetical simulation only: EWA is unavailable because the employer has not configured a policy. The simulation limit is based on earned wages; no real withdrawal can be requested."}
         </div>
       )}
 
@@ -1403,8 +1403,8 @@ export function DemoWhatIfPage() {
           <input
             type="range"
             min="0"
-            max={state.available}
-            value={amount}
+            max={simulationLimit}
+            value={Math.min(amount, simulationLimit)}
             step={100}
             onChange={(event) => setAmount(Number(event.target.value))}
             aria-label={w.sliderAria}
@@ -1412,27 +1412,29 @@ export function DemoWhatIfPage() {
           />
           <div className="flex justify-between text-[12px] text-ink-soft">
             <span>0</span>
-            <span>{fmt(state.available)}</span>
+            <span>{fmt(simulationLimit)}</span>
           </div>
         </div>
       </section>
 
       <section className={panel}>
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{w.selectedTitle}</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
             <p className="text-[12px] font-semibold text-ink-soft">{w.availableNow}</p>
             <p className="mt-1 font-bold numbers text-ink">{fmt(state.available)}</p>
           </div>
           <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
-            <p className="text-[12px] font-semibold text-ink-soft">{w.remainingAvailable}</p>
-            <p className="mt-1 font-bold numbers text-ink">{fmt(scenario.availableAfter)}</p>
+            <p className="text-[12px] font-semibold text-ink-soft">{locale === "ru" ? "Заработано после сценария" : "Earned wages after scenario"}</p>
+            <p className="mt-1 font-bold numbers text-ink">{fmt(scenario.earnedAfter)}</p>
+          </div>
+          <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+            <p className="text-[12px] font-semibold text-ink-soft">{locale === "ru" ? "Остаток после счетов" : "Remaining after bills"}</p>
+            <p className="mt-1 font-bold numbers text-ink">{fmt(scenario.remainingAfterBills)}</p>
           </div>
           <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
             <p className="text-[12px] font-semibold text-ink-soft">{w.shareOfEarned}</p>
-            <p className="mt-1 font-bold numbers text-ink">
-              {(scenario.shareOfEarned * 100).toFixed(0)}%
-            </p>
+            <p className="mt-1 font-bold numbers text-ink">{(scenario.shareOfEarned * 100).toFixed(0)}%</p>
           </div>
         </div>
 
@@ -1441,9 +1443,13 @@ export function DemoWhatIfPage() {
             <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-bold ${statusTone}`}>
               {statusLabel}
             </span>
-            <span className="text-[12px] font-bold text-ink">{fmt(scenario.bufferAfter)}</span>
+            <span className="text-[12px] font-bold text-ink">{fmt(scenario.reserveShortfall)}</span>
           </div>
-          <p className="text-[13px] leading-relaxed text-ink-soft">{w.scenarioNote}</p>
+          <p className="text-[13px] leading-relaxed text-ink-soft">
+            {locale === "ru"
+              ? `После условного доступа ${fmt(amount)} расчетный остаток после обязательных счетов составит ${fmt(scenario.remainingAfterBills)}. До целевого резерва ${fmt(state.reserveTarget)} не хватает ${fmt(scenario.reserveShortfall)}. Фактическая доступность EWA остается ${fmt(state.available)}.`
+              : `After hypothetical access of ${fmt(amount)}, the calculated remainder after required bills would be ${fmt(scenario.remainingAfterBills)}. The shortfall against the ${fmt(state.reserveTarget)} reserve target would be ${fmt(scenario.reserveShortfall)}. Actual EWA availability remains ${fmt(state.available)}.`}
+          </p>
           {scenario.status === "caution" && (
             <p className="mt-2 text-[12px] text-orange-dark">{d.cautionText}</p>
           )}
@@ -1457,7 +1463,7 @@ export function DemoWhatIfPage() {
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{w.comparisonTitle}</h2>
         <div className="mt-4 space-y-3">
           {presets.map((value) => {
-            const s = evaluateDemoScenario(state, value);
+            const s = evaluateDemoWhatIfScenario(state, value);
             const isSelected = value === amount;
             const st =
               s.status === "comfortable" ? d.comfortable : s.status === "caution" ? d.caution : d.highRisk;
@@ -1470,10 +1476,10 @@ export function DemoWhatIfPage() {
               >
                 <div className="flex items-center gap-3">
                   <span className={`font-bold numbers ${isSelected ? "text-orange" : "text-ink"}`}>{fmt(value)}</span>
-                  <span className="text-[12px] text-ink-soft">{w.remainingAvailable}</span>
+                  <span className="text-[12px] text-ink-soft">{locale === "ru" ? "после счетов" : "after bills"}</span>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold numbers text-ink">{fmt(s.availableAfter)}</p>
+                  <p className="font-bold numbers text-ink">{fmt(s.remainingAfterBills)}</p>
                   <span className={`text-[11px] font-bold ${statusTone}`}>{st}</span>
                 </div>
               </div>
