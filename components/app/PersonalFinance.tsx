@@ -4,13 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { api, type Budget, type Goal, type FinanceSummary, type Transaction } from "@/lib/api";
 import { formatMinorAsTenge, majorToMinor } from "@/lib/money";
-import { useLocale, useTranslation } from "@/lib/language-context";
+import { useLocale } from "@/lib/language-context";
 
 const panel = "rounded-[18px] border border-ink/[0.08] bg-white/80 p-5 shadow-[0_18px_38px_-32px_rgba(22,20,18,0.45)]";
 const field = "w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2.5 text-[13px] outline-none focus:border-orange-deep";
 
 export default function PersonalFinancePage() {
-  const { t } = useTranslation();
   const locale = useLocale();
   const [summary, setSummary] = useState<FinanceSummary | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -50,7 +49,7 @@ export default function PersonalFinancePage() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
 
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
 
