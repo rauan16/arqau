@@ -1382,7 +1382,11 @@ export function DemoWhatIfPage() {
         <div>
           <p className="mb-4 text-[13px] font-semibold text-ink-soft">{w.eyebrow}</p>
           <h1 className="text-balance text-[38px] font-extrabold leading-[1] tracking-[-0.04em] sm:text-[54px]">{w.title}</h1>
-          <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-ink-soft">{w.subtitle}</p>
+          <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-ink-soft">
+            {locale === "ru"
+              ? "Посмотри, как условный досрочный доступ повлияет на остаток после обязательных платежей и целевой резерв. Симуляция не создает заявку."
+              : "See how a hypothetical early-access amount affects your cash flow after required bills and your reserve. No scenario creates a request."}
+          </p>
         </div>
       </div>
 
@@ -1397,7 +1401,9 @@ export function DemoWhatIfPage() {
       <section className={panel}>
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <label className="text-[13px] font-semibold text-ink-soft">{w.selectorTitle}</label>
+            <label className="text-[13px] font-semibold text-ink-soft">
+              {locale === "ru" ? "Сумма условного доступа" : "Hypothetical access amount"}
+            </label>
             <span className="text-[13px] font-bold numbers text-ink">{fmt(amount)}</span>
           </div>
           <input
@@ -1460,7 +1466,9 @@ export function DemoWhatIfPage() {
       </section>
 
       <section className={panel}>
-        <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{w.comparisonTitle}</h2>
+        <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">
+          {locale === "ru" ? "Влияние сценария на денежный поток" : "Cash-flow impact by scenario"}
+        </h2>
         <div className="mt-4 space-y-3">
           {presets.map((value) => {
             const s = evaluateDemoWhatIfScenario(state, value);
@@ -1488,14 +1496,20 @@ export function DemoWhatIfPage() {
             );
           })}
         </div>
-        <p className="mt-4 text-[13px] leading-relaxed text-ink-soft">{w.honestyNote}</p>
+        <p className="mt-4 text-[13px] leading-relaxed text-ink-soft">
+          {locale === "ru"
+            ? "Расчет основан на доходах, расходах, неоплаченных счетах и целевом резерве демо-профиля. Это иллюстрация, а не решение работодателя и не подтверждение доступности EWA."
+            : "This calculation uses the demo profile's income, expenses, unpaid bills and reserve target. It is an illustration, not an employer decision or confirmation that EWA is available."}
+        </p>
       </section>
 
       <section className={panel}>
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{d.whatIf}</h2>
-            <p className="mt-1 text-[13px] text-ink-soft">{d.whatIfHint}</p>
+            <p className="mt-1 text-[13px] text-ink-soft">
+              {locale === "ru" ? "Измени сумму и посмотри, как она влияет на счета и резерв." : "Change the amount to see how it affects bills and your reserve."}
+            </p>
           </div>
           <Link
             href="/demo/get-money"
