@@ -50,7 +50,7 @@ export function BusinessSetupPage() {
       if(!/404|no employer|not found/i.test(msg))setError(msg);
     }finally{setLoading(false);}
   },[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
 
   async function createCompany(e:React.FormEvent){
     e.preventDefault();if(!legalName.trim()){setError("Enter the registered business name.");return;}
