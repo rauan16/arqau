@@ -136,7 +136,7 @@ export function BusinessEmployeesPage(){
       });
       setMessage("Employee account, employment and salary profile saved together. Eligibility is still subject to the policy and server-side rules.");
       setEmail("");setName("");setExternalId("");setSalary("");await load();
-    }catch(err){setError((err instanceof Error?err.message:"Could not finish employee setup.")+" If the first step succeeded, check the employee list before retrying to avoid a duplicate profile.");}
+    }catch(err){setError((err instanceof Error?err.message:"Could not finish employee setup.")+" If the connection failed after submission, refresh the employee list before retrying.");}
     finally{setSaving(false);}
   }
   if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
