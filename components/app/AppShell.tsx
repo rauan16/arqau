@@ -102,6 +102,10 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
             <Link href="/business/register" className="flex items-center justify-between rounded-[14px] border border-orange/25 bg-orange-soft p-3 text-[13px] font-semibold text-orange-dark">
               Update business <ChevronRight size={16} />
             </Link>
+          ) : !isDemo ? (
+            <Link href="/business/register" className="flex items-center justify-between rounded-[14px] border border-orange/25 bg-orange-soft p-3 text-[13px] font-semibold text-orange-dark">
+              Set up a business <ChevronRight size={16} />
+            </Link>
           ) : (
             <div className="rounded-[14px] bg-cream/60 p-4">
               <p className="text-[12px] font-bold text-ink">{t.navDemoNoticeTitle}</p>
