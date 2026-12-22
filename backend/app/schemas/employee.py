@@ -1,14 +1,21 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 
 class EmployeeCreate(BaseModel):
-    user_id: str
+    user_id: Optional[str] = None
+    email: Optional[EmailStr] = None
     external_employee_id: Optional[str] = None
     display_name: Optional[str] = None
     status: Optional[str] = "active"
+
+    @model_validator(mode="after")
+    def require_target(self):
+        if bool(self.user_id) == bool(self.email):
+            raise ValueError("Provide exactly one of user_id or email")
+        return self
 
 
 class EmployeeRead(BaseModel):
