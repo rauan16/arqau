@@ -317,8 +317,6 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
 
     async def test_employer_mine_and_employee_directory_are_scoped(self) -> None:
         ctx = await self._build_two_tenants()
@@ -430,3 +428,7 @@ if __name__ == "__main__":
         food = next(item for item in response.json() if item["category"] == "Food")
         self.assertEqual(food["spent_minor"], 120000)
         self.assertEqual(food["remaining_minor"], 380000)
+
+
+if __name__ == "__main__":
+    unittest.main()
