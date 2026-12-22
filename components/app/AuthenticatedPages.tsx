@@ -94,7 +94,7 @@ export function HistoryPage() {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const load=useCallback(async()=>{setError("");try{const [tx,ewa]=await Promise.all([api.finance.getTransactions(100,0),api.ewa.getRequests()]);setTransactions(tx);setRequests(ewa);}catch(e){setError(e instanceof Error?e.message:"Could not load history.");}finally{setLoading(false);}},[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
   const fmt=(n:number)=>formatMinorAsTenge(n,locale);
   if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
   return <div className="space-y-6"><div><p className="eyebrow mb-3">ACTIVITY</p><h1 className="text-[42px] font-extrabold tracking-[-0.04em]">History</h1><p className="mt-2 text-[14px] text-ink-soft">Transactions and earned-wage requests from your account.</p></div>{error&&<p role="alert" className="text-[13px] text-red-700">{error}</p>}
