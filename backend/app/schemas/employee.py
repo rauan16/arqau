@@ -1,7 +1,10 @@
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field, model_validator
+
+from app.schemas.employment import EmploymentRead
+from app.schemas.salary import SalaryProfileRead
 
 
 class EmployeeCreate(BaseModel):
@@ -34,3 +37,25 @@ class EmployeeUpdate(BaseModel):
     external_employee_id: Optional[str] = None
     display_name: Optional[str] = None
     status: Optional[str] = None
+
+
+
+class EmployeeOnboardingCreate(BaseModel):
+    """Create an employee, their employment, and salary profile atomically."""
+
+    email: EmailStr
+    external_employee_id: Optional[str] = None
+    display_name: Optional[str] = None
+    monthly_salary_amount_minor: int = Field(..., gt=0)
+    currency: str = Field(default="KZT", min_length=3, max_length=3)
+    pay_schedule: Literal["monthly", "biweekly", "weekly", "other"] = "monthly"
+    payday_day: Optional[int] = Field(default=None, ge=1, le=31)
+    start_date: Optional[datetime] = None
+    eligible_from: Optional[datetime] = None
+    effective_from: Optional[datetime] = None
+
+
+class EmployeeOnboardingResponse(BaseModel):
+    employee: EmployeeRead
+    employment: EmploymentRead
+    salary_profile: SalaryProfileRead
