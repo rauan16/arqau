@@ -27,8 +27,10 @@ async def create_employee(
     db: AsyncSession = Depends(get_db),
 ):
     target_user_id = data.user_id
+    target_user = None
+
     if data.email:
-        # Adding another employee is restricted to the caller's employer scope.
+        # Adding another employee by email is restricted to the caller's employer scope.
         if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
         result = await db.execute(select(User).where(User.email == str(data.email).lower()))
@@ -36,6 +38,12 @@ async def create_employee(
         if not target_user:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No ARQAU account found for this email")
         target_user_id = target_user.id
+    elif target_user_id:
+        # Preserve the established API contract: unknown user IDs return a
+        # controlled 400 before the authorization check.
+        target_user = await db.get(User, target_user_id)
+        if not target_user:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User not found")
 
     if not target_user_id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id or email is required")
@@ -44,9 +52,6 @@ async def create_employee(
     if not is_self_service:
         if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
-        target_user = await db.get(User, target_user_id)
-        if not target_user:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     normalized_data = EmployeeCreate(
         user_id=target_user_id,
