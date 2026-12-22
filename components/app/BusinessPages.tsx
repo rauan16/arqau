@@ -99,7 +99,7 @@ export function BusinessOverviewPage(){
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(true);
   const load=useCallback(async()=>{setLoading(true);setError("");try{const c=await api.employers.mine();setCompany(c);const [e,r]=await Promise.all([api.employees.list(c.id),api.employers.listRequests(c.id)]);setEmployees(e);setRequests(r);}catch(err){setError(err instanceof Error?err.message:"Could not load business workspace.");}finally{setLoading(false);}},[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
   const fmt=(n:number)=>formatMinorAsTenge(n,locale);
   const pending=requests.filter(r=>r.status==="pending").length;
   const requested=requests.reduce((sum,r)=>sum+r.amount_minor,0);
@@ -123,7 +123,7 @@ export function BusinessEmployeesPage(){
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
   const load=useCallback(async()=>{setLoading(true);setError("");try{const c=await api.employers.mine();setCompany(c);setEmployees(await api.employees.list(c.id));}catch(e){setError(e instanceof Error?e.message:"Could not load employees.");}finally{setLoading(false);}},[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
   async function add(e:React.FormEvent){e.preventDefault();if(!company)return;const monthly=Number(salary);if(!Number.isFinite(monthly)||monthly<=0){setError("Enter a positive monthly salary in KZT.");return;}setSaving(true);setError("");setMessage("");
     try{
       const employee=await api.employees.create({email:email.trim(),display_name:name.trim()||undefined,external_employee_id:externalId.trim()||undefined,status:"active"});
@@ -152,7 +152,7 @@ export function BusinessRequestsPage(){
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
   const load=useCallback(async()=>{setLoading(true);setError("");try{const c=await api.employers.mine();setCompany(c);setRequests(await api.employers.listRequests(c.id));}catch(e){setError(e instanceof Error?e.message:"Could not load requests.");}finally{setLoading(false);}},[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
   const fmt=(n:number)=>formatMinorAsTenge(n,locale);
   async function act(id:string,kind:"approve"|"reject"|"paid"){if(!company)return;const action=kind==="approve"?"approve this request":kind==="reject"?"reject this request":"record an external payout for this request";if(!window.confirm(`Are you sure you want to ${action}?${kind==="paid"?" This only updates ARQAU status and does not transfer funds.":""}`))return;setBusy(id);setError("");setMessage("");try{if(kind==="approve")await api.employers.approveRequest(company.id,id);else if(kind==="reject")await api.employers.rejectRequest(company.id,id,"Rejected by employer administrator");else await api.employers.recordExternalPayout(company.id,id);setMessage(kind==="paid"?"Payout status recorded. No money was transferred by ARQAU.":"Request status updated.");await load();}catch(e){setError(e instanceof Error?e.message:"Could not update request.");}finally{setBusy("");}}
   if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
