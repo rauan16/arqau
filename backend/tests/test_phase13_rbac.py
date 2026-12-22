@@ -391,3 +391,42 @@ if __name__ == "__main__":
             json={"email": "target@example.com"},
         )
         self.assertEqual(response.status_code, 403, response.text)
+
+
+    async def test_budget_spend_is_derived_from_real_expense_transactions(self) -> None:
+        user = await self._register("budget-owner@example.com", name="Budget Owner")
+        headers = {"Authorization": f"Bearer {user['access_token']}"}
+
+        budget = await self.client.post(
+            "/budgets",
+            headers=headers,
+            json={"category": "Food", "limit_minor": 500000, "period": "monthly"},
+        )
+        self.assertEqual(budget.status_code, 200, budget.text)
+
+        expense = await self.client.post(
+            "/transactions",
+            headers=headers,
+            json={"type": "expense", "amount_minor": 120000, "category": "Food"},
+        )
+        self.assertEqual(expense.status_code, 200, expense.text)
+
+        income = await self.client.post(
+            "/transactions",
+            headers=headers,
+            json={"type": "income", "amount_minor": 50000, "category": "Food"},
+        )
+        self.assertEqual(income.status_code, 200, income.text)
+
+        other_category = await self.client.post(
+            "/transactions",
+            headers=headers,
+            json={"type": "expense", "amount_minor": 70000, "category": "Transport"},
+        )
+        self.assertEqual(other_category.status_code, 200, other_category.text)
+
+        response = await self.client.get("/budgets", headers=headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        food = next(item for item in response.json() if item["category"] == "Food")
+        self.assertEqual(food["spent_minor"], 120000)
+        self.assertEqual(food["remaining_minor"], 380000)
