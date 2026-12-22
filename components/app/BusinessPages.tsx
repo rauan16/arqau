@@ -126,11 +126,15 @@ export function BusinessEmployeesPage(){
   useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
   async function add(e:React.FormEvent){e.preventDefault();if(!company)return;const monthly=Number(salary);if(!Number.isFinite(monthly)||monthly<=0){setError("Enter a positive monthly salary in KZT.");return;}setSaving(true);setError("");setMessage("");
     try{
-      const employee=await api.employees.create({email:email.trim(),display_name:name.trim()||undefined,external_employee_id:externalId.trim()||undefined,status:"active"});
-      const date=new Date().toISOString();
-      const employment=await api.employments.create({employee_id:employee.id,employer_id:company.id,employment_type:"full_time",status:"active",start_date:date,eligible_from:date});
-      await api.salary.create({employment_id:employment.id,currency:"KZT",monthly_salary_amount_minor:majorToMinor(monthly),pay_schedule:"monthly",effective_from:date});
-      setMessage("Employee account linked. Employment and salary profile saved; eligibility is still subject to the policy and server-side rules.");
+      await api.employers.onboardEmployee(company.id,{
+        email:email.trim(),
+        display_name:name.trim()||undefined,
+        external_employee_id:externalId.trim()||undefined,
+        monthly_salary_amount_minor:majorToMinor(monthly),
+        currency:"KZT",
+        pay_schedule:"monthly",
+      });
+      setMessage("Employee account, employment and salary profile saved together. Eligibility is still subject to the policy and server-side rules.");
       setEmail("");setName("");setExternalId("");setSalary("");await load();
     }catch(err){setError((err instanceof Error?err.message:"Could not finish employee setup.")+" If the first step succeeded, check the employee list before retrying to avoid a duplicate profile.");}
     finally{setSaving(false);}
