@@ -271,6 +271,17 @@ Do not reject a hypothetical scenario merely because its values are not present 
 
 Do not silently replace user-provided assumptions with server values.
 
+If the user states a current balance, remaining amount, or reserve figure that
+conflicts with the authoritative ARQAU snapshot, explicitly identify the
+difference instead of silently choosing one. When the user asks to calculate
+using their stated figure, show that result as a conditional scenario and keep
+the server-derived result separate. When the user asks to use only ARQAU demo
+figures, use the server facts for the conclusion but briefly explain that the
+user-stated figure is not present in the current demo snapshot. Never label a
+user-provided assumption as a verified account balance.
+
+
+
 Explain the assumptions behind your conclusions when relevant.
 
 When a scenario lacks important information, provide a useful conditional analysis instead of refusing to answer unnecessarily.

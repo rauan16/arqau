@@ -3,6 +3,7 @@ import {
   computeCurrentPeriodCategories,
   computeCurrentPeriodTotals,
   computeDemoSavings,
+  evaluateDemoWhatIfScenario,
   computeUpcomingTotal,
   createSeedDemoState,
   demoStorageKey,
@@ -100,6 +101,28 @@ describe("demo snapshot clock and financial consistency", () => {
     // earned-wage field, even if an old snapshot still contains its stale value.
     const staleEarnedSnapshot = { ...state, earned: 212800 };
     expect(buildDemoFinancialContext(staleEarnedSnapshot, "en").reserveSaved).toBe(49000);
+  });
+
+  it("keeps hypothetical what-if analysis usable while actual EWA is disabled", () => {
+    const state = createSeedDemoState(new Date(2026, 11, 21, 12));
+
+    expect(state.available).toBe(0);
+
+    const baseline = evaluateDemoWhatIfScenario(state, 0);
+    expect(baseline.earnedAfter).toBe(187400);
+    expect(baseline.remainingAfterBills).toBe(49000);
+    expect(baseline.reserveShortfall).toBe(11000);
+    expect(baseline.status).toBe("caution");
+
+    const thirtyThousand = evaluateDemoWhatIfScenario(state, 30000);
+    expect(thirtyThousand.earnedAfter).toBe(157400);
+    expect(thirtyThousand.remainingAfterBills).toBe(19000);
+    expect(thirtyThousand.reserveShortfall).toBe(41000);
+    expect(thirtyThousand.status).toBe("caution");
+
+    const fiftyThousand = evaluateDemoWhatIfScenario(state, 50000);
+    expect(fiftyThousand.remainingAfterBills).toBe(-1000);
+    expect(fiftyThousand.status).toBe("high-risk");
   });
 
   it("migrates old browser snapshots without retaining stale dates or EWA capacity", () => {
