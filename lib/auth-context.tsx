@@ -30,40 +30,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async (): Promise<boolean> => {
     if (!getToken()) {
       if (mountedRef.current) {
         setState("unauthenticated");
         setUser(null);
         setOnboardingComplete(false);
       }
-      return;
+      return false;
     }
     try {
       const u = await api.auth.me();
-      if (!mountedRef.current) return;
+      if (!mountedRef.current) return false;
       setUser(u);
       setState("authenticated");
+      let requiredComplete = false;
       try {
         const ob = await api.onboarding.get();
-        if (!mountedRef.current) return;
-        // Onboarding is complete only when all REQUIRED fields are present.
-        // Required: pay_frequency, monthly_income_range, payday_range.
-        // Optional: financial_pressure, early_access_use_case, ai_help_preference.
-        const requiredComplete =
-          !!ob.pay_frequency &&
-          !!ob.monthly_income_range &&
-          !!ob.payday_range;
-        setOnboardingComplete(requiredComplete);
+        requiredComplete = !!ob.pay_frequency && !!ob.monthly_income_range && !!ob.payday_range;
       } catch {
-        if (mountedRef.current) setOnboardingComplete(false);
+        requiredComplete = false;
       }
+      if (mountedRef.current) setOnboardingComplete(requiredComplete);
+      return requiredComplete;
     } catch {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current) return false;
       clearToken();
       setUser(null);
       setOnboardingComplete(false);
       setState("unauthenticated");
+      return false;
     }
   }, []);
 
@@ -74,13 +70,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     const { access_token } = await api.auth.login(email, password);
     setToken(access_token);
-    await refreshUser();
-    return { redirectTo: onboardingComplete ? "/dashboard" : "/onboarding" };
+    const complete = await refreshUser();
+    return { redirectTo: complete ? "/dashboard" : "/onboarding" };
   };
 
   const register = async (email: string, password: string, name?: string) => {
+    // The registration API already issues the first access/refresh token pair.
+    // Reuse that session instead of immediately creating a second login session.
     await api.auth.register(email, password, name);
-    return login(email, password);
+    const complete = await refreshUser();
+    return { redirectTo: complete ? "/dashboard" : "/onboarding" };
   };
 
   const logout = async () => {
