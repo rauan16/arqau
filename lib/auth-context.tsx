@@ -12,7 +12,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<{ redirectTo: string }>;
   register: (email: string, password: string, name?: string) => Promise<{ redirectTo: string }>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
