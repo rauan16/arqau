@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { ComingSoon } from "@/components/app/ComingSoon";
+import { AuthPage } from "@/components/app/EntryFlows";
 
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <ComingSoon />
+      <AuthPage mode="signup" />
     </Suspense>
   );
 }

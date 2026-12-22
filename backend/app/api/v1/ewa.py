@@ -381,15 +381,27 @@ async def list_employer_requests(
 
 
 async def _employer_action_require_approval_role(current_user: User, db: AsyncSession, employer_id: str) -> None:
-    """Check if user can approve/reject (employer_admin or super_admin)."""
+    """Only scoped employer admins and super admins may approve/reject.
+
+    EmployerAdmin membership is authoritative for tenant scope. A newly
+    registered company owner may still have the default employee role flag,
+    so requiring that flag alone would incorrectly lock out the owner.
+    Finance managers remain read-only for approval decisions.
+    """
     if is_super_admin(current_user):
         return
-    if is_employer_admin(current_user):
-        scope = await get_employer_scope(current_user, db)
-        if employer_id in scope:
-            return
-    # finance_manager cannot approve/reject unless explicitly allowed by policy
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions to approve/reject")
+    if is_finance_manager(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Finance managers cannot approve or reject requests",
+        )
+    scope = await get_employer_scope(current_user, db)
+    if employer_id in scope:
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Insufficient permissions to approve/reject",
+    )
 
 
 async def _employer_action_require_finance_role(current_user: User, db: AsyncSession, employer_id: str) -> None:

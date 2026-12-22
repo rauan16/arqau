@@ -26,20 +26,41 @@ async def create_employee(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    is_self_service = data.user_id == current_user.id
+    target_user_id = data.user_id
+    target_user = None
 
-    # Arbitrary employee creation: validate the target user exists first so we
-    # return a controlled 400 (matching service semantics) before any
-    # authorization decision.
-    if not is_self_service:
-        target_user = await db.get(User, data.user_id)
+    if data.email:
+        # Adding another employee by email is restricted to the caller's employer scope.
+        if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+        result = await db.execute(select(User).where(User.email == str(data.email).lower()))
+        target_user = result.scalar_one_or_none()
+        if not target_user:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No ARQAU account found for this email")
+        target_user_id = target_user.id
+    elif target_user_id:
+        # Preserve the established API contract: unknown user IDs return a
+        # controlled 400 before the authorization check.
+        target_user = await db.get(User, target_user_id)
         if not target_user:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User not found")
+
+    if not target_user_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id or email is required")
+
+    is_self_service = target_user_id == current_user.id
+    if not is_self_service:
         if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
 
+    normalized_data = EmployeeCreate(
+        user_id=target_user_id,
+        external_employee_id=data.external_employee_id,
+        display_name=data.display_name,
+        status=data.status,
+    )
     try:
-        employee = await create_employee_service(db, data)
+        employee = await create_employee_service(db, normalized_data)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 

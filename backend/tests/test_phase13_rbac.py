@@ -317,5 +317,146 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
+
+    async def test_employer_mine_and_employee_directory_are_scoped(self) -> None:
+        ctx = await self._build_two_tenants()
+        a_headers = {"Authorization": f"Bearer {ctx['a']['access_token']}"}
+        b_headers = {"Authorization": f"Bearer {ctx['b']['access_token']}"}
+
+        mine = await self.client.get("/employers/mine", headers=a_headers)
+        self.assertEqual(mine.status_code, 200, mine.text)
+        self.assertEqual(mine.json()["id"], ctx["a_employer"])
+
+        no_employer = await self.client.get("/employers/mine", headers=b_headers)
+        self.assertEqual(no_employer.status_code, 404)
+
+        own_directory = await self.client.get(
+            f"/employers/{ctx['a_employer']}/employees", headers=a_headers
+        )
+        self.assertEqual(own_directory.status_code, 200, own_directory.text)
+        own_ids = {employee["id"] for employee in own_directory.json()}
+        self.assertIn(ctx["a_employee"], own_ids)
+        self.assertIn(ctx["c_employee"], own_ids)
+        self.assertNotIn(ctx["b_employee"], own_ids)
+
+        cross_tenant = await self.client.get(
+            f"/employers/{ctx['b_employer']}/employees", headers=a_headers
+        )
+        self.assertEqual(cross_tenant.status_code, 404)
+
+    async def test_employer_can_link_existing_employee_by_email(self) -> None:
+        ctx = await self._build_two_tenants()
+        a_headers = {"Authorization": f"Bearer {ctx['a']['access_token']}"}
+        new_user = await self._register("new-employee@example.com", name="New Employee")
+
+        linked = await self.client.post(
+            "/employees/",
+            headers=a_headers,
+            json={
+                "email": "new-employee@example.com",
+                "display_name": "New Employee",
+                "external_employee_id": "EMP-NEW-01",
+            },
+        )
+        self.assertEqual(linked.status_code, 200, linked.text)
+        self.assertEqual(linked.json()["user_id"], new_user["user_id"])
+
+        employment = await self.client.post(
+            "/employments/",
+            headers=a_headers,
+            json={
+                "employee_id": linked.json()["id"],
+                "employer_id": ctx["a_employer"],
+                "start_date": "2026-12-01T00:00:00",
+            },
+        )
+        self.assertEqual(employment.status_code, 200, employment.text)
+
+        directory = await self.client.get(
+            f"/employers/{ctx['a_employer']}/employees", headers=a_headers
+        )
+        self.assertEqual(directory.status_code, 200, directory.text)
+        self.assertIn(linked.json()["id"], {item["id"] for item in directory.json()})
+
+    async def test_employee_link_by_email_requires_employer_scope(self) -> None:
+        ctx = await self._build_two_tenants()
+        plain_employee_headers = {"Authorization": f"Bearer {ctx['c']['access_token']}"}
+        await self._register("target@example.com", name="Target")
+
+        response = await self.client.post(
+            "/employees/",
+            headers=plain_employee_headers,
+            json={"email": "target@example.com"},
+        )
+        self.assertEqual(response.status_code, 403, response.text)
+
+
+    async def test_budget_spend_is_derived_from_real_expense_transactions(self) -> None:
+        user = await self._register("budget-owner@example.com", name="Budget Owner")
+        headers = {"Authorization": f"Bearer {user['access_token']}"}
+
+        budget = await self.client.post(
+            "/budgets",
+            headers=headers,
+            json={"category": "Food", "limit_minor": 500000, "period": "monthly"},
+        )
+        self.assertEqual(budget.status_code, 200, budget.text)
+
+        expense = await self.client.post(
+            "/transactions",
+            headers=headers,
+            json={"type": "expense", "amount_minor": 120000, "category": "Food"},
+        )
+        self.assertEqual(expense.status_code, 200, expense.text)
+
+        income = await self.client.post(
+            "/transactions",
+            headers=headers,
+            json={"type": "income", "amount_minor": 50000, "category": "Food"},
+        )
+        self.assertEqual(income.status_code, 200, income.text)
+
+        other_category = await self.client.post(
+            "/transactions",
+            headers=headers,
+            json={"type": "expense", "amount_minor": 70000, "category": "Transport"},
+        )
+        self.assertEqual(other_category.status_code, 200, other_category.text)
+
+        response = await self.client.get("/budgets", headers=headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        food = next(item for item in response.json() if item["category"] == "Food")
+        self.assertEqual(food["spent_minor"], 120000)
+        self.assertEqual(food["remaining_minor"], 380000)
+
+
+    async def test_employer_membership_owner_can_reach_approval_scope(self) -> None:
+        owner = await self._register("owner-approval@example.com", name="Company Owner")
+        employer_id = await self._create_employer(owner["access_token"], "Owner Company")
+        headers = {"Authorization": f"Bearer {owner['access_token']}"}
+
+        # The owner still has the default employee role, but the EmployerAdmin
+        # membership created with the company is the authoritative tenant scope.
+        denied_or_missing = await self.client.post(
+            f"/ewa/employers/{employer_id}/requests/nonexistent-request/approve",
+            headers=headers,
+        )
+        # The role check should pass and the request lookup should return 404.
+        self.assertEqual(denied_or_missing.status_code, 404, denied_or_missing.text)
+
+    async def test_finance_manager_cannot_approve_ewa_requests(self) -> None:
+        user = await self._register("finance-manager@example.com", name="Finance Manager")
+        employer_id = await self._create_employer(user["access_token"], "Finance Company")
+        await self._set_role_direct(user["user_id"], "finance_manager")
+        logged_in = await self._login("finance-manager@example.com")
+        headers = {"Authorization": f"Bearer {logged_in['access_token']}"}
+
+        response = await self.client.post(
+            f"/ewa/employers/{employer_id}/requests/nonexistent-request/approve",
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 403, response.text)
+
+
 if __name__ == "__main__":
     unittest.main()
