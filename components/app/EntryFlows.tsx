@@ -77,6 +77,9 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                   <input
                     required
                     type="password"
+                    minLength={isLogin ? undefined : 8}
+                    maxLength={isLogin ? undefined : 72}
+                    autoComplete={isLogin ? "current-password" : "new-password"}
                     placeholder={t.auth.passwordPlaceholder}
                     className={inputClass}
                     value={password}
