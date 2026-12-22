@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import httpx
+from sqlalchemy import text
 
 from app.core.database import Base, configure_database, create_database
 from app.config import get_settings
@@ -456,6 +457,113 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
             headers=headers,
         )
         self.assertEqual(response.status_code, 403, response.text)
+
+
+    async def test_employer_employee_onboarding_is_atomic_and_creates_all_records(self) -> None:
+        owner = await self._register("atomic-owner@example.com", name="Company Owner")
+        employer_id = await self._create_employer(owner["access_token"], "Atomic Company")
+        worker = await self._register("atomic-worker@example.com", name="Atomic Worker")
+        owner_headers = {"Authorization": f"Bearer {owner['access_token']}"}
+
+        response = await self.client.post(
+            f"/employers/{employer_id}/employees/onboard",
+            headers=owner_headers,
+            json={
+                "email": "atomic-worker@example.com",
+                "display_name": "Atomic Worker",
+                "external_employee_id": "AT-001",
+                "monthly_salary_amount_minor": 30000000,
+                "currency": "KZT",
+                "pay_schedule": "monthly",
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        payload = response.json()
+        self.assertEqual(payload["employee"]["user_id"], worker["user_id"])
+        self.assertEqual(payload["employment"]["employer_id"], employer_id)
+        self.assertEqual(payload["salary_profile"]["monthly_salary_amount_minor"], 30000000)
+        self.assertEqual(payload["salary_profile"]["currency"], "KZT")
+
+        directory = await self.client.get(
+            f"/employers/{employer_id}/employees",
+            headers=owner_headers,
+        )
+        self.assertEqual(directory.status_code, 200, directory.text)
+        self.assertIn(payload["employee"]["id"], {item["id"] for item in directory.json()})
+
+    async def test_employer_employee_onboarding_rolls_back_partial_records(self) -> None:
+        owner = await self._register("atomic-rollback-owner@example.com", name="Company Owner")
+        employer_id = await self._create_employer(owner["access_token"], "Rollback Company")
+        worker = await self._register("atomic-rollback-worker@example.com", name="Rollback Worker")
+        owner_headers = {"Authorization": f"Bearer {owner['access_token']}"}
+
+        # Force the third insert (salary profile) to fail after employee and
+        # employment have been flushed. The route must roll back all prior rows.
+        async with self.engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "CREATE TRIGGER fail_salary_profile_insert "
+                    "BEFORE INSERT ON salary_profiles "
+                    "BEGIN SELECT RAISE(ABORT, 'forced salary profile failure'); END;"
+                )
+            )
+
+        response = await self.client.post(
+            f"/employers/{employer_id}/employees/onboard",
+            headers=owner_headers,
+            json={
+                "email": "atomic-rollback-worker@example.com",
+                "monthly_salary_amount_minor": 25000000,
+                "currency": "KZT",
+                "pay_schedule": "monthly",
+            },
+        )
+        self.assertEqual(response.status_code, 409, response.text)
+
+        async with self.sessions() as session:
+            employee_count = await session.execute(
+                text("SELECT COUNT(*) FROM employees WHERE user_id = :user_id"),
+                {"user_id": worker["user_id"]},
+            )
+            employment_count = await session.execute(
+                text("SELECT COUNT(*) FROM employments WHERE employer_id = :employer_id"),
+                {"employer_id": employer_id},
+            )
+            salary_count = await session.execute(
+                text(
+                    "SELECT COUNT(*) FROM salary_profiles sp "
+                    "JOIN employments e ON e.id = sp.employment_id "
+                    "WHERE e.employer_id = :employer_id"
+                ),
+                {"employer_id": employer_id},
+            )
+        self.assertEqual(employee_count.scalar_one(), 0)
+        self.assertEqual(employment_count.scalar_one(), 0)
+        self.assertEqual(salary_count.scalar_one(), 0)
+
+    async def test_finance_manager_cannot_onboard_employees(self) -> None:
+        manager = await self._register("atomic-manager@example.com", name="Finance Manager")
+        employer_id = await self._create_employer(manager["access_token"], "Manager Company")
+        await self._set_role_direct(manager["user_id"], "finance_manager")
+        manager = await self._login("atomic-manager@example.com")
+        worker = await self._register("atomic-manager-worker@example.com", name="Worker")
+
+        response = await self.client.post(
+            f"/employers/{employer_id}/employees/onboard",
+            headers={"Authorization": f"Bearer {manager['access_token']}"},
+            json={
+                "email": "atomic-manager-worker@example.com",
+                "monthly_salary_amount_minor": 20000000,
+                "currency": "KZT",
+            },
+        )
+        self.assertEqual(response.status_code, 403, response.text)
+        async with self.sessions() as session:
+            result = await session.execute(
+                text("SELECT COUNT(*) FROM employees WHERE user_id = :user_id"),
+                {"user_id": worker["user_id"]},
+            )
+        self.assertEqual(result.scalar_one(), 0)
 
 
 if __name__ == "__main__":
