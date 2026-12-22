@@ -9,7 +9,7 @@ from app.schemas.finance import (
 )
 from app.api.v1.auth import get_current_user
 import uuid
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 router = APIRouter(tags=["finance"])
 
@@ -131,22 +131,68 @@ async def delete_transaction(tx_id: str, current_user: User = Depends(get_curren
     return None
 
 
+def _budget_period_start(period: str) -> date | None:
+    """Return the start date for a supported budget window.
+
+    Unknown periods are treated as all-time so a custom period never silently
+    produces an artificially low spend total.
+    """
+    today = datetime.utcnow().date()
+    if period == "weekly":
+        return today - timedelta(days=today.weekday())
+    if period == "monthly":
+        return today.replace(day=1)
+    return None
+
+
+async def _calculate_budget_spend(
+    db: AsyncSession, user_id: str, category: str, period: str
+) -> int:
+    query = select(Transaction).where(
+        Transaction.user_id == user_id,
+        Transaction.type == "expense",
+        Transaction.category == category,
+    )
+    result = await db.execute(query)
+    start = _budget_period_start(period)
+    total = 0
+    for tx in result.scalars().all():
+        tx_day = None
+        if tx.date:
+            try:
+                tx_day = date.fromisoformat(str(tx.date)[:10])
+            except ValueError:
+                tx_day = None
+        if tx_day is None and tx.created_at:
+            tx_day = tx.created_at.date()
+        if start is None or (tx_day is not None and tx_day >= start):
+            total += tx.amount_minor
+    return total
+
+
 @router.get("/budgets", response_model=list[BudgetResponse])
 async def get_budgets(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Budget).where(Budget.user_id == current_user.id))
+    result = await db.execute(
+        select(Budget).where(Budget.user_id == current_user.id).order_by(Budget.category.asc())
+    )
     budgets = result.scalars().all()
-    return [
-        BudgetResponse(
-            id=b.id,
-            user_id=b.user_id,
-            category=b.category,
-            limit_minor=b.limit_minor,
-            spent_minor=b.spent_minor,
-            period=b.period,
-            remaining_minor=b.limit_minor - b.spent_minor,
+    responses = []
+    for budget in budgets:
+        spent = await _calculate_budget_spend(
+            db, current_user.id, budget.category, budget.period
         )
-        for b in budgets
-    ]
+        responses.append(
+            BudgetResponse(
+                id=budget.id,
+                user_id=budget.user_id,
+                category=budget.category,
+                limit_minor=budget.limit_minor,
+                spent_minor=spent,
+                period=budget.period,
+                remaining_minor=budget.limit_minor - spent,
+            )
+        )
+    return responses
 
 
 @router.post("/budgets", response_model=BudgetResponse)
