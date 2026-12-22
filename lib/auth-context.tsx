@@ -64,7 +64,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshUser();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void refreshUser();
+    });
+    return () => {
+      active = false;
+    };
   }, [refreshUser]);
 
   const login = async (email: string, password: string) => {
