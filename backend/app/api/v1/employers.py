@@ -44,6 +44,45 @@ async def create_employer(
     return employer
 
 
+@router.get("/mine", response_model=EmployerRead)
+async def get_my_employer(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the employer linked to the authenticated employer administrator."""
+    result = await db.execute(
+        select(Employer)
+        .join(EmployerAdmin, EmployerAdmin.employer_id == Employer.id)
+        .where(EmployerAdmin.user_id == current_user.id)
+        .order_by(Employer.created_at.asc())
+        .limit(1)
+    )
+    employer = result.scalar_one_or_none()
+    if not employer:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No employer account is linked to this user")
+    return employer
+
+
+@router.get("/{employer_id}/employees")
+async def list_employer_employees(
+    employer_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List only employees connected to the authenticated employer's scope."""
+    from app.models import Employee, Employment
+    from app.schemas.employee import EmployeeRead
+
+    await assert_employer_access(current_user, db, employer_id)
+    result = await db.execute(
+        select(Employee)
+        .join(Employment, Employment.employee_id == Employee.id)
+        .where(Employment.employer_id == employer_id)
+        .order_by(Employee.created_at.desc())
+    )
+    return [EmployeeRead.model_validate(item) for item in result.scalars().unique().all()]
+
+
 @router.get("/{employer_id}", response_model=EmployerRead)
 async def get_employer(
     employer_id: str,
