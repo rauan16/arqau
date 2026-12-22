@@ -879,6 +879,29 @@ export const api = {
     // The employer the caller administers, resolved server-side from their
     // EmployerAdmin membership. Returns 404 when the account has no employer.
     mine: () => request<EmployerRead>("/employers/mine"),
+    onboardEmployee: (
+      employerId: string,
+      data: {
+        email: string;
+        display_name?: string;
+        external_employee_id?: string;
+        monthly_salary_amount_minor: number;
+        currency?: string;
+        pay_schedule?: "monthly" | "biweekly" | "weekly" | "other";
+        payday_day?: number;
+        start_date?: string;
+        eligible_from?: string;
+        effective_from?: string;
+      },
+    ) =>
+      request<{
+        employee: EmployeeRead;
+        employment: EmploymentRead;
+        salary_profile: SalaryProfileRead;
+      }>(`/employers/${encodeURIComponent(employerId)}/employees/onboard`, {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
     get: (employerId: string) =>
       request<EmployerRead>(`/employers/${encodeURIComponent(employerId)}`),
     getPolicy: (employerId: string) =>
