@@ -1,18 +1,30 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from datetime import datetime
 
 from app.database import get_db
-from app.models import Employer, EmployerAdmin, User, EwaPolicy
+from app.models import Employer, EmployerAdmin, User, EwaPolicy, Employee, Employment, SalaryProfile
 from app.schemas.employer import EmployerCreate, EmployerRead
+from app.schemas.employee import EmployeeOnboardingCreate, EmployeeOnboardingResponse
 from app.schemas.ewa import EwaPolicyCreate, EwaPolicyUpdate, EwaPolicyRead
-from app.services.audit_service import EMPLOYER_CREATED, EWA_POLICY_CREATED, EWA_POLICY_UPDATED, record_audit_event
+from app.services.audit_service import (
+    EMPLOYER_CREATED,
+    EMPLOYEE_CREATED,
+    EMPLOYMENT_CREATED,
+    SALARY_PROFILE_CREATED,
+    EWA_POLICY_CREATED,
+    EWA_POLICY_UPDATED,
+    record_audit_event,
+)
 from app.services.employer_service import create_employer as create_employer_service
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
     assert_employer_access,
     is_super_admin,
     get_employer_scope,
+    is_finance_manager,
 )
 
 router = APIRouter(prefix="/employers", tags=["employer"])
@@ -81,6 +93,135 @@ async def list_employer_employees(
         .order_by(Employee.created_at.desc())
     )
     return [EmployeeRead.model_validate(item) for item in result.scalars().unique().all()]
+
+
+@router.post(
+    "/{employer_id}/employees/onboard",
+    response_model=EmployeeOnboardingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def onboard_employer_employee(
+    employer_id: str,
+    data: EmployeeOnboardingCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Atomically link an existing ARQAU account and create its employment/pay profile.
+
+    A partial employee setup is never committed: employee, employment, salary,
+    and their audit events share one database transaction.
+    """
+    await assert_employer_access(current_user, db, employer_id)
+    if is_finance_manager(current_user) and not is_super_admin(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Finance manager cannot onboard employees",
+        )
+
+    result = await db.execute(
+        select(User).where(User.email == str(data.email).lower())
+    )
+    target_user = result.scalar_one_or_none()
+    if not target_user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No ARQAU account found for this email",
+        )
+
+    existing_employee = await db.execute(
+        select(Employee.id).where(Employee.user_id == target_user.id)
+    )
+    if existing_employee.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This ARQAU account already has an employee profile",
+        )
+
+    start_date = data.start_date or datetime.utcnow()
+    eligible_from = data.eligible_from or start_date
+    effective_from = data.effective_from or start_date
+    employee = Employee(
+        user_id=target_user.id,
+        external_employee_id=data.external_employee_id,
+        display_name=data.display_name or target_user.name,
+        status="active",
+    )
+    employment = Employment(
+        employee=employee,
+        employer_id=employer_id,
+        employment_type="full_time",
+        status="active",
+        start_date=start_date,
+        eligible_from=eligible_from,
+    )
+    salary_profile = SalaryProfile(
+        employment=employment,
+        currency=data.currency.upper(),
+        monthly_salary_amount_minor=data.monthly_salary_amount_minor,
+        pay_schedule=data.pay_schedule,
+        payday_day=data.payday_day,
+        effective_from=effective_from,
+        status="active",
+        source="manual",
+    )
+
+    try:
+        db.add(employee)
+        await db.flush()
+        db.add(employment)
+        await db.flush()
+        db.add(salary_profile)
+        await db.flush()
+
+        await record_audit_event(
+            db,
+            actor_user_id=current_user.id,
+            employer_id=employer_id,
+            action=EMPLOYEE_CREATED,
+            entity_type="employee",
+            entity_id=employee.id,
+            metadata={"user_id": employee.user_id, "source": "employer_onboarding"},
+        )
+        await record_audit_event(
+            db,
+            actor_user_id=current_user.id,
+            employer_id=employer_id,
+            action=EMPLOYMENT_CREATED,
+            entity_type="employment",
+            entity_id=employment.id,
+            metadata={"employee_id": employee.id},
+        )
+        await record_audit_event(
+            db,
+            actor_user_id=current_user.id,
+            employer_id=employer_id,
+            action=SALARY_PROFILE_CREATED,
+            entity_type="salary_profile",
+            entity_id=salary_profile.id,
+            metadata={
+                "employment_id": employment.id,
+                "monthly_salary_amount_minor": salary_profile.monthly_salary_amount_minor,
+            },
+        )
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Employee setup conflicts with an existing record. No changes were saved.",
+        ) from exc
+    except Exception:
+        await db.rollback()
+        raise
+
+    await db.refresh(employee)
+    await db.refresh(employment)
+    await db.refresh(salary_profile)
+    return {
+        "employee": employee,
+        "employment": employment,
+        "salary_profile": salary_profile,
+    }
 
 
 @router.get("/{employer_id}", response_model=EmployerRead)
