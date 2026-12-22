@@ -94,6 +94,47 @@ class Phase13AuthTests(unittest.IsolatedAsyncioTestCase):
         response = await self.client.post("/auth/login", json={"email": "auth3@example.com", "password": "wrong"})
         self.assertEqual(response.status_code, 401)
 
+    async def test_register_rejects_password_shorter_than_eight_characters(self) -> None:
+        response = await self.client.post(
+            "/auth/register",
+            json={"email": "short-password@example.com", "password": "short"},
+        )
+        self.assertEqual(response.status_code, 422, response.text)
+        async with self.sessions() as session:
+            count = await session.execute(
+                text("SELECT COUNT(*) FROM users WHERE email = :email"),
+                {"email": "short-password@example.com"},
+            )
+        self.assertEqual(count.scalar_one(), 0)
+
+    async def test_register_rejects_password_over_bcrypt_utf8_byte_limit(self) -> None:
+        # 37 two-byte characters exceed bcrypt's 72-byte limit (74 bytes).
+        response = await self.client.post(
+            "/auth/register",
+            json={"email": "long-password@example.com", "password": "é" * 37},
+        )
+        self.assertEqual(response.status_code, 422, response.text)
+        async with self.sessions() as session:
+            count = await session.execute(
+                text("SELECT COUNT(*) FROM users WHERE email = :email"),
+                {"email": "long-password@example.com"},
+            )
+        self.assertEqual(count.scalar_one(), 0)
+
+    async def test_register_accepts_password_at_bcrypt_utf8_byte_limit(self) -> None:
+        # Exactly 72 UTF-8 bytes is valid and must round-trip through login.
+        password = "é" * 36
+        registered = await self.client.post(
+            "/auth/register",
+            json={"email": "boundary-password@example.com", "password": password},
+        )
+        self.assertEqual(registered.status_code, 200, registered.text)
+        logged_in = await self.client.post(
+            "/auth/login",
+            json={"email": "boundary-password@example.com", "password": password},
+        )
+        self.assertEqual(logged_in.status_code, 200, logged_in.text)
+
     async def test_invalid_access_token_returns_401(self) -> None:
         response = await self.client.get("/auth/me", headers={"Authorization": "Bearer not-a-token"})
         self.assertEqual(response.status_code, 401)
