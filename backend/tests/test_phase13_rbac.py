@@ -430,5 +430,33 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(food["remaining_minor"], 380000)
 
 
+    async def test_employer_membership_owner_can_reach_approval_scope(self) -> None:
+        owner = await self._register("owner-approval@example.com", name="Company Owner")
+        employer_id = await self._create_employer(owner["access_token"], "Owner Company")
+        headers = {"Authorization": f"Bearer {owner['access_token']}"}
+
+        # The owner still has the default employee role, but the EmployerAdmin
+        # membership created with the company is the authoritative tenant scope.
+        denied_or_missing = await self.client.post(
+            f"/ewa/employers/{employer_id}/requests/nonexistent-request/approve",
+            headers=headers,
+        )
+        # The role check should pass and the request lookup should return 404.
+        self.assertEqual(denied_or_missing.status_code, 404, denied_or_missing.text)
+
+    async def test_finance_manager_cannot_approve_ewa_requests(self) -> None:
+        user = await self._register("finance-manager@example.com", name="Finance Manager")
+        employer_id = await self._create_employer(user["access_token"], "Finance Company")
+        await self._set_role_direct(user["user_id"], "finance_manager")
+        logged_in = await self._login("finance-manager@example.com")
+        headers = {"Authorization": f"Bearer {logged_in['access_token']}"}
+
+        response = await self.client.post(
+            f"/ewa/employers/{employer_id}/requests/nonexistent-request/approve",
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 403, response.text)
+
+
 if __name__ == "__main__":
     unittest.main()
