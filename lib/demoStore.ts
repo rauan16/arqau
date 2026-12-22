@@ -548,6 +548,48 @@ export function evaluateDemoScenario(state: DemoState, amount: number): DemoScen
   };
 }
 
+export interface DemoWhatIfScenario {
+  amount: number;
+  /** Earned wages left after the hypothetical early-access amount. */
+  earnedAfter: number;
+  /** Period cash-flow remainder after unpaid bills and the hypothetical amount. */
+  remainingAfterBills: number;
+  /** Amount still needed to reach the reserve target after the scenario. */
+  reserveShortfall: number;
+  status: DemoScenarioStatus;
+  shareOfEarned: number;
+}
+
+/**
+ * Evaluate a hypothetical early-access scenario independently of actual EWA
+ * eligibility. The public demo can therefore teach the cash-flow impact even
+ * when no employer policy is configured. This function never makes an amount
+ * requestable; actual availability remains state.available.
+ */
+export function evaluateDemoWhatIfScenario(state: DemoState, amount: number): DemoWhatIfScenario {
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new Error("Scenario amount must be a non-negative finite number");
+  }
+
+  const periodNet = computeCurrentPeriodTotals(state).net;
+  const remainingAfterBills = periodNet - computeUpcomingUnpaidTotal() - amount;
+  const reserveShortfall = Math.max(0, state.reserveTarget - remainingAfterBills);
+
+  let status: DemoScenarioStatus;
+  if (remainingAfterBills >= state.reserveTarget) status = "comfortable";
+  else if (remainingAfterBills >= 0) status = "caution";
+  else status = "high-risk";
+
+  return {
+    amount,
+    earnedAfter: Math.max(0, state.earned - amount),
+    remainingAfterBills,
+    reserveShortfall,
+    status,
+    shareOfEarned: state.earned > 0 ? Math.min(1, amount / state.earned) : 0,
+  };
+}
+
 /** Largest requestable amount that still keeps the reserve intact. */
 export function demoRecommendedAmount(state: DemoState): number {
   const upcomingUnpaidTotal = computeUpcomingUnpaidTotal();
