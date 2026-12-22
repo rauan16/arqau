@@ -883,13 +883,23 @@ export const api = {
       request<EmployerRead>(`/employers/${encodeURIComponent(employerId)}`),
     getPolicy: (employerId: string) =>
       request<EwaPolicyRead>(`/employers/${encodeURIComponent(employerId)}/ewa/policy`),
+    savePolicy: (employerId: string, data: Omit<EwaPolicyRead, "id" | "employer_id" | "created_at" | "updated_at">) =>
+      request<EwaPolicyRead>(`/employers/${encodeURIComponent(employerId)}/ewa/policy`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
     listRequests: (employerId: string, status?: string) => {
       const query = status ? `?status_filter=${encodeURIComponent(status)}` : "";
-      // NOTE: this route lives under the /ewa router prefix.
       return request<WageAccessRequestRead[]>(
         `/ewa/employers/${encodeURIComponent(employerId)}/requests${query}`,
       );
     },
+    approveRequest: (employerId: string, requestId: string) =>
+      request<WageAccessRequestRead>(`/ewa/employers/${encodeURIComponent(employerId)}/requests/${encodeURIComponent(requestId)}/approve`, { method: "POST" }),
+    rejectRequest: (employerId: string, requestId: string, reason?: string) =>
+      request<WageAccessRequestRead>(`/ewa/employers/${encodeURIComponent(employerId)}/requests/${encodeURIComponent(requestId)}/reject${reason ? `?reason=${encodeURIComponent(reason)}` : ""}`, { method: "POST" }),
+    recordExternalPayout: (employerId: string, requestId: string) =>
+      request<WageAccessRequestRead>(`/ewa/employers/${encodeURIComponent(employerId)}/requests/${encodeURIComponent(requestId)}/pay`, { method: "POST" }),
   },
 
   employees: {
@@ -897,7 +907,8 @@ export const api = {
     // have employer scope (EmployerAdmin membership); the service rejects
     // unknown users and duplicate profiles.
     create: (data: {
-      user_id: string;
+      user_id?: string;
+      email?: string;
       display_name?: string;
       external_employee_id?: string;
       status?: string;
@@ -906,6 +917,8 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
+    list: (employerId: string) =>
+      request<EmployeeRead[]>(`/employers/${encodeURIComponent(employerId)}/employees`),
   },
 
   employments: {
