@@ -1467,6 +1467,8 @@ export function DemoWhatIfPage() {
             const isSelected = value === amount;
             const st =
               s.status === "comfortable" ? d.comfortable : s.status === "caution" ? d.caution : d.highRisk;
+            const rowStatusTone =
+              s.status === "comfortable" ? "bg-green-100 text-green-700" : s.status === "caution" ? "bg-orange-soft text-orange-dark" : "bg-red-100 text-red-600";
             return (
               <div
                 key={value}
@@ -1480,7 +1482,7 @@ export function DemoWhatIfPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-bold numbers text-ink">{fmt(s.remainingAfterBills)}</p>
-                  <span className={`text-[11px] font-bold ${statusTone}`}>{st}</span>
+                  <span className={`text-[11px] font-bold ${rowStatusTone}`}>{st}</span>
                 </div>
               </div>
             );
