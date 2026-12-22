@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Bot, LogOut, RefreshCw, Send, Wallet } from "lucide-react";
+import { Bot, LogOut, Send, Wallet } from "lucide-react";
 import { api, type CopilotResponse, type EWAResultResponse, type Transaction, type WageAccessRequest, type WithdrawalAnalysis } from "@/lib/api";
 import { formatMinorAsTenge, majorToMinor } from "@/lib/money";
 import { useAuth } from "@/lib/auth-context";
@@ -74,7 +74,7 @@ export function GetMoneyPage() {
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
   const load=useCallback(async()=>{setError("");try{setCalc(await api.ewa.getCalculation());}catch(e){setError(e instanceof Error?e.message:"Could not load EWA eligibility.");}finally{setLoading(false);}},[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
   const fmt=(n:number)=>formatMinorAsTenge(n,locale);
   async function submit(e:React.FormEvent){e.preventDefault();const n=Number(amount);if(!Number.isFinite(n)||n<=0){setError("Enter a positive amount.");return;}if(!calc||!calc.can_request_withdrawal||majorToMinor(n)>calc.max_requestable_amount_minor){setError("The requested amount exceeds your current eligibility.");return;}if(!window.confirm("Submit an earned-wage request? No payment will be made by this action."))return;setSaving(true);setError("");setMessage("");try{const result=await api.ewa.createRequest({amount_minor:majorToMinor(n),reason:"Employee request",idempotencyKey:crypto.randomUUID()});setMessage(`Request created: ${result.status}. Your employer must process it separately.`);setAmount("");await load();}catch(err){setError(err instanceof Error?err.message:"Could not submit request.");}finally{setSaving(false);}}
   if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
