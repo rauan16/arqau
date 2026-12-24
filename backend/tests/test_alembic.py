@@ -41,7 +41,7 @@ PHASE12_CHECK_CONSTRAINTS = ("ck_employments_dates", "ck_salary_profiles_effecti
 PHASE13_TABLES = ("refresh_tokens", "employer_admins")
 PHASE14_TABLES = ("audit_logs",)
 PHASE22_TABLES = ("ewa_policies",)
-CURRENT_HEAD = "7e3a8b0d2f51"
+CURRENT_HEAD = "8c5f1e2a9d64"
 
 # Columns that must remain unchanged across Phase 1.3 upgrades. Additive
 # columns (e.g. users.role) are intentionally excluded so legacy equality

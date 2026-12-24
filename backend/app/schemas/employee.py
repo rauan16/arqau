@@ -40,16 +40,16 @@ class EmployerEmployeeRead(EmployeeRead):
     employment_id: str
     employment_status: str
     start_date: Optional[datetime] = None
+    end_date: Optional[datetime] = None
+    department_id: Optional[str] = None
+    department_name: Optional[str] = None
+    # This person's company role, for those who manage access.
+    company_role: Optional[str] = None
+    is_you: bool = False
+    # Empty for anyone without the right to see salaries.
     salary_profile_id: Optional[str] = None
     monthly_salary_amount_minor: Optional[int] = None
     currency: Optional[str] = None
-
-
-class EmployeeUpdate(BaseModel):
-    external_employee_id: Optional[str] = None
-    display_name: Optional[str] = None
-    status: Optional[str] = None
-
 
 
 class EmployeeOnboardingCreate(BaseModel):
@@ -58,6 +58,7 @@ class EmployeeOnboardingCreate(BaseModel):
     email: EmailStr
     external_employee_id: Optional[str] = None
     display_name: Optional[str] = None
+    department_id: Optional[str] = None
     monthly_salary_amount_minor: int = Field(..., gt=0, le=MAX_AMOUNT_MINOR)
     currency: str = Field(default="KZT", min_length=3, max_length=3)
     pay_schedule: Literal["monthly", "biweekly", "weekly", "other"] = "monthly"

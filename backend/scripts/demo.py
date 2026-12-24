@@ -178,6 +178,7 @@ def main() -> None:
             f"\nARQAU is ready: {WEB}/login\n"
             f"  Employer      demo.employer@example.com\n"
             f"  Employee      demo.employee@example.com\n"
+            f"  Manager       demo.colleague@example.com\n"
             f"  To be invited demo.newcomer@example.com\n"
             f"  Password      {password}  (the same for all)\n"
             f"  AI            {ai}\n"

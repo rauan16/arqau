@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import local_today
 from app.models import (
+    EMPLOYMENT_ENDED,
     EwaPolicy,
     Employee,
     Employment,
@@ -163,7 +164,7 @@ async def _get_ewa_policy(db: AsyncSession, employer_id: str) -> EwaPolicy | Non
 
 
 async def _get_existing_requests_summary(
-    db: AsyncSession, user_id: str, pay_period_start: date, pay_period_end: date
+    db: AsyncSession, user_id: str, employer_id: str, pay_period_start: date, pay_period_end: date
 ) -> tuple[int, int, int]:
     """Get reserved amount, paid amount, and withdrawal count from existing wage access requests.
 
@@ -182,6 +183,9 @@ async def _get_existing_requests_summary(
     result = await db.execute(
         select(WageAccessRequest).where(
             WageAccessRequest.user_id == user_id,
+            # What a previous employer paid does not reduce what this one allows.
+            # Legacy rows without an employer still count.
+            (WageAccessRequest.employer_id == employer_id) | WageAccessRequest.employer_id.is_(None),
             # Filter by pay period if set, otherwise by created_at for legacy rows
             (WageAccessRequest.pay_period_start.is_not(None) & WageAccessRequest.pay_period_end.is_not(None) &
              (WageAccessRequest.pay_period_start <= pay_period_end) &
@@ -302,7 +306,9 @@ async def calculate_ewa(
         else:
             reasons = []
             for emp in employments:
-                if emp.status != "active":
+                if emp.status == EMPLOYMENT_ENDED:
+                    reasons.append(EligibilityReason.EMPLOYMENT_ENDED)
+                elif emp.status != "active":
                     reasons.append(EligibilityReason.EMPLOYMENT_INACTIVE)
                 elif emp.start_date and emp.start_date.date() > calculation_date:
                     reasons.append(EligibilityReason.EMPLOYMENT_NOT_STARTED)
@@ -468,7 +474,7 @@ async def calculate_ewa(
 
     # 9. Get existing requests (reserved/paid/count)
     reserved_amount_minor, paid_amount_minor, withdrawals_this_period = await _get_existing_requests_summary(
-        db, user_id, pay_period_start, pay_period_end
+        db, user_id, employment.employer_id, pay_period_start, pay_period_end
     )
 
     # 10. Check max withdrawals per period

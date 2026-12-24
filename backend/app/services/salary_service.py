@@ -21,8 +21,8 @@ async def create_salary_profile(db: AsyncSession, data: SalaryProfileCreate) -> 
         effective_to=data.effective_to,
     )
     db.add(profile)
-    await db.commit()
-    await db.refresh(profile)
+    # The caller commits, together with the audit event.
+    await db.flush()
     return profile
 
 

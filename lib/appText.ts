@@ -1,4 +1,4 @@
-import { ApiError, type FinanceSummary } from "./api";
+import { ApiError, type CompanyActivity, type CompanyRole, type FinanceSummary } from "./api";
 import type { Locale } from "./i18n";
 import { formatMinorAsTenge, isTooLarge, MAX_AMOUNT_MINOR } from "./money";
 
@@ -49,10 +49,68 @@ const EMPLOYMENT_STATUS: Record<string, Pair> = {
   active: ["Active", "Активен"],
   invited: ["Invited, waiting for reply", "Приглашён, ждём ответа"],
   inactive: ["Inactive", "Не активен"],
+  ended: ["Employment ended", "Больше не работает"],
 };
 
 export function employmentStatusText(status: string, locale: Locale): string {
   return pick(EMPLOYMENT_STATUS[status] ?? [status, status], locale);
+}
+
+const roleName = (role: CompanyRole, locale: Locale) =>
+  pick(role === "owner" ? ["Owner", "Владелец"] : ["Manager", "Менеджер"], locale);
+
+/** "Owner", "Manager, whole company" or "Manager, Sales". */
+export function roleText(role: CompanyRole, department: string | null | undefined, locale: Locale): string {
+  if (role === "owner") return roleName(role, locale);
+  return `${roleName(role, locale)}, ${department || pick(["whole company", "вся компания"], locale)}`;
+}
+
+const ACTIVITY: Record<string, Pair> = {
+  EMPLOYER_CREATED: ["Company created", "Компания создана"],
+  EMPLOYER_UPDATED: ["Company details changed", "Изменены данные компании"],
+  EMPLOYMENT_CREATED: ["Employee invited", "Приглашён сотрудник"],
+  EMPLOYMENT_UPDATED: ["Employee details changed", "Изменены данные сотрудника"],
+  EMPLOYMENT_ACCEPTED: ["Invitation accepted", "Приглашение принято"],
+  EMPLOYMENT_DECLINED: ["Invitation declined", "Приглашение отклонено"],
+  INVITATION_WITHDRAWN: ["Invitation withdrawn", "Приглашение отозвано"],
+  EMPLOYMENT_ENDED: ["Employment ended", "Работа завершена"],
+  SALARY_PROFILE_UPDATED: ["Salary changed", "Изменена зарплата"],
+  EWA_POLICY_CREATED: ["Early-access rules set", "Заданы правила досрочного доступа"],
+  EWA_POLICY_UPDATED: ["Early-access rules changed", "Изменены правила досрочного доступа"],
+  DEPARTMENT_CREATED: ["Department added", "Добавлен отдел"],
+  DEPARTMENT_RENAMED: ["Department renamed", "Отдел переименован"],
+  DEPARTMENT_ARCHIVED: ["Department removed", "Отдел убран"],
+  EMPLOYER_ADMIN_ASSIGNED: ["Company access given", "Выдан доступ к компании"],
+  EMPLOYER_ADMIN_CHANGED: ["Company access changed", "Изменён доступ к компании"],
+  EMPLOYER_ADMIN_REMOVED: ["Company access removed", "Доступ к компании закрыт"],
+  USER_REQUESTED_WITHDRAWAL: ["Early payment requested", "Запрошена досрочная выплата"],
+  WITHDRAWAL_APPROVED: ["Request approved", "Запрос одобрен"],
+  WITHDRAWAL_REJECTED: ["Request rejected", "Запрос отклонён"],
+  WITHDRAWAL_CANCELLED: ["Request cancelled", "Запрос отменён"],
+  WITHDRAWAL_PAID: ["Request marked as paid", "Запрос отмечен как выплаченный"],
+};
+
+export function activityText(action: string, locale: Locale): string {
+  return pick(ACTIVITY[action] ?? [action, action], locale);
+}
+
+/** Who it concerned and what changed, for one line of the company log. */
+export function activityDetail({ subject_name, details }: CompanyActivity, locale: Locale): string {
+  const word = (key: string) => (typeof details[key] === "string" ? (details[key] as string) : "");
+  const money = (key: string) => (typeof details[key] === "number" ? formatMinorAsTenge(details[key] as number, locale) : "");
+  const change = (from: string, to: string) => (from && to ? `${from} → ${to}` : to);
+  const role = word("role") as CompanyRole | "";
+  const before = word("previous_role") as CompanyRole | "";
+  return [
+    subject_name,
+    money("amount_minor"),
+    change(money("before_minor"), money("after_minor")),
+    change(word("previous_name"), word("name")),
+    role && change(before && before !== role ? roleName(before, locale) : "", roleText(role, word("department"), locale)),
+    !role && word("department"),
+    word("last_day") && `${pick(["last day", "последний день"], locale)} ${formatDay(word("last_day"), locale)}`,
+    word("reason") === "employment_ended" && pick(["employment ended", "работа завершена"], locale),
+  ].filter(Boolean).join(" · ");
 }
 
 const SERVER_ERRORS: Record<string, string> = {
@@ -66,8 +124,19 @@ const SERVER_ERRORS: Record<string, string> = {
   "This person is already linked to another employer": "Этот человек уже привязан к другому работодателю",
   "You are already linked to another employer": "Вы уже привязаны к другому работодателю",
   "This invitation was already answered": "На это приглашение уже ответили",
-  "You cannot approve or pay your own request. Another administrator must do it.":
-    "Нельзя одобрить или выплатить собственный запрос. Это должен сделать другой администратор.",
+  "You cannot handle your own request. Another administrator must do it.":
+    "Нельзя рассматривать собственный запрос. Это должен сделать другой администратор.",
+  "A company needs at least one owner": "В компании должен остаться хотя бы один владелец",
+  "A department with this name already exists": "Отдел с таким названием уже есть",
+  "Move the employees and managers of this department first": "Сначала переведите сотрудников и менеджеров этого отдела",
+  "Only an active employee can get access": "Доступ можно дать только работающему сотруднику",
+  "This person already has access": "У этого человека уже есть доступ",
+  "This employment has ended": "Этот человек больше не работает в компании",
+  "The last working day cannot be in the future": "Последний рабочий день не может быть в будущем",
+  "The last working day cannot be before the first": "Последний рабочий день не может быть раньше первого",
+  "Withdraw the invitation instead": "Сотрудник ещё не принял приглашение. Отзовите его",
+  "Employment not found": "Сотрудник не найден или больше не относится к вашему отделу",
+  "Request not found": "Запрос не найден или больше не относится к вашему отделу",
   "Only pending requests can be approved": "Одобрить можно только запрос, ожидающий решения",
   "Only pending requests can be rejected": "Отклонить можно только запрос, ожидающий решения",
   "Only pending requests can be cancelled": "Отменить можно только запрос, ожидающий решения",

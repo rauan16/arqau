@@ -57,6 +57,8 @@ class EmployerWageAccessRequestResponse(WageAccessRequestResponse):
     """What an employer sees: also who is asking, and if it is the viewer."""
 
     employee_name: Optional[str] = None
+    department_name: Optional[str] = None
+    employment_status: Optional[str] = None
     is_own_request: bool = False
 
 

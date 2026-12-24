@@ -3,20 +3,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.database import get_db
-from app.models import Employee, User
+from app.models import CLOSED_OFFERS, Employee, Employment, User
 from app.schemas.employee import EmployeeCreate, EmployeeRead
 from app.services.audit_service import EMPLOYEE_CREATED, record_audit_event
 from app.services.employee_service import create_employee as create_employee_service
 from app.services.user_service import find_user_by_email
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
-    assert_employee_access,
+    EMPLOYEES_MANAGE,
+    EMPLOYEES_VIEW,
+    assert_any_company_permission,
     is_super_admin,
-    get_employer_scope,
-    is_finance_manager,
-    _user_has_scope,
+    list_company_access,
+    not_found,
 )
-from app.models import Employment
+from app.services.company_service import employee_name
 
 router = APIRouter(prefix="/employees", tags=["employee"])
 
@@ -32,8 +33,7 @@ async def create_employee(
 
     if data.email:
         # Adding another employee by email is restricted to the caller's employer scope.
-        if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+        await assert_any_company_permission(current_user, db, EMPLOYEES_MANAGE)
         target_user = await find_user_by_email(db, str(data.email))
         if not target_user:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No ARQAU account found for this email")
@@ -50,10 +50,7 @@ async def create_employee(
 
     is_self_service = target_user_id == current_user.id
     if not is_self_service:
-        if is_finance_manager(current_user) or not (
-            is_super_admin(current_user) or await _user_has_scope(current_user, db)
-        ):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+        await assert_any_company_permission(current_user, db, EMPLOYEES_MANAGE)
 
     normalized_data = EmployeeCreate(
         user_id=target_user_id,
@@ -85,4 +82,23 @@ async def get_employee(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    return await assert_employee_access(current_user, db, employee_id)
+    employee = await db.get(Employee, employee_id)
+    if not employee:
+        raise not_found("Employee")
+    if employee.user_id == current_user.id or is_super_admin(current_user):
+        return employee
+    # A company sees its own name and number for the person, not another's.
+    companies = [c for c in await list_company_access(current_user, db) if c.can(EMPLOYEES_VIEW)]
+    result = await db.execute(
+        select(Employment)
+        .where(Employment.employee_id == employee_id, Employment.status.not_in(CLOSED_OFFERS))
+        .order_by(Employment.created_at.desc())
+    )
+    for employment in result.scalars():
+        if any(company.covers(employment) for company in companies):
+            user = await db.get(User, employee.user_id)
+            return EmployeeRead.model_validate(employee).model_copy(update={
+                "display_name": employee_name(employment, user.name, user.email),
+                "external_employee_id": employment.external_employee_id,
+            })
+    raise not_found("Employee")

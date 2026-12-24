@@ -8,7 +8,7 @@ import uuid
 
 from app.core.clock import local_today
 from app.database import get_db
-from app.models import User, EarnedWages, WageAccessRequest, Employee, Employment, Employer, EwaPolicy
+from app.models import Department, EarnedWages, Employee, Employment, EwaPolicy, User, WageAccessRequest
 from app.schemas.ewa import (
     EarnedWagesUpdate,
     EarnedWagesResponse,
@@ -29,12 +29,15 @@ from app.services.audit_service import (
     record_audit_event,
 )
 from app.services.ewa_engine import calculate_ewa, EligibilityReason
+from app.services.company_service import employee_name
 from app.core.authorization import (
-    assert_employer_access,
-    is_super_admin,
-    is_employer_admin,
-    is_finance_manager,
-    get_employer_scope,
+    REQUESTS_DECIDE,
+    REQUESTS_PAY,
+    REQUESTS_VIEW,
+    CompanyAccess,
+    assert_company_permission,
+    forbidden,
+    get_company_access,
 )
 
 router = APIRouter(prefix="/ewa", tags=["ewa"])
@@ -250,9 +253,13 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
 
     # Serialize requests for this employment, so two of them cannot both see the
     # same available capacity. Everything below is computed under the lock.
-    await db.execute(
-        select(Employment).where(Employment.id == employment.id).with_for_update()
-    )
+    # Read again under the lock: the company may have just ended it.
+    employment = await db.get(Employment, employment.id, with_for_update=True, populate_existing=True)
+    if employment.status != "active":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No active employment or EWA policy",
+        )
 
     calc = await calculate_ewa(db, current_user.id)
     if not calc.eligible:
@@ -372,19 +379,19 @@ async def list_employer_requests(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all wage access requests for an employer (employer_admin, finance_manager, super_admin)."""
-    await assert_employer_access(current_user, db, employer_id)
-
-    # finance_manager can only read (and pay), not approve/reject
-    # but listing is allowed for all three roles
+    """Requests in the caller's part of the company."""
+    access = await assert_company_permission(current_user, db, employer_id, REQUESTS_VIEW)
     query = (
-        select(WageAccessRequest, Employee.display_name, User.name, User.email)
+        select(WageAccessRequest, Employment, Department.name, User.name, User.email)
         .join(User, User.id == WageAccessRequest.user_id)
-        .outerjoin(Employee, Employee.user_id == User.id)
+        .outerjoin(Employment, Employment.id == WageAccessRequest.employment_id)
+        .outerjoin(Department, Department.id == Employment.department_id)
         .where(WageAccessRequest.employer_id == employer_id)
         .order_by(WageAccessRequest.created_at.desc())
     )
 
+    if access.department_id:
+        query = query.where(Employment.department_id == access.department_id)
     if status_filter:
         query = query.where(WageAccessRequest.status == status_filter)
 
@@ -392,28 +399,31 @@ async def list_employer_requests(
     return [
         EmployerWageAccessRequestResponse(
             **WageAccessRequestResponse.model_validate(req).model_dump(),
-            employee_name=display_name or name or email,
+            employee_name=employee_name(employment, name, email) if employment else name or email,
+            department_name=department,
+            employment_status=employment.status if employment else None,
             is_own_request=req.user_id == current_user.id,
         )
-        for req, display_name, name, email in result.all()
+        for req, employment, department, name, email in result.all()
     ]
 
 
 async def _load_employer_request(
-    db: AsyncSession, employer_id: str, request_id: str
+    db: AsyncSession, access: CompanyAccess, request_id: str
 ) -> WageAccessRequest:
-    """Lock and return a request that belongs to this employer, else 404.
+    """Lock and return a request in the caller's part of the company, else 404.
 
     The lock makes the status check and the update one step, so two actions on
     the same request cannot both succeed.
     """
     result = await db.execute(
         select(WageAccessRequest)
-        .where(WageAccessRequest.id == request_id, WageAccessRequest.employer_id == employer_id)
+        .where(WageAccessRequest.id == request_id, WageAccessRequest.employer_id == access.employer.id)
         .with_for_update()
     )
     req = result.scalar_one_or_none()
-    if not req:
+    employment = await db.get(Employment, req.employment_id) if req and req.employment_id else None
+    if not req or not access.covers(employment):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
     return req
 
@@ -422,43 +432,16 @@ def _forbid_own_request(req: WageAccessRequest, user: User) -> None:
     if req.user_id == user.id:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="You cannot approve or pay your own request. Another administrator must do it.",
+            detail="You cannot handle your own request. Another administrator must do it.",
         )
 
 
-async def _employer_action_require_approval_role(current_user: User, db: AsyncSession, employer_id: str) -> None:
-    """Only scoped employer admins and super admins may approve/reject.
-
-    EmployerAdmin membership is authoritative for tenant scope. A newly
-    registered company owner may still have the default employee role flag,
-    so requiring that flag alone would incorrectly lock out the owner.
-    Finance managers remain read-only for approval decisions.
-    """
-    if is_super_admin(current_user):
-        return
-    if is_finance_manager(current_user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Finance managers cannot approve or reject requests",
-        )
-    scope = await get_employer_scope(current_user, db)
-    if employer_id in scope:
-        return
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail="Insufficient permissions to approve/reject",
-    )
-
-
-async def _employer_action_require_finance_role(current_user: User, db: AsyncSession, employer_id: str) -> None:
-    """Check if user can pay (finance_manager, employer_admin, super_admin)."""
-    if is_super_admin(current_user):
-        return
-    scope = await get_employer_scope(current_user, db)
-    if employer_id in scope:
-        # Both employer_admin and finance_manager have scope
-        return
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions to process payment")
+async def _assert_may(user: User, db: AsyncSession, employer_id: str, permission: str) -> CompanyAccess:
+    """Rights over a company's requests. Same 403 for outsiders and unknown companies."""
+    access = await get_company_access(user, db, employer_id)
+    if access is None or not access.can(permission):
+        raise forbidden()
+    return access
 
 
 @router.post("/employers/{employer_id}/requests/{request_id}/approve", response_model=WageAccessRequestResponse)
@@ -468,10 +451,10 @@ async def approve_request(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Approve a pending withdrawal request (employer_admin, super_admin)."""
-    await _employer_action_require_approval_role(current_user, db, employer_id)
+    """Approve a pending withdrawal request (owner, manager)."""
+    access = await _assert_may(current_user, db, employer_id, REQUESTS_DECIDE)
 
-    req = await _load_employer_request(db, employer_id, request_id)
+    req = await _load_employer_request(db, access, request_id)
     _forbid_own_request(req, current_user)
 
     if req.status != "pending":
@@ -509,10 +492,11 @@ async def reject_request(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Reject a pending withdrawal request (employer_admin, super_admin)."""
-    await _employer_action_require_approval_role(current_user, db, employer_id)
+    """Reject a pending withdrawal request (owner, manager)."""
+    access = await _assert_may(current_user, db, employer_id, REQUESTS_DECIDE)
 
-    req = await _load_employer_request(db, employer_id, request_id)
+    req = await _load_employer_request(db, access, request_id)
+    _forbid_own_request(req, current_user)
 
     if req.status != "pending":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only pending requests can be rejected")
@@ -549,10 +533,10 @@ async def pay_request(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Mark an approved request as paid (finance_manager, employer_admin, super_admin)."""
-    await _employer_action_require_finance_role(current_user, db, employer_id)
+    """Mark an approved request as paid (owner, manager)."""
+    access = await _assert_may(current_user, db, employer_id, REQUESTS_PAY)
 
-    req = await _load_employer_request(db, employer_id, request_id)
+    req = await _load_employer_request(db, access, request_id)
     _forbid_own_request(req, current_user)
 
     if req.status not in ("approved",):

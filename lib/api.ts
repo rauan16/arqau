@@ -54,9 +54,98 @@ export interface EmployerEmployee extends EmployeeRead {
   employment_id: string;
   employment_status: string;
   start_date?: string | null;
+  end_date?: string | null;
+  department_id?: string | null;
+  department_name?: string | null;
+  company_role?: CompanyRole | null;
+  is_you?: boolean;
+  /** null without the right to see salaries. */
   salary_profile_id?: string | null;
   monthly_salary_amount_minor?: number | null;
   currency?: string | null;
+}
+
+export type CompanyRole = "owner" | "manager";
+export type CompanyPermission =
+  | "company.view" | "company.edit" | "departments.edit" | "members.manage" | "activity.view"
+  | "employees.view" | "employees.edit" | "employees.manage" | "salary.view" | "salary.edit"
+  | "requests.view" | "requests.decide" | "requests.pay";
+
+/** A company the signed-in person helps to run. */
+export interface CompanyMembership {
+  employer: EmployerRead;
+  role: CompanyRole;
+  department_id: string | null;
+  department_name: string | null;
+  permissions: CompanyPermission[];
+}
+
+export interface CompanyDepartment {
+  id: string;
+  name: string;
+  active_employees: number;
+}
+
+export interface CompanyMember {
+  id: string;
+  name: string;
+  role: CompanyRole;
+  department_id: string | null;
+  department_name: string | null;
+  is_you: boolean;
+  created_at: string;
+}
+
+export interface RequestTotals {
+  count: number;
+  amount_minor: number;
+}
+
+export interface CompanyPayroll {
+  amount_minor: number;
+  employees: number;
+  not_counted: number;
+}
+
+export interface CompanyOverview {
+  month: string;
+  active_employees: number;
+  invited_employees: number;
+  pending: RequestTotals;
+  approved_unpaid: RequestTotals;
+  requests_by_status: Record<string, RequestTotals>;
+  paid_in_month: RequestTotals;
+  employed_in_month: number;
+  requested_in_month: number;
+  /** null without the right to see salaries. */
+  payroll: CompanyPayroll | null;
+  departments: {
+    /** null: employees without a department. */
+    department_id: string | null;
+    name: string | null;
+    active_employees: number;
+    requests: RequestTotals;
+    paid: RequestTotals;
+    payroll: CompanyPayroll | null;
+  }[];
+}
+
+export interface CompanyActivity {
+  id: string;
+  created_at: string;
+  action: string;
+  actor_name: string | null;
+  subject_name: string | null;
+  details: Record<string, unknown>;
+}
+
+export interface EmploymentEndResult {
+  status: string;
+  last_day: string;
+  cancelled_requests: number;
+  unpaid_requests: number;
+  unpaid_amount_minor: number;
+  access_removed: boolean;
 }
 
 /** An employer's offer that the signed-in user has not answered yet. */
@@ -368,6 +457,8 @@ export interface EWAResultResponse {
 /** Employer-scoped listing: also says who is asking, and if it is the viewer. */
 export interface WageAccessRequestRead extends WageAccessRequest {
   employee_name?: string | null;
+  department_name?: string | null;
+  employment_status?: string | null;
   is_own_request?: boolean;
 }
 
@@ -989,15 +1080,13 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
-    // The employer the caller administers, resolved server-side from their
-    // EmployerAdmin membership. Returns 404 when the account has no employer.
-    mine: () => request<EmployerRead>("/employers/mine"),
     onboardEmployee: (
       employerId: string,
       data: {
         email: string;
         display_name?: string;
         external_employee_id?: string;
+        department_id?: string;
         monthly_salary_amount_minor: number;
         currency?: string;
         pay_schedule?: "monthly" | "biweekly" | "weekly" | "other";
@@ -1015,8 +1104,6 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
-    get: (employerId: string) =>
-      request<EmployerRead>(`/employers/${encodeURIComponent(employerId)}`),
     getPolicy: (employerId: string) =>
       request<EwaPolicyRead>(`/employers/${encodeURIComponent(employerId)}/ewa/policy`),
     savePolicy: (employerId: string, data: Omit<EwaPolicyRead, "id" | "employer_id" | "created_at" | "updated_at">) =>
@@ -1036,6 +1123,30 @@ export const api = {
       request<WageAccessRequestRead>(`/ewa/employers/${encodeURIComponent(employerId)}/requests/${encodeURIComponent(requestId)}/reject${reason ? `?reason=${encodeURIComponent(reason)}` : ""}`, { method: "POST" }),
     recordExternalPayout: (employerId: string, requestId: string) =>
       request<WageAccessRequestRead>(`/ewa/employers/${encodeURIComponent(employerId)}/requests/${encodeURIComponent(requestId)}/pay`, { method: "POST" }),
+  },
+
+  company: {
+    memberships: () => request<CompanyMembership[]>("/employers/memberships"),
+    update: (id: string, data: { legal_name?: string; display_name?: string; registration_number?: string }) =>
+      request<EmployerRead>(`/employers/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    overview: (id: string, month: string) =>
+      request<CompanyOverview>(`/employers/${id}/overview${month ? `?month=${month}` : ""}`),
+    departments: (id: string) => request<CompanyDepartment[]>(`/employers/${id}/departments`),
+    createDepartment: (id: string, name: string) =>
+      request<CompanyDepartment>(`/employers/${id}/departments`, { method: "POST", body: JSON.stringify({ name }) }),
+    renameDepartment: (id: string, departmentId: string, name: string) =>
+      request<CompanyDepartment>(`/employers/${id}/departments/${departmentId}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+    removeDepartment: (id: string, departmentId: string) =>
+      request<void>(`/employers/${id}/departments/${departmentId}`, { method: "DELETE" }),
+    members: (id: string) => request<CompanyMember[]>(`/employers/${id}/members`),
+    addMember: (id: string, data: { employment_id: string; role: CompanyRole; department_id: string | null }) =>
+      request<CompanyMember>(`/employers/${id}/members`, { method: "POST", body: JSON.stringify(data) }),
+    updateMember: (id: string, memberId: string, data: { role: CompanyRole; department_id: string | null }) =>
+      request<CompanyMember>(`/employers/${id}/members/${memberId}`, { method: "PATCH", body: JSON.stringify(data) }),
+    removeMember: (id: string, memberId: string) =>
+      request<void>(`/employers/${id}/members/${memberId}`, { method: "DELETE" }),
+    activity: (id: string, offset = 0) =>
+      request<{ items: CompanyActivity[]; next_offset: number | null }>(`/employers/${id}/activity?offset=${offset}`),
   },
 
   employees: {
@@ -1059,7 +1170,7 @@ export const api = {
 
   employments: {
     // Links an Employee to the caller's employer. employer_id is derived
-    // server-side from /employers/mine and re-validated against scope.
+    // re-validated server-side against the caller's company rights.
     create: (data: {
       employee_id: string;
       employer_id: string;
@@ -1074,6 +1185,13 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
+    edit: (id: string, data: { display_name?: string; external_employee_id?: string; department_id?: string | null }) =>
+      request<EmploymentRead>(`/employments/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    /** Ends it now. Nothing is deleted. */
+    end: (id: string, data: { last_day: string; keep_owner_access?: boolean }) =>
+      request<EmploymentEndResult>(`/employments/${id}/end`, { method: "POST", body: JSON.stringify(data) }),
+    withdraw: (id: string) =>
+      request<EmploymentRead>(`/employments/${id}/withdraw`, { method: "POST" }),
     invitations: () => request<EmploymentInvitation[]>("/employments/invitations"),
     accept: (employmentId: string) =>
       request<EmploymentRead>(`/employments/${encodeURIComponent(employmentId)}/accept`, { method: "POST" }),

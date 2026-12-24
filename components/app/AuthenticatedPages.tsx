@@ -501,6 +501,23 @@ export function SettingsPage() {
         </dl>
         <button type="button" onClick={() => void signOut()} disabled={saving} className={`${smallButton} mt-5`}><LogOut size={15} />{tx("Sign out", "Выйти")}</button>
       </section>
+      <section className={`${panel} text-[14px] leading-relaxed`}>
+        <h2 className="text-[18px] font-extrabold">{tx("What your employer sees", "Что видит работодатель")}</h2>
+        <dl className="mt-3 divide-y divide-ink/[0.07]">
+          <div className="py-3">
+            <dt className="font-bold">{tx("Owners and managers", "Владельцы и менеджеры")}</dt>
+            <dd className="mt-1 text-ink-soft">{tx("Your name, department and employment dates, and your early-access requests: amount, status and the reason you gave.", "Ваше имя, отдел, даты работы и запросы на досрочную выплату: сумму, статус и указанную вами причину.")}</dd>
+          </div>
+          <div className="py-3">
+            <dt className="font-bold">{tx("Owners only", "Только владельцы")}</dt>
+            <dd className="mt-1 text-ink-soft">{tx("The salary your employer pays you.", "Зарплату, которую вам платит работодатель.")}</dd>
+          </div>
+          <div className="py-3">
+            <dt className="font-bold">{tx("Nobody at work", "Никто на работе")}</dt>
+            <dd className="mt-1 text-ink-soft">{tx("Your income and expenses, budgets, bills, goals, reserve, and your chats with the assistant.", "Ваши доходы и расходы, бюджеты, счета, цели, резерв и переписку с ассистентом.")}</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   );
 }

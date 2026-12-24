@@ -1,0 +1,272 @@
+"use client";
+
+import { useState } from "react";
+import { Pencil, Plus } from "lucide-react";
+import { api, type CompanyDepartment, type CompanyMembership, type EmployerEmployee } from "@/lib/api";
+import { amountError, employmentStatusText, formatDay, roleText, todayInput } from "@/lib/appText";
+import { useCompany } from "@/lib/company-context";
+import { useLocale, useText } from "@/lib/language-context";
+import { formatMinorAsTenge, parseTenge } from "@/lib/money";
+import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "../ui";
+import { Confirm, DepartmentSelect, PAGE, ShowMore, useAction, useCompanyGate } from "./shared";
+
+const read = async ({ employer }: CompanyMembership) => {
+  const [employees, departments] = await Promise.all([api.employees.list(employer.id), api.company.departments(employer.id)]);
+  return { employees, departments };
+};
+
+type Run = ReturnType<typeof useAction>["run"];
+type Panel = { id: string; kind: "salary" | "details" | "end" | "withdraw" } | null;
+
+export function CompanyEmployeesPage() {
+  const tx = useText();
+  const locale = useLocale();
+  const { membership, company, can, data, loading, error: loadError, load } = useCompany(read);
+  const { busy, error, setError, message, run } = useAction(load);
+  const [query, setQuery] = useState("");
+  const [department, setDepartment] = useState("");
+  const [status, setStatus] = useState("current");
+  const [shown, setShown] = useState(PAGE);
+  const [open, setOpen] = useState<Panel>(null);
+
+  const gate = useCompanyGate({ loading, error: loadError, company, onRetry: () => void load() });
+  if (gate || !company || !membership) return gate;
+  const employees = data?.employees ?? [];
+  const departments = data?.departments ?? [];
+  const wanted = query.trim().toLowerCase();
+  const found = employees.filter((item) =>
+    (status === "all" || (status === "current" ? item.employment_status !== "ended" : item.employment_status === status)) &&
+    (!department || (department === "none" ? !item.department_id : item.department_id === department)) &&
+    (!wanted || `${item.display_name ?? ""} ${item.external_employee_id ?? ""}`.toLowerCase().includes(wanted)));
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader title={tx("Employees", "Сотрудники")} text={can("employees.manage")
+        ? tx("Invite people who already have an ARQAU account. They join after they accept.", "Приглашайте тех, у кого уже есть аккаунт ARQAU. Сотрудник присоединится, когда примет приглашение.")
+        : tx("Salaries are visible to company owners only.", "Зарплаты видят только владельцы компании.")}>
+        <RefreshButton onClick={() => void load()} />
+      </PageHeader>
+      <ErrorNote text={loadError} onRetry={() => void load()} />
+      <ErrorNote text={error} />
+      <SuccessNote text={message} />
+      {can("employees.manage") && <InviteForm companyId={company.id} departments={departments} busy={busy} run={run} setError={setError} />}
+      {data && (
+        <section className={panel}>
+          <h2 className="text-[18px] font-extrabold">{tx("Team", "Команда")} ({found.length})</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <label className={labelText}>{tx("Name or number", "Имя или номер")}<input className={field} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} /></label>
+            {!membership.department_id && (
+              <label className={labelText}>{tx("Department", "Отдел")}
+                <select className={field} value={department} onChange={(e) => { setDepartment(e.target.value); setShown(PAGE); }}>
+                  <option value="">{tx("All", "Все")}</option>
+                  {departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  <option value="none">{tx("No department", "Без отдела")}</option>
+                </select>
+              </label>
+            )}
+            <label className={labelText}>{tx("Status", "Статус")}
+              <select className={field} value={status} onChange={(e) => { setStatus(e.target.value); setShown(PAGE); }}>
+                <option value="current">{tx("Working or invited", "Работают или приглашены")}</option>
+                <option value="active">{employmentStatusText("active", locale)}</option>
+                <option value="invited">{employmentStatusText("invited", locale)}</option>
+                <option value="ended">{employmentStatusText("ended", locale)}</option>
+                <option value="all">{tx("All", "Все")}</option>
+              </select>
+            </label>
+          </div>
+          {found.length === 0 && <p className="mt-4 text-[13px] text-ink-soft">{employees.length ? tx("Nobody matches these filters.", "По этим условиям никого нет.") : tx("No employees yet.", "Сотрудников пока нет.")}</p>}
+          <ul className="mt-2 divide-y divide-ink/[0.07]">
+            {found.slice(0, shown).map((item) => {
+              const working = item.employment_status !== "ended";
+              const button = (kind: NonNullable<Panel>["kind"], text: string) => (
+                <button type="button" className={smallButton} onClick={() => { setError(""); setOpen({ id: item.employment_id, kind }); }}>
+                  {kind === "salary" || kind === "details" ? <Pencil size={13} /> : null}{text}
+                </button>
+              );
+              const close = () => setOpen(null);
+              const kind = open?.id === item.employment_id ? open.kind : null;
+              return (
+                <li key={item.employment_id} className="py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-[15px] font-bold">{item.display_name || tx("Employee", "Сотрудник")}{item.is_you ? ` (${tx("you", "вы")})` : ""}</p>
+                      <p className="mt-0.5 text-[12px] text-ink-soft">
+                        {[
+                          item.department_name,
+                          item.end_date ? `${formatDay(item.start_date, locale)} – ${formatDay(item.end_date, locale)}` : `${tx("Since", "С")} ${formatDay(item.start_date, locale)}`,
+                          item.external_employee_id && `№ ${item.external_employee_id}`,
+                          item.company_role && roleText(item.company_role, null, locale).split(",")[0],
+                        ].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <StatusBadge status={item.employment_status} text={employmentStatusText(item.employment_status, locale)} />
+                      {can("salary.view") && <span className="text-[14px] font-bold numbers">{item.monthly_salary_amount_minor ? formatMinorAsTenge(item.monthly_salary_amount_minor, locale) : "—"}</span>}
+                    </div>
+                  </div>
+                  {working && !kind && (
+                    <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
+                      {can("employees.edit") && button("details", tx("Edit details", "Изменить данные"))}
+                      {can("salary.edit") && item.salary_profile_id && button("salary", tx("Edit salary", "Изменить зарплату"))}
+                      {can("employees.manage") && (item.employment_status === "invited"
+                        ? button("withdraw", tx("Withdraw invitation", "Отозвать приглашение"))
+                        : button("end", tx("End employment", "Завершить работу")))}
+                    </div>
+                  )}
+                  {kind === "salary" && <SalaryForm item={item} busy={busy} run={run} setError={setError} close={close} />}
+                  {kind === "details" && <DetailsForm item={item} departments={can("employees.manage") ? departments : null} busy={busy} run={run} close={close} />}
+                  {kind === "end" && <EndForm item={item} busy={busy} run={run} close={close} />}
+                  {kind === "withdraw" && (
+                    <Confirm
+                      title={tx("Withdraw this invitation?", "Отозвать это приглашение?")}
+                      action={tx("Yes, withdraw", "Да, отозвать")} busy={busy} onCancel={close}
+                      onConfirm={() => void run(() => api.employments.withdraw(item.employment_id), tx("Invitation withdrawn.", "Приглашение отозвано."), close)}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <ShowMore left={found.length - shown} onClick={() => setShown(shown + PAGE)} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function InviteForm({ companyId, departments, busy, run, setError }: {
+  companyId: string; departments: CompanyDepartment[]; busy: boolean; run: Run; setError: (text: string) => void;
+}) {
+  const tx = useText();
+  const locale = useLocale();
+  const empty = () => ({ email: "", name: "", number: "", salary: "", department: "", start: todayInput() });
+  const [form, setForm] = useState(empty);
+  const set = (key: keyof ReturnType<typeof empty>) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
+
+  function invite(event: React.FormEvent) {
+    event.preventDefault();
+    const minor = parseTenge(form.salary);
+    if (minor === null) return setError(amountError(form.salary, locale));
+    void run(
+      () => api.employers.onboardEmployee(companyId, {
+        email: form.email.trim(),
+        display_name: form.name.trim() || undefined,
+        external_employee_id: form.number.trim() || undefined,
+        department_id: form.department || undefined,
+        monthly_salary_amount_minor: minor,
+        currency: "KZT",
+        pay_schedule: "monthly",
+        start_date: form.start || undefined,
+      }),
+      tx("Invitation created. The employee will see it after signing in to ARQAU.", "Приглашение создано. Сотрудник увидит его, когда войдёт в ARQAU."),
+      () => setForm(empty()),
+    );
+  }
+
+  return (
+    <section className={panel}>
+      <h2 className="text-[18px] font-extrabold">{tx("Invite an employee", "Пригласить сотрудника")}</h2>
+      <form onSubmit={invite} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className={labelText}>{tx("Email of their ARQAU account", "Email аккаунта ARQAU")}<input className={field} type="email" value={form.email} onChange={set("email")} required /></label>
+        <label className={labelText}>{tx("Full name", "Имя и фамилия")}<input className={field} maxLength={120} value={form.name} onChange={set("name")} /></label>
+        <label className={labelText}>{tx("Monthly salary, ₸", "Зарплата в месяц, ₸")}<input className={field} inputMode="decimal" placeholder="350 000" value={form.salary} onChange={set("salary")} required /></label>
+        <label className={labelText}>{tx("Start date", "Дата начала работы")}<input className={field} type="date" value={form.start} onChange={set("start")} required /></label>
+        <DepartmentSelect label={tx("Department (optional)", "Отдел (необязательно)")} none={tx("No department", "Без отдела")} value={form.department} departments={departments} onChange={(id) => setForm({ ...form, department: id })} />
+        <label className={labelText}>{tx("Employee number (optional)", "Табельный номер (необязательно)")}<input className={field} maxLength={60} value={form.number} onChange={set("number")} /></label>
+        <button className={`${smallPrimary} justify-center py-3 sm:col-start-2`} disabled={busy}><Plus size={15} />{busy ? tx("Saving…", "Сохраняю…") : tx("Invite", "Пригласить")}</button>
+      </form>
+    </section>
+  );
+}
+
+interface RowForm { item: EmployerEmployee; busy: boolean; run: Run; close: () => void }
+
+function SalaryForm({ item, busy, run, setError, close }: RowForm & { setError: (text: string) => void }) {
+  const tx = useText();
+  const locale = useLocale();
+  const [salary, setSalary] = useState(String((item.monthly_salary_amount_minor ?? 0) / 100));
+  function save(event: React.FormEvent) {
+    event.preventDefault();
+    const minor = parseTenge(salary);
+    if (minor === null) return setError(amountError(salary, locale));
+    void run(() => api.salary.updateAmount(item.salary_profile_id!, minor), tx("Salary updated.", "Зарплата обновлена."), close);
+  }
+  return (
+    <form onSubmit={save} className="mt-3 flex flex-wrap items-end gap-2">
+      <label className={`${labelText} min-w-[180px] flex-1`}>{tx("New monthly salary, ₸", "Новая зарплата в месяц, ₸")}
+        <input autoFocus className={field} inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} />
+      </label>
+      <button type="submit" disabled={busy} className={smallPrimary}>{tx("Save", "Сохранить")}</button>
+      <button type="button" onClick={close} className={smallButton}>{tx("Cancel", "Отмена")}</button>
+      <p className="w-full text-[12px] text-ink-soft">{tx("The new salary applies to the whole current pay period.", "Новая зарплата применяется ко всему текущему периоду.")}</p>
+    </form>
+  );
+}
+
+/** `departments` is null for managers: moving people is the owner's decision. */
+function DetailsForm({ item, departments, busy, run, close }: RowForm & { departments: CompanyDepartment[] | null }) {
+  const tx = useText();
+  const [name, setName] = useState(item.display_name ?? "");
+  const [number, setNumber] = useState(item.external_employee_id ?? "");
+  const [department, setDepartment] = useState(item.department_id ?? "");
+  function save(event: React.FormEvent) {
+    event.preventDefault();
+    void run(
+      () => api.employments.edit(item.employment_id, {
+        // The field may show the invited email: only a name someone typed is saved.
+        ...(name.trim() !== (item.display_name ?? "") && { display_name: name.trim() }), external_employee_id: number.trim(), ...(departments && { department_id: department || null }),
+      }),
+      tx("Employee details saved.", "Данные сотрудника сохранены."), close,
+    );
+  }
+  return (
+    <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-3">
+      <label className={labelText}>{tx("Full name", "Имя и фамилия")}<input autoFocus className={field} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className={labelText}>{tx("Employee number", "Табельный номер")}<input className={field} maxLength={60} value={number} onChange={(e) => setNumber(e.target.value)} /></label>
+      {departments && <DepartmentSelect label={tx("Department", "Отдел")} none={tx("No department", "Без отдела")} value={department} departments={departments} onChange={setDepartment} />}
+      <div className="flex gap-2 sm:col-span-3">
+        <button type="submit" disabled={busy} className={smallPrimary}>{tx("Save", "Сохранить")}</button>
+        <button type="button" onClick={close} className={smallButton}>{tx("Cancel", "Отмена")}</button>
+      </div>
+    </form>
+  );
+}
+
+function EndForm({ item, busy, run, close }: RowForm) {
+  const tx = useText();
+  const locale = useLocale();
+  const [day, setDay] = useState(todayInput);
+  const [keep, setKeep] = useState(false);
+  return (
+    <Confirm
+      title={tx(`End employment of ${item.display_name}?`, `Завершить работу: ${item.display_name}?`)}
+      text={tx(
+        "It takes effect now and cannot be undone. Requests waiting for a decision are cancelled. Approved requests still have to be paid. All records are kept.",
+        "Вступает в силу сразу, отменить нельзя. Запросы, ожидающие решения, будут отменены. Одобренные всё равно нужно выплатить. Все записи сохранятся.",
+      )}
+      action={tx("End employment", "Завершить работу")} busy={busy} onCancel={close}
+      onConfirm={() => void run(
+        () => api.employments.end(item.employment_id, { last_day: day, keep_owner_access: keep }),
+        (result) => [
+          tx("Employment ended.", "Работа завершена."),
+          result.cancelled_requests && tx(`Requests cancelled: ${result.cancelled_requests}.`, `Отменено запросов: ${result.cancelled_requests}.`),
+          result.unpaid_requests && tx(`Still to be paid: ${formatMinorAsTenge(result.unpaid_amount_minor, locale)}.`, `Осталось выплатить: ${formatMinorAsTenge(result.unpaid_amount_minor, locale)}.`),
+          result.access_removed && tx("Company access removed.", "Доступ к компании закрыт."),
+        ].filter(Boolean).join(" "),
+        close,
+      )}
+    >
+      <label className={`${labelText} mt-3 max-w-[220px]`}>{tx("Last working day", "Последний рабочий день")}
+        <input className={field} type="date" max={todayInput()} value={day} onChange={(e) => setDay(e.target.value)} required />
+      </label>
+      {item.company_role === "owner" ? (
+        <label className="mt-3 flex items-start gap-2">
+          <input type="checkbox" className="mt-0.5" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+          {tx("Stay an owner of the company in ARQAU", "Оставить владельцем компании в ARQAU")}
+        </label>
+      ) : item.company_role && (
+        <p className="mt-3">{tx("Their manager access will be removed.", "Доступ менеджера будет закрыт.")}</p>
+      )}
+    </Confirm>
+  );
+}

@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ChevronRight, CircleDollarSign, History, Home, Menu, MessageCircle, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
+import { BarChart3, ChevronRight, CircleDollarSign, History, Home, KeyRound, Menu, MessageCircle, Network, ScrollText, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
 import { useState } from "react";
+import type { CompanyPermission } from "@/lib/api";
+import { roleText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
-import { useText, useTranslation } from "@/lib/language-context";
+import { useCompanies } from "@/lib/company-context";
+import { useLocale, useText, useTranslation } from "@/lib/language-context";
 import LanguageSwitcher from "@/components/app/LanguageSwitcher";
 import BrandLogo from "@/components/ui/BrandLogo";
 
@@ -19,10 +22,14 @@ const employeeNav = [
   { labelKey: "navSettings", href: "/dashboard/settings", icon: Settings },
 ];
 
-const employerNav = [
+/** `needs` only hides links that would be refused; the server checks every call. */
+const employerNav: { labelKey: string; href: string; icon: typeof Home; needs?: CompanyPermission }[] = [
   { labelKey: "navBusinessOverview", href: "/business", icon: Home },
   { labelKey: "navBusinessEmployees", href: "/business/employees", icon: Users },
   { labelKey: "navBusinessEWA", href: "/business/requests", icon: CircleDollarSign },
+  { labelKey: "navBusinessDepartments", href: "/business/departments", icon: Network, needs: "departments.edit" },
+  { labelKey: "navBusinessAccess", href: "/business/access", icon: KeyRound, needs: "members.manage" },
+  { labelKey: "navBusinessActivity", href: "/business/activity", icon: ScrollText, needs: "activity.view" },
   { labelKey: "navBusinessSettings", href: "/business/settings", icon: Settings },
 ];
 
@@ -63,7 +70,12 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
   const displayName = user?.name || user?.email?.split("@")[0] || t.navGuest;
   const initial = displayName.slice(0, 1).toUpperCase();
   const employer = isEmployerRoute(pathname);
-  const nav = employer ? employerNav : employeeNav;
+  const locale = useLocale();
+  const company = useCompanies();
+  const current = company?.current ?? null;
+  const nav = employer
+    ? employerNav.filter(({ needs }) => !needs || current?.permissions.includes(needs))
+    : employeeNav;
 
   return (
     <div className="min-h-screen bg-cream text-ink lg:grid lg:grid-cols-[250px_1fr]">
@@ -72,8 +84,18 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
           <Link href="/" className="flex items-center"><BrandLogo size={44} /></Link>
           <button className="lg:hidden focus-ring" onClick={() => setOpen(false)} aria-label={tx("Close menu", "Закрыть меню")}><X size={20} /></button>
         </div>
-        {employer && (
-          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">{tx("Company", "Компания")}</p>
+        {employer && company && company.companies.length > 1 ? (
+          <label className="mb-4 block text-[12px] font-semibold text-ink-soft">{tx("Company", "Компания")}
+            <select
+              className="mt-1.5 w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2 text-[13px] font-semibold text-ink"
+              value={current?.employer.id}
+              onChange={(event) => company.select(event.target.value)}
+            >
+              {company.companies.map(({ employer: item }) => <option key={item.id} value={item.id}>{item.display_name || item.legal_name}</option>)}
+            </select>
+          </label>
+        ) : employer && (
+          <p className="mb-4 truncate text-[12px] font-semibold text-ink-soft">{current ? current.employer.display_name || current.employer.legal_name : tx("Company", "Компания")}</p>
         )}
         <nav className="space-y-1">
           {nav
@@ -115,7 +137,7 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-bold text-cream">{initial}</div>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold">{displayName}</p>
-              <p className="truncate text-[11px] text-ink-soft">{employer ? user?.email : t.navEmployeeRole}</p>
+              <p className="truncate text-[11px] text-ink-soft">{!employer ? t.navEmployeeRole : current ? roleText(current.role, current.department_name, locale) : user?.email}</p>
             </div>
           </div>
         </div>

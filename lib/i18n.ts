@@ -81,6 +81,9 @@ export const locales = {
     navBusinessPayroll: "Payroll",
     navBusinessEWA: "Requests",
     navBusinessWellbeing: "Financial Wellbeing",
+    navBusinessDepartments: "Departments",
+    navBusinessAccess: "Access",
+    navBusinessActivity: "Activity",
     navBusinessSettings: "Settings",
     dashboard: {
       greeting: "Good morning, {name}.",
@@ -1431,6 +1434,9 @@ export const locales = {
     navBusinessPayroll: "Зарплата",
     navBusinessEWA: "Запросы",
     navBusinessWellbeing: "Финансовое благополучие",
+    navBusinessDepartments: "Отделы",
+    navBusinessAccess: "Доступ",
+    navBusinessActivity: "Журнал",
     navBusinessSettings: "Настройки",
     dashboard: {
       greeting: "Доброе утро, {name}.",

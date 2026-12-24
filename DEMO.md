@@ -47,26 +47,28 @@ After about a minute it prints the password and the state of the AI. Check two l
   first two or three days of a month there may be too little to request.
 
 Open two windows, one normal and one private (or two browsers), so that both people
-stay signed in. In each, open http://localhost:3000/login and choose RU or EN.
+stay signed in. Each further person needs another browser or browser profile. In each, open http://localhost:3000/login and choose RU or EN.
 
 | Window | Account | Who |
 |---|---|---|
-| 1 | demo.employer@example.com | Марат, employer |
+| 1 | demo.employer@example.com | Марат, owner of the company |
 | 2 | demo.employee@example.com | Айгерим, employee |
-| 3 (optional) | demo.newcomer@example.com | Алия, not linked to a company yet |
+| 3 (optional) | demo.colleague@example.com | Данияр, manager of the Sales department (Продажи) |
+| 4 (optional) | demo.newcomer@example.com | Алия, not linked to a company yet |
 
 Sign in before the audience arrives: ten sign-ins in 15 minutes is the limit.
 In window 1, click **Для работодателей / For employers** at the bottom left.
 
-## Script (about 10 minutes)
+## Script (about 12 minutes)
 
 ### 1. The employer sets the rules (2 min, window 1)
-1. **Overview.** "Marat runs a small company. He sees his team and every request."
+1. **Overview.** "Marat owns a small company. He sees the monthly payroll and how much
+   early access each department uses."
 2. **Settings.** Show that early access is on and that staff can take up to 50% of what
    they have already earned. "The employer decides the limits."
 3. **Employees.** Invite `demo.newcomer@example.com`, salary `350 000`, start date about
-   two months ago. The status is *Invited*. "Nobody is added without their consent."
-4. Optional, window 3: Алия presses **Accept** and sees her earned wages at once.
+   two months ago. The status is *Invited, waiting for an answer*. "Nobody is added without their consent."
+4. Optional, window 4: Алия presses **Accept** and sees her earned wages at once.
 
 ### 2. The employee sees her money (2 min, window 2)
 1. **Home.** "Aigerim sees what she has earned so far this month, not a loan."
@@ -97,6 +99,16 @@ answer and shows its own calculation."
 4. Window 2, **History**: the request is marked as paid.
 5. Window 2, assistant: "Какой статус у моего последнего запроса?" It answers with
    20,000 ₸ and the new status.
+
+### 5. Who sees what (2 min, window 1, optionally 3)
+1. **Access.** Данияр is a manager of one department only. Owners decide who gets access.
+2. Window 3, **For employers**: Данияр sees people and requests in Продажи, but no
+   salaries, no payroll and no activity log. The server refuses these, not only the screen.
+3. **Activity.** Every decision from this demonstration is there: who, what and when.
+4. Window 2, **Settings**: "What your employer sees". Personal expenses, budgets, goals
+   and AI chats are never shown to anyone in the company.
+5. Optional, if Алия joined: **Employees**, **End employment**. It takes effect at once and
+   cannot be undone. Her requests and records stay.
 
 ## Say this honestly
 

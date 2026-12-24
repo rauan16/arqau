@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Integer, Index, JSON, String, Text, UniqueConstraint, text
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Index, JSON, String, Text, UniqueConstraint, event, text
 from sqlalchemy.orm import relationship, Mapped
 from datetime import datetime
 from uuid import uuid4
@@ -20,6 +20,16 @@ VALID_ROLES = (ROLE_EMPLOYEE, ROLE_EMPLOYER_ADMIN, ROLE_FINANCE_MANAGER, ROLE_SU
 EMPLOYMENT_ACTIVE = "active"
 EMPLOYMENT_INVITED = "invited"  # waiting for the employee to accept
 EMPLOYMENT_DECLINED = "declined"
+EMPLOYMENT_WITHDRAWN = "withdrawn"  # the company took the invitation back
+EMPLOYMENT_ENDED = "ended"
+# Offers that never became employment.
+CLOSED_OFFERS = (EMPLOYMENT_DECLINED, EMPLOYMENT_WITHDRAWN)
+# Statuses that do not stop the person from joining a company.
+NOT_EMPLOYED = (EMPLOYMENT_INVITED, *CLOSED_OFFERS, EMPLOYMENT_ENDED)
+
+# EmployerAdmin.role values: what a person may do inside one company.
+COMPANY_OWNER = "owner"
+COMPANY_MANAGER = "manager"
 
 
 class User(Base):
@@ -220,7 +230,27 @@ class Employer(Base):
     ewa_policies = relationship("EwaPolicy", back_populates="employer", uselist=False)
 
 
+class Department(Base):
+    """Part of a company. Archived, never deleted: old employments point here."""
+
+    __tablename__ = "departments"
+    __table_args__ = (
+        UniqueConstraint("employer_id", "name_key", name="uq_departments_employer_name"),
+        UniqueConstraint("id", "employer_id", name="uq_departments_id_employer"),
+    )
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    employer_id = Column(String, ForeignKey("employers.id"), nullable=False)
+    name = Column(String, nullable=False)
+    # Case-insensitive name, or the id once archived, which frees the name.
+    name_key = Column(String, nullable=False)
+    archived_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Employee(Base):
+    """The person. What a company typed about them belongs to Employment."""
+
     __tablename__ = "employees"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid4()))
@@ -252,10 +282,19 @@ class Employment(Base):
     end_date = Column(DateTime, nullable=True)
     eligible_from = Column(DateTime, nullable=True)
     eligible_to = Column(DateTime, nullable=True)
+    department_id = Column(String, nullable=True, index=True)
+    # Typed by this company, seen only by this company.
+    display_name = Column(String, nullable=True)
+    external_employee_id = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     __table_args__ = (
+        # Both columns, so a department of another company is impossible.
+        ForeignKeyConstraint(
+            ["department_id", "employer_id"], ["departments.id", "departments.employer_id"],
+            name="fk_employments_department",
+        ),
         Index("ix_employments_employee_id", "employee_id"),
         Index("ix_employments_employer_id", "employer_id"),
         Index("ix_employments_status", "status"),
@@ -330,9 +369,10 @@ class RefreshToken(Base):
 
 
 class EmployerAdmin(Base):
-    """Explicit employer-admin membership.
+    """A person's role inside one company.
 
-    A user with role employer_admin is scoped to the employers listed here.
+    The only source of company rights. An owner has the whole company; a
+    manager has one department, or the whole company when department_id is NULL.
     super_admin has no rows here and is unrestricted.
     """
 
@@ -341,9 +381,19 @@ class EmployerAdmin(Base):
     id = Column(String, primary_key=True, default=lambda: str(uuid4()))
     user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     employer_id = Column(String, ForeignKey("employers.id", ondelete="CASCADE"), nullable=False, index=True)
+    role = Column(String, nullable=False, server_default=COMPANY_OWNER)
+    department_id = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["department_id", "employer_id"], ["departments.id", "departments.employer_id"],
+            name="fk_employer_admins_department",
+        ),
+        CheckConstraint(
+            "role = 'manager' OR (role = 'owner' AND department_id IS NULL)",
+            name="ck_employer_admins_role",
+        ),
         UniqueConstraint("user_id", "employer_id", name="uq_employer_admins_user_employer"),
     )
 
@@ -380,6 +430,12 @@ class AuditLog(Base):
 
     actor = relationship("User", viewonly=True)
     employer = relationship("Employer", viewonly=True)
+
+
+@event.listens_for(AuditLog, "before_update")
+@event.listens_for(AuditLog, "before_delete")
+def _audit_log_is_append_only(_mapper, _connection, _row) -> None:
+    raise RuntimeError("Audit log entries cannot be changed or deleted")
 
 
 class EwaPolicy(Base):

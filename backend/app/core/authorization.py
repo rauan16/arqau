@@ -1,231 +1,216 @@
-"""Reusable authorization dependencies for ARQAU Phase 1.3.
+"""Who may do what, decided on the server for every request.
 
-Rules:
-- super_admin: unrestricted platform scope.
-- employer_admin: scoped to employers in their EmployerAdmin rows.
-- finance_manager: scoped to employers in their EmployerAdmin rows, read-only
-  finance operations only. Never granted mutation permissions automatically.
-- employee: own Employee/Employment/SalaryProfile, plus any employer they
-  administer (company owners keep this role).
+Company rights come only from the caller's EmployerAdmin row for that company,
+read from the database each time, so removing someone takes effect at once. The
+role inside a token is never used, and neither is a client-provided scope.
 
-Never trust client-provided employer_id. Scope is derived server-side from the
-authenticated user.
+- super_admin: platform operator, every company.
+- owner: everything in the company.
+- manager: names, requests and departments in their scope. Never salaries,
+  payroll, roles or the activity log.
+- employee: their own records only.
+
+Personal finances (transactions, budgets, goals, bills, chats, safe to spend)
+have no company permission at all: no company code reads them.
 """
 
 from __future__ import annotations
 
-from typing import Optional, Sequence
+from dataclasses import dataclass
+from typing import Optional
 
-from fastapi import Depends, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.auth import get_current_user
-from app.database import get_db
+from app.core.security import role_from_user
 from app.models import (
-    DEFAULT_ROLE,
-    ROLE_EMPLOYEE,
-    ROLE_EMPLOYER_ADMIN,
+    COMPANY_OWNER,
     ROLE_FINANCE_MANAGER,
     ROLE_SUPER_ADMIN,
+    Employee,
     Employer,
     EmployerAdmin,
-    Employee,
     Employment,
     SalaryProfile,
     User,
 )
-from app.core.security import role_from_user
+
+COMPANY_VIEW = "company.view"
+COMPANY_EDIT = "company.edit"  # profile and early-access rules
+DEPARTMENTS_EDIT = "departments.edit"
+MEMBERS_MANAGE = "members.manage"
+ACTIVITY_VIEW = "activity.view"
+EMPLOYEES_VIEW = "employees.view"
+EMPLOYEES_EDIT = "employees.edit"  # name and number
+EMPLOYEES_MANAGE = "employees.manage"  # invite, move, end employment
+SALARY_VIEW = "salary.view"  # individual salaries and payroll totals
+SALARY_EDIT = "salary.edit"
+REQUESTS_VIEW = "requests.view"
+REQUESTS_DECIDE = "requests.decide"
+REQUESTS_PAY = "requests.pay"
+
+OWNER_PERMISSIONS = frozenset({
+    COMPANY_VIEW, COMPANY_EDIT, DEPARTMENTS_EDIT, MEMBERS_MANAGE, ACTIVITY_VIEW,
+    EMPLOYEES_VIEW, EMPLOYEES_EDIT, EMPLOYEES_MANAGE, SALARY_VIEW, SALARY_EDIT,
+    REQUESTS_VIEW, REQUESTS_DECIDE, REQUESTS_PAY,
+})
+MANAGER_PERMISSIONS = frozenset({
+    COMPANY_VIEW, EMPLOYEES_VIEW, EMPLOYEES_EDIT,
+    REQUESTS_VIEW, REQUESTS_DECIDE, REQUESTS_PAY,
+})
+# The older platform-wide finance_manager flag only takes rights away.
+FINANCE_FLAG_LIMIT = frozenset({
+    COMPANY_VIEW, ACTIVITY_VIEW, EMPLOYEES_VIEW, SALARY_VIEW, REQUESTS_VIEW, REQUESTS_PAY,
+})
 
 
-def _role(user: User) -> str:
-    return role_from_user(user)
+@dataclass(frozen=True)
+class CompanyAccess:
+    """The caller's rights in one company."""
+
+    employer: Employer
+    role: str
+    # None means the whole company.
+    department_id: Optional[str]
+    permissions: frozenset[str]
+
+    def can(self, permission: str) -> bool:
+        return permission in self.permissions
+
+    def covers(self, employment: Optional[Employment]) -> bool:
+        """Is this employment inside the caller's part of the company?"""
+        if self.department_id is None:
+            return employment is None or employment.employer_id == self.employer.id
+        return (
+            employment is not None
+            and employment.employer_id == self.employer.id
+            and employment.department_id == self.department_id
+        )
 
 
 def is_super_admin(user: User) -> bool:
-    return _role(user) == ROLE_SUPER_ADMIN
-
-
-def is_employer_admin(user: User) -> bool:
-    """A user is an employer admin if their declared role is employer_admin
-    OR they have at least one EmployerAdmin membership row. The membership
-    table is the source of truth for scope; the role flag is a compatible
-    marker."""
-    return _role(user) == ROLE_EMPLOYER_ADMIN
+    return role_from_user(user) == ROLE_SUPER_ADMIN
 
 
 def is_finance_manager(user: User) -> bool:
-    return _role(user) == ROLE_FINANCE_MANAGER
+    return role_from_user(user) == ROLE_FINANCE_MANAGER
 
 
-def is_employee(user: User) -> bool:
-    return _role(user) == ROLE_EMPLOYEE
+def _permissions(user: User, membership: EmployerAdmin) -> frozenset[str]:
+    # An unknown role gets the smaller set.
+    granted = OWNER_PERMISSIONS if membership.role == COMPANY_OWNER else MANAGER_PERMISSIONS
+    return granted & FINANCE_FLAG_LIMIT if is_finance_manager(user) else granted
 
 
-def has_employer_membership(user: User) -> bool:
-    """True if the user has any EmployerAdmin membership row (scoped admin)."""
-    return bool(getattr(user, "_employer_membership", False))
-
-
-async def get_employer_scope(user: User, db: AsyncSession) -> list[str]:
-    """Return the list of employer ids the user is authorized to operate on.
-
-    super_admin returns an empty list meaning "unrestricted" (caller must
-    check is_super_admin separately). All other roles return their explicit
-    employer membership scope. A user with no membership has no scope.
-    """
-    if is_super_admin(user):
-        return []
-    result = await db.execute(
-        select(EmployerAdmin.employer_id).where(EmployerAdmin.user_id == user.id)
+async def list_company_access(user: User, db: AsyncSession) -> list[CompanyAccess]:
+    """Every company the person is a member of, oldest first."""
+    rows = await db.execute(
+        select(EmployerAdmin, Employer)
+        .join(Employer, Employer.id == EmployerAdmin.employer_id)
+        .where(EmployerAdmin.user_id == user.id)
+        .order_by(Employer.created_at, Employer.id)
     )
-    return list(result.scalars().all())
+    return [
+        CompanyAccess(employer, membership.role, membership.department_id, _permissions(user, membership))
+        for membership, employer in rows.all()
+    ]
 
 
-async def require_roles(user: User, db: AsyncSession, *allowed_roles: str) -> None:
-    """Raise 403 unless the user's resolved role is in allowed_roles."""
-    role = _role(user)
-    if role not in allowed_roles:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Insufficient permissions",
-        )
-
-
-async def _user_has_scope(user: User, db: AsyncSession) -> bool:
-    """True if the user is a member of at least one employer (scoped admin)."""
+async def get_company_access(user: User, db: AsyncSession, employer_id: str) -> Optional[CompanyAccess]:
     if is_super_admin(user):
-        return True
-    result = await db.execute(
-        select(EmployerAdmin.id).where(EmployerAdmin.user_id == user.id).limit(1)
-    )
-    return result.scalar_one_or_none() is not None
+        employer = await db.get(Employer, employer_id)
+        return CompanyAccess(employer, "platform", None, OWNER_PERMISSIONS) if employer else None
+    row = (await db.execute(
+        select(EmployerAdmin, Employer)
+        .join(Employer, Employer.id == EmployerAdmin.employer_id)
+        .where(EmployerAdmin.user_id == user.id, EmployerAdmin.employer_id == employer_id)
+        # A row already in this session may be older than the database.
+        .execution_options(populate_existing=True)
+    )).one_or_none()
+    if row is None:
+        return None
+    membership, employer = row
+    return CompanyAccess(employer, membership.role, membership.department_id, _permissions(user, membership))
 
 
-async def assert_employer_access(user: User, db: AsyncSession, employer_id: str) -> Employer:
-    """Return the Employer if the user may access it, else raise.
-
-    - super_admin: allowed.
-    - employer_admin / finance_manager: must be a member of that employer.
-    - employee: denied (employees do not have employer admin scope).
-    """
-    employer = await db.get(Employer, employer_id)
-    if not employer:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employer not found")
-    if is_super_admin(user):
-        return employer
-    scope = await get_employer_scope(user, db)
-    if employer_id in scope:
-        return employer
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employer not found")
+def forbidden(detail: str = "Insufficient permissions") -> HTTPException:
+    return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
 
 
-async def assert_employer_write_access(user: User, db: AsyncSession, employer_id: str) -> None:
-    """Allow changes to an employer's records, else raise.
+def not_found(what: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"{what} not found")
 
-    EmployerAdmin membership is authoritative: company owners keep the default
-    employee role. Finance managers are read-only. Being the employee the
-    record describes never grants write access.
-    """
+
+async def assert_company_permission(
+    user: User, db: AsyncSession, employer_id: str, permission: str, what: str = "Employer"
+) -> CompanyAccess:
+    """Outsiders get 404, so companies cannot be probed; members without the right get 403."""
+    access = await get_company_access(user, db, employer_id)
+    if access is None:
+        raise not_found(what)
+    if not access.can(permission):
+        raise forbidden()
+    return access
+
+
+async def assert_any_company_permission(user: User, db: AsyncSession, permission: str) -> None:
     if is_super_admin(user):
         return
-    if employer_id not in await get_employer_scope(user, db):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
-    if is_finance_manager(user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Finance managers have read-only access",
-        )
+    if not any(access.can(permission) for access in await list_company_access(user, db)):
+        raise forbidden()
+
+
+async def lock_company(db: AsyncSession, employer_id: str) -> None:
+    """Serialize changes of roles. Taken before any other lock.
+
+    key_share: every audit entry references the company, and a full lock would
+    deadlock with a transaction that is just writing one.
+    """
+    await db.execute(select(Employer.id).where(Employer.id == employer_id).with_for_update(key_share=True))
+
+
+async def _owns_employment(user: User, db: AsyncSession, employment: Employment) -> bool:
+    employee = await db.get(Employee, employment.employee_id)
+    return employee is not None and employee.user_id == user.id
+
+
+async def assert_employment_permission(
+    user: User, db: AsyncSession, employment_id: str, permission: str, *, lock: bool = False
+) -> tuple[Employment, CompanyAccess]:
+    """The employment, if the caller has this right over it. Outside their scope it is a 404."""
+    employment = await db.get(Employment, employment_id)
+    access = await get_company_access(user, db, employment.employer_id) if employment else None
+    if access is None or not access.covers(employment):
+        raise not_found("Employment")
+    if not access.can(permission):
+        raise forbidden()
+    if lock:
+        employment = await db.get(Employment, employment_id, with_for_update=True, populate_existing=True)
+        if not access.covers(employment):  # moved while waiting for the lock
+            raise not_found("Employment")
+    return employment, access
 
 
 async def assert_employment_access(user: User, db: AsyncSession, employment_id: str) -> Employment:
-    """Return the Employment if the user may access it, else raise."""
+    """The person themselves, or the company within the caller's scope."""
     employment = await db.get(Employment, employment_id)
-    if not employment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employment not found")
-    if is_super_admin(user):
+    if employment and await _owns_employment(user, db, employment):
         return employment
-    if is_employee(user):
-        employee = await db.get(Employee, employment.employee_id)
-        if employee and employee.user_id == user.id:
-            return employment
-    scope = await get_employer_scope(user, db)
-    if employment.employer_id in scope:
-        return employment
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employment not found")
+    return (await assert_employment_permission(user, db, employment_id, EMPLOYEES_VIEW))[0]
 
 
-async def assert_employee_access(user: User, db: AsyncSession, employee_id: str) -> Employee:
-    """Return the Employee if the user may access it, else raise."""
-    employee = await db.get(Employee, employee_id)
-    if not employee:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
-    if is_super_admin(user):
-        return employee
-    if is_employee(user):
-        if employee.user_id == user.id:
-            return employee
-    scope = await get_employer_scope(user, db)
-    if not scope:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
-    result = await db.execute(
-        select(Employment.id).where(
-            Employment.employee_id == employee_id,
-            Employment.employer_id.in_(scope),
-        ).limit(1)
-    )
-    if result.scalar_one_or_none() is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
-    return employee
-
-
-async def assert_salary_profile_access(
-    user: User, db: AsyncSession, salary_profile_id: str
-) -> SalaryProfile:
-    """Return the SalaryProfile if the user may access it, else raise."""
+async def assert_salary_profile_access(user: User, db: AsyncSession, salary_profile_id: str) -> SalaryProfile:
+    """The person themselves, or a company member who may see salaries."""
     profile = await db.get(SalaryProfile, salary_profile_id)
-    if not profile:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Salary profile not found")
-    if is_super_admin(user):
+    employment = await db.get(Employment, profile.employment_id) if profile else None
+    if not employment:
+        raise not_found("Salary profile")
+    if await _owns_employment(user, db, employment):
         return profile
-    if is_employee(user):
-        employment = await db.get(Employment, profile.employment_id)
-        if employment:
-            employee = await db.get(Employee, employment.employee_id)
-            if employee and employee.user_id == user.id:
-                return profile
-    scope = await get_employer_scope(user, db)
-    employment = await db.get(Employment, profile.employment_id)
-    if employment and employment.employer_id in scope:
-        return profile
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Salary profile not found")
-
-
-async def get_current_user_role(user: User = Depends(get_current_user)) -> str:
-    return _role(user)
-
-
-def require_role(*allowed_roles: str):
-    """Dependency factory: ensure the authenticated user has one of allowed roles."""
-
-    async def _dependency(
-        user: User = Depends(get_current_user),
-        db: AsyncSession = Depends(get_db),
-    ) -> User:
-        await require_roles(user, db, *allowed_roles)
-        return user
-
-    return _dependency
-
-
-def require_employer_scope():
-    """Dependency: returns (user, db, scope) for employer-scoped routes."""
-
-    async def _dependency(
-        user: User = Depends(get_current_user),
-        db: AsyncSession = Depends(get_db),
-    ) -> tuple[User, AsyncSession, list[str]]:
-        scope = await get_employer_scope(user, db)
-        return user, db, scope
-
-    return _dependency
+    access = await get_company_access(user, db, employment.employer_id)
+    if access is None or not access.covers(employment):
+        raise not_found("Salary profile")
+    if not access.can(SALARY_VIEW):
+        raise forbidden()
+    return profile

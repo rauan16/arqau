@@ -1,4 +1,4 @@
-﻿"""Admin-only role and employer-membership management endpoints.
+"""Admin-only role and employer-membership management endpoints.
 
 These exist so RBAC can be provisioned and tested via the API. They are
 restricted to super_admin.
@@ -8,14 +8,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 from app.database import get_db
-from app.models import Employer, EmployerAdmin, ROLE_SUPER_ADMIN, User
+from app.models import COMPANY_OWNER, Employer, EmployerAdmin, ROLE_SUPER_ADMIN, User
 from app.schemas.audit import AuditLogRead
 from app.schemas.auth import UserResponse
 from app.api.v1.auth import get_current_user
-from app.core.authorization import get_employer_scope
+from app.core.authorization import ACTIVITY_VIEW, list_company_access
 from app.core.security import role_from_user
 from app.services.audit_service import (
     EMPLOYER_ADMIN_ASSIGNED,
@@ -40,6 +42,7 @@ class RoleAssignment(BaseModel):
 class EmployerAdminAssignment(BaseModel):
     user_id: str
     employer_id: str
+    role: Literal["owner", "manager"] = COMPANY_OWNER
 
 
 @router.get("/audit-logs", response_model=list[AuditLogRead])
@@ -64,10 +67,10 @@ async def get_audit_logs(
             limit=limit,
             offset=offset,
         )
-    elif (scope := await get_employer_scope(current_user, db)) or role in (
-        "employer_admin",
-        "finance_manager",
-    ):
+    # Raw entries contain salaries, so company managers do not get them.
+    elif (
+        scope := [c.employer.id for c in await list_company_access(current_user, db) if c.can(ACTIVITY_VIEW)]
+    ) or role in ("employer_admin", "finance_manager"):
         if not scope:
             return []
         rows = await list_audit_logs(
@@ -140,7 +143,7 @@ async def add_employer_admin(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already an admin for this employer")
-    membership = EmployerAdmin(user_id=data.user_id, employer_id=data.employer_id)
+    membership = EmployerAdmin(user_id=data.user_id, employer_id=data.employer_id, role=data.role)
     db.add(membership)
     await db.flush()
     await record_audit_event(
@@ -150,7 +153,7 @@ async def add_employer_admin(
         action=EMPLOYER_ADMIN_ASSIGNED,
         entity_type="employer_admin",
         entity_id=membership.id,
-        metadata={"user_id": data.user_id},
+        metadata={"user_id": data.user_id, "role": data.role},
     )
     await db.commit()
     return {"detail": "Employer admin assigned"}

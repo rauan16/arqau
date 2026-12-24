@@ -25,11 +25,11 @@ async def create_employee(db: AsyncSession, data: EmployeeCreate) -> Employee:
     )
     db.add(employee)
     try:
-        await db.commit()
+        # The caller commits, together with the audit event.
+        await db.flush()
     except IntegrityError:
         await db.rollback()
         raise ValueError("An employee profile already exists for this user")
-    await db.refresh(employee)
     return employee
 
 

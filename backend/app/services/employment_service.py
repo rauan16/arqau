@@ -29,8 +29,8 @@ async def create_employment(db: AsyncSession, data: EmploymentCreate) -> Employm
         eligible_to=data.eligible_to,
     )
     db.add(employment)
-    await db.commit()
-    await db.refresh(employment)
+    # The caller commits, together with the audit event.
+    await db.flush()
     return employment
 
 

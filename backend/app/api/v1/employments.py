@@ -1,35 +1,57 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.database import get_db
 from app.config import get_settings
 from app.models import (
+    Department,
+    CLOSED_OFFERS,
+    COMPANY_OWNER,
     EMPLOYMENT_ACTIVE,
     EMPLOYMENT_DECLINED,
+    EMPLOYMENT_ENDED,
     EMPLOYMENT_INVITED,
+    EMPLOYMENT_WITHDRAWN,
+    NOT_EMPLOYED,
     Employee,
     Employer,
+    EmployerAdmin,
     Employment,
     SalaryProfile,
     User,
+    WageAccessRequest,
 )
+from app.schemas.company import EmploymentEdit, EmploymentEnd, EmploymentEndRead
 from app.schemas.employment import EmploymentCreate, EmploymentInvitationRead, EmploymentRead
 from app.services.audit_service import (
     EMPLOYMENT_ACCEPTED,
     EMPLOYMENT_CREATED,
+    EMPLOYER_ADMIN_REMOVED,
     EMPLOYMENT_DECLINED_EVENT,
+    EMPLOYMENT_ENDED_EVENT,
+    EMPLOYMENT_UPDATED,
+    INVITATION_WITHDRAWN,
+    WITHDRAWAL_CANCELLED,
     record_audit_event,
 )
+from app.services.company_service import get_department, is_last_owner
 from app.services.employment_service import create_employment as create_employment_service
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
-    assert_employer_write_access,
+    EMPLOYEES_EDIT,
+    EMPLOYEES_MANAGE,
+    assert_any_company_permission,
+    assert_company_permission,
     assert_employment_access,
+    assert_employment_permission,
+    forbidden,
     is_super_admin,
-    get_employer_scope,
-    _user_has_scope,
+    lock_company,
 )
+from app.core.clock import local_today
 
 router = APIRouter(prefix="/employments", tags=["employment"])
 
@@ -40,13 +62,9 @@ async def create_employment(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Only scoped employer admins or super admins may create employments.
-    if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
-    scope = await get_employer_scope(current_user, db)
-    if not is_super_admin(current_user) and data.employer_id not in scope:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employer not found")
-    await assert_employer_write_access(current_user, db, data.employer_id)
+    if not is_super_admin(current_user):  # for them an unknown company is a 400 below
+        await assert_any_company_permission(current_user, db, EMPLOYEES_MANAGE)
+        await assert_company_permission(current_user, db, data.employer_id, EMPLOYEES_MANAGE)
     if not is_super_admin(current_user):
         # Lock the person so two employers cannot link them at the same moment.
         await db.execute(
@@ -57,8 +75,8 @@ async def create_employment(
             .where(
                 Employment.employee_id == data.employee_id,
                 Employment.employer_id != data.employer_id,
-                # Unanswered or refused offers are not employment.
-                Employment.status.not_in((EMPLOYMENT_INVITED, EMPLOYMENT_DECLINED)),
+                # Unanswered or refused offers and past jobs are not employment.
+                Employment.status.not_in(NOT_EMPLOYED),
             )
             .limit(1)
         )
@@ -128,7 +146,8 @@ async def _answer_invitation(
         select(Employee).where(Employee.user_id == user.id).with_for_update()
     )
     employee = result.scalar_one_or_none()
-    employment = await db.get(Employment, employment_id)
+    # Locked too: the company may be withdrawing the offer right now.
+    employment = await db.get(Employment, employment_id, with_for_update=True, populate_existing=True)
     if not employee or not employment or employment.employee_id != employee.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invitation not found")
     if employment.status != EMPLOYMENT_INVITED:
@@ -185,3 +204,161 @@ async def get_employment(
     db: AsyncSession = Depends(get_db),
 ):
     return await assert_employment_access(current_user, db, employment_id)
+
+
+@router.patch("/{employment_id}", response_model=EmploymentRead)
+async def edit_employment(
+    employment_id: str,
+    data: EmploymentEdit,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Correct the company's name and number for someone, or move them to a department."""
+    employment, access = await assert_employment_permission(current_user, db, employment_id, EMPLOYEES_EDIT)
+    changes = data.model_dump(exclude_unset=True)
+    department = None
+    if "department_id" in changes:
+        # Moving people changes who can see them.
+        if not access.can(EMPLOYEES_MANAGE):
+            raise forbidden()
+        if changes["department_id"]:
+            department = await get_department(db, employment.employer_id, changes["department_id"], lock=True)
+    employment, access = await assert_employment_permission(
+        current_user, db, employment_id, EMPLOYEES_EDIT, lock=True
+    )
+    if employment.status == EMPLOYMENT_ENDED or employment.status in CLOSED_OFFERS:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This employment has ended")
+    changes = {field: value for field, value in changes.items() if getattr(employment, field) != value}
+    if changes:
+        before = {field: getattr(employment, field) for field in changes}
+        for field, value in changes.items():
+            setattr(employment, field, value)
+        await record_audit_event(
+            db, actor_user_id=current_user.id, employer_id=employment.employer_id, action=EMPLOYMENT_UPDATED,
+            entity_type="employment", entity_id=employment.id,
+            metadata={"fields": sorted(changes), "department": department.name if department else None},
+            before_data=before, after_data=changes,
+        )
+        await db.commit()
+        await db.refresh(employment)
+    return employment
+
+
+@router.post("/{employment_id}/withdraw", response_model=EmploymentRead)
+async def withdraw_invitation(
+    employment_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Take back an invitation nobody has answered yet."""
+    employment, _ = await assert_employment_permission(
+        current_user, db, employment_id, EMPLOYEES_MANAGE, lock=True
+    )
+    if employment.status != EMPLOYMENT_INVITED:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This invitation was already answered")
+    employment.status = EMPLOYMENT_WITHDRAWN
+    await record_audit_event(
+        db, actor_user_id=current_user.id, employer_id=employment.employer_id, action=INVITATION_WITHDRAWN,
+        entity_type="employment", entity_id=employment.id,
+    )
+    await db.commit()
+    await db.refresh(employment)
+    return employment
+
+
+@router.post("/{employment_id}/end", response_model=EmploymentEndRead)
+async def end_employment(
+    employment_id: str,
+    data: EmploymentEnd,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """End someone's employment now. Nothing is deleted.
+
+    Their company access goes with it and open requests are cancelled. Approved
+    requests stay: the company still owes that money and can mark it as paid.
+    """
+    employment, _ = await assert_employment_permission(current_user, db, employment_id, EMPLOYEES_MANAGE)
+    employer_id = employment.employer_id
+    await lock_company(db, employer_id)
+    employment, _ = await assert_employment_permission(
+        current_user, db, employment_id, EMPLOYEES_MANAGE, lock=True
+    )
+    if employment.status == EMPLOYMENT_INVITED:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Withdraw the invitation instead")
+    if employment.status in NOT_EMPLOYED:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This employment has ended")
+    today = local_today()
+    last_day = data.last_day or today
+    if last_day > today:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="The last working day cannot be in the future"
+        )
+    if employment.start_date and last_day < employment.start_date.date():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="The last working day cannot be before the first"
+        )
+
+    employee = await db.get(Employee, employment.employee_id)
+    membership = (await db.execute(select(EmployerAdmin).where(
+        EmployerAdmin.user_id == employee.user_id, EmployerAdmin.employer_id == employer_id
+    ))).scalar_one_or_none()
+    access_removed = membership is not None and not (
+        membership.role == COMPANY_OWNER and data.keep_owner_access
+    )
+    if access_removed:
+        if await is_last_owner(db, membership):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail="A company needs at least one owner"
+            )
+        department = await db.get(Department, membership.department_id) if membership.department_id else None
+        await record_audit_event(
+            db, actor_user_id=current_user.id, employer_id=employer_id, action=EMPLOYER_ADMIN_REMOVED,
+            entity_type="employer_admin", entity_id=membership.id,
+            metadata={
+                "user_id": employee.user_id, "role": membership.role, "reason": "employment_ended",
+                "department": department.name if department else None,
+            },
+        )
+        await db.delete(membership)
+
+    open_requests = (await db.execute(
+        select(WageAccessRequest)
+        .where(WageAccessRequest.employment_id == employment.id, WageAccessRequest.status == "pending")
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )).scalars().all()
+    now = datetime.utcnow()
+    for request in open_requests:
+        request.status = "cancelled"
+        request.cancelled_at = now
+        request.cancelled_by_user_id = current_user.id
+        await record_audit_event(
+            db, actor_user_id=current_user.id, employer_id=employer_id, action=WITHDRAWAL_CANCELLED,
+            entity_type="wage_access_request", entity_id=request.id,
+            before_data={"status": "pending"}, after_data={"status": "cancelled"},
+            metadata={"amount_minor": request.amount_minor, "reason": "employment_ended"},
+        )
+    unpaid, owed = (await db.execute(
+        select(func.count(), func.coalesce(func.sum(WageAccessRequest.amount_minor), 0)).where(
+            WageAccessRequest.employment_id == employment.id, WageAccessRequest.status == "approved"
+        )
+    )).one()
+
+    employment.status = EMPLOYMENT_ENDED
+    midnight = datetime(last_day.year, last_day.month, last_day.day)
+    employment.end_date = max(midnight, employment.start_date) if employment.start_date else midnight
+    await record_audit_event(
+        db, actor_user_id=current_user.id, employer_id=employer_id, action=EMPLOYMENT_ENDED_EVENT,
+        entity_type="employment", entity_id=employment.id,
+        metadata={
+            "employee_id": employee.id, "last_day": last_day.isoformat(),
+            "cancelled_requests": len(open_requests), "access_removed": access_removed,
+        },
+    )
+    await db.commit()
+    return EmploymentEndRead(
+        employment_id=employment_id, status=EMPLOYMENT_ENDED, last_day=last_day,
+        cancelled_requests=len(open_requests), unpaid_requests=unpaid, unpaid_amount_minor=owed,
+        access_removed=access_removed,
+    )

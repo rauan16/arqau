@@ -1,5 +1,5 @@
-import { BusinessRequestsPage } from "@/components/app/BusinessPages";
+import { CompanyRequestsPage } from "@/components/app/company/Requests";
 
 export default function Page() {
-  return <BusinessRequestsPage />;
+  return <CompanyRequestsPage />;
 }

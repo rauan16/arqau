@@ -107,14 +107,21 @@ async def seed(password: str) -> None:
         await call("PUT", f"/employers/{company}/ewa/policy", boss, enabled=True, max_access_percentage=50,
                    max_withdrawals_per_period=5, minimum_tenure_days=7, minimum_withdrawal_minor=100_000)
 
+        sales, _ = [
+            (await call("POST", f"/employers/{company}/departments", boss, name=name))["id"]
+            for name in ("Продажи", "Склад")
+        ]
         for email, token, name, tenge, days in (
             (EMPLOYEE, worker, "Айгерим Садыкова", 420_000, 300),
             (COLLEAGUE, colleague, "Данияр Ким", 310_000, 120),
         ):
             invited = await call("POST", f"/employers/{company}/employees/onboard", boss, email=email,
-                                 display_name=name, monthly_salary_amount_minor=tenge * 100,
+                                 display_name=name, department_id=sales, monthly_salary_amount_minor=tenge * 100,
                                  start_date=(now - timedelta(days=days)).isoformat())
             await call("POST", f"/employments/{invited['employment']['id']}/accept", token)
+        # Handles the requests of one department. Does not see salaries.
+        await call("POST", f"/employers/{company}/members", boss, employment_id=invited["employment"]["id"],
+                   role="manager", department_id=sales)
 
         for row in transactions(today):
             await call("POST", "/transactions", worker, **row)
