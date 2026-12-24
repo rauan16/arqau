@@ -45,7 +45,16 @@ from app.services.financial_context_service import (
     analyze_withdrawal_from_context,
     build_financial_context,
 )
+from app.services.ai_copilot import _major_currency_presentation
+from app.services.ai_guards import (
+    collect_minor_values,
+    contains_fabricated_policy_claim,
+    contains_forbidden_claim,
+    contains_forbidden_recommendation,
+    find_unsupported_amount,
+)
 from app.services.ai_service import log_provider_error
+from app.services.copilot_text import money
 from app.core.rate_limit import get_provider_limiter
 
 logger = logging.getLogger("arqau.ai_decision")
@@ -93,6 +102,8 @@ Rules:
 10. Provide neutral, grounded next-step options only.
 11. Keep explanations concise and concrete.
 12. Acknowledge missing information rather than speculating.
+13. Every *_major value is an amount in KZT. Copy amounts exactly, with the ₸
+    sign, and never calculate new ones.
 
 Return ONLY a JSON object matching the requested schema; no prose outside it.
 """
@@ -105,7 +116,10 @@ def build_decision_messages(payload: dict[str, Any]) -> list[dict[str, str]]:
     it contains only aggregate financial facts — never raw transactions,
     goals, identity, tokens, or internal IDs.
     """
-    facts = json.dumps(payload, default=str, ensure_ascii=False)
+    # Amounts are sent already converted to KZT, so the model never handles tiyin.
+    facts = json.dumps(
+        _major_currency_presentation(payload), default=str, ensure_ascii=False
+    )
     user = (
         "Explain the following deterministic withdrawal analysis. You may only "
         "interpret these facts; you must not calculate, change, or override any "
@@ -399,7 +413,7 @@ def _fallback_options(analysis: Any) -> list[DecisionOption]:
         opts.append(
             DecisionOption(
                 code="opt_reduce_to_max",
-                text=f"Reduce the amount to the deterministic maximum of {max_req} minor.",
+                text=f"Reduce the amount to the current maximum of {money(max_req, None, 'en')}.",
             )
         )
     opts.append(_FALLBACK_OPTION_WAIT)
@@ -421,10 +435,10 @@ def build_fallback_decision(
     if analysis.requestability.requestable:
         summary = "Analysis complete; the requested amount is currently requestable."
         status_explanation = (
-            f"The requested amount of {analysis.requested_amount_minor} minor is "
+            f"The requested amount of {money(analysis.requested_amount_minor, None, 'en')} is "
             f"currently requestable. Available capacity is "
-            f"{available} minor and the deterministic maximum requestable is "
-            f"{max_req} minor."
+            f"{money(available, None, 'en')} and the most you can request now is "
+            f"{money(max_req, None, 'en')}."
         )
     else:
         reason_texts = [
@@ -446,14 +460,14 @@ def build_fallback_decision(
         key_facts.append(
             DecisionFact(
                 code="available_amount",
-                text=f"Current available EWA capacity: {available} minor.",
+                text=f"Available for early access now: {money(available, None, 'en')}.",
             )
         )
     if max_req is not None:
         key_facts.append(
             DecisionFact(
                 code="max_requestable",
-                text=f"Current deterministic maximum requestable: {max_req} minor.",
+                text=f"Most you can request now: {money(max_req, None, 'en')}.",
             )
         )
 
@@ -508,6 +522,30 @@ def build_fallback_decision(
 # ---------------------------------------------------------------------------
 # Decision orchestration
 # ---------------------------------------------------------------------------
+
+
+def _is_unsafe(content: DecisionContent, payload: dict[str, Any], analysis: Any) -> bool:
+    """Invented amounts, invented terms, claimed actions or recommendations."""
+    texts = (
+        content.summary,
+        content.status_explanation,
+        *(item.text for item in content.key_facts),
+        *(item.text for item in content.considerations),
+        *(item.text for item in content.options),
+        *content.data_limitations,
+    )
+    allowed = collect_minor_values(
+        [payload, analysis.model_dump()], skip=("requested_amount_minor",)
+    )
+    return (
+        contains_forbidden_claim(*texts) is not None
+        or contains_forbidden_recommendation(*texts) is not None
+        or contains_fabricated_policy_claim(*texts) is not None
+        or any(
+            find_unsupported_amount(text, allowed, {analysis.requested_amount_minor})
+            for text in texts
+        )
+    )
 
 
 async def generate_decision(
@@ -567,6 +605,10 @@ async def generate_decision(
         logger.warning("AI decision failed schema validation; using fallback.")
         return build_fallback_decision(analysis, provider_name, provider_model)
 
+    if _is_unsafe(content, payload, analysis):
+        logger.warning("AI decision rejected by the content guards; using fallback.")
+        return build_fallback_decision(analysis, provider_name, provider_model)
+
     return StructuredDecision(
         summary=content.summary,
         status_explanation=content.status_explanation,
@@ -574,7 +616,7 @@ async def generate_decision(
         considerations=content.considerations,
         options=content.options,
         data_limitations=content.data_limitations,
-        disclaimer=content.disclaimer,
+        disclaimer=DEFAULT_DISCLAIMER,
         ai_metadata=AIMetadata(
             generated=True,
             fallback_used=False,

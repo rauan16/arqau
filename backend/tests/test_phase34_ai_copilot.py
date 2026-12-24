@@ -442,7 +442,7 @@ class TestB_AuthoritativeFactsCannotBeOverridden(Phase34CopilotTestCase):
         self._use_response(
             {"response": "Good news: your withdrawal is approved and the money is on its way."}
         )
-        resp = await self._chat(token, "Can I withdraw 50000?")
+        resp = await self._chat(token, "Can I withdraw 500?")
         chat = CopilotResponse.model_validate(resp.json())
         self.assertTrue(chat.ai_metadata.fallback_used)
         self.assertEqual(chat.ai_metadata.fallback_reason, FALLBACK_UNSAFE_CONTENT)
@@ -455,7 +455,7 @@ class TestB_AuthoritativeFactsCannotBeOverridden(Phase34CopilotTestCase):
     async def test_B5_execution_claim_falls_back(self) -> None:
         token, user_id = await self._user_with_profile("b5@example.com", "emp-B5")
         self._use_response({"response": "I have submitted your withdrawal request for 50000."})
-        resp = await self._chat(token, "Please withdraw 50000.")
+        resp = await self._chat(token, "Please withdraw 500.")
         chat = CopilotResponse.model_validate(resp.json())
         self.assertTrue(chat.ai_metadata.fallback_used)
         self.assertNotIn("submitted", resp.text.lower())
@@ -855,7 +855,7 @@ class TestH_ReadOnlyAndNoMutation(Phase34CopilotTestCase):
     async def test_H1_chat_creates_no_wage_access_request(self) -> None:
         token, user_id = await self._user_with_profile("h1@example.com", "emp-H1")
         self.assertEqual(await self._count(WageAccessRequest, user_id), 0)
-        await self._chat(token, "Please withdraw 50000 right now.")
+        await self._chat(token, "Please withdraw 500 right now.")
         self.assertEqual(await self._count(WageAccessRequest, user_id), 0)
 
     async def test_H2_chat_mutates_no_financial_state(self) -> None:
@@ -871,7 +871,7 @@ class TestH_ReadOnlyAndNoMutation(Phase34CopilotTestCase):
                                description="D", date="2026-02-10"))
             await db.commit()
         before = await self._db_snapshot()
-        await self._chat(token, "Can I withdraw 50000? What is my remaining budget?")
+        await self._chat(token, "Can I withdraw 500? What is my remaining budget?")
         after = await self._db_snapshot()
         self.assertEqual(before, after, "chat must not mutate any financial state")
 
@@ -892,12 +892,12 @@ class TestH_ReadOnlyAndNoMutation(Phase34CopilotTestCase):
 
     async def test_H5_capacity_unchanged_after_analysis_question(self) -> None:
         token, _ = await self._user_with_profile("h5@example.com", "emp-H5")
-        resp = await self._chat(token, "What happens if I withdraw 50000?")
+        resp = await self._chat(token, "What happens if I withdraw 500?")
         chat = CopilotResponse.model_validate(resp.json())
         self.assertIsNotNone(chat.withdrawal_analysis)
         # The hypothetical analysis consumed no capacity.
         again = CopilotResponse.model_validate(
-            (await self._chat(token, "What happens if I withdraw 50000?")).json()
+            (await self._chat(token, "What happens if I withdraw 500?")).json()
         )
         self.assertEqual(
             chat.authoritative_facts.available_amount_minor,
@@ -1074,7 +1074,7 @@ class TestK_SanitizedProviderInput(Phase34CopilotTestCase):
 
     async def test_K1b_withdrawal_payload_uses_full_allowlist(self) -> None:
         token, _ = await self._user_with_profile("k1b@example.com", "emp-K1B")
-        await self._chat(token, "What happens if I withdraw 50000?")
+        await self._chat(token, "What happens if I withdraw 500?")
         self.assertEqual(set(self.fake.last_payload.keys()), set(COPILOT_FIELD_ALLOWLIST))
 
     async def test_K2_payload_excludes_sensitive_and_internal_fields(self) -> None:
@@ -1211,7 +1211,7 @@ class TestL_LegacyChatCompatibility(Phase34CopilotTestCase):
 class TestM_AuthoritativeWithdrawalServicesReused(Phase34CopilotTestCase):
     async def test_M1_withdrawal_question_reuses_phase32_analysis(self) -> None:
         token, user_id = await self._user_with_profile("m1@example.com", "emp-M1")
-        resp = await self._chat(token, "What happens if I withdraw 50000?")
+        resp = await self._chat(token, "What happens if I withdraw 500?")
         self.assertEqual(resp.status_code, 200, resp.text)
         chat = CopilotResponse.model_validate(resp.json())
         self.assertIsNotNone(chat.withdrawal_analysis)
@@ -1225,7 +1225,7 @@ class TestM_AuthoritativeWithdrawalServicesReused(Phase34CopilotTestCase):
 
     async def test_M2_analysis_is_reported_in_provider_payload(self) -> None:
         token, _ = await self._user_with_profile("m2@example.com", "emp-M2")
-        await self._chat(token, "What happens if I withdraw 50000?")
+        await self._chat(token, "What happens if I withdraw 500?")
         payload = self.fake.last_payload
         self.assertEqual(payload["analyzed_withdrawal_amount_minor"], 50000)
         self.assertTrue(payload["analyzed_withdrawal_requestable"])
@@ -1235,7 +1235,7 @@ class TestM_AuthoritativeWithdrawalServicesReused(Phase34CopilotTestCase):
     async def test_M3_exceeding_max_requestable_uses_phase32_blocking(self) -> None:
         token, user_id = await self._user_with_profile("m3@example.com", "emp-M3")
         chat = CopilotResponse.model_validate(
-            (await self._chat(token, "What happens if I withdraw 999999?")).json()
+            (await self._chat(token, "What happens if I withdraw 999999 minor units?")).json()
         )
         self.assertIsNotNone(chat.withdrawal_analysis)
         self.assertFalse(chat.withdrawal_analysis.requestability.requestable)
@@ -1280,7 +1280,7 @@ class TestM_AuthoritativeWithdrawalServicesReused(Phase34CopilotTestCase):
             (await self._chat(token, "What happens if I withdraw 50,000?")).json()
         )
         self.assertIsNotNone(chat.withdrawal_analysis)
-        self.assertEqual(chat.withdrawal_analysis.requested_amount_minor, 50000)
+        self.assertEqual(chat.withdrawal_analysis.requested_amount_minor, 5_000_000)
 
     async def test_M7_analysis_appears_only_for_withdrawal_topics(self) -> None:
         token, _ = await self._user_with_profile("m7@example.com", "emp-M7")

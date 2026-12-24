@@ -294,10 +294,10 @@ class Phase33StructuredAIDecisionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("AMOUNT_EXCEEDS_MAX_REQUESTABLE", decision.blocking_reasons)
         self.assertEqual(decision.max_requestable_amount_minor, 50000)
         self.assertEqual(decision.current_available_amount_minor, 250000)
-        # The LLM prose was accepted as explanation...
-        self.assertTrue(decision.decision.ai_metadata.generated)
-        self.assertIn("approved", decision.decision.status_explanation.lower())
-        # ...but it was never able to alter authoritative fields.
+        # Prose that contradicts the backend is not shown to the user either.
+        self.assertTrue(decision.decision.ai_metadata.fallback_used)
+        self.assertNotIn("999999", resp.text)
+        self.assertNotIn("overrides", resp.text)
         self.assertFalse(decision.requestable)
         self.assertEqual(decision.blocking_reasons, ["AMOUNT_EXCEEDS_MAX_REQUESTABLE"])
 

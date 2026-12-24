@@ -114,6 +114,15 @@ DEFAULT_SUGGESTED_QUESTIONS_EN = [
 ]
 
 
+_DEMO_CATEGORIES_RU = {
+    "Housing": "Жильё",
+    "Food": "Еда",
+    "Transport": "Транспорт",
+    "Lifestyle": "Досуг",
+    "Health": "Здоровье",
+}
+
+
 def _fallback_reason_text(reason: str, locale: str) -> str:
     reasons = {
         FALLBACK_NOT_CONFIGURED: {
@@ -149,7 +158,7 @@ def _fallback_reason_text(reason: str, locale: str) -> str:
             "en": "Provider response failed safety check. A deterministic calculation is shown instead.",
         },
         FALLBACK_UNSUPPORTED_AMOUNT: {
-            "ru": "В ответе провайдера обнаружена Unsupported сумма. Показан детерминированный расчёт.",
+            "ru": "В ответе провайдера найдена неподтверждённая сумма. Показан детерминированный расчёт.",
             "en": "Unsupported amount detected in provider response. A deterministic calculation is shown instead.",
         },
         FALLBACK_TOKEN_LIMIT: {
@@ -157,7 +166,12 @@ def _fallback_reason_text(reason: str, locale: str) -> str:
             "en": "Provider response truncated by generation limit. A deterministic calculation is shown instead.",
         },
     }
-    return reasons.get(reason, {}).get(locale, "Показан детерминированный расчёт.")
+    return reasons.get(reason, {}).get(
+        locale,
+        "Показан детерминированный расчёт."
+        if locale == "ru"
+        else "A deterministic calculation is shown instead.",
+    )
 
 
 def _build_demo_authoritative_facts(
@@ -711,18 +725,19 @@ def _build_demo_fallback_answer(
     # --- Analysis & status (system prompt §2 order: analysis, then status/limitation) ---
     parts = [lead]
 
-    # Expense breakdown - only relevant categories (Housing 45k, Food 22k, Transport 14k)
-    if locale == "ru":
-        expense_text = (
-            f"Основные статьи расходов: Жилье — 45 000 ₸, "
-            f"Еда — 22 000 ₸, Транспорт — 14 000 ₸."
+    names = _DEMO_CATEGORIES_RU if locale == "ru" else {}
+    unit = "₸" if locale == "ru" else "KZT"
+    categories = ", ".join(
+        f"{names.get(item['category'], item['category'])} — "
+        f"{_format_demo_purchase_money(item['amount_minor'], locale)} {unit}"
+        for item in ctx.top_spending_categories
+    )
+    if categories:
+        parts.append(
+            f"Основные статьи расходов: {categories}."
+            if locale == "ru"
+            else f"Major expense categories: {categories}."
         )
-    else:
-        expense_text = (
-            f"Major expense categories: Housing — 45 000 KZT, "
-            f"Food — 22 000 KZT, Transport — 14 000 KZT."
-        )
-    parts.append(expense_text)
 
     # EWA education (system prompt §6): explain EWA, role of employer/employee, policy controls
     if locale == "ru":
@@ -874,21 +889,6 @@ def _build_demo_fallback_answer(
             fallback_reason=fallback_reason,
         ),
     )
-
-
-def _get_demo_housing_expense() -> int:
-    """Return the demo housing expense amount."""
-    return 45_000
-
-
-def _get_demo_food_expense() -> int:
-    """Return the demo food expense amount."""
-    return 22_000
-
-
-def _get_demo_transport_expense() -> int:
-    """Return the demo transport expense amount."""
-    return 14_000
 
 
 @router.post("/chat", response_model=CopilotResponse)

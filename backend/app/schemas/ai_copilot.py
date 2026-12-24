@@ -35,7 +35,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.financial_context import WithdrawalAnalysis
+from app.schemas.financial_context import PurchaseAnalysis, WithdrawalAnalysis
 
 
 class CopilotFact(BaseModel):
@@ -94,6 +94,17 @@ class SpendingCategoryFact(BaseModel):
     transaction_count: int
 
 
+class BudgetFact(BaseModel):
+    """One budget with its server-calculated spend."""
+
+    model_config = ConfigDict(extra="forbid")
+    category: str
+    period: str
+    limit_minor: int
+    spent_minor: int
+    remaining_minor: int
+
+
 class AuthoritativeCopilotFacts(BaseModel):
     """Server-assembled authoritative facts.
 
@@ -116,6 +127,10 @@ class AuthoritativeCopilotFacts(BaseModel):
     income_amount_minor: Optional[int] = None
     net_amount_minor: Optional[int] = None
     expense_amount_minor: Optional[int] = None
+    safe_to_spend_minor: Optional[int] = None
+    safe_to_spend_per_day_minor: Optional[int] = None
+    spending_period_start: Optional[str] = None
+    spending_period_end: Optional[str] = None
     currency: Optional[str] = None
 
     earned_amount_minor: Optional[int] = None
@@ -147,6 +162,10 @@ class AuthoritativeCopilotFacts(BaseModel):
     pending_withdrawal_count: Optional[int] = None
     approved_withdrawal_count: Optional[int] = None
     paid_withdrawal_count: Optional[int] = None
+    rejected_withdrawal_count: Optional[int] = None
+    cancelled_withdrawal_count: Optional[int] = None
+    latest_request_status: Optional[str] = None
+    latest_request_amount_minor: Optional[int] = None
     paid_withdrawal_amount_minor: Optional[int] = None
 
     spending_available: Optional[bool] = None
@@ -158,6 +177,7 @@ class AuthoritativeCopilotFacts(BaseModel):
     budget_total_minor: Optional[int] = None
     budget_spent_minor: Optional[int] = None
     budget_remaining_minor: Optional[int] = None
+    budgets: list[BudgetFact] = Field(default_factory=list)
 
     goals_available: Optional[bool] = None
     active_goals_count: Optional[int] = None
@@ -192,6 +212,7 @@ class CopilotResponse(BaseModel):
     authoritative_facts: AuthoritativeCopilotFacts
 
     withdrawal_analysis: Optional[WithdrawalAnalysis] = None
+    purchase_analysis: Optional[PurchaseAnalysis] = None
 
     product_search_results: Optional[list["ProductSearchResultItem"]] = None
 
