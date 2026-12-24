@@ -29,6 +29,7 @@ import httpx2 as httpx
 import json
 import logging
 import re
+import time
 from abc import ABC, abstractmethod
 from datetime import date, datetime
 from typing import Any, Optional
@@ -41,7 +42,7 @@ from openai import (
     RateLimitError,
 )
 
-from app.config import get_settings
+from app.config import get_settings, provider_base_url
 from app.schemas.ai_copilot import (
     AuthoritativeCopilotFacts,
     BudgetFact,
@@ -344,8 +345,9 @@ class OpenAICopilotProvider(CopilotProvider):
                 "timeout": self._timeout,
                 "max_retries": 0,
             }
-            if self._api_key.startswith("sk-or-"):
-                client_kwargs["base_url"] = "https://openrouter.ai/api/v1"
+            base_url = provider_base_url(self._api_key)
+            if base_url:
+                client_kwargs["base_url"] = base_url
             self._client = AsyncOpenAI(**client_kwargs)
         return self._client
 
@@ -405,7 +407,15 @@ class OpenAICopilotProvider(CopilotProvider):
             self._supports_structured_output,
         )
 
-        completion = await client.chat.completions.create(**create_kwargs)
+        started = time.perf_counter()
+        try:
+            completion = await client.chat.completions.create(**create_kwargs)
+        finally:
+            logger.info(
+                "AI provider latency: model=%s seconds=%.2f",
+                self._model,
+                time.perf_counter() - started,
+            )
 
         # Log usage diagnostics (safe: no secrets, no message content)
         usage = getattr(completion, "usage", None)

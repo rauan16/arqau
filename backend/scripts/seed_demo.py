@@ -1,15 +1,15 @@
 """Fill a LOCAL database with a sample company for demonstrations.
 
-Run from backend/ after `alembic upgrade head`:  python -m scripts.seed_demo
-
-Creates an employer and an employee through the public API, so every rule of the
-product applies. Refuses any database that is not on this machine.
+`python -m scripts.demo --reset` runs this for you. All people and figures are
+made up. Everything goes through the public API, so every rule of the product
+applies. Refuses any database that is not on this machine.
 """
 
 import asyncio
+import os
 import secrets
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import httpx
 from sqlalchemy.engine import make_url
@@ -19,6 +19,27 @@ from app.main import app
 
 EMPLOYER = "demo.employer@example.com"
 EMPLOYEE = "demo.employee@example.com"
+COLLEAGUE = "demo.colleague@example.com"
+# Has an account but no employer: invited live during the demonstration.
+NEWCOMER = "demo.newcomer@example.com"
+
+RENT, FOOD, TRAVEL, SUBSCRIPTIONS, HEALTH = "Жильё", "Еда", "Транспорт", "Подписки", "Здоровье"
+# (day, category, merchant, tenge). This month: 232,000 spent of 420,000.
+THIS_MONTH = (
+    (2, RENT, "Аренда квартиры", 120_000),
+    (3, SUBSCRIPTIONS, "Кино и музыка", 6_900),
+    (5, FOOD, "Супермаркет", 34_500),
+    (8, TRAVEL, "Проездной и такси", 14_000),
+    (12, FOOD, "Супермаркет", 27_000),
+    (16, HEALTH, "Аптека", 12_600),
+    (19, FOOD, "Кафе", 17_000),
+)
+EARLIER_MONTHS = (
+    ((2, RENT, "Аренда квартиры", 120_000), (3, SUBSCRIPTIONS, "Кино и музыка", 6_900),
+     (6, FOOD, "Супермаркет", 71_300), (9, TRAVEL, "Проездной и такси", 18_200), (21, "Одежда", "Зимняя куртка", 48_000)),
+    ((2, RENT, "Аренда квартиры", 120_000), (3, SUBSCRIPTIONS, "Кино и музыка", 6_900),
+     (7, FOOD, "Супермаркет", 82_600), (10, TRAVEL, "Проездной и такси", 15_400), (18, HEALTH, "Стоматолог", 35_000)),
+)
 
 
 def is_local(database_url: str, environment: str) -> bool:
@@ -28,11 +49,32 @@ def is_local(database_url: str, environment: str) -> bool:
     return local and "host" not in url.query and environment != "production"
 
 
-async def seed() -> None:
+def month_start(today: date, months_back: int) -> date:
+    first = today.replace(day=1)
+    for _ in range(months_back):
+        first = (first - timedelta(days=1)).replace(day=1)
+    return first
+
+
+def transactions(today: date) -> list[dict]:
+    """Three months of entries. Days that have not come yet are moved to today."""
+    rows = []
+    for back, spending in enumerate((THIS_MONTH, *EARLIER_MONTHS)):
+        first = month_start(today, back)
+        entries = [("income", 1, "Зарплата", "ТОО «Пример»", 420_000)]
+        entries += [("expense", *entry) for entry in spending]
+        for kind, day, category, merchant, tenge in entries:
+            rows.append({
+                "type": kind, "category": category, "merchant": merchant, "amount_minor": tenge * 100,
+                "date": min(first.replace(day=day), today).isoformat(),
+            })
+    return rows
+
+
+async def seed(password: str) -> None:
     settings = get_settings()
     if not is_local(settings.database_url, settings.environment):
         sys.exit("Refused: the sample company may only be created in a local database.")
-    password = secrets.token_urlsafe(12)
     now = datetime.utcnow()
 
     async with app.router.lifespan_context(app), httpx.AsyncClient(
@@ -57,30 +99,44 @@ async def seed() -> None:
 
         boss = await account(EMPLOYER, "Марат")
         worker = await account(EMPLOYEE, "Айгерим")
+        colleague = await account(COLLEAGUE, "Данияр")
+        await account(NEWCOMER, "Алия")
 
         company = (await call("POST", "/employers/", boss, legal_name="ТОО «Пример»", display_name="Пример"))["id"]
         await call("PUT", f"/employers/{company}/ewa/policy", boss, enabled=True, max_access_percentage=50,
-                   max_withdrawals_per_period=3, minimum_tenure_days=7, minimum_withdrawal_minor=100_000)
-        invited = await call("POST", f"/employers/{company}/employees/onboard", boss, email=EMPLOYEE,
-                             display_name="Айгерим", monthly_salary_amount_minor=42_000_000,
-                             start_date=(now - timedelta(days=300)).isoformat())
-        await call("POST", f"/employments/{invited['employment']['id']}/accept", worker)
+                   max_withdrawals_per_period=5, minimum_tenure_days=7, minimum_withdrawal_minor=100_000)
 
-        await call("POST", "/transactions", worker, type="income", amount_minor=42_000_000, category="Зарплата")
-        for category, tenge in (("Жильё", 120_000), ("Еда", 46_500), ("Транспорт", 14_000), ("Подписки", 6_900)):
-            await call("POST", "/transactions", worker, type="expense", amount_minor=tenge * 100, category=category)
-        for category, tenge in (("Еда", 90_000), ("Транспорт", 25_000)):
+        for email, token, name, tenge, days in (
+            (EMPLOYEE, worker, "Айгерим Садыкова", 420_000, 300),
+            (COLLEAGUE, colleague, "Данияр Ким", 310_000, 120),
+        ):
+            invited = await call("POST", f"/employers/{company}/employees/onboard", boss, email=email,
+                                 display_name=name, monthly_salary_amount_minor=tenge * 100,
+                                 start_date=(now - timedelta(days=days)).isoformat())
+            await call("POST", f"/employments/{invited['employment']['id']}/accept", token)
+
+        for row in transactions(now.date()):
+            await call("POST", "/transactions", worker, **row)
+        for category, tenge in ((FOOD, 90_000), (TRAVEL, 25_000)):
             await call("POST", "/budgets", worker, category=category, limit_minor=tenge * 100)
         goal = await call("POST", "/goals", worker, title="Отпуск", target_minor=30_000_000)
         await call("PUT", f"/goals/{goal['id']}", worker, add_minor=7_500_000)
 
-        available = (await call("GET", "/ewa/calculation", worker))["max_requestable_amount_minor"]
-        amount = min(2_000_000, available)
-        if amount >= 100_000:  # nothing is earned yet on the first days of a month
-            await call("POST", "/ewa/request", worker, amount_minor=amount)
+        # History: one rejected, one paid. The new request is made live.
+        requests = f"/ewa/employers/{company}/requests"
+        for tenge, steps in ((25_000, ("reject?reason=Зарплатная ведомость уже закрыта",)), (15_000, ("approve", "pay"))):
+            free = (await call("GET", "/ewa/calculation", worker))["max_requestable_amount_minor"]
+            if free < tenge * 100:  # little is earned on the first days of a month
+                continue
+            made = await call("POST", "/ewa/request", worker, amount_minor=tenge * 100)
+            for step in steps:
+                await call("POST", f"{requests}/{made['id']}/{step}", boss)
 
-    print(f"Sample company created.\n  Employer: {EMPLOYER}\n  Employee: {EMPLOYEE}\n  Password for both: {password}")
+    print("Sample company created.")
 
 
 if __name__ == "__main__":
-    asyncio.run(seed())
+    chosen = os.getenv("DEMO_PASSWORD") or secrets.token_urlsafe(12)
+    asyncio.run(seed(chosen))
+    if not os.getenv("DEMO_PASSWORD"):
+        print(f"  Employer: {EMPLOYER}\n  Employee: {EMPLOYEE}\n  Password for all: {chosen}")

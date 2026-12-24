@@ -1,0 +1,118 @@
+"""Provider failures over real HTTP: the real client library against a local server."""
+
+import json
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
+
+import httpx2 as httpx
+
+from app.config import provider_base_url
+from app.main import app
+from app.services.ai_copilot import OpenAICopilotProvider, get_copilot_provider
+from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
+
+ANSWER = {"response": "Вы заработали деньги в этом периоде, подробности в приложении.",
+          "key_facts": [], "data_limitations": [], "suggested_questions": []}
+
+
+def completion(content, finish="stop") -> bytes:
+    return json.dumps({
+        "id": "x", "object": "chat.completion", "created": 1, "model": "m",
+        "choices": [{"index": 0, "finish_reason": finish, "message": {"role": "assistant", "content": content}}],
+    }).encode()
+
+
+class ProviderFailures(EwaLifecycleCase):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        self.status, self.body, self.delay, self.seen = 200, b"", 0.0, []
+        case = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                case.seen.append(self.path)
+                self.rfile.read(int(self.headers["Content-Length"]))
+                time.sleep(case.delay)
+                try:
+                    self.send_response(case.status)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(case.body)))
+                    self.end_headers()
+                    self.wfile.write(case.body)
+                except OSError:
+                    pass  # the client gave up first
+
+            def log_message(self, *args):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.use(f"http://127.0.0.1:{self.server.server_port}/v1")
+        self.worker = (await self.company())["worker"]
+
+    async def asyncTearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        await super().asyncTearDown()
+
+    def use(self, base_url: str) -> None:
+        patcher = mock.patch.dict("os.environ", {"OPENAI_BASE_URL": base_url})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        provider = OpenAICopilotProvider("secret-key-value", "m", httpx.Timeout(1.0))
+        app.dependency_overrides[get_copilot_provider] = lambda: provider
+
+    async def ask(self) -> dict:
+        response = await self.client.post(
+            "/ai/chat", headers=self.worker["h"], json={"message": "Сколько я уже заработал?"})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertNotIn("secret-key-value", response.text)
+        return response.json()
+
+    async def test_working_provider_is_used(self) -> None:
+        self.body = completion(json.dumps(ANSWER))
+        reply = await self.ask()
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+        self.assertEqual(self.seen, ["/v1/chat/completions"])
+
+    async def test_every_failure_gives_the_calculated_answer(self) -> None:
+        error = b'{"error": {"message": "internal detail"}}'
+        cases = (
+            ("rate limit", 429, error, 0, "provider_rate_limited"),
+            ("server error", 500, error, 0, "provider_http_error"),
+            ("bad key", 401, error, 0, "provider_http_error"),
+            ("no credit", 402, error, 0, "provider_http_error"),
+            ("empty", 200, completion(""), 0, "malformed_response"),
+            ("not json", 200, completion("Hello"), 0, "malformed_response"),
+            ("wrong shape", 200, completion('{"answer": 1}'), 0, "schema_invalid"),
+            ("cut off", 200, completion('{"response": "Вы', "length"), 0, "provider_token_limit"),
+            ("too slow", 200, completion(json.dumps(ANSWER)), 1.6, "provider_timeout"),
+        )
+        for name, status, body, delay, reason in cases:
+            with self.subTest(name):
+                self.status, self.body, self.delay = status, body, delay
+                await self.assert_calculated(reason)
+
+    async def test_no_connection(self) -> None:
+        self.use("http://127.0.0.1:9/v1")
+        await self.assert_calculated("provider_connection_error", "provider_timeout")
+
+    async def assert_calculated(self, *reasons: str) -> None:
+        reply = await self.ask()
+        self.assertFalse(reply["ai_metadata"]["generated"])
+        self.assertIn(reply["ai_metadata"]["fallback_reason"], reasons)
+        self.assertIn("Вы заработали", reply["response"])
+        self.assertIn("₸", reply["response"])
+        self.assertNotIn("internal detail", json.dumps(reply))
+
+
+class BaseUrlTests(unittest.TestCase):
+    def test_address_selection(self) -> None:
+        with mock.patch.dict("os.environ", {"OPENAI_BASE_URL": ""}):
+            self.assertIsNone(provider_base_url("sk-test"))
+            self.assertEqual(provider_base_url("sk-or-test"), "https://openrouter.ai/api/v1")
+        with mock.patch.dict("os.environ", {"OPENAI_BASE_URL": "http://localhost:1/v1"}):
+            self.assertEqual(provider_base_url("sk-or-test"), "http://localhost:1/v1")

@@ -26,10 +26,11 @@ from typing import Optional
 
 from fastapi import HTTPException, Request, status
 
+from app.config import get_settings
 from app.core.auth_rate_limit import get_client_ip
 
 # Configuration — editable via env/config later if needed
-PROVIDER_CALLS_PER_WINDOW = 20
+PROVIDER_CALLS_PER_WINDOW = get_settings().ai_calls_per_hour  # default 20
 PROVIDER_WINDOW_SECONDS = 60 * 60  # 60 minutes
 
 TOTAL_REQUESTS_PER_WINDOW = 120

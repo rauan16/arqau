@@ -95,6 +95,7 @@ _STATUSES = {
 
 _TOPICS = (
     ("budget", re.compile(r"budget|бюджет", re.I)),
+    ("goals", re.compile(r"\bgoals?\b|saving|saved|накоп|\bцел[ьияей]", re.I)),
     ("requests", re.compile(r"status|(?:my|the)\s+request|approved|rejected|статус|заявк|запрос|одобр|отклон", re.I)),
     ("spending", re.compile(r"spend|spent|expens|transaction|трат|трач|расход|потрат", re.I)),
     ("ewa", re.compile(r"withdraw|access|ewa|available|earned|salary|wage|early|вывест|вывод|снять|досрочн|доступн|заработа|зарплат|аванс", re.I)),
@@ -218,6 +219,16 @@ def _budget_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
                 + (f"{left} over budget." if over else f"{left} left.")
             )
     return " ".join(lines)
+
+
+def _goals_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
+    if not facts.goals_available or not facts.active_goals_count:
+        return _MISSING_DATA["financial_goals"][lang]
+    saved = money(facts.total_goal_saved_minor, facts.currency, lang)
+    target = money(facts.total_goal_target_minor, facts.currency, lang)
+    if lang == "ru":
+        return f"На цели накоплено {saved} из {target}."
+    return f"You have saved {saved} of {target} towards your goals."
 
 
 def _spending_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
@@ -344,6 +355,8 @@ def fallback_text(
     parts: list[str] = []
     if "budget" in topics:
         parts.append(_budget_text(facts, lang))
+    if "goals" in topics:
+        parts.append(_goals_text(facts, lang))
     if "requests" in topics:
         parts.append(_request_text(facts, lang))
     if "spending" in topics:

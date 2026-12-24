@@ -31,7 +31,7 @@ from openai import APITimeoutError
 from openai import APIConnectionError
 from openai import RateLimitError
 
-from app.config import get_settings
+from app.config import get_settings, provider_base_url
 from app.schemas.ai_decision import (
     AIMetadata,
     DecisionContent,
@@ -205,8 +205,9 @@ class OpenAIDecisionProvider(DecisionAIProvider):
                 "timeout": self._timeout,
                 "max_retries": 0,
             }
-            if api_key.startswith("sk-or-"):
-                client_kwargs["base_url"] = "https://openrouter.ai/api/v1"
+            base_url = provider_base_url(api_key)
+            if base_url:
+                client_kwargs["base_url"] = base_url
             self._client = AsyncOpenAI(**client_kwargs)
         return self._client
 

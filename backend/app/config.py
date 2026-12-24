@@ -135,6 +135,8 @@ class Settings(BaseModel):
     # When true, an employer's link becomes active only after the employee accepts.
     require_employment_consent: bool = True
     openai_max_tokens: int = 900
+    # Model calls per user per hour; later questions get the calculated answer.
+    ai_calls_per_hour: int = Field(default=20, gt=0)
     openai_base_url: Optional[str] = Field(default="", repr=False)
 
     @model_validator(mode="after")
@@ -192,6 +194,12 @@ class Settings(BaseModel):
         return self.database_url.startswith(("postgresql://", "postgresql+asyncpg://"))
 
 
+def provider_base_url(api_key: str) -> Optional[str]:
+    """Explicit OPENAI_BASE_URL, else OpenRouter for its keys, else the SDK default."""
+    configured = (get_settings().openai_base_url or "").strip()
+    return configured or ("https://openrouter.ai/api/v1" if api_key.startswith("sk-or-") else None)
+
+
 def get_settings() -> Settings:
     environment = _environment_value()
     return Settings(
@@ -213,4 +221,5 @@ def get_settings() -> Settings:
         require_employment_consent=os.getenv("REQUIRE_EMPLOYMENT_CONSENT", "true").strip().lower()
         not in ("0", "false", "no", "off"),
         openai_max_tokens=int(os.getenv("OPENAI_MAX_TOKENS", "900")),
+        ai_calls_per_hour=int(os.getenv("AI_CALLS_PER_HOUR", "20")),
     )
