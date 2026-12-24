@@ -119,6 +119,24 @@ async def assert_employer_access(user: User, db: AsyncSession, employer_id: str)
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employer not found")
 
 
+async def assert_employer_write_access(user: User, db: AsyncSession, employer_id: str) -> None:
+    """Allow changes to an employer's records, else raise.
+
+    EmployerAdmin membership is authoritative: company owners keep the default
+    employee role. Finance managers are read-only. Being the employee the
+    record describes never grants write access.
+    """
+    if is_super_admin(user):
+        return
+    if employer_id not in await get_employer_scope(user, db):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    if is_finance_manager(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Finance managers have read-only access",
+        )
+
+
 async def assert_employment_access(user: User, db: AsyncSession, employment_id: str) -> Employment:
     """Return the Employment if the user may access it, else raise."""
     employment = await db.get(Employment, employment_id)

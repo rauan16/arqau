@@ -12,6 +12,7 @@ from app.services.salary_service import (
 )
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
+    assert_employer_write_access,
     assert_salary_profile_access,
     is_super_admin,
     get_employer_scope,
@@ -35,12 +36,12 @@ async def create_salary_profile(
     if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
     scope = await get_employer_scope(current_user, db)
-    from app.models import Employment
     employment = await db.get(Employment, data.employment_id)
     if not employment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employment not found")
     if not is_super_admin(current_user) and employment.employer_id not in scope:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employment not found")
+    await assert_employer_write_access(current_user, db, employment.employer_id)
     try:
         profile = await create_salary_profile_service(db, data)
     except ValueError as exc:
@@ -76,9 +77,20 @@ async def update_salary_profile(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    profile = await assert_salary_profile_access(current_user, db, salary_profile_id)
-    from app.models import Employment
+    profile = await get_salary_profile_by_id(db, salary_profile_id)
+    if not profile:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Salary profile not found")
     employment = await db.get(Employment, profile.employment_id)
+    if employment.employer_id not in await get_employer_scope(current_user, db):
+        # Not this employer's admin: hide the profile from outsiders (404), but
+        # tell the employee who can read it that it is not theirs to change.
+        if not is_super_admin(current_user):
+            await assert_salary_profile_access(current_user, db, salary_profile_id)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only the employer can change a salary",
+            )
+    await assert_employer_write_access(current_user, db, employment.employer_id)
     before = {
         "monthly_salary_amount_minor": profile.monthly_salary_amount_minor,
         "currency": profile.currency,
@@ -115,7 +127,6 @@ async def get_active_salary_profile(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    from app.models import Employment
     employment = await db.get(Employment, employment_id)
     if not employment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employment not found")

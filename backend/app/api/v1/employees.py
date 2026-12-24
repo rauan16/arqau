@@ -12,7 +12,7 @@ from app.core.authorization import (
     assert_employee_access,
     is_super_admin,
     get_employer_scope,
-    is_employee,
+    is_finance_manager,
     _user_has_scope,
 )
 from app.models import Employment
@@ -50,7 +50,9 @@ async def create_employee(
 
     is_self_service = target_user_id == current_user.id
     if not is_self_service:
-        if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
+        if is_finance_manager(current_user) or not (
+            is_super_admin(current_user) or await _user_has_scope(current_user, db)
+        ):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
 
     normalized_data = EmployeeCreate(
