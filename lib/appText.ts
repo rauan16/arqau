@@ -1,4 +1,4 @@
-import { ApiError, type CompanyActivity, type CompanyRole, type FinanceSummary } from "./api";
+import { ApiError, type CompanyActivity, type CompanyInvitation, type CompanyRole, type FinanceSummary, type InvitationStatus } from "./api";
 import type { Locale } from "./i18n";
 import { formatMinorAsTenge, isTooLarge, MAX_AMOUNT_MINOR } from "./money";
 
@@ -65,6 +65,26 @@ export function roleText(role: CompanyRole, department: string | null | undefine
   return `${roleName(role, locale)}, ${department || pick(["whole company", "вся компания"], locale)}`;
 }
 
+const INVITATION_STATUS: Record<InvitationStatus, Pair> = {
+  pending: ["Waiting for reply", "Ждём ответа"],
+  expired: ["Expired", "Срок истёк"],
+  accepted: ["Accepted", "Принято"],
+  declined: ["Declined", "Отклонено"],
+  withdrawn: ["Withdrawn", "Отозвано"],
+  replaced: ["Replaced by a newer one", "Заменено новым"],
+};
+
+export const invitationStatusText = (status: InvitationStatus, locale: Locale) => pick(INVITATION_STATUS[status], locale);
+
+const EMAIL_STATUS: Record<CompanyInvitation["email_status"], Pair> = {
+  queued: ["Email is on its way", "Письмо отправляется"],
+  sent: ["Email sent", "Письмо отправлено"],
+  failed: ["Email was not delivered. Check the address and send it again", "Письмо не доставлено. Проверьте адрес и отправьте ещё раз"],
+  not_sent: ["Email was not sent: sending is not set up on this server", "Письмо не отправлено: на этом сервере отправка не настроена"],
+};
+
+export const emailStatusText = (status: CompanyInvitation["email_status"], locale: Locale) => pick(EMAIL_STATUS[status], locale);
+
 const ACTIVITY: Record<string, Pair> = {
   EMPLOYER_CREATED: ["Company created", "Компания создана"],
   EMPLOYER_UPDATED: ["Company details changed", "Изменены данные компании"],
@@ -72,6 +92,8 @@ const ACTIVITY: Record<string, Pair> = {
   EMPLOYMENT_UPDATED: ["Employee details changed", "Изменены данные сотрудника"],
   EMPLOYMENT_ACCEPTED: ["Invitation accepted", "Приглашение принято"],
   EMPLOYMENT_DECLINED: ["Invitation declined", "Приглашение отклонено"],
+  INVITATION_CREATED: ["Employee invited", "Приглашён сотрудник"],
+  INVITATION_DECLINED: ["Invitation declined", "Приглашение отклонено"],
   INVITATION_WITHDRAWN: ["Invitation withdrawn", "Приглашение отозвано"],
   EMPLOYMENT_ENDED: ["Employment ended", "Работа завершена"],
   SALARY_PROFILE_CREATED: ["Salary set", "Указана зарплата"],
@@ -131,7 +153,17 @@ const SERVER_ERRORS: Record<string, string> = {
     "Нельзя менять собственную зарплату. Это должен сделать другой владелец компании.",
   "A company needs at least one owner": "В компании должен остаться хотя бы один владелец",
   "A department with this name already exists": "Отдел с таким названием уже есть",
-  "Move the employees and managers of this department first": "Сначала переведите сотрудников и менеджеров этого отдела",
+  "Move the employees and managers of this department first, and withdraw its invitations":
+    "Сначала переведите сотрудников и менеджеров этого отдела и отзовите приглашения в него",
+  "This invitation has expired": "Срок приглашения истёк",
+  "The company withdrew this invitation": "Компания отозвала это приглашение",
+  "The company sent a newer invitation": "Компания отправила более новое приглашение",
+  "You already work at this company": "Вы уже работаете в этой компании",
+  "Add yourself as an employee instead of sending an invitation": "Добавьте себя как сотрудника, приглашение не нужно",
+  "Invitation not found": "Приглашение не найдено",
+  "Too many invitations. Try again later.":
+    "Слишком много приглашений. На один адрес можно отправить 5 писем в день, всего до 60 в час.",
+  "Please try again": "Повторите ещё раз",
   "Only an active employee can get access": "Доступ можно дать только работающему сотруднику",
   "This person already has access": "У этого человека уже есть доступ",
   "This employment has ended": "Этот человек больше не работает в компании",
@@ -183,6 +215,11 @@ export function formatDay(value: string | null | undefined, locale: Locale): str
   return new Date(year, month - 1, day).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", {
     day: "numeric", month: "short", year: "numeric",
   });
+}
+
+/** The day a UTC moment falls on in Kazakhstan, as emails say it. */
+export function formatDeadline(moment: string, locale: Locale): string {
+  return formatDay(new Date(Date.parse(`${moment.slice(0, 19)}Z`) + 5 * 3_600_000).toISOString(), locale);
 }
 
 /** Local calendar day as YYYY-MM-DD, for date inputs. */

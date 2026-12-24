@@ -5,6 +5,7 @@
 
 Always uses its own database file, backend/demo.db, whatever backend/.env says.
 From .env it takes only the AI settings. Both servers listen on this computer only.
+Emails are never sent: they are captured and shown at /dev/emails.
 """
 
 import argparse
@@ -29,6 +30,7 @@ LOGIN = BACKEND / ".demo-login"
 API = "http://127.0.0.1:8000"
 WEB = "http://localhost:3000"
 OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1017"  # as in render.yaml
+EMAILS = f"{API}/dev/emails"
 AI_SETTINGS = ("OPENAI_API_KEY", "OPENAI_MODEL", "OPENAI_BASE_URL", "OPENAI_MAX_TOKENS")
 
 
@@ -51,7 +53,7 @@ def require_packages() -> None:
             )
 
 
-def backend_env(password: str) -> dict[str, str]:
+def backend_env(password: str, secret_key: str) -> dict[str, str]:
     saved = dotenv_values(BACKEND / ".env")
     ai = {name: (os.getenv(name) or saved.get(name) or "").strip() for name in AI_SETTINGS}
     if ai["OPENAI_API_KEY"].startswith("sk-or-") and not ai["OPENAI_MODEL"]:
@@ -62,11 +64,15 @@ def backend_env(password: str) -> dict[str, str]:
         **os.environ,
         **ai,
         "APP_ENV": "development",
-        "SECRET_KEY": secrets.token_urlsafe(48),
+        "SECRET_KEY": secret_key,
         "DATABASE_URL": f"sqlite+aiosqlite:///{DATABASE.as_posix()}",
         "CORS_ORIGINS": WEB,
         "AI_CALLS_PER_HOUR": "200",
-        "REQUIRE_EMPLOYMENT_CONSENT": "true",
+        # Whatever the computer has configured, a demonstration sends nothing.
+        "EMAIL_PROVIDER": "log",
+        "RESEND_API_KEY": "",
+        "EMAIL_PREVIEW": "true",
+        "APP_PUBLIC_URL": WEB,
         "TRUSTED_PROXY_COUNT": "0",
         "DEMO_PASSWORD": password,
         "PYTHONIOENCODING": "utf-8",
@@ -75,7 +81,7 @@ def backend_env(password: str) -> dict[str, str]:
 
 def frontend_env() -> dict[str, str]:
     """The website never receives the AI key or any other backend secret."""
-    hidden = {*AI_SETTINGS, "SECRET_KEY", "DATABASE_URL"}
+    hidden = {*AI_SETTINGS, "SECRET_KEY", "DATABASE_URL", "RESEND_API_KEY"}
     kept = {name: value for name, value in os.environ.items() if name not in hidden}
     return {**kept, "NEXT_PUBLIC_APP_URL": WEB, "NEXT_PUBLIC_API_URL": API, "API_URL": API}
 
@@ -137,15 +143,18 @@ def main() -> None:
         sys.exit("Node.js or the website packages are missing. Run `npm ci` in the project folder first.")
 
     fresh = options.reset or not DATABASE.exists() or not LOGIN.exists()
-    password = secrets.token_urlsafe(9) if fresh else LOGIN.read_text(encoding="utf-8").strip()
-    env = backend_env(password)
+    # The key is kept too: captured invitations could not show their links with another one.
+    saved = [] if fresh else LOGIN.read_text(encoding="utf-8").split()
+    password = saved[0] if saved else secrets.token_urlsafe(9)
+    secret_key = saved[1] if len(saved) > 1 else secrets.token_urlsafe(48)
+    env = backend_env(password, secret_key)
     if fresh:
         for suffix in ("", "-wal", "-shm", "-journal"):
             Path(f"{DATABASE}{suffix}").unlink(missing_ok=True)
     run("Preparing the sample database", [sys.executable, "-m", "alembic", "upgrade", "head"], BACKEND, env)
     if fresh:
         run("Creating the sample company", [sys.executable, "-m", "scripts.seed_demo"], BACKEND, env)
-        LOGIN.write_text(password, encoding="utf-8")
+    LOGIN.write_text(f"{password}\n{secret_key}\n", encoding="utf-8")
     if not options.skip_build:
         generated = ROOT / "next-env.d.ts"  # tracked, but rewritten by every build
         before = generated.read_bytes() if generated.exists() else None
@@ -181,6 +190,7 @@ def main() -> None:
             f"  Manager       demo.colleague@example.com\n"
             f"  To be invited demo.newcomer@example.com\n"
             f"  Password      {password}  (the same for all)\n"
+            f"  Emails        {EMAILS}  (captured here, never sent)\n"
             f"  AI            {ai}\n"
             f"  Early wages   {available:,.0f} KZT can be requested today", flush=True)
         if warning := credit_warning(env):

@@ -5,7 +5,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
 
 from app.database import get_db
-from app.config import get_settings
 from app.models import (
     Department,
     CLOSED_OFFERS,
@@ -37,6 +36,7 @@ from app.services.audit_service import (
     WITHDRAWAL_CANCELLED,
     record_audit_event,
 )
+from app.services import notification_service as notify
 from app.services.company_service import get_department, is_last_owner
 from app.services.employment_service import create_employment as create_employment_service
 from app.api.v1.auth import get_current_user
@@ -90,7 +90,6 @@ async def create_employment(
             employee
             and employee.user_id != current_user.id
             and data.status == EMPLOYMENT_ACTIVE
-            and get_settings().require_employment_consent
         ):
             data = data.model_copy(update={"status": EMPLOYMENT_INVITED})
     try:
@@ -174,6 +173,8 @@ async def _answer_invitation(
         entity_type="employment",
         entity_id=employment.id,
     )
+    if accept:
+        await notify.invitation_accepted(db, employment, user)
     await db.commit()
     await db.refresh(employment)
     return employment
@@ -233,11 +234,14 @@ async def edit_employment(
         before = {field: getattr(employment, field) for field in changes}
         for field, value in changes.items():
             setattr(employment, field, value)
-        await record_audit_event(
+        entry = await record_audit_event(
             db, actor_user_id=current_user.id, employer_id=employment.employer_id, action=EMPLOYMENT_UPDATED,
             entity_type="employment", entity_id=employment.id,
             metadata={"fields": sorted(changes), "department": department.name if department else None},
             before_data=before, after_data=changes,
+        )
+        await notify.employment_changed(
+            db, employment, kind=notify.DETAILS_CHANGED, change_id=entry.id, actor=current_user, fields=sorted(changes)
         )
         await db.commit()
         await db.refresh(employment)
@@ -348,13 +352,17 @@ async def end_employment(
     employment.status = EMPLOYMENT_ENDED
     midnight = datetime(last_day.year, last_day.month, last_day.day)
     employment.end_date = max(midnight, employment.start_date) if employment.start_date else midnight
-    await record_audit_event(
+    entry = await record_audit_event(
         db, actor_user_id=current_user.id, employer_id=employer_id, action=EMPLOYMENT_ENDED_EVENT,
         entity_type="employment", entity_id=employment.id,
         metadata={
             "employee_id": employee.id, "last_day": last_day.isoformat(),
             "cancelled_requests": len(open_requests), "access_removed": access_removed,
         },
+    )
+    await notify.employment_changed(
+        db, employment, kind=notify.EMPLOYMENT_ENDED, change_id=entry.id, actor=current_user,
+        last_day=last_day.isoformat(),
     )
     await db.commit()
     return EmploymentEndRead(

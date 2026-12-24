@@ -157,6 +157,49 @@ export interface EmploymentInvitation {
   start_date?: string | null;
 }
 
+/** What a company sees of an invitation it sent by email. */
+export interface CompanyInvitation {
+  id: string;
+  email: string;
+  status: InvitationStatus;
+  /** "sent" means the email service took it, not that it was read. */
+  email_status: "queued" | "sent" | "failed" | "not_sent";
+  display_name?: string | null;
+  external_employee_id?: string | null;
+  department_name?: string | null;
+  monthly_salary_amount_minor: number;
+  start_date: string;
+  expires_at: string;
+}
+
+export type InvitationStatus = "pending" | "expired" | "accepted" | "declined" | "withdrawn" | "replaced";
+
+export interface InvitationTerms {
+  invitation_id: string;
+  employer_name: string;
+  monthly_salary_amount_minor: number;
+  department_name?: string | null;
+  start_date: string;
+  expires_at: string;
+}
+
+/** Behind an email link. `terms` come only for the signed-in recipient. */
+export interface InvitationPreview {
+  status: InvitationStatus;
+  employer_name: string;
+  email_hint: string;
+  expires_at: string;
+  for_you: boolean | null;
+  terms: InvitationTerms | null;
+}
+
+export interface EmailPreferences {
+  language: "en" | "ru";
+  email_new_requests: boolean;
+  email_company_updates: boolean;
+  decides_requests: boolean;
+}
+
 export interface EmploymentRead {
   id: string;
   employee_id: string;
@@ -899,7 +942,7 @@ async function refreshOnce(): Promise<boolean> {
 
 /** Login and registration answer 401 for bad credentials, not for an expired token. */
 function usesSession(path: string): boolean {
-  return !path.startsWith("/auth/") || path === "/auth/me" || path === "/auth/onboarding";
+  return !path.startsWith("/auth/") || ["/auth/me", "/auth/onboarding", "/auth/preferences"].includes(path);
 }
 
 async function request<T>(
@@ -1070,6 +1113,9 @@ export const api = {
       return rest;
     },
     me: () => request<User>("/auth/me"),
+    preferences: () => request<EmailPreferences>("/auth/preferences"),
+    savePreferences: (data: Partial<EmailPreferences>) =>
+      request<EmailPreferences>("/auth/preferences", { method: "PATCH", body: JSON.stringify(data) }),
   },
 
   employers: {
@@ -1080,6 +1126,7 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
+    /** Only for the caller's own email. Everyone else gets an invitation. */
     onboardEmployee: (
       employerId: string,
       data: {
@@ -1145,6 +1192,15 @@ export const api = {
       request<CompanyMember>(`/employers/${id}/members/${memberId}`, { method: "PATCH", body: JSON.stringify(data) }),
     removeMember: (id: string, memberId: string) =>
       request<void>(`/employers/${id}/members/${memberId}`, { method: "DELETE" }),
+    invitations: (id: string) => request<CompanyInvitation[]>(`/employers/${id}/invitations`),
+    invite: (id: string, data: {
+      email: string; display_name?: string; external_employee_id?: string; department_id?: string;
+      monthly_salary_amount_minor: number; start_date?: string; language: "en" | "ru";
+    }) => request<CompanyInvitation>(`/employers/${id}/invitations`, { method: "POST", body: JSON.stringify(data) }),
+    resendInvitation: (id: string, invitationId: string) =>
+      request<CompanyInvitation>(`/employers/${id}/invitations/${invitationId}/resend`, { method: "POST" }),
+    withdrawInvitation: (id: string, invitationId: string) =>
+      request<CompanyInvitation>(`/employers/${id}/invitations/${invitationId}/withdraw`, { method: "POST" }),
     activity: (id: string, offset = 0) =>
       request<{ items: CompanyActivity[]; next_offset: number | null }>(`/employers/${id}/activity?offset=${offset}`),
   },
@@ -1197,6 +1253,18 @@ export const api = {
       request<EmploymentRead>(`/employments/${encodeURIComponent(employmentId)}/accept`, { method: "POST" }),
     decline: (employmentId: string) =>
       request<EmploymentRead>(`/employments/${encodeURIComponent(employmentId)}/decline`, { method: "POST" }),
+  },
+
+  invitations: {
+    /** Only those sent to an address this person has already confirmed. */
+    mine: () => request<InvitationTerms[]>("/invitations/mine"),
+    // POST keeps the token out of addresses and server logs.
+    preview: (token: string) =>
+      request<InvitationPreview>("/invitations/preview", { method: "POST", body: JSON.stringify({ token }) }),
+    accept: (data: { token: string } | { invitation_id: string }) =>
+      request<{ employer_name: string }>("/invitations/accept", { method: "POST", body: JSON.stringify(data) }),
+    decline: (data: { token: string } | { invitation_id: string }) =>
+      request<void>("/invitations/decline", { method: "POST", body: JSON.stringify(data) }),
   },
 
   salary: {

@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models import CLOSED_OFFERS, EMPLOYMENT_ENDED, Employee, Employment, User
 from app.schemas.salary import SalaryProfileCreate, SalaryProfileRead, SalaryProfileUpdate
+from app.services import notification_service as notify
 from app.services.company_service import assert_not_own_salary
 from app.services.salary_service import (
     create_salary_profile as create_salary_profile_service,
@@ -52,7 +53,7 @@ async def create_salary_profile(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
-    await record_audit_event(
+    entry = await record_audit_event(
         db,
         actor_user_id=current_user.id,
         employer_id=employment.employer_id,
@@ -60,6 +61,9 @@ async def create_salary_profile(
         entity_type="salary_profile",
         entity_id=profile.id,
         metadata={"employment_id": profile.employment_id, "monthly_salary_amount_minor": profile.monthly_salary_amount_minor},
+    )
+    await notify.employment_changed(
+        db, employment, kind=notify.PAY_TERMS_CHANGED, change_id=entry.id, actor=current_user
     )
     await db.commit()
     await db.refresh(profile)
@@ -107,7 +111,7 @@ async def update_salary_profile(
         return profile
     for field in fields:
         setattr(profile, field, after[field])
-    await record_audit_event(
+    entry = await record_audit_event(
         db,
         actor_user_id=current_user.id,
         employer_id=employment.employer_id,
@@ -115,6 +119,9 @@ async def update_salary_profile(
         entity_type="salary_profile",
         entity_id=profile.id,
         metadata={"before": before, "after": after, "employment_id": profile.employment_id},
+    )
+    await notify.employment_changed(
+        db, employment, kind=notify.PAY_TERMS_CHANGED, change_id=entry.id, actor=current_user
     )
     await db.commit()
     await db.refresh(profile)

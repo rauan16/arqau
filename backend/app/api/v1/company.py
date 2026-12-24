@@ -26,10 +26,12 @@ from app.models import (
     COMPANY_OWNER,
     EMPLOYMENT_ACTIVE,
     EMPLOYMENT_INVITED,
+    INVITATION_PENDING,
     Department,
     Employee,
     EmployerAdmin,
     Employment,
+    Invitation,
     User,
 )
 from app.schemas.company import (
@@ -220,12 +222,16 @@ async def archive_department(
         Employment.department_id == department_id,
         Employment.status.in_((EMPLOYMENT_ACTIVE, EMPLOYMENT_INVITED)),
     ).limit(1))
+    invited = await db.execute(select(Invitation.id).where(
+        Invitation.department_id == department_id, Invitation.status == INVITATION_PENDING,
+        Invitation.expires_at > datetime.utcnow(),
+    ).limit(1))
     # Without its department a manager would see the whole company.
     managers = await db.execute(
         select(EmployerAdmin.id).where(EmployerAdmin.department_id == department_id).limit(1)
     )
-    if people.scalar_one_or_none() or managers.scalar_one_or_none():
-        raise conflict("Move the employees and managers of this department first")
+    if any(found.scalar_one_or_none() for found in (people, managers, invited)):
+        raise conflict("Move the employees and managers of this department first, and withdraw its invitations")
     department.archived_at = datetime.utcnow()
     department.name_key = department.id
     await audit.record_audit_event(

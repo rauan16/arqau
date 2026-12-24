@@ -4,6 +4,7 @@ Keep this entrypoint self-contained: the release branch intentionally contains
 only the middleware and support modules required by the deployed MVP.
 """
 
+import asyncio
 from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
@@ -16,6 +17,7 @@ from app.api.v1 import api_router
 from app.config import get_settings
 from app.core.body_limit import BodyLimitMiddleware
 from app.models import Base
+from app.services.email_service import run_worker, stop_worker
 
 settings = get_settings()
 
@@ -40,6 +42,7 @@ logger = logging.getLogger("arqau.api")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    worker, stop = None, asyncio.Event()
     try:
         # Production schema changes are managed by Alembic before Uvicorn starts.
         # For local development, create missing tables unless this is the legacy
@@ -56,8 +59,13 @@ async def lifespan(app: FastAPI):
 
         if not settings.openai_api_key:
             logger.warning("OPENAI_API_KEY is not set; AI endpoints will use their configured fallback.")
+        if settings.environment == "production" and settings.email_provider != "resend":
+            logger.warning("EMAIL_PROVIDER is not set to resend; invitations and notifications are not sent.")
+        worker = asyncio.create_task(run_worker(stop))
         yield
     finally:
+        if worker:
+            await stop_worker(worker, stop)
         await database.dispose_engine()
 
 

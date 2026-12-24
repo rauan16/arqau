@@ -17,7 +17,7 @@ import { LanguageProvider } from "@/lib/language-context";
 
 const server = vi.hoisted(() => Object.fromEntries([
   "memberships", "overview", "departments", "members", "activity", "addMember", "list", "listRequests", "getPolicy",
-  "end", "withdraw", "edit", "create", "update",
+  "end", "withdraw", "edit", "create", "update", "invitations", "preferences",
 ].map((name) => [name, vi.fn()]))) as Record<string, ReturnType<typeof vi.fn>>;
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/business" }));
@@ -28,6 +28,7 @@ vi.mock("@/lib/api", async (original) => {
     ...real,
     api: {
       ...real.api,
+      auth: { ...real.api.auth, preferences: server.preferences },
       company: { ...real.api.company, ...server },
       employees: { ...real.api.employees, list: server.list },
       employers: { ...real.api.employers, listRequests: server.listRequests, getPolicy: server.getPolicy, create: server.create },
@@ -88,6 +89,7 @@ beforeEach(() => {
   server.getPolicy.mockResolvedValue({ enabled: true, max_access_percentage: 50 });
   server.departments.mockResolvedValue([{ id: "d1", name: "Sales", active_employees: 7 }]);
   server.members.mockResolvedValue([{ id: "m1", name: "Boss", role: "owner", department_id: null, department_name: null, is_you: true, created_at: "" }]);
+  server.preferences.mockResolvedValue({ language: "en", email_new_requests: true, email_company_updates: true, decides_requests: true });
   server.activity.mockResolvedValue({ items: [], next_offset: null });
   server.listRequests.mockResolvedValue([{ id: "r1", user_id: "u", amount_minor: 100_000, status: "pending", employee_name: "Ann", department_name: "Sales", created_at: "2026-12-01T00:00:00" }]);
   host = document.body.appendChild(document.createElement("div"));
@@ -246,6 +248,9 @@ describe("changes of access while the page is open", () => {
 describe.each(["en", "ru"] as const)("company texts in %s", (locale) => {
   it("have no gaps", async () => {
     signIn(company("alpha", "owner"));
+    server.invitations.mockResolvedValue([{
+      id: "i1", email: "new@example.com", status: "pending", email_status: "failed", department_name: "Sales", monthly_salary_amount_minor: 100, start_date: "2026-12-01T00:00:00", expires_at: "2026-12-31T00:00:00",
+    }]);
     for (const [index, page] of [<CompanyOverviewPage key="o" />, <CompanyEmployeesPage key="e" />, <CompanyRequestsPage key="r" />, <CompanyDepartmentsPage key="d" />, <CompanyAccessPage key="a" />, <CompanyActivityPage key="l" />, <CompanySettingsPage key="s" />, <SettingsPage key="p" />].entries()) {
       await show(page, locale);
       expect(main().length, `page ${index}`).toBeGreaterThan(60);

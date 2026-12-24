@@ -5,7 +5,6 @@ from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 
 from app.database import get_db
-from app.config import get_settings
 from app.models import (
     CLOSED_OFFERS,
     COMPANY_OWNER,
@@ -40,7 +39,6 @@ from app.services.audit_service import (
 )
 from app.services.company_service import assert_not_own_salary, employee_name, get_department
 from app.services.employer_service import create_employer as create_employer_service
-from app.services.user_service import find_user_by_email
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
     COMPANY_EDIT,
@@ -50,6 +48,7 @@ from app.core.authorization import (
     MEMBERS_MANAGE,
     SALARY_VIEW,
     assert_company_permission,
+    forbidden,
 )
 
 router = APIRouter(prefix="/employers", tags=["employer"])
@@ -169,22 +168,17 @@ async def onboard_employer_employee(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Atomically link an existing ARQAU account and create its employment/pay profile.
+    """Add yourself as an employee: employment, salary and log entries together.
 
-    A partial employee setup is never committed: employee, employment, salary,
-    and their audit events share one database transaction.
+    Everyone else is invited by email and decides themselves. The refusal does
+    not depend on whether the address has an account.
     """
     await assert_company_permission(current_user, db, employer_id, EMPLOYEES_MANAGE)
+    if str(data.email).lower() != current_user.email.lower():
+        raise forbidden("Invite other people by email")
     if data.department_id:
         await get_department(db, employer_id, data.department_id, lock=True)
-
-    target_user = await find_user_by_email(db, str(data.email))
-    if not target_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No ARQAU account found for this email",
-        )
-
+    target_user = current_user
     await assert_not_own_salary(db, current_user, employer_id, target_user.id, first=True)
 
     # A person has one employee profile, but it may hold unanswered offers from
@@ -218,14 +212,11 @@ async def onboard_employer_employee(
             user_id=target_user.id,
             status="active",
         )
-    needs_consent = (
-        get_settings().require_employment_consent and target_user.id != current_user.id
-    )
     employment = Employment(
         employee=employee,
         employer_id=employer_id,
         employment_type="full_time",
-        status=EMPLOYMENT_INVITED if needs_consent else EMPLOYMENT_ACTIVE,
+        status=EMPLOYMENT_ACTIVE,
         start_date=start_date,
         eligible_from=eligible_from,
         department_id=data.department_id,

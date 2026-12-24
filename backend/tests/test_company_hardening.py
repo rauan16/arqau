@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+from app.services.invitation_service import invitation_token
 from tests.test_company_roles import SALARY, CompanyCase
 
 
@@ -141,7 +142,8 @@ class OwnSalaryTests(CompanyCase):
         await self.give(w["owner"], w["c"], w["worker"], "owner")
         response = await self.onboard(w["owner"], w["c"], "owner@example.com")
         self.assertEqual((response.status_code, response.json()["detail"]), (403, self.OWN))
-        self.assertEqual((await self.onboard(w["worker"], w["c"], "owner@example.com")).status_code, 201)
+        offer = await self.invite(w["worker"], w["c"], "owner@example.com")
+        self.assertEqual((await self.accept(w["owner"], offer.json()["id"])).status_code, 200)
 
     async def test_platform_admin_follows_the_same_rule(self) -> None:
         w = await self.world()
@@ -154,7 +156,7 @@ class ConsentTests(CompanyCase):
     async def test_a_company_cannot_link_someone_without_consent_by_naming_a_status(self) -> None:
         w = await self.world()
         victim = await self.register("victim@example.com")
-        person = await self.ok(w["rival"], "POST", "/employees/", {"email": "victim@example.com"})
+        person = await self.ok(w["rival"], "POST", "/employees/", {"user_id": victim["id"]})
         for status in ("ended", "on_leave", "ACTIVE", None):
             with self.subTest(status=status):
                 response = await self.link(w["rival"], person["id"], w["rival_c"], status=status)
@@ -165,8 +167,8 @@ class ConsentTests(CompanyCase):
         rows = await self.ok(w["rival"], "GET", f"/employers/{w['rival_c']}/employees")
         self.assertEqual({r["display_name"] for r in rows if r["id"] == person["id"]}, {"victim@example.com"})
         # A real employer is not blocked by it.
-        self.assertEqual((await self.onboard(w["owner"], w["c"], "victim@example.com")).status_code, 201)
-        self.assertEqual(len(await self.ok(victim, "GET", "/employments/invitations")), 2)
+        offer = await self.invite(w["owner"], w["c"], "victim@example.com")
+        self.assertEqual((await self.accept(victim, offer.json()["id"])).status_code, 200)
 
 
 class AuditDetailTests(CompanyCase):
@@ -198,7 +200,9 @@ class AuditDetailTests(CompanyCase):
         w = await self.world()
         o, c = w["owner"], w["c"]
         guest = await self.register("guest@example.com")
-        offer = (await self.onboard(o, c, "guest@example.com")).json()["employment"]["id"]
+        offer = await self.offer(o, c, guest)
+        invitation = (await self.invite(o, c, "guest@example.com")).json()["id"]
+        link = {"token": invitation_token(invitation)}
         spare = (await self.ok(o, "POST", f"/employers/{c}/departments", {"name": "Spare"}, 201))["id"]
         approved = (await self.request(w["head"], 900)).json()["id"]
         self.assertEqual((await self.act(o, c, approved, "approve")).status_code, 200)
@@ -211,7 +215,13 @@ class AuditDetailTests(CompanyCase):
             (o, "DELETE", f"/employers/{c}/departments/{spare}", None),
             (o, "PATCH", f"/employers/{c}/members/{w['head_member']}", {"role": "owner", "department_id": None}),
             (o, "POST", f"/employers/{c}/employees/onboard",
+             {"email": "owner@example.com", "monthly_salary_amount_minor": 5}),
+            (o, "POST", f"/employers/{c}/invitations",
              {"email": "new@example.com", "monthly_salary_amount_minor": 5}),
+            (o, "POST", f"/employers/{c}/invitations/{invitation}/resend", None),
+            (o, "POST", f"/employers/{c}/invitations/{invitation}/withdraw", None),
+            (guest, "POST", "/invitations/accept", link),
+            (None, "POST", "/invitations/decline", link),
             (o, "POST", f"/employments/{offer}/withdraw", None),
             (guest, "POST", f"/employments/{offer}/accept", None),
             (guest, "POST", f"/employments/{offer}/decline", None),
@@ -256,7 +266,11 @@ class TamperingTests(CompanyCase):
             ("POST", f"/employers/{mine}/members", {"employment_id": w["worker"]["employment"], **whole}),
             ("POST", f"/employers/{mine}/members", {"employment_id": own_worker, "role": "manager", "department_id": w["sales"]}),
             ("POST", f"/employers/{mine}/employees/onboard",
+             {"email": "rival@example.com", "monthly_salary_amount_minor": 5, "department_id": w["sales"]}),
+            ("POST", f"/employers/{mine}/invitations",
              {"email": "guest@example.com", "monthly_salary_amount_minor": 5, "department_id": w["sales"]}),
+            ("POST", f"/employers/{mine}/invitations/{w['invitation']}/resend", None),
+            ("POST", f"/employers/{mine}/invitations/{w['invitation']}/withdraw", None),
             ("PATCH", f"/employments/{own_worker}", {"department_id": w["sales"]}),
             ("POST", f"/employments/{w['worker']['employment']}/end", {}),
             ("PUT", f"/salary-profiles/{w['worker']['salary']}", {"monthly_salary_amount_minor": 5}),

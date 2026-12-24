@@ -1,6 +1,12 @@
 """Shared isolation fixtures for the backend test suite."""
 
+import os
+
 import pytest
+
+# Whatever the developer has configured, tests never reach an email provider.
+os.environ["EMAIL_PROVIDER"] = "log"
+os.environ.pop("RESEND_API_KEY", None)
 
 
 @pytest.fixture(autouse=True)

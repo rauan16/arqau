@@ -8,6 +8,8 @@ from app.models import User, Onboarding, RefreshToken
 from app.schemas.auth import (
     LogoutRequest,
     OnboardingData,
+    PreferencesRead,
+    PreferencesUpdate,
     RefreshRequest,
     TokenResponse,
     UserLogin,
@@ -32,6 +34,7 @@ from app.core.security import (
     make_family_id,
     role_from_user,
 )
+from app.core.authorization import REQUESTS_DECIDE, list_company_access
 from app.core.auth_rate_limit import (
     enforce_login_rate_limit,
     enforce_register_rate_limit,
@@ -293,6 +296,30 @@ async def me(current_user: User = Depends(get_current_user)):
         is_active=current_user.is_active,
         created_at=current_user.created_at.isoformat() if current_user.created_at else "",
     )
+
+
+async def _preferences(user: User, db: AsyncSession) -> PreferencesRead:
+    companies = await list_company_access(user, db)
+    return PreferencesRead(
+        language=user.language, email_new_requests=user.email_new_requests,
+        email_company_updates=user.email_company_updates,
+        decides_requests=any(company.can(REQUESTS_DECIDE) for company in companies),
+    )
+
+
+@router.get("/preferences", response_model=PreferencesRead)
+async def get_preferences(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return await _preferences(current_user, db)
+
+
+@router.patch("/preferences", response_model=PreferencesRead)
+async def update_preferences(
+    data: PreferencesUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    for field, value in data.model_dump(exclude_none=True).items():
+        setattr(current_user, field, value)
+    await db.commit()
+    return await _preferences(current_user, db)
 
 
 @router.get("/onboarding", response_model=OnboardingData)

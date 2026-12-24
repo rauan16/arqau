@@ -9,6 +9,7 @@ import { amountError, errorText, formatDay, reasonText, requestStatusText } from
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
+import EmailPreferences from "./EmailPreferences";
 import Invitations from "./Invitations";
 import PurchaseScenario from "./PurchaseScenario";
 import { AnswerText, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
@@ -501,6 +502,7 @@ export function SettingsPage() {
         </dl>
         <button type="button" onClick={() => void signOut()} disabled={saving} className={`${smallButton} mt-5`}><LogOut size={15} />{tx("Sign out", "Выйти")}</button>
       </section>
+      <EmailPreferences />
       <section className={`${panel} text-[14px] leading-relaxed`}>
         <h2 className="text-[18px] font-extrabold">{tx("What your employer sees", "Что видит работодатель")}</h2>
         <dl className="mt-3 divide-y divide-ink/[0.07]">

@@ -85,6 +85,7 @@ const TONES: Record<string, string> = {
   active: "bg-green-100 text-green-800",
   paid: "bg-green-100 text-green-800",
   completed: "bg-green-100 text-green-800",
+  declined: "bg-red-50 text-red-700",
   rejected: "bg-red-50 text-red-700",
 };
 

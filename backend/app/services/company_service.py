@@ -18,11 +18,13 @@ from app.models import (
     EMPLOYMENT_ACTIVE,
     EMPLOYMENT_ENDED,
     EMPLOYMENT_INVITED,
+    INVITATION_PENDING,
     AuditLog,
     Department,
     Employee,
     EmployerAdmin,
     Employment,
+    Invitation,
     SalaryProfile,
     User,
     WageAccessRequest,
@@ -160,6 +162,14 @@ async def build_overview(db: AsyncSession, access: CompanyAccess, month: date) -
         invited += invited_count
         employed_in_month += employed_count
 
+    waiting = [
+        Invitation.employer_id == company, Invitation.status == INVITATION_PENDING,
+        Invitation.expires_at > datetime.utcnow(),
+    ]
+    if access.department_id:
+        waiting.append(Invitation.department_id == access.department_id)
+    invited += (await db.execute(select(func.count()).select_from(Invitation).where(*waiting))).scalar_one()
+
     # -- requests ---------------------------------------------------------
     created_in_month = and_(WageAccessRequest.created_at >= start, WageAccessRequest.created_at < end)
     paid_in_month = and_(
@@ -281,6 +291,8 @@ ACTIVITY_DETAILS: dict[str, tuple[str, ...]] = {
     audit.EMPLOYMENT_UPDATED: ("fields", "department"),
     audit.EMPLOYMENT_ACCEPTED: (),
     audit.EMPLOYMENT_DECLINED_EVENT: (),
+    audit.INVITATION_CREATED: (),
+    audit.INVITATION_DECLINED: (),
     audit.INVITATION_WITHDRAWN: (),
     audit.EMPLOYMENT_ENDED_EVENT: ("last_day", "cancelled_requests", "access_removed"),
     audit.SALARY_PROFILE_CREATED: ("monthly_salary_amount_minor",),
@@ -337,6 +349,12 @@ async def list_activity(db: AsyncSession, employer_id: str, limit: int, offset: 
         names[user.id] = names[employment.id] = name
         if salary_id:
             names[salary_id] = name
+    # An invitation is shown as the company typed it, or as the employee it became.
+    invitations = await db.execute(
+        select(Invitation).where(Invitation.id.in_([r.entity_id for r in rows if r.entity_type == "invitation"]))
+    )
+    for invitation in invitations.scalars():
+        names[invitation.id] = names.get(invitation.employment_id or "") or invitation.display_name or invitation.email
     # Members past and present: a removed one must not vanish from the history.
     member_ids = set((await db.execute(
         select(EmployerAdmin.user_id).where(EmployerAdmin.employer_id == employer_id)

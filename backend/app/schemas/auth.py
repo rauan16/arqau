@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from typing import Optional
+from typing import Literal, Optional
 
 
 class UserRegister(BaseModel):
@@ -54,3 +54,19 @@ class RefreshRequest(BaseModel):
 
 class LogoutRequest(BaseModel):
     refresh_token: str
+
+
+class PreferencesUpdate(BaseModel):
+    """Security, job and money emails are not listed: they are always sent."""
+
+    language: Optional[Literal["ru", "en"]] = None
+    email_new_requests: Optional[bool] = None
+    email_company_updates: Optional[bool] = None
+
+
+class PreferencesRead(BaseModel):
+    language: Optional[str] = None
+    email_new_requests: bool
+    email_company_updates: bool
+    # Whether "new request" emails concern this person at all.
+    decides_requests: bool

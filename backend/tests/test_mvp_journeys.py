@@ -6,6 +6,7 @@ from app.main import app
 from app.services.ai_copilot import FakeCopilotProvider, get_copilot_provider
 from app.services.copilot_text import money
 from scripts.seed_demo import is_local
+from app.services.invitation_service import invitation_token
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
 
 
@@ -33,13 +34,14 @@ class MvpJourneys(EwaLifecycleCase):
         employer_id = await self.employer(boss, "Journey LLP")
 
         # Invited: the salary does not count until the employee agrees.
-        invited = (await self.onboard(boss, employer_id, "AIGERIM@example.com", display_name="Aigerim")).json()
-        self.assertEqual(invited["employment"]["status"], "invited")
+        invited = (await self.invite(boss, employer_id, "AIGERIM@example.com", display_name="Aigerim")).json()
+        self.assertEqual(invited["status"], "pending")
         before = await self.ok("GET", "/ewa/calculation", worker)
         self.assertFalse(before["can_request_withdrawal"])
-        [offer] = await self.ok("GET", "/employments/invitations", worker)
-        self.assertEqual(offer["employer_name"], "Journey LLP")
-        await self.ok("POST", f"/employments/{offer['employment_id']}/accept", worker)
+        link = {"token": invitation_token(invited["id"])}
+        offer = await self.ok("POST", "/invitations/preview", worker, json=link)
+        self.assertEqual(offer["terms"]["employer_name"], "Journey LLP")
+        await self.ok("POST", "/invitations/accept", worker, json=link)
 
         wages = await self.ok("GET", "/ewa/calculation", worker)
         self.assertTrue(wages["can_request_withdrawal"], wages)

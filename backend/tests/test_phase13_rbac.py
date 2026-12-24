@@ -346,16 +346,24 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(cross_tenant.status_code, 404)
 
-    async def test_employer_can_link_existing_employee_by_email(self) -> None:
+    async def test_employer_can_link_existing_employee_by_id_but_not_by_email(self) -> None:
         ctx = await self._build_two_tenants()
         a_headers = {"Authorization": f"Bearer {ctx['a']['access_token']}"}
         new_user = await self._register("new-employee@example.com", name="New Employee")
+
+        # The same refusal with and without an account behind the address.
+        answers = [
+            await self.client.post("/employees/", headers=a_headers, json={"email": email})
+            for email in ("new-employee@example.com", "nobody@example.com")
+        ]
+        self.assertEqual([a.status_code for a in answers], [403, 403])
+        self.assertEqual(answers[0].json(), answers[1].json())
 
         linked = await self.client.post(
             "/employees/",
             headers=a_headers,
             json={
-                "email": "new-employee@example.com",
+                "user_id": new_user["user_id"],
                 "display_name": "New Employee",
                 "external_employee_id": "EMP-NEW-01",
             },
@@ -463,15 +471,14 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
     async def test_employer_employee_onboarding_is_atomic_and_creates_all_records(self) -> None:
         owner = await self._register("atomic-owner@example.com", name="Company Owner")
         employer_id = await self._create_employer(owner["access_token"], "Atomic Company")
-        worker = await self._register("atomic-worker@example.com", name="Atomic Worker")
         owner_headers = {"Authorization": f"Bearer {owner['access_token']}"}
 
         response = await self.client.post(
             f"/employers/{employer_id}/employees/onboard",
             headers=owner_headers,
             json={
-                "email": "atomic-worker@example.com",
-                "display_name": "Atomic Worker",
+                "email": "atomic-owner@example.com",
+                "display_name": "Atomic Owner",
                 "external_employee_id": "AT-001",
                 "monthly_salary_amount_minor": 30000000,
                 "currency": "KZT",
@@ -480,7 +487,7 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(response.status_code, 201, response.text)
         payload = response.json()
-        self.assertEqual(payload["employee"]["user_id"], worker["user_id"])
+        self.assertEqual(payload["employee"]["user_id"], owner["user_id"])
         self.assertEqual(payload["employment"]["employer_id"], employer_id)
         self.assertEqual(payload["salary_profile"]["monthly_salary_amount_minor"], 30000000)
         self.assertEqual(payload["salary_profile"]["currency"], "KZT")
@@ -518,7 +525,6 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
     async def test_employer_employee_onboarding_rolls_back_partial_records(self) -> None:
         owner = await self._register("atomic-rollback-owner@example.com", name="Company Owner")
         employer_id = await self._create_employer(owner["access_token"], "Rollback Company")
-        worker = await self._register("atomic-rollback-worker@example.com", name="Rollback Worker")
         owner_headers = {"Authorization": f"Bearer {owner['access_token']}"}
 
         # Force the third insert (salary profile) to fail after employee and
@@ -536,7 +542,7 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
             f"/employers/{employer_id}/employees/onboard",
             headers=owner_headers,
             json={
-                "email": "atomic-rollback-worker@example.com",
+                "email": "atomic-rollback-owner@example.com",
                 "monthly_salary_amount_minor": 25000000,
                 "currency": "KZT",
                 "pay_schedule": "monthly",
@@ -547,7 +553,7 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as session:
             employee_count = await session.execute(
                 text("SELECT COUNT(*) FROM employees WHERE user_id = :user_id"),
-                {"user_id": worker["user_id"]},
+                {"user_id": owner["user_id"]},
             )
             employment_count = await session.execute(
                 text("SELECT COUNT(*) FROM employments WHERE employer_id = :employer_id"),

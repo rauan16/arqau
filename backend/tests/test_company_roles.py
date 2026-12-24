@@ -28,13 +28,13 @@ class CompanyCase(EwaLifecycleCase):
 
     async def hire(self, owner: dict, company: str, email: str, **extra) -> dict:
         user = await self.register(email)
-        response = await self.onboard(owner, company, email, **extra)
+        response = await self.invite(owner, company, email, **extra)
         self.assertEqual(response.status_code, 201, response.text)
-        employment = response.json()["employment"]
-        if employment["status"] == "invited":
-            self.assertEqual((await self.accept(user, employment["id"])).status_code, 200)
+        accepted = await self.accept(user, response.json()["id"])
+        self.assertEqual(accepted.status_code, 200, accepted.text)
+        employment = accepted.json()["employment"]
         return {**user, "email": email, "employment": employment["id"],
-                "salary": response.json()["salary_profile"]["id"], "employee": response.json()["employee"]["id"]}
+                "salary": await self.salary_of(employment["id"]), "employee": employment["employee_id"]}
 
     async def give(self, owner, company, person, role="manager", department=None) -> str:
         return (await self.ok(owner, "POST", f"/employers/{company}/members", {
@@ -46,7 +46,7 @@ class CompanyCase(EwaLifecycleCase):
             return {
                 table: [tuple(row) for row in await session.execute(text(f"SELECT * FROM {table} ORDER BY id"))]
                 for table in ("employers", "employer_admins", "departments", "employments", "salary_profiles",
-                              "ewa_policies", "wage_access_requests", "audit_logs")
+                              "ewa_policies", "wage_access_requests", "audit_logs", "invitations", "email_outbox")
             }
 
     async def world(self) -> dict:
@@ -73,6 +73,7 @@ class CompanyCase(EwaLifecycleCase):
         w["rival_worker"] = await self.hire(rival, w["rival_c"], "rworker@example.com")
         for name in ("worker", "other"):
             w[f"{name}_request"] = (await self.request(w[name], 1000)).json()["id"]
+        w["invitation"] = (await self.invite(owner, c, "invitee@example.com", department_id=stock)).json()["id"]
         w["owner_member"] = next(
             m["id"] for m in await self.ok(owner, "GET", f"/employers/{c}/members") if m["is_you"]
         )
@@ -89,6 +90,7 @@ READS = [
     ("GET", "/ewa/employers/{c}/requests", None, 200, 200),
     ("GET", "/employers/{c}/members", None, 403, 403),
     ("GET", "/employers/{c}/activity", None, 403, 403),
+    ("GET", "/employers/{c}/invitations", None, 403, 403),
     ("GET", "/employments/{worker}", None, 200, 200),
     ("GET", "/employments/{other}", None, 200, 404),
     ("GET", "/employees/{worker_person}", None, 200, 200),
@@ -108,6 +110,10 @@ OWNER_WRITES = [
     ("DELETE", "/employers/{c}/members/{owner_member}", None),
     ("POST", "/employers/{c}/employees/onboard",
      {"email": "rworker@example.com", "monthly_salary_amount_minor": 5}),
+    ("POST", "/employers/{c}/invitations",
+     {"email": "rworker@example.com", "monthly_salary_amount_minor": 5}),
+    ("POST", "/employers/{c}/invitations/{invitation}/resend", None),
+    ("POST", "/employers/{c}/invitations/{invitation}/withdraw", None),
     ("PATCH", "/employments/{worker}", {"department_id": "{stock}"}),
     ("POST", "/employments/{worker}/end", {}),
     ("POST", "/employments/{worker}/withdraw", None),
@@ -129,7 +135,7 @@ class PermissionMatrixTests(CompanyCase):
     def fill(self, w: dict, value):
         ids = {
             "c": w["c"], "sales": w["sales"], "stock": w["stock"], "head_member": w["head_member"],
-            "owner_member": w["owner_member"], "worker_request": w["worker_request"],
+            "owner_member": w["owner_member"], "worker_request": w["worker_request"], "invitation": w["invitation"],
             "worker": w["worker"]["employment"], "other": w["other"]["employment"],
             "worker_salary": w["worker"]["salary"], "other_salary": w["other"]["salary"],
             "worker_person": w["worker"]["employee"], "other_person": w["other"]["employee"],
@@ -298,8 +304,7 @@ class AccessManagementTests(CompanyCase):
     async def test_access_goes_only_to_active_employees(self) -> None:
         w = await self.world()
         o, c = w["owner"], w["c"]
-        await self.register("invitee@example.com")
-        invited = (await self.onboard(o, c, "invitee@example.com")).json()["employment"]["id"]
+        invited = await self.offer(o, c, await self.register("invitee@example.com"))
         for employment in (invited, w["former"]["employment"], w["manager"]["employment"]):
             response = await self.call(o, "POST", f"/employers/{c}/members",
                                        {"employment_id": employment, "role": "manager", "department_id": None})
@@ -361,6 +366,9 @@ class DepartmentTests(CompanyCase):
         await self.ok(w["rival"], "POST", f"/employers/{w['rival_c']}/departments", {"name": "Sales"}, 201)
         self.assertEqual((await self.call(o, "DELETE", f"{base}/{w['stock']}")).status_code, 409)
         await self.ok(o, "PATCH", f"/employments/{w['other']['employment']}", {"department_id": None})
+        # Somebody invited to it may still accept.
+        self.assertEqual((await self.call(o, "DELETE", f"{base}/{w['stock']}")).status_code, 409)
+        await self.ok(o, "POST", f"/employers/{w['c']}/invitations/{w['invitation']}/withdraw")
         await self.ok(o, "DELETE", f"{base}/{w['stock']}", status=204)
         self.assertEqual([d["name"] for d in await self.ok(o, "GET", base)], ["Sales"])
         self.assertEqual((await self.call(
@@ -384,7 +392,7 @@ class DepartmentTests(CompanyCase):
         await self.act(o, c, second, "approve")
         view = await self.ok(o, "GET", f"/employers/{c}/overview")
         # worker, other, manager, head, revoked
-        self.assertEqual((view["active_employees"], view["invited_employees"]), (5, 0))
+        self.assertEqual((view["active_employees"], view["invited_employees"]), (5, 1))
         self.assertEqual(view["payroll"], {"amount_minor": 5 * SALARY, "employees": 5, "not_counted": 0})
         self.assertEqual(view["pending"], {"count": 1, "amount_minor": 1000})
         self.assertEqual(view["approved_unpaid"], {"count": 1, "amount_minor": 500})
@@ -446,7 +454,8 @@ class EndEmploymentTests(CompanyCase):
         ):
             self.assertEqual((await self.call(o, method, path, body)).status_code, 409, path)
         self.assertEqual((await self.act(worker, c, approved, "approve")).status_code, 403)
-        self.assertEqual((await self.accept(worker, worker["employment"])).status_code, 409)
+        response = await self.call(worker, "POST", f"/employments/{worker['employment']}/accept")
+        self.assertEqual(response.status_code, 409)
 
     async def test_last_day_rules(self) -> None:
         w = await self.world()
@@ -479,9 +488,9 @@ class EndEmploymentTests(CompanyCase):
         worker = w["worker"]
         self.assertEqual((await self.act(w["owner"], w["c"], w["worker_request"], "approve")).status_code, 200)
         await self.ok(w["owner"], "POST", f"/employments/{worker['employment']}/end", {})
-        offer = await self.onboard(w["rival"], w["rival_c"], worker["email"])
+        offer = await self.invite(w["rival"], w["rival_c"], worker["email"])
         self.assertEqual(offer.status_code, 201, offer.text)
-        self.assertEqual((await self.accept(worker, offer.json()["employment"]["id"])).status_code, 200)
+        self.assertEqual((await self.accept(worker, offer.json()["id"])).status_code, 200)
         # The new company neither sees nor is limited by what the old one approved.
         calc = await self.ok(worker, "GET", "/ewa/calculation")
         self.assertEqual((calc["reserved_amount_minor"], calc["withdrawals_this_period"]), (0, 0))
@@ -489,17 +498,19 @@ class EndEmploymentTests(CompanyCase):
         self.assertEqual((await self.call(w["rival"], "GET", f"/employments/{worker['employment']}")).status_code, 404)
         self.assertEqual((await self.call(w["rival"], "GET", f"/salary-profiles/{worker['salary']}")).status_code, 404)
         # Two jobs at once are still refused.
-        self.assertEqual((await self.onboard(w["owner"], w["c"], worker["email"])).status_code, 409)
+        second = await self.invite(w["owner"], w["c"], worker["email"])
+        self.assertEqual((await self.accept(worker, second.json()["id"])).status_code, 409)
 
     async def test_withdrawn_invitation_is_gone(self) -> None:
         w = await self.world()
         guest = await self.register("guest@example.com")
-        offer = (await self.onboard(w["owner"], w["c"], "guest@example.com")).json()["employment"]["id"]
+        offer = await self.offer(w["owner"], w["c"], guest)
         self.assertEqual((await self.call(w["owner"], "POST", f"/employments/{offer}/end", {})).status_code, 409)
         await self.ok(w["owner"], "POST", f"/employments/{offer}/withdraw")
         self.assertEqual(await self.ok(guest, "GET", "/employments/invitations"), [])
-        self.assertEqual((await self.accept(guest, offer)).status_code, 409)
-        self.assertEqual((await self.onboard(w["owner"], w["c"], "guest@example.com")).status_code, 201)
+        self.assertEqual((await self.call(guest, "POST", f"/employments/{offer}/accept")).status_code, 409)
+        again = await self.invite(w["owner"], w["c"], "guest@example.com")
+        self.assertEqual((await self.accept(guest, again.json()["id"])).status_code, 200)
 
 
 class PrivacyTests(CompanyCase):
@@ -534,7 +545,9 @@ class PrivacyTests(CompanyCase):
         root = Path(__file__).resolve().parents[1] / "app"
         for name in ("api/v1/company", "api/v1/employers", "api/v1/employments", "api/v1/employees",
                      "api/v1/salary", "api/v1/rbac", "core/authorization", "services/company_service",
-                     "schemas/company"):
+                     "schemas/company", "schemas/invitation", "api/v1/invitations", "api/v1/dev_emails",
+                     "services/invitation_service", "services/notification_service", "services/email_service",
+                     "services/email_templates"):
             tree = ast.parse((root / f"{name}.py").read_text(encoding="utf-8"))
             used = {n.name for i in ast.walk(tree) if isinstance(i, (ast.Import, ast.ImportFrom)) for n in i.names}
             used |= {part for i in ast.walk(tree) if isinstance(i, ast.ImportFrom) for part in (i.module or "").split(".")}
@@ -544,20 +557,21 @@ class PrivacyTests(CompanyCase):
     async def test_names_belong_to_the_company_that_typed_them(self) -> None:
         w = await self.world()
         person = await self.register("private.name@example.com")
-        offer = (await self.onboard(w["owner"], w["c"], "private.name@example.com")).json()
-        await self.onboard(w["rival"], w["rival_c"], "private.name@example.com",
-                           display_name="Beta name", external_employee_id="B-1")
+        mine = await self.offer(w["owner"], w["c"], person)
+        record = (await self.ok(w["owner"], "GET", f"/employments/{mine}"))["employee_id"]
+        theirs = (await self.link(w["rival"], record, w["rival_c"])).json()["id"]
+        await self.ok(w["rival"], "PATCH", f"/employments/{theirs}",
+                      {"display_name": "Beta name", "external_employee_id": "B-1"})
         async def seen(owner, company):
             return next(p for p in await self.ok(owner, "GET", f"/employers/{company}/employees")
                         if p["user_id"] == person["id"])
         # Before acceptance: only what this company typed, not the registered name.
-        self.assertEqual(offer["employee"]["display_name"], "private.name@example.com")
         self.assertEqual((await seen(w["owner"], w["c"]))["display_name"], "private.name@example.com")
         self.assertIsNone((await seen(w["owner"], w["c"]))["external_employee_id"])
         self.assertEqual((await seen(w["rival"], w["rival_c"]))["display_name"], "Beta name")
-        await self.accept(person, offer["employment"]["id"])
+        await self.ok(person, "POST", f"/employments/{mine}/accept")
         self.assertEqual((await seen(w["owner"], w["c"]))["display_name"], "private.name")
-        view = await self.ok(w["owner"], "GET", f"/employees/{offer['employee']['id']}")
+        view = await self.ok(w["owner"], "GET", f"/employees/{(await seen(w['owner'], w['c']))['id']}")
         self.assertEqual((view["display_name"], view["external_employee_id"]), ("private.name", None))
 
 
@@ -577,7 +591,8 @@ class ActivityTests(CompanyCase):
         for expected in (
             ("EMPLOYER_CREATED", "owner", None),
             ("DEPARTMENT_CREATED", "owner", None),
-            ("EMPLOYMENT_CREATED", "owner", "Ann"),
+            ("INVITATION_CREATED", "owner", "Ann"),
+            ("INVITATION_CREATED", "owner", "invitee@example.com"),
             ("EMPLOYMENT_ACCEPTED", "Ann", "Ann"),
             ("EMPLOYER_ADMIN_ASSIGNED", "owner", "head"),
             ("EMPLOYER_ADMIN_REMOVED", "owner", "revoked"),

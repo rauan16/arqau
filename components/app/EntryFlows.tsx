@@ -38,8 +38,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
       const { redirectTo } = isLogin
         ? await login(email, password)
         : await register(email, password, name || undefined);
-      // Employers do not need the personal-finance questionnaire.
-      const target = next && (redirectTo === "/dashboard" || next.startsWith("/business")) ? next : redirectTo;
+      // Employers and invited people do not start with the personal-finance questionnaire.
+      const target = next && (redirectTo === "/dashboard" || !next.startsWith("/dashboard")) ? next : redirectTo;
       router.push(target);
     } catch (err: unknown) {
       setError(errorText(err, locale));
@@ -123,7 +123,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                   {isLogin ? t.auth.switchSignup : t.auth.switchLogin}
                 </Link>
               </p>
-              {!next?.startsWith("/business") && (
+              {(!next || next.startsWith("/dashboard")) && (
                 <div className="mt-10 border-t border-ink/[0.08] pt-5 text-center">
                   <Link
                     href="/signup?next=/business/register"

@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from app.config import get_settings
 from app.core.clock import local_today
 from app.main import app
+from app.services.invitation_service import invitation_token
 
 EMPLOYER = "demo.employer@example.com"
 EMPLOYEE = "demo.employee@example.com"
@@ -82,14 +83,14 @@ async def seed(password: str) -> None:
         transport=httpx.ASGITransport(app=app), base_url="http://localhost"
     ) as client:
 
-        async def call(method: str, path: str, token: str = "", **body):
+        async def call(method: str, path: str, bearer: str = "", /, **body):
             response = await client.request(
                 method, path, json=body or None,
-                headers={"Authorization": f"Bearer {token}"} if token else {},
+                headers={"Authorization": f"Bearer {bearer}"} if bearer else {},
             )
             if response.status_code >= 300:
                 sys.exit(f"{method} {path} failed ({response.status_code}): {response.text}")
-            return response.json()
+            return response.json() if response.content else None
 
         async def account(email: str, name: str) -> str:
             data = await call("POST", "/auth/register", email=email, password=password, name=name)
@@ -115,12 +116,13 @@ async def seed(password: str) -> None:
             (EMPLOYEE, worker, "Айгерим Садыкова", 420_000, 300),
             (COLLEAGUE, colleague, "Данияр Ким", 310_000, 120),
         ):
-            invited = await call("POST", f"/employers/{company}/employees/onboard", boss, email=email,
+            invited = await call("POST", f"/employers/{company}/invitations", boss, email=email,
                                  display_name=name, department_id=sales, monthly_salary_amount_minor=tenge * 100,
                                  start_date=(now - timedelta(days=days)).isoformat())
-            await call("POST", f"/employments/{invited['employment']['id']}/accept", token)
+            # The link from the invitation email.
+            joined = await call("POST", "/invitations/accept", token, token=invitation_token(invited["id"]))
         # Handles the requests of one department. Does not see salaries.
-        await call("POST", f"/employers/{company}/members", boss, employment_id=invited["employment"]["id"],
+        await call("POST", f"/employers/{company}/members", boss, employment_id=joined["employment"]["id"],
                    role="manager", department_id=sales)
 
         for row in transactions(today):

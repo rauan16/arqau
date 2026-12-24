@@ -29,6 +29,7 @@ from app.models import (
     WageAccessRequest,
 )
 from app.core.auth_rate_limit import _reset_all_limiters
+from app.core.clock import local_today
 from app.services.ewa_engine import (
     EligibilityReason,
     _calculate_earned,
@@ -734,7 +735,7 @@ class Phase23EwaApiTests(unittest.IsolatedAsyncioTestCase):
         # Mon-Fri working days in the accrual window // total Mon-Fri working
         # days in the calendar month. Compute the expected value from the
         # contract rather than hardcoding a wall-clock-specific number.
-        calc_date = datetime.utcnow().date()
+        calc_date = local_today()  # the pay period follows the day in Kazakhstan
         period_start, period_end = _get_pay_period(calc_date)
         total_working_days = _count_working_days(period_start, period_end)
         elapsed_working_days = _count_working_days(period_start, calc_date)
@@ -959,7 +960,7 @@ class Phase23EwaApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(data["available_amount_minor"], 999999999)
         # Compute the expected engine value from the contract instead of a
         # wall-clock-specific hardcoded number.
-        calc_date = datetime.utcnow().date()
+        calc_date = local_today()  # the pay period follows the day in Kazakhstan
         period_start, period_end = _get_pay_period(calc_date)
         total_working_days = _count_working_days(period_start, period_end)
         elapsed_working_days = _count_working_days(period_start, calc_date)

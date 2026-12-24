@@ -56,6 +56,10 @@ stay signed in. Each further person needs another browser or browser profile. In
 | 3 (optional) | demo.colleague@example.com | Данияр, manager of the Sales department (Продажи) |
 | 4 (optional) | demo.newcomer@example.com | Алия, not linked to a company yet |
 
+Emails are never sent during a demonstration. ARQAU writes them as usual and shows them at
+http://127.0.0.1:8000/dev/emails, under the line "None of these emails was sent". The page
+opens on this computer only. Links in it work, so do not show it while someone could copy one.
+
 Sign in before the audience arrives: ten sign-ins in 15 minutes is the limit.
 In window 1, click **Для работодателей / For employers** at the bottom left.
 
@@ -67,8 +71,11 @@ In window 1, click **Для работодателей / For employers** at the 
 2. **Settings.** Show that early access is on and that staff can take up to 50% of what
    they have already earned. "The employer decides the limits."
 3. **Employees.** Invite `demo.newcomer@example.com`, salary `350 000`, start date about
-   two months ago. The status is *Invited, waiting for an answer*. "Nobody is added without their consent."
-4. Optional, window 4: Алия presses **Accept** and sees her earned wages at once.
+   two months ago, then **Send invitation**. It appears under *Invitations* as *Waiting for reply*,
+   with a note that the email was not sent from this computer. "Nobody is added without their consent."
+4. Open the captured emails in window 4 and show the invitation: who invites, until when, no salary.
+5. Optional: press the button in it, sign in as Алия, check the terms and press **Accept the
+   invitation**. She sees her earned wages at once. Without an account she would register first.
 
 ### 2. The employee sees her money (2 min, window 2)
 1. **Home.** "Aigerim sees what she has earned so far this month, not a loan."
@@ -96,6 +103,7 @@ answer and shows its own calculation."
 2. Window 1, **Requests**, **Refresh**: Айгерим Садыкова, 20,000 ₸. **Approve**, confirm.
 3. Window 1: **Mark as paid**, confirm. "ARQAU does not move money. The employer pays
    and records it here."
+   The captured emails show the same difference: "approved, not paid yet", then "marked as paid".
 4. Window 2, **History**: the request is marked as paid.
 5. Window 2, assistant: "Какой статус у моего последнего запроса?" It answers with
    20,000 ₸ and the new status.
@@ -112,6 +120,8 @@ answer and shows its own calculation."
 
 ## Say this honestly
 
+- Emails are real templates, but this demonstration does not send them. Sending needs an own
+  domain and a Resend key.
 - Payouts are not connected to a bank. ARQAU calculates, records and approves.
 - People, salaries and spending in this demonstration are made up.
 - The assistant sees only what is recorded in ARQAU, not a bank account.

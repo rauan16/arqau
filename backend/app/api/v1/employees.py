@@ -7,12 +7,12 @@ from app.models import CLOSED_OFFERS, Employee, Employment, User
 from app.schemas.employee import EmployeeCreate, EmployeeRead
 from app.services.audit_service import EMPLOYEE_CREATED, record_audit_event
 from app.services.employee_service import create_employee as create_employee_service
-from app.services.user_service import find_user_by_email
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
     EMPLOYEES_MANAGE,
     EMPLOYEES_VIEW,
     assert_any_company_permission,
+    forbidden,
     is_super_admin,
     list_company_access,
     not_found,
@@ -29,20 +29,16 @@ async def create_employee(
     db: AsyncSession = Depends(get_db),
 ):
     target_user_id = data.user_id
-    target_user = None
 
     if data.email:
-        # Adding another employee by email is restricted to the caller's employer scope.
-        await assert_any_company_permission(current_user, db, EMPLOYEES_MANAGE)
-        target_user = await find_user_by_email(db, str(data.email))
-        if not target_user:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No ARQAU account found for this email")
-        target_user_id = target_user.id
+        # Only one's own. For another address the answer would tell who has an account.
+        if str(data.email).lower() != current_user.email.lower():
+            raise forbidden("Invite other people by email")
+        target_user_id = current_user.id
     elif target_user_id:
         # Preserve the established API contract: unknown user IDs return a
         # controlled 400 before the authorization check.
-        target_user = await db.get(User, target_user_id)
-        if not target_user:
+        if not await db.get(User, target_user_id):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User not found")
 
     if not target_user_id:

@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Index, JSON, String, Text, UniqueConstraint, event, text
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Index, JSON, String, Text, UniqueConstraint, event, text, true
 from sqlalchemy.orm import relationship, Mapped
 from datetime import datetime
 from uuid import uuid4
@@ -43,6 +43,11 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     # Explicit role. Legacy users without a value default to employee.
     role = Column(String, nullable=False, server_default=DEFAULT_ROLE)
+    # Language of emails, as chosen on the website. NULL: never signed in there since.
+    language = Column(String(2), nullable=True)
+    # Emails a person may turn off. Everything else is always sent.
+    email_new_requests = Column(Boolean, nullable=False, default=True, server_default=true())
+    email_company_updates = Column(Boolean, nullable=False, default=True, server_default=true())
     created_at = Column(DateTime, default=datetime.utcnow)
 
     onboarding = relationship("Onboarding", back_populates="user", uselist=False)
@@ -314,6 +319,92 @@ class Employment(Base):
     employee = relationship("Employee", back_populates="employments")
     employer = relationship("Employer", back_populates="employments")
     salary_profile = relationship("SalaryProfile", back_populates="employment", uselist=False)
+
+
+# Invitation.status values. "pending" past expires_at counts as expired.
+INVITATION_PENDING = "pending"
+INVITATION_ACCEPTED = "accepted"
+INVITATION_DECLINED = "declined"
+INVITATION_WITHDRAWN = "withdrawn"
+INVITATION_REPLACED = "replaced"  # a newer one was sent to the same address
+
+
+class Invitation(Base):
+    """An offer of employment sent to an email address.
+
+    The address may or may not have an account: nothing here says which, and
+    the company is never told. An Employment appears only when the person accepts.
+    """
+
+    __tablename__ = "invitations"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    employer_id = Column(String, ForeignKey("employers.id"), nullable=False)
+    email = Column(String, nullable=False)  # lower case
+    token_hash = Column(String(64), nullable=False, unique=True)
+    status = Column(String, nullable=False, default=INVITATION_PENDING)
+    expires_at = Column(DateTime, nullable=False)
+    language = Column(String(2), nullable=False)
+    invited_by_user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    # What the employment will start with.
+    display_name = Column(String, nullable=True)
+    external_employee_id = Column(String, nullable=True)
+    department_id = Column(String, nullable=True)
+    monthly_salary_amount_minor = Column(Integer, nullable=False)
+    currency = Column(String(3), nullable=False)
+    pay_schedule = Column(String, nullable=False)
+    payday_day = Column(Integer, nullable=True)
+    start_date = Column(DateTime, nullable=False)
+    employment_id = Column(String, ForeignKey("employments.id"), nullable=True)
+    answered_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["department_id", "employer_id"], ["departments.id", "departments.employer_id"],
+            name="fk_invitations_department",
+        ),
+        Index("ix_invitations_employer_created", "employer_id", "created_at"),
+        Index("ix_invitations_email", "email"),
+        Index(
+            "uq_invitations_one_pending", "employer_id", "email", unique=True,
+            sqlite_where=text("status = 'pending'"), postgresql_where=text("status = 'pending'"),
+        ),
+    )
+
+
+# EmailOutbox.status values.
+EMAIL_PENDING = "pending"
+EMAIL_SENDING = "sending"
+EMAIL_SENT = "sent"  # accepted by the provider
+EMAIL_NOT_SENT = "not_sent"  # no provider is connected
+EMAIL_FAILED = "failed"
+EMAIL_CANCELLED = "cancelled"  # no longer true by the time it could be sent
+
+
+class EmailOutbox(Base):
+    """Emails waiting to be sent, saved together with the action they report."""
+
+    __tablename__ = "email_outbox"
+    __table_args__ = (Index("ix_email_outbox_due", "status", "next_attempt_at"),)
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    # One email per event and person, however often the event is reported.
+    dedupe_key = Column(String, nullable=False, unique=True)
+    kind = Column(String, nullable=False)
+    recipient = Column(String, nullable=False)
+    recipient_user_id = Column(String, ForeignKey("users.id"), nullable=True)
+    language = Column(String(2), nullable=False)
+    # Never a token, a salary or an amount.
+    data = Column(JSON, nullable=False)
+    status = Column(String, nullable=False, default=EMAIL_PENDING)
+    attempts = Column(Integer, nullable=False, default=0)
+    first_attempt_at = Column(DateTime, nullable=True)
+    next_attempt_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    last_error = Column(String, nullable=True)
+    provider_message_id = Column(String, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    sent_at = Column(DateTime, nullable=True)
 
 
 class SalaryProfile(Base):

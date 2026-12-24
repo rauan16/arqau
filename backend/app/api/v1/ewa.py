@@ -29,6 +29,7 @@ from app.services.audit_service import (
     record_audit_event,
 )
 from app.services.ewa_engine import calculate_ewa, EligibilityReason
+from app.services import notification_service as notify
 from app.services.company_service import employee_name
 from app.core.authorization import (
     REQUESTS_DECIDE,
@@ -316,6 +317,7 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
         entity_id=req.id,
         metadata={"user_id": current_user.id, "amount_minor": data.amount_minor},
     )
+    await notify.request_created(db, req)
 
     await db.commit()
     await db.refresh(req)
@@ -476,6 +478,7 @@ async def approve_request(
         after_data={"status": "approved"},
         metadata={"amount_minor": req.amount_minor},
     )
+    await notify.request_decided(db, req)
 
     await db.commit()
     await db.refresh(req)
@@ -515,6 +518,7 @@ async def reject_request(
         after_data={"status": "rejected", "rejection_reason": reason},
         metadata={"amount_minor": req.amount_minor},
     )
+    await notify.request_decided(db, req)
 
     await db.commit()
     await db.refresh(req)
@@ -552,6 +556,7 @@ async def pay_request(
         after_data={"status": "paid"},
         metadata={"amount_minor": req.amount_minor},
     )
+    await notify.request_decided(db, req)
 
     await db.commit()
     await db.refresh(req)

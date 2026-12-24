@@ -16,6 +16,7 @@ from app.core.auth_rate_limit import _reset_all_limiters
 from app.database import Base, configure_database, create_database, get_db
 from app.main import app
 from app.models import AuditLog
+from app.services.invitation_service import invitation_token
 
 PASSWORD = "Passw0rd!x"
 
@@ -77,34 +78,55 @@ class EwaLifecycleCase(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return employer_id
 
-    async def onboard(self, owner: dict, employer_id: str, email: str, **extra) -> httpx.Response:
+    async def _hire(self, path: str, owner: dict, employer_id: str, email: str, extra: dict) -> httpx.Response:
         start = (datetime.utcnow() - timedelta(days=400)).isoformat()
         body = {"email": email, "monthly_salary_amount_minor": 30_000_000, "start_date": start, **extra}
+        return await self.client.post(f"/employers/{employer_id}/{path}", headers=owner["h"], json=body)
+
+    async def onboard(self, owner: dict, employer_id: str, email: str, **extra) -> httpx.Response:
+        """The owner adds themselves."""
+        return await self._hire("employees/onboard", owner, employer_id, email, extra)
+
+    async def invite(self, owner: dict, employer_id: str, email: str, **extra) -> httpx.Response:
+        return await self._hire("invitations", owner, employer_id, email, extra)
+
+    async def accept(self, employee: dict, invitation_id: str) -> httpx.Response:
+        """Follow the link from the email and agree."""
         return await self.client.post(
-            f"/employers/{employer_id}/employees/onboard", headers=owner["h"], json=body
+            "/invitations/accept", headers=employee["h"], json={"token": invitation_token(invitation_id)}
         )
 
-    async def accept(self, employee: dict, employment_id: str) -> httpx.Response:
-        return await self.client.post(f"/employments/{employment_id}/accept", headers=employee["h"])
+    async def salary_of(self, employment_id: str) -> str:
+        async with self.sessions() as session:
+            return (await session.execute(
+                text("SELECT id FROM salary_profiles WHERE employment_id = :e"), {"e": employment_id}
+            )).scalar_one()
+
+    async def offer(self, owner: dict, employer_id: str, person: dict) -> str:
+        """An offer made without an email, by the ids of an existing account."""
+        employee = await self.client.post("/employees/", headers=owner["h"], json={"user_id": person["id"]})
+        self.assertEqual(employee.status_code, 200, employee.text)
+        response = await self.link(owner, employee.json()["id"], employer_id)
+        self.assertEqual((response.status_code, response.json()["status"]), (200, "invited"))
+        return response.json()["id"]
 
     async def company(self) -> dict:
         """RealCo with one active employee."""
         boss = await self.register("boss@example.com")
         worker = await self.register("worker@example.com")
         employer_id = await self.employer(boss, "RealCo")
-        response = await self.onboard(boss, employer_id, "worker@example.com")
+        response = await self.invite(boss, employer_id, "worker@example.com")
         self.assertEqual(response.status_code, 201, response.text)
-        onboarded = response.json()
-        if onboarded["employment"]["status"] != "active":
-            accepted = await self.accept(worker, onboarded["employment"]["id"])
-            self.assertEqual(accepted.status_code, 200, accepted.text)
+        accepted = await self.accept(worker, response.json()["id"])
+        self.assertEqual(accepted.status_code, 200, accepted.text)
+        employment = accepted.json()["employment"]
         return {
             "boss": boss,
             "worker": worker,
             "employer_id": employer_id,
-            "employee_id": onboarded["employee"]["id"],
-            "employment_id": onboarded["employment"]["id"],
-            "salary_id": onboarded["salary_profile"]["id"],
+            "employee_id": employment["employee_id"],
+            "employment_id": employment["id"],
+            "salary_id": await self.salary_of(employment["id"]),
         }
 
     async def request(self, user: dict, amount: int = 100, **extra) -> httpx.Response:
@@ -313,19 +335,20 @@ class TestS4Consent(EwaLifecycleCase):
         worker = await self.register("worker@example.com")
         stranger = await self.register("stranger@example.com")
         employer_id = await self.employer(boss, "RealCo")
-        onboarded = await self.onboard(boss, employer_id, "worker@example.com")
-        employment = onboarded.json()["employment"]
-        self.assertEqual(employment["status"], "invited")
+        invited = (await self.invite(boss, employer_id, "worker@example.com")).json()
+        self.assertEqual(invited["status"], "pending")
         self.assertEqual((await self.request(worker)).status_code, 400)
 
-        offers = (await self.client.get("/employments/invitations", headers=worker["h"])).json()
-        self.assertEqual(offers[0]["employer_name"], "RealCo")
-        self.assertEqual(offers[0]["monthly_salary_amount_minor"], 30_000_000)
+        preview = (await self.client.post(
+            "/invitations/preview", headers=worker["h"], json={"token": invitation_token(invited["id"])}
+        )).json()
+        self.assertEqual(preview["terms"]["employer_name"], "RealCo")
+        self.assertEqual(preview["terms"]["monthly_salary_amount_minor"], 30_000_000)
 
         for outsider in (stranger, boss):
-            self.assertEqual((await self.accept(outsider, employment["id"])).status_code, 404)
-        self.assertEqual((await self.accept(worker, employment["id"])).status_code, 200)
-        self.assertEqual((await self.accept(worker, employment["id"])).status_code, 409)
+            self.assertEqual((await self.accept(outsider, invited["id"])).status_code, 403)
+        self.assertEqual((await self.accept(worker, invited["id"])).status_code, 200)
+        self.assertEqual((await self.accept(worker, invited["id"])).status_code, 409)
         self.assertEqual((await self.request(worker)).status_code, 200)
 
     async def test_offer_from_one_employer_does_not_lock_out_another(self) -> None:
@@ -334,27 +357,30 @@ class TestS4Consent(EwaLifecycleCase):
         for name in ("squatter", "real"):
             owner = await self.register(f"{name}@example.com")
             employer_id = await self.employer(owner, name)
-            response = await self.onboard(owner, employer_id, "worker@example.com")
-            self.assertEqual(response.status_code, 201, response.text)
-            offers.append(response.json()["employment"]["id"])
-            again = await self.onboard(owner, employer_id, "worker@example.com")
-            self.assertEqual(again.status_code, 409)
+            first = await self.invite(owner, employer_id, "worker@example.com")
+            response = await self.invite(owner, employer_id, "worker@example.com")
+            self.assertEqual((first.status_code, response.status_code), (201, 201), response.text)
+            offers.append(response.json()["id"])
+            # The second invitation replaced the first.
+            self.assertEqual((await self.accept(worker, first.json()["id"])).status_code, 409)
         self.assertEqual((await self.accept(worker, offers[1])).status_code, 200)
         self.assertEqual((await self.accept(worker, offers[0])).status_code, 409)
         declined = await self.client.post(
-            f"/employments/{offers[0]}/decline", headers=worker["h"]
+            "/invitations/decline", json={"token": invitation_token(offers[0])}
         )
-        self.assertEqual(declined.json()["status"], "declined")
+        self.assertEqual(declined.status_code, 204)
 
     async def test_direct_employment_also_needs_consent(self) -> None:
         boss = await self.register("boss@example.com")
-        await self.register("worker@example.com")
+        worker = await self.register("worker@example.com")
         employer_id = await self.employer(boss, "RealCo")
-        person = await self.client.post(
-            "/employees/", headers=boss["h"], json={"email": "worker@example.com"}
-        )
-        linked = await self.link(boss, person.json()["id"], employer_id)
-        self.assertEqual(linked.json()["status"], "invited")
+        offer = await self.offer(boss, employer_id, worker)
+        [listed] = (await self.client.get("/employments/invitations", headers=worker["h"])).json()
+        self.assertEqual((listed["employment_id"], listed["employer_name"]), (offer, "RealCo"))
+        path = f"/employments/{offer}/accept"
+        self.assertEqual((await self.client.post(path, headers=boss["h"])).status_code, 404)
+        self.assertEqual((await self.client.post(path, headers=worker["h"])).json()["status"], "active")
+        self.assertEqual((await self.client.post(path, headers=worker["h"])).status_code, 409)
 
 
 class TestRelatedFixes(EwaLifecycleCase):
@@ -363,22 +389,23 @@ class TestRelatedFixes(EwaLifecycleCase):
         worker = await self.register("worker@example.com")
         employer_id = await self.employer(boss, "RealCo")
         response = await self.client.post(
-            f"/employers/{employer_id}/employees/onboard",
+            f"/employers/{employer_id}/invitations",
             headers=boss["h"],
             json={"email": "worker@example.com", "monthly_salary_amount_minor": 30_000_000},
         )
-        await self.accept(worker, response.json()["employment"]["id"])
+        await self.accept(worker, response.json()["id"])
         calc = (await self.client.get("/ewa/calculation", headers=worker["h"])).json()
         self.assertTrue(calc["eligible"], calc["eligibility_reasons"])
 
     async def test_email_case_and_timezone_dates(self) -> None:
         boss = await self.register("boss@example.com")
-        await self.register("Mixed.Case@example.com")
+        worker = await self.register("Mixed.Case@example.com")
         employer_id = await self.employer(boss, "RealCo")
-        response = await self.onboard(
-            boss, employer_id, "mixed.case@example.com", start_date="2026-01-01T00:00:00Z"
+        invited = await self.invite(
+            boss, employer_id, "MIXED.case@example.com", start_date="2026-01-01T00:00:00Z"
         )
-        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(invited.status_code, 201, invited.text)
+        response = await self.accept(worker, invited.json()["id"])
         self.assertEqual(response.json()["employment"]["start_date"], "2026-01-01T00:00:00")
         login = await self.client.post(
             "/auth/login", json={"email": "MIXED.case@example.com", "password": PASSWORD}

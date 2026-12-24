@@ -132,12 +132,37 @@ class Settings(BaseModel):
     # Number of trusted proxy hops. 0 = disabled (default).
     # When > 0, X-Forwarded-For is parsed and the IP at position [-trusted_proxy_count] is used.
     trusted_proxy_count: int = 0
-    # When true, an employer's link becomes active only after the employee accepts.
-    require_employment_consent: bool = True
     openai_max_tokens: int = 900
     # Model calls per user per hour; later questions get the calculated answer.
     ai_calls_per_hour: int = Field(default=20, gt=0)
     openai_base_url: Optional[str] = Field(default="", repr=False)
+    # "log" sends nothing: emails stay in the outbox, marked as not sent.
+    email_provider: Literal["log", "resend"] = "log"
+    resend_api_key: str = Field(default="", repr=False)
+    email_from: str = ""
+    # The website address used in emails.
+    app_public_url: str = "http://localhost:3000"
+    # Local demonstrations only: shows captured emails, with working links, at /dev/emails.
+    email_preview: bool = False
+
+    @model_validator(mode="after")
+    def validate_email_settings(self):
+        errors = []
+        if self.email_preview and (self.environment == "production" or self.email_provider != "log"):
+            errors.append("EMAIL_PREVIEW is for local use without a provider")
+        if self.email_provider == "resend":
+            url = urlparse(self.app_public_url)
+            if self.environment == "testing":
+                errors.append("EMAIL_PROVIDER must be log when testing")
+            if not self.resend_api_key:
+                errors.append("RESEND_API_KEY is required")
+            if "@" not in self.email_from:
+                errors.append("EMAIL_FROM is required, for example ARQAU <no-reply@your-domain>")
+            if url.scheme != "https" or not url.netloc or url.path or url.query or url.fragment:
+                errors.append("APP_PUBLIC_URL must be the https address of the website, without a path")
+        if errors:
+            raise ValueError("Email configuration is invalid: " + "; ".join(errors))
+        return self
 
     @model_validator(mode="after")
     def validate_production_settings(self):
@@ -218,8 +243,11 @@ def get_settings() -> Settings:
         jwt_issuer=os.getenv("JWT_ISSUER", "arqau"),
         jwt_audience=os.getenv("JWT_AUDIENCE", "arqau-api"),
         trusted_proxy_count=int(os.getenv("TRUSTED_PROXY_COUNT", "0")),
-        require_employment_consent=os.getenv("REQUIRE_EMPLOYMENT_CONSENT", "true").strip().lower()
-        not in ("0", "false", "no", "off"),
+        email_provider=os.getenv("EMAIL_PROVIDER", "log").strip().lower() or "log",
+        resend_api_key=os.getenv("RESEND_API_KEY", "").strip(),
+        email_from=os.getenv("EMAIL_FROM", "").strip(),
+        app_public_url=(os.getenv("APP_PUBLIC_URL") or "http://localhost:3000").strip().rstrip("/"),
+        email_preview=os.getenv("EMAIL_PREVIEW", "").strip().lower() in ("1", "true", "yes", "on"),
         openai_max_tokens=int(os.getenv("OPENAI_MAX_TOKENS", "900")),
         ai_calls_per_hour=int(os.getenv("AI_CALLS_PER_HOUR", "20")),
     )

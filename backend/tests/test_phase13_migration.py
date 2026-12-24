@@ -37,7 +37,7 @@ PHASE12_TABLES = ("employers", "employees", "employments", "salary_profiles")
 PHASE13_TABLES = ("refresh_tokens", "employer_admins")
 PHASE14_TABLES = ("audit_logs",)
 PHASE22_TABLES = ("ewa_policies",)
-CURRENT_HEAD = "9d6b3c7e1f28"
+CURRENT_HEAD = "a7e4d2b95c13"
 
 # Columns that must remain unchanged across Phase 1.3 upgrades. Additive
 # columns (e.g. users.role) are intentionally excluded so legacy equality

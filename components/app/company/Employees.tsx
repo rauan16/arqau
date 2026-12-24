@@ -1,19 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
-import { api, type CompanyDepartment, type CompanyMembership, type EmployerEmployee } from "@/lib/api";
-import { amountError, employmentStatusText, formatDay, roleText, todayInput } from "@/lib/appText";
+import { api, ApiError, type CompanyDepartment, type CompanyInvitation, type CompanyMembership, type EmployerEmployee } from "@/lib/api";
+import { amountError, emailStatusText, employmentStatusText, formatDay, formatDeadline, invitationStatusText, roleText, todayInput } from "@/lib/appText";
+import { useAuth } from "@/lib/auth-context";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "../ui";
 import { Confirm, DepartmentSelect, PAGE, ShowMore, useAction, useCompanyGate } from "./shared";
 
-const read = async ({ employer }: CompanyMembership) => {
-  const [employees, departments] = await Promise.all([api.employees.list(employer.id), api.company.departments(employer.id)]);
-  return { employees, departments };
+const read = async ({ employer, permissions }: CompanyMembership) => {
+  const [employees, departments, invitations] = await Promise.all([
+    api.employees.list(employer.id),
+    api.company.departments(employer.id),
+    permissions.includes("employees.manage") ? api.company.invitations(employer.id) : [],
+  ]);
+  return { employees, departments, invitations };
 };
+
+const NONE: CompanyInvitation[] = [];
 
 type Run = ReturnType<typeof useAction>["run"];
 type Panel = { id: string; kind: "salary" | "details" | "end" | "withdraw" } | null;
@@ -42,7 +49,7 @@ export function CompanyEmployeesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader title={tx("Employees", "Сотрудники")} text={can("employees.manage")
-        ? tx("Invite people who already have an ARQAU account. They join after they accept.", "Приглашайте тех, у кого уже есть аккаунт ARQAU. Сотрудник присоединится, когда примет приглашение.")
+        ? tx("Invite people by email. They join after they accept.", "Приглашайте по email. Сотрудник присоединится, когда примет приглашение.")
         : tx("Salaries are visible to company owners only.", "Зарплаты видят только владельцы компании.")}>
         <RefreshButton onClick={() => void load()} />
       </PageHeader>
@@ -50,6 +57,7 @@ export function CompanyEmployeesPage() {
       <ErrorNote text={error} />
       <SuccessNote text={message} />
       {can("employees.manage") && <InviteForm companyId={company.id} departments={departments} busy={busy} run={run} setError={setError} />}
+      <InvitationList companyId={company.id} items={data?.invitations ?? NONE} busy={busy} run={run} load={load} />
       {data && (
         <section className={panel}>
           <h2 className="text-[18px] font-extrabold">{tx("Team", "Команда")} ({found.length})</h2>
@@ -142,26 +150,31 @@ function InviteForm({ companyId, departments, busy, run, setError }: {
 }) {
   const tx = useText();
   const locale = useLocale();
+  const { user } = useAuth();
   const empty = () => ({ email: "", name: "", number: "", salary: "", department: "", start: todayInput() });
   const [form, setForm] = useState(empty);
+  const [chosen, setLanguage] = useState<"ru" | "en" | "">("");
+  const language = chosen || locale;
+  const myself = form.email.trim().toLowerCase() === user?.email.toLowerCase();
   const set = (key: keyof ReturnType<typeof empty>) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
 
   function invite(event: React.FormEvent) {
     event.preventDefault();
     const minor = parseTenge(form.salary);
     if (minor === null) return setError(amountError(form.salary, locale));
-    void run(
-      () => api.employers.onboardEmployee(companyId, {
-        email: form.email.trim(),
-        display_name: form.name.trim() || undefined,
-        external_employee_id: form.number.trim() || undefined,
-        department_id: form.department || undefined,
-        monthly_salary_amount_minor: minor,
-        currency: "KZT",
-        pay_schedule: "monthly",
-        start_date: form.start || undefined,
-      }),
-      tx("Invitation created. The employee will see it after signing in to ARQAU.", "Приглашение создано. Сотрудник увидит его, когда войдёт в ARQAU."),
+    const terms = {
+      email: form.email.trim(),
+      display_name: form.name.trim() || undefined,
+      external_employee_id: form.number.trim() || undefined,
+      department_id: form.department || undefined,
+      monthly_salary_amount_minor: minor,
+      start_date: form.start || undefined,
+    };
+    void run<unknown>(
+      () => (myself ? api.employers.onboardEmployee(companyId, terms) : explained(api.company.invite(companyId, { ...terms, language }))),
+      myself
+        ? tx("You are now an employee of this company.", "Теперь вы сотрудник этой компании.")
+        : tx("Invitation created. Its email is shown in the list below.", "Приглашение создано. Состояние письма показано в списке ниже."),
       () => setForm(empty()),
     );
   }
@@ -170,16 +183,105 @@ function InviteForm({ companyId, departments, busy, run, setError }: {
     <section className={panel}>
       <h2 className="text-[18px] font-extrabold">{tx("Invite an employee", "Пригласить сотрудника")}</h2>
       <form onSubmit={invite} className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className={labelText}>{tx("Email of their ARQAU account", "Email аккаунта ARQAU")}<input className={field} type="email" value={form.email} onChange={set("email")} required /></label>
+        <label className={labelText}>{tx("Email", "Email")}<input className={field} type="email" value={form.email} onChange={set("email")} required /></label>
         <label className={labelText}>{tx("Full name", "Имя и фамилия")}<input className={field} maxLength={120} value={form.name} onChange={set("name")} /></label>
         <label className={labelText}>{tx("Monthly salary, ₸", "Зарплата в месяц, ₸")}<input className={field} inputMode="decimal" placeholder="350 000" value={form.salary} onChange={set("salary")} required /></label>
         <label className={labelText}>{tx("Start date", "Дата начала работы")}<input className={field} type="date" value={form.start} onChange={set("start")} required /></label>
         <DepartmentSelect label={tx("Department (optional)", "Отдел (необязательно)")} none={tx("No department", "Без отдела")} value={form.department} departments={departments} onChange={(id) => setForm({ ...form, department: id })} />
         <label className={labelText}>{tx("Employee number (optional)", "Табельный номер (необязательно)")}<input className={field} maxLength={60} value={form.number} onChange={set("number")} /></label>
-        <button className={`${smallPrimary} justify-center py-3 sm:col-start-2`} disabled={busy}><Plus size={15} />{busy ? tx("Saving…", "Сохраняю…") : tx("Invite", "Пригласить")}</button>
+        {!myself && (
+          <label className={labelText}>{tx("Language of the email", "Язык письма")}
+            <select className={field} value={language} onChange={(e) => setLanguage(e.target.value as "ru" | "en")}>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        )}
+        <p className="self-center text-[12px] leading-relaxed text-ink-soft sm:col-span-2">{myself
+          ? tx("This is your own address: you become an employee at once, without an email.", "Это ваш собственный адрес: вы станете сотрудником сразу, без письма.")
+          : tx("The person needs no account yet. The email names the company and the link, but not the salary. The link works for 7 days.", "Аккаунт заранее не нужен. В письме есть компания и ссылка, но нет зарплаты. Ссылка действует 7 дней.")}</p>
+        <button className={`${smallPrimary} justify-center py-3 sm:col-start-2`} disabled={busy}><Plus size={15} />{busy ? tx("Saving…", "Сохраняю…") : myself ? tx("Add myself", "Добавить себя") : tx("Send invitation", "Отправить приглашение")}</button>
       </form>
     </section>
   );
+}
+
+/** Sent and not accepted yet. An accepted invitation becomes a row of the team. */
+function InvitationList({ companyId, items, busy, run, load }: {
+  companyId: string; items: CompanyInvitation[]; busy: boolean; run: Run; load: () => Promise<void>;
+}) {
+  const tx = useText();
+  const locale = useLocale();
+  const [shown, setShown] = useState(PAGE);
+  const [asking, setAsking] = useState("");
+  const waiting = items.filter((item) => item.status === "pending" && item.email_status === "queued").map((item) => item.id).join();
+  const checks = useRef({ waiting: "", count: 0 });
+
+  // An email usually leaves within a second or two. Look again a few times, then leave it to "Refresh".
+  useEffect(() => {
+    if (checks.current.waiting !== waiting) checks.current = { waiting, count: 0 };
+    if (!waiting || checks.current.count >= 4) return;
+    const timer = setTimeout(() => void load(), 1500 * ++checks.current.count);
+    return () => clearTimeout(timer);
+  }, [items, waiting, load]);
+
+  if (!items.length) return null;
+  return (
+    <section className={panel}>
+      <h2 className="text-[18px] font-extrabold">{tx("Invitations", "Приглашения")} ({items.length})</h2>
+      <ul className="mt-2 divide-y divide-ink/[0.07]">
+        {items.slice(0, shown).map((item) => {
+          const open = item.status === "pending";
+          // A refusal is final. The company may still write a new invitation above.
+          const waitingOrExpired = open || item.status === "expired";
+          return (
+            <li key={item.id} className="py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="break-words text-[15px] font-bold">{item.display_name || item.email}</p>
+                  <p className="mt-0.5 break-words text-[12px] text-ink-soft">
+                    {[
+                      item.display_name && item.email,
+                      item.department_name,
+                      formatMinorAsTenge(item.monthly_salary_amount_minor, locale),
+                      open && tx(`valid until ${formatDeadline(item.expires_at, locale)}`, `действует до ${formatDeadline(item.expires_at, locale)}`),
+                    ].filter(Boolean).join(" · ")}
+                  </p>
+                  {open && <p className={`mt-1 text-[12px] ${item.email_status === "failed" || item.email_status === "not_sent" ? "text-red-700" : "text-ink-soft"}`}>{emailStatusText(item.email_status, locale)}</p>}
+                </div>
+                <StatusBadge status={item.status} text={invitationStatusText(item.status, locale)} />
+              </div>
+              {asking === item.id ? (
+                <Confirm
+                  title={tx("Withdraw this invitation?", "Отозвать это приглашение?")} text={tx("The link in the email stops working.", "Ссылка из письма перестанет работать.")}
+                  action={tx("Yes, withdraw", "Да, отозвать")} busy={busy} onCancel={() => setAsking("")}
+                  onConfirm={() => void run(() => api.company.withdrawInvitation(companyId, item.id), tx("Invitation withdrawn.", "Приглашение отозвано."), () => setAsking(""))}
+                />
+              ) : waitingOrExpired && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" disabled={busy} className={smallButton} onClick={() => void run(
+                    () => explained(api.company.resendInvitation(companyId, item.id)),
+                    tx("A new invitation was created. The earlier link no longer works.", "Создано новое приглашение. Прежняя ссылка больше не действует."),
+                  )}>{tx("Send again", "Отправить ещё раз")}</button>
+                  <button type="button" disabled={busy} className={smallButton} onClick={() => setAsking(item.id)}>{tx("Withdraw", "Отозвать")}</button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <ShowMore left={items.length - shown} onClick={() => setShown(shown + PAGE)} />
+    </section>
+  );
+}
+
+/** The usual text for "too many" asks to wait a minute, but this limit is per hour and per day. */
+async function explained<T>(call: Promise<T>): Promise<T> {
+  try {
+    return await call;
+  } catch (e) {
+    throw e instanceof ApiError && e.status === 429 ? new ApiError("Too many invitations. Try again later.", 409) : e;
+  }
 }
 
 interface RowForm { item: EmployerEmployee; busy: boolean; run: Run; close: () => void }
