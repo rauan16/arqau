@@ -49,6 +49,25 @@ export interface EmployeeRead {
   updated_at?: string | null;
 }
 
+/** Employer directory row: the person plus this employer's terms. */
+export interface EmployerEmployee extends EmployeeRead {
+  employment_id: string;
+  employment_status: string;
+  start_date?: string | null;
+  salary_profile_id?: string | null;
+  monthly_salary_amount_minor?: number | null;
+  currency?: string | null;
+}
+
+/** An employer's offer that the signed-in user has not answered yet. */
+export interface EmploymentInvitation {
+  employment_id: string;
+  employer_name: string;
+  monthly_salary_amount_minor?: number | null;
+  currency?: string | null;
+  start_date?: string | null;
+}
+
 export interface EmploymentRead {
   id: string;
   employee_id: string;
@@ -141,6 +160,37 @@ export interface FinanceSummary {
   total_expense_minor: number;
   net_balance_minor: number;
   transaction_count: number;
+  /** Current calendar month, calculated on the server. */
+  month_start: string | null;
+  month_end: string | null;
+  month_income_minor: number;
+  month_expense_minor: number;
+  month_net_minor: number;
+  budgets_set_aside_minor: number;
+  /** null when no income is recorded this month: unknown, not zero. */
+  safe_to_spend_minor: number | null;
+  safe_to_spend_per_day_minor: number | null;
+  days_left_in_month: number;
+}
+
+export type PurchaseOutcome = "fits" | "uses_budgets" | "exceeds_income" | "no_income_recorded";
+
+export interface PurchaseAnalysis {
+  outcome: PurchaseOutcome;
+  purchase_amount_minor: number;
+  category: string | null;
+  period_start: string;
+  period_end: string;
+  income_minor: number;
+  expense_minor: number;
+  net_before_minor: number;
+  net_after_minor: number;
+  set_aside_in_budgets_minor: number;
+  safe_to_spend_before_minor: number | null;
+  safe_to_spend_after_minor: number | null;
+  shortfall_minor: number | null;
+  category_budget_remaining_before_minor: number | null;
+  category_budget_remaining_after_minor: number | null;
 }
 
 export interface FinancialContextEmployment {
@@ -290,11 +340,11 @@ export interface EWAResultResponse {
   max_requestable_amount_minor: number;
 }
 
-/**
- * Employer-scoped listing (`GET /ewa/employers/{id}/requests`) returns the same
- * schema as the employee-facing `/ewa/requests`.
- */
-export type WageAccessRequestRead = WageAccessRequest;
+/** Employer-scoped listing: also says who is asking, and if it is the viewer. */
+export interface WageAccessRequestRead extends WageAccessRequest {
+  employee_name?: string | null;
+  is_own_request?: boolean;
+}
 
 export interface Budget {
   id: string;
@@ -500,6 +550,7 @@ export interface CopilotResponse {
   disclaimer: string;
   authoritative_facts: AuthoritativeCopilotFacts;
   withdrawal_analysis: WithdrawalAnalysis | null;
+  purchase_analysis?: PurchaseAnalysis | null;
   product_search_results: ProductSearchResultItem[] | null;
   conversation_id: string | null;
   conversation_persisted: boolean;
@@ -581,6 +632,9 @@ function setSessionVersion(version: number): void {
   window.dispatchEvent(new StorageEvent("storage", { key: SESSION_VERSION_KEY, newValue: String(version) }));
 }
 
+// False when the last refresh failed for a temporary reason (network, 5xx), in
+// which case the session must be kept.
+let refreshRejected = true;
 let refreshPromise: Promise<boolean> | null = null;
 let broadcastChannel: BroadcastChannel | null = null;
 
@@ -638,12 +692,16 @@ async function withRefreshLock<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 async function doRefresh(): Promise<boolean> {
+  refreshRejected = false;
   try {
     const response = await fetch(`${BFF_BASE}/auth/refresh`, {
       method: "POST",
       credentials: "same-origin",
     });
-    if (!response.ok) return false;
+    if (!response.ok) {
+      refreshRejected = !(response.status === 429 || response.status >= 500);
+      return false;
+    }
     const data = await response.json().catch(() => ({}));
     if (data.access_token) {
       setToken(data.access_token);
@@ -702,6 +760,11 @@ async function refreshOnce(): Promise<boolean> {
   });
 }
 
+/** Login and registration answer 401 for bad credentials, not for an expired token. */
+function usesSession(path: string): boolean {
+  return !path.startsWith("/auth/") || path === "/auth/me" || path === "/auth/onboarding";
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -733,7 +796,7 @@ async function request<T>(
         const retryAfterHeader = response.headers?.get?.("Retry-After") ?? null;
         const retryAfter = parseRetryAfter(retryAfterHeader);
 
-        if (response.status === 401 && !attemptedRefresh && !path.startsWith("/auth/")) {
+        if (response.status === 401 && !attemptedRefresh && usesSession(path)) {
           attemptedRefresh = true;
           const refreshed = await refreshOnce();
           if (refreshed) {
@@ -743,8 +806,12 @@ async function request<T>(
               continue;
             }
           }
+          if (!refreshRejected) {
+            throw new ApiError("Service temporarily unavailable. Please try again later.", 503);
+          }
           clearToken();
-          if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+          // The session check runs on public pages too; it must not leave them.
+          if (typeof window !== "undefined" && !path.startsWith("/auth/") && !window.location.pathname.startsWith("/login")) {
             window.location.href = "/login";
           }
         }
@@ -772,7 +839,7 @@ async function request<T>(
         }
 
         const body = await response.json().catch(() => ({}));
-        const detail = body?.detail || body?.message || `HTTP ${response.status}`;
+        const detail = toReadableError(body?.detail ?? body?.message, `HTTP ${response.status}`);
         throw new ApiError(detail, response.status);
       }
 
@@ -941,7 +1008,7 @@ export const api = {
         body: JSON.stringify(data),
       }),
     list: (employerId: string) =>
-      request<EmployeeRead[]>(`/employers/${encodeURIComponent(employerId)}/employees`),
+      request<EmployerEmployee[]>(`/employers/${encodeURIComponent(employerId)}/employees`),
   },
 
   employments: {
@@ -961,9 +1028,19 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
+    invitations: () => request<EmploymentInvitation[]>("/employments/invitations"),
+    accept: (employmentId: string) =>
+      request<EmploymentRead>(`/employments/${encodeURIComponent(employmentId)}/accept`, { method: "POST" }),
+    decline: (employmentId: string) =>
+      request<EmploymentRead>(`/employments/${encodeURIComponent(employmentId)}/decline`, { method: "POST" }),
   },
 
   salary: {
+    updateAmount: (salaryProfileId: string, monthly_salary_amount_minor: number) =>
+      request<SalaryProfileRead>(`/salary-profiles/${encodeURIComponent(salaryProfileId)}`, {
+        method: "PUT",
+        body: JSON.stringify({ monthly_salary_amount_minor }),
+      }),
     // One salary profile per employment. employment must be in scope.
     create: (data: {
       employment_id: string;
@@ -994,7 +1071,7 @@ export const api = {
     getSummary: () => request<FinanceSummary>("/finance/summary"),
     getTransactions: (limit = 100, offset = 0) =>
       request<Transaction[]>(`/transactions?limit=${limit}&offset=${offset}`),
-    createTransaction: (data: { type: string; amount_minor: number; category?: string; merchant?: string; description?: string }) =>
+    createTransaction: (data: { type: string; amount_minor: number; category?: string; merchant?: string; description?: string; date?: string }) =>
       request<Transaction>("/transactions", {
         method: "POST",
         body: JSON.stringify(data),
@@ -1009,14 +1086,14 @@ export const api = {
     getBudgets: () => request<Budget[]>("/budgets"),
     createBudget: (data: { category: string; limit_minor: number; period?: string }) =>
       request<Budget>("/budgets", { method: "POST", body: JSON.stringify(data) }),
-    updateBudget: (id: string, data: Partial<Budget>) =>
+    updateBudget: (id: string, data: { category?: string; limit_minor?: number }) =>
       request<Budget>(`/budgets/${id}`, { method: "PUT", body: JSON.stringify(data) }),
     deleteBudget: (id: string) =>
       request<void>(`/budgets/${id}`, { method: "DELETE" }),
     getGoals: () => request<Goal[]>("/goals"),
     createGoal: (data: { title: string; target_minor: number; current_minor?: number; deadline?: string }) =>
       request<Goal>("/goals", { method: "POST", body: JSON.stringify(data) }),
-    updateGoal: (id: string, data: Partial<Goal>) =>
+    updateGoal: (id: string, data: { title?: string; target_minor?: number; add_minor?: number }) =>
       request<Goal>(`/goals/${id}`, { method: "PUT", body: JSON.stringify(data) }),
     deleteGoal: (id: string) =>
       request<void>(`/goals/${id}`, { method: "DELETE" }),
@@ -1038,6 +1115,8 @@ export const api = {
         }),
       }),
     getRequests: () => request<WageAccessRequest[]>("/ewa/requests"),
+    cancelRequest: (id: string) =>
+      request<WageAccessRequest>(`/ewa/requests/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
   },
 
   financial: {
@@ -1053,6 +1132,13 @@ export const api = {
       request<WithdrawalAnalysis>("/financial/withdrawal-analysis", {
         method: "POST",
         body: JSON.stringify({ amount_minor }),
+      }),
+
+    // What a purchase would do to this month's money. Read-only.
+    analyzePurchase: (amount_minor: number, category?: string) =>
+      request<PurchaseAnalysis>("/financial/purchase-analysis", {
+        method: "POST",
+        body: JSON.stringify({ amount_minor, category }),
       }),
   },
 

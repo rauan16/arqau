@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from "react";
-import { api, User, setToken, clearToken, getToken } from "./api";
+import { api, ApiError, User, setToken, clearToken, getToken } from "./api";
 
-type AuthState = "loading" | "authenticated" | "unauthenticated";
+/** "unavailable": the session may be fine, but the server could not be reached. */
+type AuthState = "loading" | "authenticated" | "unauthenticated" | "unavailable";
 
 interface AuthContextValue {
   state: AuthState;
@@ -44,17 +45,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mountedRef.current) return false;
       setUser(u);
       setState("authenticated");
-      let requiredComplete = false;
+      // If the profile cannot be read, do not push a returning user back into
+      // onboarding.
+      let requiredComplete = true;
       try {
         const ob = await api.onboarding.get();
         requiredComplete = !!ob.pay_frequency && !!ob.monthly_income_range && !!ob.payday_range;
-      } catch {
-        requiredComplete = false;
-      }
+      } catch {}
       if (mountedRef.current) setOnboardingComplete(requiredComplete);
       return requiredComplete;
-    } catch {
+    } catch (error) {
       if (!mountedRef.current) return false;
+      if (!(error instanceof ApiError) || error.status === 429 || error.status >= 500) {
+        setState("unavailable");
+        return false;
+      }
       clearToken();
       setUser(null);
       setOnboardingComplete(false);

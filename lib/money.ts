@@ -8,6 +8,9 @@
 
 export const MINOR_UNITS_PER_MAJOR = 100;
 
+/** Largest amount the backend stores. */
+export const MAX_AMOUNT_MINOR = 2_147_483_647;
+
 /** Convert minor units (tiyin) to major units (tenge) for display. */
 export function minorToMajor(minor: number): number {
   return minor / MINOR_UNITS_PER_MAJOR;
@@ -28,6 +31,17 @@ export function majorToMinor(major: number): number {
 export function formatMinorAsTenge(minor: number, locale: "en" | "ru" = "en"): string {
   const major = minorToMajor(minor);
   return `${major.toLocaleString(locale === "ru" ? "ru-RU" : "en-US")} ₸`;
+}
+
+/** Read an amount typed by a person: "50000", "50 000", "50,000", "50 000,50". Null if invalid. */
+export function parseTenge(input: string): number | null {
+  const compact = input.replace(/[\s\u00a0\u202f₸]/g, "");
+  const normalized = /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(compact)
+    ? compact.replace(/,/g, "")
+    : compact.replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  const minor = majorToMinor(Number(normalized));
+  return minor > 0 && minor <= MAX_AMOUNT_MINOR ? minor : null;
 }
 
 /** Format major units (tenge) as string for display. */

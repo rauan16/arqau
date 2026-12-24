@@ -4,7 +4,9 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
 import { useState } from "react";
-import { onboardingStorageKey, type OnboardingProfile } from "@/lib/onboarding";
+import { errorText } from "@/lib/appText";
+import { type OnboardingProfile } from "@/lib/onboarding";
+import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 import { useTranslation } from "@/lib/language-context";
 import { useRouter } from "next/navigation";
@@ -57,17 +59,12 @@ const optionTranslationKeys: Record<string, string> = {
 
 function translateOption(t: TranslationKeys, option: string): string {
   const key = optionTranslationKeys[option];
-  if (!key) return option;
-  const parts = key.split(".");
-  let current: any = t;
-  for (const part of parts) {
-    current = current?.[part];
-  }
-  return typeof current === "string" ? current : option;
+  const text = key ? (t.onboarding as Record<string, unknown>)[key] : undefined;
+  return typeof text === "string" ? text : option;
 }
 
 export default function SmartOnboarding() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [complete, setComplete] = useState(false);
@@ -94,7 +91,7 @@ export default function SmartOnboarding() {
       return;
     }
     if (selected.includes("Nothing in particular")) {
-      setAnswers((current) => ({ ...current, [question.key]: [option] }));
+      setAnswers((current) => ({ ...current, [question.key]: option }));
       return;
     }
     if (selected.includes(option)) {
@@ -121,14 +118,19 @@ export default function SmartOnboarding() {
       if (typeof answers.payFrequency === "string") payload.pay_frequency = answers.payFrequency;
       if (typeof answers.monthlyIncomeRange === "string") payload.monthly_income_range = answers.monthlyIncomeRange;
       if (typeof answers.paydayRange === "string") payload.payday_range = answers.paydayRange;
-      if (typeof answers.financialPressure === "string") payload.financial_pressure = answers.financialPressure;
+      if (typeof answers.financialPressure === "string") {
+        const other = otherText.trim();
+        payload.financial_pressure = answers.financialPressure
+          .split(", ")
+          .map((item) => (item === "Other" && other ? `Other: ${other}` : item))
+          .join(", ");
+      }
       if (typeof answers.earlyAccessUseCase === "string") payload.early_access_use_case = answers.earlyAccessUseCase;
       if (typeof answers.aiHelpPreference === "string") payload.ai_help_preference = answers.aiHelpPreference;
       await api.onboarding.save(payload);
-      localStorage.setItem(onboardingStorageKey, JSON.stringify(answers));
       setComplete(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.onboarding.failedToSavePreferences);
+      setError(errorText(err, locale));
     } finally {
       setSaving(false);
     }
@@ -159,13 +161,9 @@ export default function SmartOnboarding() {
               <label className="mt-3 block text-[13px] font-semibold">{t.onboarding.otherLabel}
                 <input
                   autoFocus
+                  maxLength={200}
                   value={otherText}
-                  onChange={(event) => {
-                    setOtherText(event.target.value);
-                    const selected = getSelectedArray().filter((s) => s !== "Other");
-                    const newValue = event.target.value.trim() ? [...selected, `Other: ${event.target.value}`].join(", ") : selected.join(", ");
-                    updateAnswer(newValue);
-                  }}
+                  onChange={(event) => setOtherText(event.target.value)}
                   placeholder={t.onboarding.otherPlaceholder}
                   className="mt-2 w-full rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange"
                 />
@@ -182,11 +180,17 @@ export default function SmartOnboarding() {
 
 function ResultScreen({ profile, onContinue }: { profile: OnboardingProfile; onContinue: () => void }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const name = user?.name || user?.email?.split("@")[0] || "";
+  // Several answers are stored as one comma-separated string of option names.
+  const readable = (value?: string) => value && (translateOption(t, value) !== value
+    ? translateOption(t, value)
+    : value.split(", ").map((item) => translateOption(t, item)).join(", "));
   const labels = [
     { key: "profileFocus", value: profile.aiHelpPreference },
     { key: "profilePaycycle", value: profile.payFrequency },
     { key: "profilePressure", value: profile.financialPressure },
     { key: "profilePayday", value: profile.paydayRange },
   ] as const;
-  return <main className="min-h-screen bg-cream px-5 py-8 sm:px-8 sm:py-10"><div className="mx-auto max-w-[1040px]"><header className="flex items-center justify-between"><Link href="/" className="text-[20px] font-extrabold tracking-[0.08em]">ARQAU</Link><span className="flex items-center gap-2 text-[13px] font-semibold text-orange"><Check size={16} />{t.onboarding.profileReady}</span></header><div className="grid items-center gap-12 py-16 lg:grid-cols-[0.8fr_1.2fr] lg:py-24"><div><p className="eyebrow mb-5">{t.onboarding.title}</p><h1 className="text-[50px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[68px]">{t.onboarding.resultTitle.replace("{name}", profile.name || "there")}</h1><p className="mt-6 max-w-[480px] text-[17px] leading-relaxed text-ink-soft">{t.onboarding.resultSubtitle}</p><button onClick={onContinue} className="btn-primary mt-8">{t.onboarding.resultCta} <ArrowRight size={16} /></button></div><div className="rounded-[28px] border border-orange/25 bg-orange-soft p-6 sm:p-9"><p className="text-[12px] font-bold uppercase tracking-[0.12em] text-orange">{t.onboarding.profileReady}</p><div className="mt-7 grid gap-5 sm:grid-cols-2">{labels.map(({ key, value }) => <div key={key}><p className="text-[12px] text-ink-soft">{t.onboarding[key as keyof typeof t.onboarding] as string}</p><p className="mt-1 text-[15px] font-bold">{value}</p></div>)}</div></div></div></div></main>;
+  return <main className="min-h-screen bg-cream px-5 py-8 sm:px-8 sm:py-10"><div className="mx-auto max-w-[1040px]"><header className="flex items-center justify-between"><Link href="/" className="text-[20px] font-extrabold tracking-[0.08em]">ARQAU</Link><span className="flex items-center gap-2 text-[13px] font-semibold text-orange"><Check size={16} />{t.onboarding.profileReady}</span></header><div className="grid items-center gap-12 py-16 lg:grid-cols-[0.8fr_1.2fr] lg:py-24"><div><p className="eyebrow mb-5">{t.onboarding.title}</p><h1 className="text-[50px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[68px]">{t.onboarding.resultTitle.replace("{name}", name)}</h1><p className="mt-6 max-w-[480px] text-[17px] leading-relaxed text-ink-soft">{t.onboarding.resultSubtitle}</p><button onClick={onContinue} className="btn-primary mt-8">{t.onboarding.resultCta} <ArrowRight size={16} /></button></div><div className="rounded-[28px] border border-orange/25 bg-orange-soft p-6 sm:p-9"><p className="text-[12px] font-bold uppercase tracking-[0.12em] text-orange">{t.onboarding.profileReady}</p><div className="mt-7 grid gap-5 sm:grid-cols-2">{labels.map(({ key, value }) => <div key={key}><p className="text-[12px] text-ink-soft">{t.onboarding[key as keyof typeof t.onboarding] as string}</p><p className="mt-1 text-[15px] font-bold">{readable(value)}</p></div>)}</div></div></div></div></main>;
 }

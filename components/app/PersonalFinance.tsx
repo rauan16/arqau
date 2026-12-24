@@ -1,15 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { api, type Budget, type Goal, type FinanceSummary, type Transaction } from "@/lib/api";
-import { formatMinorAsTenge, majorToMinor } from "@/lib/money";
-import { useLocale } from "@/lib/language-context";
-
-const panel = "rounded-[18px] border border-ink/[0.08] bg-white/80 p-5 shadow-[0_18px_38px_-32px_rgba(22,20,18,0.45)]";
-const field = "w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2.5 text-[13px] outline-none focus:border-orange-deep";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { api, type Budget, type FinanceSummary, type Goal, type Transaction } from "@/lib/api";
+import { errorText, formatDay, todayInput } from "@/lib/appText";
+import { useLocale, useText } from "@/lib/language-context";
+import { formatMinorAsTenge, parseTenge } from "@/lib/money";
+import { BudgetBar } from "./DashboardHome";
+import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, Stat } from "./ui";
 
 export default function PersonalFinancePage() {
+  const tx = useText();
   const locale = useLocale();
   const [summary, setSummary] = useState<FinanceSummary | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -17,20 +18,25 @@ export default function PersonalFinancePage() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
+
   const [kind, setKind] = useState<"income" | "expense">("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
-  const [merchant, setMerchant] = useState("");
-  const [description, setDescription] = useState("");
+  const [note, setNote] = useState("");
+  const [day, setDay] = useState(todayInput);
   const [budgetCategory, setBudgetCategory] = useState("");
   const [budgetLimit, setBudgetLimit] = useState("");
+  const [editing, setEditing] = useState<{ id: string; limit: string } | null>(null);
   const [goalTitle, setGoalTitle] = useState("");
   const [goalTarget, setGoalTarget] = useState("");
-  const [goalContributions, setGoalContributions] = useState<Record<string, string>>({});
+  const [contributions, setContributions] = useState<Record<string, string>>({});
+
+  const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
+  const invalidAmount = tx("Enter an amount greater than zero, for example 25 000.", "Введите сумму больше нуля, например 25 000.");
 
   const load = useCallback(async () => {
-    setError("");
     try {
       const [nextSummary, nextTransactions, nextBudgets, nextGoals] = await Promise.all([
         api.finance.getSummary(),
@@ -42,143 +48,259 @@ export default function PersonalFinancePage() {
       setTransactions(nextTransactions);
       setBudgets(nextBudgets);
       setGoals(nextGoals);
+      setLoadError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load financial data.");
+      setLoadError(errorText(e, locale));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [locale]);
 
-  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
+  useEffect(() => {
+    void Promise.resolve().then(load);
+  }, [load]);
 
-  const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
-
-  async function addTransaction(event: React.FormEvent) {
-    event.preventDefault();
-    const major = Number(amount);
-    if (!Number.isFinite(major) || major <= 0) { setError("Enter an amount greater than zero."); return; }
-    setSaving(true); setError("");
+  /** Runs one change, then reloads so every figure comes from the server. */
+  async function save(action: () => Promise<unknown>, done?: () => void) {
+    setSaving(true);
+    setError("");
     try {
-      await api.finance.createTransaction({
-        type: kind,
-        amount_minor: majorToMinor(major),
-        category: category.trim() || undefined,
-        merchant: merchant.trim() || undefined,
-        description: description.trim() || undefined,
-      });
-      setAmount(""); setCategory(""); setMerchant(""); setDescription("");
+      await action();
+      done?.();
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save transaction.");
-    } finally { setSaving(false); }
+      setError(errorText(e, locale));
+    } finally {
+      setSaving(false);
+    }
   }
 
-  async function removeTransaction(id: string) {
-    if (!window.confirm("Delete this transaction?")) return;
-    setSaving(true); setError("");
-    try { await api.finance.deleteTransaction(id); await load(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not delete transaction."); }
-    finally { setSaving(false); }
-  }
-
-  async function addBudget(event: React.FormEvent) {
+  function addTransaction(event: React.FormEvent) {
     event.preventDefault();
-    const major = Number(budgetLimit);
-    if (!budgetCategory.trim() || !Number.isFinite(major) || major <= 0) { setError("Enter a budget category and a positive limit."); return; }
-    setSaving(true); setError("");
-    try {
-      await api.finance.createBudget({ category: budgetCategory.trim(), limit_minor: majorToMinor(major), period: "monthly" });
-      setBudgetCategory(""); setBudgetLimit(""); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save budget."); }
-    finally { setSaving(false); }
+    const minor = parseTenge(amount);
+    if (minor === null) return setError(invalidAmount);
+    void save(
+      () => api.finance.createTransaction({
+        type: kind, amount_minor: minor, date: day || undefined,
+        category: category.trim() || undefined, description: note.trim() || undefined,
+      }),
+      () => { setAmount(""); setCategory(""); setNote(""); setDay(todayInput()); },
+    );
   }
 
-  async function addGoal(event: React.FormEvent) {
+  function addBudget(event: React.FormEvent) {
     event.preventDefault();
-    const major = Number(goalTarget);
-    if (!goalTitle.trim() || !Number.isFinite(major) || major <= 0) { setError("Enter a goal name and a positive target."); return; }
-    setSaving(true); setError("");
-    try {
-      await api.finance.createGoal({ title: goalTitle.trim(), target_minor: majorToMinor(major) });
-      setGoalTitle(""); setGoalTarget(""); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save goal."); }
-    finally { setSaving(false); }
+    const minor = parseTenge(budgetLimit);
+    if (minor === null) return setError(invalidAmount);
+    void save(
+      () => api.finance.createBudget({ category: budgetCategory.trim(), limit_minor: minor, period: "monthly" }),
+      () => { setBudgetCategory(""); setBudgetLimit(""); },
+    );
   }
 
-  async function removeBudget(id: string) {
-    setSaving(true); setError("");
-    try { await api.finance.deleteBudget(id); await load(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not delete budget."); }
-    finally { setSaving(false); }
-  }
-  async function removeGoal(id: string) {
-    setSaving(true); setError("");
-    try { await api.finance.deleteGoal(id); await load(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not delete goal."); }
-    finally { setSaving(false); }
+  function saveBudgetLimit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    const minor = parseTenge(editing.limit);
+    if (minor === null) return setError(invalidAmount);
+    void save(() => api.finance.updateBudget(editing.id, { limit_minor: minor }), () => setEditing(null));
   }
 
-  async function addGoalProgress(goal: Goal) {
-    const major = Number(goalContributions[goal.id]);
-    if (!Number.isFinite(major) || major <= 0) { setError("Enter a positive amount to track."); return; }
-    setSaving(true); setError("");
-    try {
-      await api.finance.updateGoal(goal.id, { current_minor: goal.current_minor + majorToMinor(major) });
-      setGoalContributions((current) => ({ ...current, [goal.id]: "" }));
-      await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not update goal progress."); }
-    finally { setSaving(false); }
+  function addGoal(event: React.FormEvent) {
+    event.preventDefault();
+    const minor = parseTenge(goalTarget);
+    if (minor === null) return setError(invalidAmount);
+    void save(
+      () => api.finance.createGoal({ title: goalTitle.trim(), target_minor: minor }),
+      () => { setGoalTitle(""); setGoalTarget(""); },
+    );
   }
 
-  if (loading) return <div className="space-y-5"><div className="h-12 w-60 animate-pulse rounded-xl bg-white/70"/><div className="h-48 animate-pulse rounded-2xl bg-white/70"/></div>;
+  function addGoalProgress(event: React.FormEvent, goal: Goal) {
+    event.preventDefault();
+    const minor = parseTenge(contributions[goal.id] ?? "");
+    if (minor === null) return setError(invalidAmount);
+    void save(
+      () => api.finance.updateGoal(goal.id, { add_minor: minor }),
+      () => setContributions((current) => ({ ...current, [goal.id]: "" })),
+    );
+  }
+
+  function remove(question: string, action: () => Promise<unknown>) {
+    if (window.confirm(question)) void save(action);
+  }
+
+  if (loading) return <Skeleton />;
+
+  // Existing categories, so an expense lands in the budget it belongs to.
+  const categories = [...new Set([...budgets.map((b) => b.category), ...transactions.map((t) => t.category || "")])].filter(Boolean);
+  const kindButton = (value: "income" | "expense", text: string) => (
+    <button
+      type="button"
+      aria-pressed={kind === value}
+      onClick={() => setKind(value)}
+      className={`flex-1 rounded-xl border p-2.5 text-[13px] font-bold ${kind === value ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10"}`}
+    >
+      {text}
+    </button>
+  );
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow mb-3">PERSONAL FINANCE</p><h1 className="text-[42px] font-extrabold tracking-[-0.04em]">Your money, clearly.</h1><p className="mt-2 text-[14px] text-ink-soft">These figures come from your account records, not the public demo dataset.</p></div>
-        <button type="button" onClick={() => void load()} className="btn-secondary"><RefreshCw size={15}/> Refresh</button>
-      </header>
-      {error && <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] text-red-700"><AlertCircle size={16}/>{error}</div>}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[["Income",summary?.total_income_minor ?? 0],["Expenses",summary?.total_expense_minor ?? 0],["Net balance",summary?.net_balance_minor ?? 0],["Transactions",summary?.transaction_count ?? 0]].map(([label,value]) => (
-          <div key={String(label)} className={panel}><p className="text-[12px] font-semibold text-ink-soft">{label}</p><p className="mt-3 text-[28px] font-extrabold numbers">{label === "Transactions" ? value : fmt(Number(value))}</p></div>
-        ))}
-      </section>
+    <div className="space-y-5">
+      <PageHeader title={tx("Finance", "Финансы")} text={tx("Record income and expenses, set budgets and follow savings goals.", "Записывайте доходы и расходы, задавайте бюджеты и следите за целями.")}>
+        <RefreshButton onClick={() => void load()} />
+      </PageHeader>
+      <ErrorNote text={loadError} onRetry={() => void load()} />
+      <ErrorNote text={error} />
+
+      {summary && (
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Stat label={tx("Income this month", "Доходы за месяц")} value={fmt(summary.month_income_minor)} />
+          <Stat label={tx("Spent this month", "Расходы за месяц")} value={fmt(summary.month_expense_minor)} />
+          <Stat label={tx("Left this month", "Остаток за месяц")} value={fmt(summary.month_net_minor)} note={tx("Income minus expenses", "Доходы минус расходы")} />
+          <Stat
+            label={tx("Safe to spend", "Можно потратить")}
+            value={summary.safe_to_spend_minor === null ? "—" : fmt(summary.safe_to_spend_minor)}
+            note={
+              summary.safe_to_spend_minor === null
+                ? tx("Add this month's income to see it", "Добавьте доход за этот месяц")
+                : tx(`${fmt(summary.budgets_set_aside_minor)} is kept aside for budgets`, `${fmt(summary.budgets_set_aside_minor)} отложено на бюджеты`)
+            }
+          />
+        </section>
+      )}
+
       <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <section className={panel}>
-          <h2 className="text-[18px] font-extrabold">Add transaction</h2>
+          <h2 className="text-[18px] font-extrabold">{tx("Add a transaction", "Добавить операцию")}</h2>
           <form onSubmit={addTransaction} className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="flex gap-2 sm:col-span-2"><button type="button" onClick={()=>setKind("expense")} className={`flex-1 rounded-xl border p-2.5 text-[13px] font-bold ${kind==="expense"?"border-orange bg-orange-soft text-orange":"border-ink/10"}`}>Expense</button><button type="button" onClick={()=>setKind("income")} className={`flex-1 rounded-xl border p-2.5 text-[13px] font-bold ${kind==="income"?"border-orange bg-orange-soft text-orange":"border-ink/10"}`}>Income</button></div>
-            <input className={field} type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Amount in KZT" required/>
-            <input className={field} value={category} onChange={e=>setCategory(e.target.value)} placeholder="Category"/>
-            <input className={field} value={merchant} onChange={e=>setMerchant(e.target.value)} placeholder="Merchant / source"/>
-            <input className={field} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Note"/>
-            <button disabled={saving} className="btn-primary justify-center disabled:opacity-50 sm:col-span-2" type="submit"><Plus size={15}/> Save transaction</button>
+            <div className="flex gap-2 sm:col-span-2">
+              {kindButton("expense", tx("Expense", "Расход"))}
+              {kindButton("income", tx("Income", "Доход"))}
+            </div>
+            <label className={labelText}>
+              {tx("Amount, ₸", "Сумма, ₸")}
+              <input className={field} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25 000" required />
+            </label>
+            <label className={labelText}>
+              {tx("Date", "Дата")}
+              <input className={field} type="date" max={todayInput()} value={day} onChange={(e) => setDay(e.target.value)} />
+            </label>
+            <label className={labelText}>
+              {tx("Category", "Категория")}
+              <input className={field} list="categories" maxLength={80} value={category} onChange={(e) => setCategory(e.target.value)} placeholder={kind === "income" ? tx("Salary", "Зарплата") : tx("Food", "Еда")} />
+              <datalist id="categories">{categories.map((item) => <option key={item} value={item} />)}</datalist>
+            </label>
+            <label className={labelText}>
+              {tx("Note (optional)", "Заметка (необязательно)")}
+              <input className={field} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+            </label>
+            <button disabled={saving} className={`${smallPrimary} justify-center py-3 sm:col-span-2`} type="submit">
+              <Plus size={15} /> {tx("Save", "Сохранить")}
+            </button>
           </form>
         </section>
+
         <section className={panel}>
-          <h2 className="text-[18px] font-extrabold">Monthly budgets</h2>
-          <form onSubmit={addBudget} className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto] xl:grid-cols-1">
-            <input className={field} value={budgetCategory} onChange={e=>setBudgetCategory(e.target.value)} placeholder="Category" required/>
-            <input className={field} type="number" min="0.01" step="0.01" value={budgetLimit} onChange={e=>setBudgetLimit(e.target.value)} placeholder="Limit, KZT" required/>
-            <button disabled={saving} className="btn-primary justify-center" type="submit"><Plus size={14}/> Add</button>
+          <h2 className="text-[18px] font-extrabold">{tx("Monthly budgets", "Бюджеты на месяц")}</h2>
+          <div className="mt-4 space-y-4">
+            {budgets.length === 0 && <p className="text-[13px] text-ink-soft">{tx("No budgets yet.", "Бюджетов пока нет.")}</p>}
+            {budgets.map((budget) => (
+              <div key={budget.id} className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <BudgetBar budget={budget} />
+                  {editing?.id === budget.id && (
+                    <form onSubmit={saveBudgetLimit} className="mt-2 flex items-end gap-2">
+                      <label className={`${labelText} flex-1`}>
+                        {tx("New limit, ₸", "Новый лимит, ₸")}
+                        <input autoFocus className={field} inputMode="decimal" value={editing.limit} onChange={(e) => setEditing({ id: budget.id, limit: e.target.value })} />
+                      </label>
+                      <button type="submit" disabled={saving} className={smallPrimary}>{tx("Save", "Сохранить")}</button>
+                      <button type="button" onClick={() => setEditing(null)} className={smallButton}>{tx("Cancel", "Отмена")}</button>
+                    </form>
+                  )}
+                </div>
+                <button type="button" aria-label={tx(`Edit ${budget.category} budget`, `Изменить бюджет «${budget.category}»`)} onClick={() => setEditing({ id: budget.id, limit: String(budget.limit_minor / 100) })} className="p-1 text-ink-soft hover:text-orange">
+                  <Pencil size={15} />
+                </button>
+                <button type="button" disabled={saving} aria-label={tx(`Delete ${budget.category} budget`, `Удалить бюджет «${budget.category}»`)} onClick={() => remove(tx(`Delete the ${budget.category} budget?`, `Удалить бюджет «${budget.category}»?`), () => api.finance.deleteBudget(budget.id))} className="p-1 text-ink-soft hover:text-red-600">
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={addBudget} className="mt-5 grid gap-3 border-t border-ink/[0.07] pt-4 sm:grid-cols-2">
+            <label className={labelText}>
+              {tx("Category", "Категория")}
+              <input className={field} list="categories" maxLength={80} value={budgetCategory} onChange={(e) => setBudgetCategory(e.target.value)} placeholder={tx("Food", "Еда")} required />
+            </label>
+            <label className={labelText}>
+              {tx("Limit, ₸", "Лимит, ₸")}
+              <input className={field} inputMode="decimal" value={budgetLimit} onChange={(e) => setBudgetLimit(e.target.value)} placeholder="60 000" required />
+            </label>
+            <button disabled={saving} className={`${smallButton} justify-center sm:col-span-2`} type="submit"><Plus size={14} /> {tx("Add budget", "Добавить бюджет")}</button>
           </form>
-          <div className="mt-4 space-y-2">{budgets.length===0?<p className="text-[13px] text-ink-soft">No budgets yet.</p>:budgets.map(b=><div key={b.id} className="rounded-xl border border-ink/[0.07] p-3"><div className="flex justify-between gap-3"><div><p className="text-[13px] font-bold">{b.category}</p><p className="mt-1 text-[11px] text-ink-soft">{fmt(b.spent_minor)} / {fmt(b.limit_minor)}</p></div><button aria-label={`Delete ${b.category} budget`} onClick={()=>void removeBudget(b.id)} className="text-ink-soft hover:text-red-600"><Trash2 size={15}/></button></div><div className="mt-2 h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-orange" style={{width:`${Math.min(100,Math.max(0,(b.spent_minor/Math.max(1,b.limit_minor))*100))}%`}}/></div></div>)}</div>
         </section>
       </div>
+
       <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <section className={panel}>
-          <h2 className="text-[18px] font-extrabold">Transactions</h2>
-          <div className="mt-4 space-y-2">{transactions.length===0?<p className="text-[13px] text-ink-soft">No transactions yet. Add the first one above.</p>:transactions.map(tx=><div key={tx.id} className="flex items-center justify-between gap-3 rounded-xl border border-ink/[0.07] p-3"><div className="min-w-0"><p className="truncate text-[13px] font-bold">{tx.category || tx.merchant || "Transaction"}</p><p className="mt-1 truncate text-[11px] text-ink-soft">{tx.merchant || tx.description || tx.date?.slice(0,10) || "—"}</p></div><div className="flex items-center gap-3"><span className={`whitespace-nowrap text-[13px] font-bold numbers ${tx.type==="income"?"text-green-700":"text-orange-dark"}`}>{tx.type==="income"?"+":"−"}{fmt(tx.amount_minor)}</span><button aria-label="Delete transaction" onClick={()=>void removeTransaction(tx.id)} disabled={saving} className="text-ink-soft hover:text-red-600"><Trash2 size={15}/></button></div></div>)}</div>
+          <h2 className="text-[18px] font-extrabold">{tx("Transactions", "Операции")}</h2>
+          {transactions.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No transactions yet. Add the first one above.", "Операций пока нет. Добавьте первую выше.")}</p>}
+          <ul className="mt-2 divide-y divide-ink/[0.07]">
+            {transactions.map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-bold">{item.category || item.merchant || (item.type === "income" ? tx("Income", "Доход") : tx("Expense", "Расход"))}</p>
+                  <p className="truncate text-[12px] text-ink-soft">{[formatDay(item.date || item.created_at, locale), item.merchant, item.description].filter(Boolean).join(" · ")}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`whitespace-nowrap text-[14px] font-bold numbers ${item.type === "income" ? "text-green-700" : ""}`}>
+                    {item.type === "income" ? "+" : "−"}{fmt(item.amount_minor)}
+                  </span>
+                  <button type="button" aria-label={tx("Delete transaction", "Удалить операцию")} disabled={saving} onClick={() => remove(tx("Delete this transaction?", "Удалить эту операцию?"), () => api.finance.deleteTransaction(item.id))} className="p-1 text-ink-soft hover:text-red-600">
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
+
         <section className={panel}>
-          <h2 className="text-[18px] font-extrabold">Savings goals</h2>
-          <form onSubmit={addGoal} className="mt-4 grid gap-2">
-            <input className={field} value={goalTitle} onChange={e=>setGoalTitle(e.target.value)} placeholder="Goal name" required/>
-            <input className={field} type="number" min="0.01" step="0.01" value={goalTarget} onChange={e=>setGoalTarget(e.target.value)} placeholder="Target, KZT" required/>
-            <button disabled={saving} className="btn-primary justify-center" type="submit"><Plus size={14}/> Add goal</button>
+          <h2 className="text-[18px] font-extrabold">{tx("Savings goals", "Цели накоплений")}</h2>
+          <p className="mt-1 text-[12px] text-ink-soft">{tx("ARQAU tracks progress only. No money is moved.", "ARQAU только отмечает прогресс. Деньги не переводятся.")}</p>
+          <div className="mt-4 space-y-5">
+            {goals.length === 0 && <p className="text-[13px] text-ink-soft">{tx("No goals yet.", "Целей пока нет.")}</p>}
+            {goals.map((goal) => (
+              <div key={goal.id}>
+                <div className="flex items-start justify-between gap-2 text-[13px]">
+                  <span className="font-bold">{goal.title}</span>
+                  <button type="button" disabled={saving} aria-label={tx(`Delete goal ${goal.title}`, `Удалить цель «${goal.title}»`)} onClick={() => remove(tx(`Delete the goal ${goal.title}?`, `Удалить цель «${goal.title}»?`), () => api.finance.deleteGoal(goal.id))} className="p-1 text-ink-soft hover:text-red-600"><Trash2 size={15} /></button>
+                </div>
+                <div className="mt-1 h-2 rounded-full bg-ink/10"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
+                <p className="mt-1 text-[12px] text-ink-soft numbers">{tx(`${fmt(goal.current_minor)} of ${fmt(goal.target_minor)}`, `${fmt(goal.current_minor)} из ${fmt(goal.target_minor)}`)} · {goal.progress_pct}%</p>
+                <form onSubmit={(e) => addGoalProgress(e, goal)} className="mt-2 flex items-end gap-2">
+                  <label className={`${labelText} min-w-0 flex-1`}>
+                    {tx("Add saved amount, ₸", "Добавить накопленное, ₸")}
+                    <input className={field} inputMode="decimal" value={contributions[goal.id] ?? ""} onChange={(e) => setContributions((current) => ({ ...current, [goal.id]: e.target.value }))} />
+                  </label>
+                  <button type="submit" disabled={saving} className={smallButton}>{tx("Add", "Добавить")}</button>
+                </form>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={addGoal} className="mt-5 grid gap-3 border-t border-ink/[0.07] pt-4 sm:grid-cols-2">
+            <label className={labelText}>
+              {tx("Goal", "Цель")}
+              <input className={field} maxLength={80} value={goalTitle} onChange={(e) => setGoalTitle(e.target.value)} placeholder={tx("Holiday", "Отпуск")} required />
+            </label>
+            <label className={labelText}>
+              {tx("Target, ₸", "Сумма, ₸")}
+              <input className={field} inputMode="decimal" value={goalTarget} onChange={(e) => setGoalTarget(e.target.value)} placeholder="300 000" required />
+            </label>
+            <button disabled={saving} className={`${smallButton} justify-center sm:col-span-2`} type="submit"><Plus size={14} /> {tx("Add goal", "Добавить цель")}</button>
           </form>
-          <div className="mt-4 space-y-2">{goals.length===0?<p className="text-[13px] text-ink-soft">No goals yet.</p>:goals.map(g=><div key={g.id} className="rounded-xl border border-ink/[0.07] p-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[13px] font-bold">{g.title}</p><p className="mt-1 text-[11px] text-ink-soft">{fmt(g.current_minor)} / {fmt(g.target_minor)} · {Math.min(100,g.progress_pct)}%</p></div><button aria-label={`Delete ${g.title} goal`} onClick={()=>void removeGoal(g.id)} className="text-ink-soft hover:text-red-600"><Trash2 size={15}/></button></div><div className="mt-2 h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-orange" style={{width:`${Math.min(100,Math.max(0,g.progress_pct))}%`}}/></div><div className="mt-3 flex gap-2"><input className={field+" min-w-0"} type="number" min="0.01" step="0.01" value={goalContributions[g.id]??""} onChange={e=>setGoalContributions(current=>({...current,[g.id]:e.target.value}))} placeholder="Saved amount, KZT" aria-label={`Add saved amount to ${g.title}`}/><button type="button" disabled={saving} onClick={()=>void addGoalProgress(g)} className="btn-secondary shrink-0 text-[12px]">Update</button></div><p className="mt-2 text-[10px] text-ink-soft">Progress tracking only. No money is transferred.</p></div>)}</div>
         </section>
       </div>
     </div>

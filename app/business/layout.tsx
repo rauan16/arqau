@@ -1,5 +1,6 @@
+import AppShell from "@/components/app/AppShell";
 import RequireAuth from "@/components/app/RequireAuth";
 
 export default function BusinessLayout({ children }: { children: React.ReactNode }) {
-  return <RequireAuth>{children}</RequireAuth>;
+  return <RequireAuth><AppShell>{children}</AppShell></RequireAuth>;
 }

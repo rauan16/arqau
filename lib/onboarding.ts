@@ -12,4 +12,3 @@ export type OnboardingProfile = {
   aiHelpPreference: string;
 };
 
-export const onboardingStorageKey = "arqau-onboarding-profile";

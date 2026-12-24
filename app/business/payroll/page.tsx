@@ -1,5 +1,6 @@
-import { BusinessEmployeesPage } from "@/components/app/BusinessPages";
+import { redirect } from "next/navigation";
 
+/** Old address: this page only repeated another one. */
 export default function Page() {
-  return <BusinessEmployeesPage />;
+  redirect("/business/employees");
 }

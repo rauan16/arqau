@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { locales, Locale } from "@/lib/i18n";
 
 type LanguageContextValue = {
@@ -47,6 +47,12 @@ export function useTranslation() {
   const ctx = useContext(LanguageContext);
   if (!ctx) throw new Error("useTranslation must be used within LanguageProvider");
   return ctx;
+}
+
+/** Picks the text for the current language: `tx("Save", "Сохранить")`. */
+export function useText() {
+  const locale = useLocale();
+  return useCallback((en: string, ru: string) => (locale === "ru" ? ru : en), [locale]);
 }
 
 export function useLocale() {

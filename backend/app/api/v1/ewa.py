@@ -18,6 +18,7 @@ from app.schemas.ewa import (
     EWAResultResponse,
 )
 from app.api.v1.auth import get_current_user
+from app.services.copilot_text import money
 from app.services.audit_service import (
     USER_REQUESTED_WITHDRAWAL,
     WITHDRAWAL_APPROVED,
@@ -265,12 +266,12 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
     if data.amount_minor > max_requestable:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Amount exceeds maximum requestable of {max_requestable}",
+            detail=f"Amount exceeds the available maximum of {money(max_requestable, 'KZT', 'en')}",
         )
     if policy.minimum_withdrawal_minor is not None and data.amount_minor < policy.minimum_withdrawal_minor:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Amount below minimum withdrawal of {policy.minimum_withdrawal_minor}",
+            detail=f"Amount is below the minimum of {money(policy.minimum_withdrawal_minor, 'KZT', 'en')}",
         )
 
     # Create pending request with pay-period binding

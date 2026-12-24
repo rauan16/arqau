@@ -1,169 +1,512 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Building2, CheckCircle2, Plus, RefreshCw, Users } from "lucide-react";
-import AppShell from "@/components/app/AppShell";
-import RequireAuth from "@/components/app/RequireAuth";
-import { api, type EmployerRead, type EmployeeRead, type EwaPolicyRead, type WageAccessRequestRead } from "@/lib/api";
-import { formatMinorAsTenge, majorToMinor } from "@/lib/money";
-import { useLocale } from "@/lib/language-context";
+import { Building2, Pencil, Plus } from "lucide-react";
+import { api, ApiError, type EmployerEmployee, type EmployerRead, type EwaPolicyRead, type WageAccessRequestRead } from "@/lib/api";
+import { employmentStatusText, errorText, formatDay, requestStatusText, todayInput } from "@/lib/appText";
+import { useLocale, useText } from "@/lib/language-context";
+import { formatMinorAsTenge, parseTenge } from "@/lib/money";
+import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, Stat, StatusBadge, SuccessNote } from "./ui";
 
-const panel = "rounded-[18px] border border-ink/[0.08] bg-white/80 p-5";
-const field = "w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2.5 text-[13px] outline-none focus:border-orange-deep";
+/** Resolves to null only on 404, so an outage is never read as "nothing there". */
+async function orNull<T>(call: Promise<T>): Promise<T | null> {
+  try {
+    return await call;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+/** Loads the caller's company, then whatever the page needs from it. */
+function useCompany<T>(read: (company: EmployerRead) => Promise<T>) {
+  const locale = useLocale();
+  const [company, setCompany] = useState<EmployerRead | null>(null);
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const current = await orNull(api.employers.mine());
+      const next = current ? await read(current) : null;
+      setCompany(current);
+      setData(next);
+      setError("");
+    } catch (e) {
+      setError(errorText(e, locale));
+    } finally {
+      setLoading(false);
+    }
+  }, [read, locale]);
+
+  useEffect(() => {
+    void Promise.resolve().then(load);
+  }, [load]);
+
+  return { company, data, loading, error, load };
+}
+
+const readPolicy = (company: EmployerRead) => orNull(api.employers.getPolicy(company.id));
+const readEmployees = (company: EmployerRead) => api.employees.list(company.id);
+const readRequests = (company: EmployerRead) => api.employers.listRequests(company.id);
+const readOverview = async (company: EmployerRead) => {
+  const [employees, requests, policy] = await Promise.all([readEmployees(company), readRequests(company), readPolicy(company)]);
+  return { employees, requests, policy };
+};
+
+function NoCompany() {
+  const tx = useText();
+  return (
+    <section className={`${panel} mx-auto max-w-2xl p-8`}>
+      <Building2 className="text-orange" />
+      <h1 className="mt-4 text-[28px] font-extrabold">{tx("Set up your company", "Создайте компанию")}</h1>
+      <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+        {tx(
+          "This account does not manage a company yet. Create one to invite employees and review early-access requests.",
+          "Этот аккаунт пока не управляет компанией. Создайте её, чтобы приглашать сотрудников и рассматривать запросы на досрочную выплату.",
+        )}
+      </p>
+      <Link href="/business/register" className="btn-primary mt-5">{tx("Create company", "Создать компанию")}</Link>
+    </section>
+  );
+}
+
+export function BusinessOverviewPage() {
+  const tx = useText();
+  const locale = useLocale();
+  const { company, data, loading, error, load } = useCompany(readOverview);
+  if (loading) return <Skeleton />;
+  if (error) return <ErrorNote text={error} onRetry={() => void load()} />;
+  if (!company || !data) return <NoCompany />;
+
+  const { employees, requests, policy } = data;
+  const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
+  const pending = requests.filter((item) => item.status === "pending");
+  const approved = requests.filter((item) => item.status === "approved");
+  const total = (items: WageAccessRequestRead[]) => fmt(items.reduce((sum, item) => sum + item.amount_minor, 0));
+  const active = employees.filter((item) => item.employment_status === "active").length;
+  const invited = employees.filter((item) => item.employment_status === "invited").length;
+  const steps = [
+    !policy?.enabled && { href: "/business/settings", text: tx("Turn on early access and set its limits", "Включите досрочный доступ и задайте лимиты") },
+    employees.length === 0 && { href: "/business/employees", text: tx("Invite your first employee", "Пригласите первого сотрудника") },
+  ].filter((step) => !!step);
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title={company.display_name || company.legal_name} text={tx("Your team and its early-access requests.", "Ваша команда и её запросы на досрочную выплату.")}>
+        <RefreshButton onClick={() => void load()} />
+      </PageHeader>
+      {steps.length > 0 && (
+        <section className="rounded-[18px] border border-orange/30 bg-orange-soft p-5">
+          <h2 className="text-[17px] font-extrabold">{tx("Finish the setup", "Завершите настройку")}</h2>
+          <ul className="mt-3 space-y-2 text-[14px]">
+            {steps.map((step) => <li key={step.href}><Link href={step.href} className="font-bold text-orange-dark underline">{step.text}</Link></li>)}
+          </ul>
+        </section>
+      )}
+      <section className="grid gap-3 sm:grid-cols-3">
+        <Stat label={tx("Active employees", "Активные сотрудники")} value={String(active)} note={invited ? tx(`${invited} invited, no reply yet`, `Приглашены, ждём ответа: ${invited}`) : undefined} />
+        <Stat label={tx("Waiting for your decision", "Ждут вашего решения")} value={String(pending.length)} note={total(pending)} />
+        <Stat label={tx("Approved, to be paid by you", "Одобрены, вам нужно выплатить")} value={String(approved.length)} note={total(approved)} />
+      </section>
+      <section className={panel}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[18px] font-extrabold">{tx("Recent requests", "Последние запросы")}</h2>
+          <Link href="/business/requests" className="text-[13px] font-bold text-orange-dark">{tx("Review all", "Все запросы")}</Link>
+        </div>
+        {requests.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No requests yet.", "Запросов пока нет.")}</p>}
+        <ul className="mt-2 divide-y divide-ink/[0.07]">
+          {requests.slice(0, 6).map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[14px]">
+              <span className="font-bold">{item.employee_name || tx("Employee", "Сотрудник")}</span>
+              <span className="flex items-center gap-3">
+                <StatusBadge status={item.status} text={requestStatusText(item.status, locale)} />
+                <b className="numbers">{fmt(item.amount_minor)}</b>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+export function BusinessEmployeesPage() {
+  const tx = useText();
+  const locale = useLocale();
+  const { company, data: employees, loading, error: loadError, load } = useCompany(readEmployees);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [externalId, setExternalId] = useState("");
+  const [salary, setSalary] = useState("");
+  const [start, setStart] = useState(todayInput);
+  const [editing, setEditing] = useState<{ id: string; salary: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const invalidSalary = tx("Enter a monthly salary greater than zero.", "Введите зарплату больше нуля.");
+
+  async function run(action: () => Promise<unknown>, done: string, after: () => void) {
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      await action();
+      setMessage(done);
+      after();
+    } catch (e) {
+      setError(errorText(e, locale));
+    } finally {
+      await load();
+      setSaving(false);
+    }
+  }
+
+  function invite(event: React.FormEvent) {
+    event.preventDefault();
+    const minor = parseTenge(salary);
+    if (!company) return;
+    if (minor === null) return setError(invalidSalary);
+    void run(
+      () => api.employers.onboardEmployee(company.id, {
+        email: email.trim(),
+        display_name: name.trim() || undefined,
+        external_employee_id: externalId.trim() || undefined,
+        monthly_salary_amount_minor: minor,
+        currency: "KZT",
+        pay_schedule: "monthly",
+        start_date: start || undefined,
+      }),
+      tx("Invitation created. The employee will see it after signing in to ARQAU.", "Приглашение создано. Сотрудник увидит его, когда войдёт в ARQAU."),
+      () => { setEmail(""); setName(""); setExternalId(""); setSalary(""); setStart(todayInput()); },
+    );
+  }
+
+  function saveSalary(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    const minor = parseTenge(editing.salary);
+    if (minor === null) return setError(invalidSalary);
+    void run(() => api.salary.updateAmount(editing.id, minor), tx("Salary updated.", "Зарплата обновлена."), () => setEditing(null));
+  }
+
+  if (loading) return <Skeleton />;
+  if (!company) return loadError ? <ErrorNote text={loadError} onRetry={() => void load()} /> : <NoCompany />;
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader title={tx("Employees", "Сотрудники")} text={tx("Invite people who already have an ARQAU account. They join after they accept.", "Приглашайте тех, у кого уже есть аккаунт ARQAU. Сотрудник присоединится, когда примет приглашение.")}>
+        <RefreshButton onClick={() => void load()} />
+      </PageHeader>
+      <ErrorNote text={loadError} onRetry={() => void load()} />
+      <ErrorNote text={error} />
+      <SuccessNote text={message} />
+      <section className={panel}>
+        <h2 className="text-[18px] font-extrabold">{tx("Invite an employee", "Пригласить сотрудника")}</h2>
+        <form onSubmit={invite} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className={labelText}>{tx("Email of their ARQAU account", "Email аккаунта ARQAU")}<input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+          <label className={labelText}>{tx("Full name", "Имя и фамилия")}<input className={field} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className={labelText}>{tx("Monthly salary, ₸", "Зарплата в месяц, ₸")}<input className={field} inputMode="decimal" placeholder="350 000" value={salary} onChange={(e) => setSalary(e.target.value)} required /></label>
+          <label className={labelText}>{tx("Start date", "Дата начала работы")}<input className={field} type="date" value={start} onChange={(e) => setStart(e.target.value)} required /></label>
+          <label className={labelText}>{tx("Employee number (optional)", "Табельный номер (необязательно)")}<input className={field} value={externalId} onChange={(e) => setExternalId(e.target.value)} /></label>
+          <button className={`${smallPrimary} justify-center self-end py-3`} disabled={saving}><Plus size={15} />{saving ? tx("Saving…", "Сохраняю…") : tx("Invite", "Пригласить")}</button>
+        </form>
+      </section>
+      {employees && (
+        <section className={panel}>
+          <h2 className="text-[18px] font-extrabold">{tx("Team", "Команда")} ({employees.length})</h2>
+          {employees.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No employees yet.", "Сотрудников пока нет.")}</p>}
+          <ul className="mt-2 divide-y divide-ink/[0.07]">
+            {employees.map((item: EmployerEmployee) => (
+              <li key={item.employment_id} className="py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[15px] font-bold">{item.display_name || tx("Employee", "Сотрудник")}</p>
+                    <p className="mt-0.5 text-[12px] text-ink-soft">
+                      {tx("Since", "С")} {formatDay(item.start_date, locale)}
+                      {item.external_employee_id ? ` · № ${item.external_employee_id}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <StatusBadge status={item.employment_status} text={employmentStatusText(item.employment_status, locale)} />
+                    <span className="text-[14px] font-bold numbers">{item.monthly_salary_amount_minor ? formatMinorAsTenge(item.monthly_salary_amount_minor, locale) : "—"}</span>
+                    {item.salary_profile_id && (
+                      <button type="button" className={smallButton} onClick={() => setEditing({ id: item.salary_profile_id!, salary: String((item.monthly_salary_amount_minor ?? 0) / 100) })}>
+                        <Pencil size={13} /> {tx("Edit salary", "Изменить зарплату")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {editing && editing.id === item.salary_profile_id && (
+                  <form onSubmit={saveSalary} className="mt-3 flex flex-wrap items-end gap-2">
+                    <label className={`${labelText} min-w-[180px] flex-1`}>{tx("New monthly salary, ₸", "Новая зарплата в месяц, ₸")}
+                      <input autoFocus className={field} inputMode="decimal" value={editing.salary} onChange={(e) => setEditing({ ...editing, salary: e.target.value })} />
+                    </label>
+                    <button type="submit" disabled={saving} className={smallPrimary}>{tx("Save", "Сохранить")}</button>
+                    <button type="button" onClick={() => setEditing(null)} className={smallButton}>{tx("Cancel", "Отмена")}</button>
+                    <p className="w-full text-[12px] text-ink-soft">{tx("The new salary applies to the whole current pay period.", "Новая зарплата применяется ко всему текущему периоду.")}</p>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function BusinessRequestsPage() {
+  const tx = useText();
+  const locale = useLocale();
+  const { company, data: requests, loading, error: loadError, load } = useCompany(readRequests);
+  const [open, setOpen] = useState<{ id: string; action: "approve" | "reject" | "paid" } | null>(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function confirm() {
+    if (!company || !open) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (open.action === "approve") await api.employers.approveRequest(company.id, open.id);
+      else if (open.action === "reject") await api.employers.rejectRequest(company.id, open.id, reason.trim() || undefined);
+      else await api.employers.recordExternalPayout(company.id, open.id);
+      setMessage({
+        approve: tx("Request approved. Pay the employee, then mark it as paid.", "Запрос одобрен. Выплатите деньги сотруднику и отметьте выплату."),
+        reject: tx("Request rejected.", "Запрос отклонён."),
+        paid: tx("Marked as paid. ARQAU did not transfer any money.", "Отмечено как выплаченное. ARQAU деньги не переводил."),
+      }[open.action]);
+      setOpen(null);
+    } catch (e) {
+      setError(errorText(e, locale));
+    } finally {
+      await load();
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <Skeleton />;
+  if (!company) return loadError ? <ErrorNote text={loadError} onRetry={() => void load()} /> : <NoCompany />;
+  const start = (id: string, action: "approve" | "reject" | "paid") => { setReason(""); setOpen({ id, action }); };
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader
+        title={tx("Early-access requests", "Запросы на досрочную выплату")}
+        text={tx("Approve or reject each request. ARQAU does not transfer money: you pay approved requests yourself, then mark them as paid.", "Одобрите или отклоните каждый запрос. ARQAU не переводит деньги: одобренные запросы вы выплачиваете сами и затем отмечаете.")}
+      >
+        <RefreshButton onClick={() => void load()} />
+      </PageHeader>
+      <ErrorNote text={loadError} onRetry={() => void load()} />
+      <ErrorNote text={error} />
+      <SuccessNote text={message} />
+      {requests && (
+        <section className={panel}>
+          {requests.length === 0 && <p className="text-[13px] text-ink-soft">{tx("No requests yet.", "Запросов пока нет.")}</p>}
+          <ul className="divide-y divide-ink/[0.07]">
+            {requests.map((item) => (
+              <li key={item.id} className="py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[15px] font-bold">{item.employee_name || tx("Employee", "Сотрудник")}</p>
+                    <p className="mt-0.5 text-[12px] text-ink-soft">{formatDay(item.created_at, locale)}{item.rejection_reason ? ` · ${item.rejection_reason}` : ""}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <StatusBadge status={item.status} text={requestStatusText(item.status, locale)} />
+                    <span className="text-[18px] font-extrabold numbers">{formatMinorAsTenge(item.amount_minor, locale)}</span>
+                  </div>
+                </div>
+                {item.is_own_request && (item.status === "pending" || item.status === "approved") ? (
+                  <p className="mt-2 text-[13px] text-ink-soft">{tx("This is your own request. Another administrator must handle it.", "Это ваш собственный запрос. Его должен обработать другой администратор.")}</p>
+                ) : open?.id === item.id ? (
+                  <div className="mt-3 rounded-xl bg-orange-soft p-4 text-[13px]">
+                    <p className="font-bold">
+                      {{
+                        approve: tx("Approve this request?", "Одобрить этот запрос?"),
+                        reject: tx("Reject this request?", "Отклонить этот запрос?"),
+                        paid: tx("Have you already sent this money to the employee?", "Вы уже отправили эти деньги сотруднику?"),
+                      }[open.action]}
+                    </p>
+                    {open.action === "reject" && (
+                      <label className={`${labelText} mt-3`}>{tx("Reason, shown to the employee (optional)", "Причина, её увидит сотрудник (необязательно)")}
+                        <input className={field} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
+                      </label>
+                    )}
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" disabled={busy} onClick={() => void confirm()} className={smallPrimary}>
+                        {{ approve: tx("Yes, approve", "Да, одобрить"), reject: tx("Yes, reject", "Да, отклонить"), paid: tx("Yes, mark as paid", "Да, отметить") }[open.action]}
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => setOpen(null)} className={smallButton}>{tx("Back", "Назад")}</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3 flex gap-2 empty:hidden">
+                    {item.status === "pending" && <button type="button" onClick={() => start(item.id, "approve")} className={smallPrimary}>{tx("Approve", "Одобрить")}</button>}
+                    {item.status === "pending" && <button type="button" onClick={() => start(item.id, "reject")} className={smallButton}>{tx("Reject", "Отклонить")}</button>}
+                    {item.status === "approved" && <button type="button" onClick={() => start(item.id, "paid")} className={smallButton}>{tx("Mark as paid", "Отметить как выплаченный")}</button>}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
 
 export function BusinessSetupPage() {
-  const [company,setCompany]=useState<EmployerRead|null>(null);
-  const [policy,setPolicy]=useState<EwaPolicyRead|null>(null);
-  const [loading,setLoading]=useState(true);
-  const [saving,setSaving]=useState(false);
-  const [error,setError]=useState("");
-  const [message,setMessage]=useState("");
-  const [legalName,setLegalName]=useState("");
-  const [displayName,setDisplayName]=useState("");
-  const [registrationNumber,setRegistrationNumber]=useState("");
-  const [country,setCountry]=useState("KZ");
-  const [enabled,setEnabled]=useState(false);
-  const [maxPct,setMaxPct]=useState("50");
-  const [maxRequests,setMaxRequests]=useState("2");
-  const [tenure,setTenure]=useState("7");
-  const [minimumBalance,setMinimumBalance]=useState("0");
-  const [minimumRequest,setMinimumRequest]=useState("5000");
-  const [maximumRequest,setMaximumRequest]=useState("100000");
+  const tx = useText();
+  const { company, data: policy, loading, error, load } = useCompany(readPolicy);
+  if (loading) return <Skeleton />;
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <PageHeader title={company ? tx("Company settings", "Настройки компании") : tx("Create your company", "Создайте компанию")} />
+      <ErrorNote text={error} onRetry={() => void load()} />
+      {!error && !company && <CompanyForm onCreated={load} />}
+      {company && (
+        <>
+          <section className={panel}>
+            <h2 className="text-[18px] font-extrabold">{tx("Company", "Компания")}</h2>
+            <dl className="mt-3 divide-y divide-ink/[0.07] text-[14px]">
+              {[
+                [tx("Legal name", "Юридическое название"), company.legal_name],
+                [tx("Display name", "Короткое название"), company.display_name],
+                [tx("Registration number", "БИН"), company.registration_number],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3 py-2.5"><dt className="text-ink-soft">{label}</dt><dd className="font-semibold">{value || "—"}</dd></div>
+              ))}
+            </dl>
+          </section>
+          {!error && <PolicyForm company={company} policy={policy} />}
+        </>
+      )}
+    </div>
+  );
+}
 
-  const load=useCallback(async()=>{
-    setLoading(true);setError("");
-    try{
-      const current=await api.employers.mine();
-      setCompany(current);
-      setLegalName(current.legal_name);setDisplayName(current.display_name??"");
-      setRegistrationNumber(current.registration_number??"");setCountry(current.country??"KZ");
-      try{
-        const saved=await api.employers.getPolicy(current.id);setPolicy(saved);
-        setEnabled(saved.enabled);setMaxPct(String(saved.max_access_percentage));
-        setMaxRequests(String(saved.max_withdrawals_per_period??2));setTenure(String(saved.minimum_tenure_days??0));
-        setMinimumBalance(String((saved.minimum_remaining_salary_minor??0)/100));
-        setMinimumRequest(String((saved.minimum_withdrawal_minor??0)/100));
-        setMaximumRequest(String((saved.maximum_withdrawal_minor??0)/100));
-      }catch{/* A new employer has no policy yet. */}
-    }catch(e){
-      const msg=e instanceof Error?e.message:"Could not load employer account.";
-      if(!/404|no employer|not found/i.test(msg))setError(msg);
-    }finally{setLoading(false);}
-  },[]);
-  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
+function CompanyForm({ onCreated }: { onCreated: () => Promise<void> }) {
+  const tx = useText();
+  const locale = useLocale();
+  const [legalName, setLegalName] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [number, setNumber] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  async function createCompany(e:React.FormEvent){
-    e.preventDefault();if(!legalName.trim()){setError("Enter the registered business name.");return;}
-    setSaving(true);setError("");setMessage("");
-    try{
-      const saved=await api.employers.create({legal_name:legalName.trim(),display_name:displayName.trim()||undefined,registration_number:registrationNumber.trim()||undefined,country:country.trim()||undefined});
-      setCompany(saved);setMessage("Company workspace created. Configure its EWA policy below before enabling access.");
-    }catch(err){setError(err instanceof Error?err.message:"Could not create employer account.");}
-    finally{setSaving(false);}
+  async function create(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api.employers.create({ legal_name: legalName.trim(), display_name: displayName.trim() || undefined, registration_number: number.trim() || undefined, country: "KZ" });
+      await onCreated();
+    } catch (e) {
+      setError(errorText(e, locale));
+      setSaving(false);
+    }
   }
-  async function savePolicy(e:React.FormEvent){
-    e.preventDefault();if(!company)return;
-    const pct=Number(maxPct),count=Number(maxRequests),days=Number(tenure),minBalance=Number(minimumBalance),min=Number(minimumRequest),max=Number(maximumRequest);
-    if(!Number.isInteger(pct)||pct<0||pct>100||!Number.isInteger(count)||count<0||!Number.isInteger(days)||days<0||[minBalance,min,max].some(n=>!Number.isFinite(n)||n<0)||max<min){setError("Check policy values. Access percentage must be 0–100 and max request must be at least min request.");return;}
-    setSaving(true);setError("");setMessage("");
-    try{
-      const saved=await api.employers.savePolicy(company.id,{enabled,max_access_percentage:pct,max_withdrawals_per_period:count,minimum_tenure_days:days,minimum_remaining_salary_minor:majorToMinor(minBalance),minimum_withdrawal_minor:majorToMinor(min),maximum_withdrawal_minor:majorToMinor(max)});
-      setPolicy(saved);setMessage("Employer EWA policy saved.");
-    }catch(err){setError(err instanceof Error?err.message:"Could not save EWA policy.");}
-    finally{setSaving(false);}
-  }
-  if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
-  return <RequireAuth><AppShell><div className="mx-auto max-w-4xl space-y-5">
-    <div><p className="eyebrow mb-3">EMPLOYER SETUP</p><h1 className="text-[42px] font-extrabold tracking-[-0.04em]">{company?"Business settings":"Create a business workspace"}</h1><p className="mt-2 text-[14px] text-ink-soft">Create your organization, then explicitly configure the policy that controls employee eligibility.</p></div>
-    {error&&<p role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] text-red-700"><AlertCircle size={16}/>{error}</p>}
-    {message&&<p role="status" className="flex gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-[13px] text-green-800"><CheckCircle2 size={16}/>{message}</p>}
-    <section className={panel}><h2 className="flex items-center gap-2 font-extrabold"><Building2 size={18} className="text-orange"/>Organization</h2>
-      {company?<div className="mt-3 grid gap-3 sm:grid-cols-2 text-[13px]"><div><p className="text-ink-soft">Legal name</p><p className="mt-1 font-bold">{company.legal_name}</p></div><div><p className="text-ink-soft">Display name</p><p className="mt-1 font-bold">{company.display_name||"—"}</p></div><div><p className="text-ink-soft">Registration number</p><p className="mt-1 font-bold">{company.registration_number||"—"}</p></div><div><p className="text-ink-soft">Country</p><p className="mt-1 font-bold">{company.country||"—"}</p></div></div>
-      :<form onSubmit={createCompany} className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[12px] font-semibold">Legal business name<input className={field+" mt-2"} value={legalName} onChange={e=>setLegalName(e.target.value)} required/></label><label className="text-[12px] font-semibold">Display name<input className={field+" mt-2"} value={displayName} onChange={e=>setDisplayName(e.target.value)}/></label><label className="text-[12px] font-semibold">Registration number<input className={field+" mt-2"} value={registrationNumber} onChange={e=>setRegistrationNumber(e.target.value)}/></label><label className="text-[12px] font-semibold">Country code<input className={field+" mt-2"} value={country} onChange={e=>setCountry(e.target.value)}/></label><button className="btn-primary justify-center sm:col-span-2" disabled={saving}><Plus size={15}/>{saving?"Creating…":"Create business"}</button></form>}
+
+  return (
+    <section className={panel}>
+      <p className="text-[14px] leading-relaxed text-ink-soft">{tx("You become its administrator. Next you set the early-access limits and invite employees.", "Вы станете её администратором. Затем задайте лимиты досрочного доступа и пригласите сотрудников.")}</p>
+      <form onSubmit={create} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className={labelText}>{tx("Legal name", "Юридическое название")}<input className={field} placeholder={tx("Example LLP", "ТОО «Пример»")} value={legalName} onChange={(e) => setLegalName(e.target.value)} required /></label>
+        <label className={labelText}>{tx("Display name (optional)", "Короткое название (необязательно)")}<input className={field} value={displayName} onChange={(e) => setDisplayName(e.target.value)} /></label>
+        <label className={labelText}>{tx("Registration number (optional)", "БИН (необязательно)")}<input className={field} value={number} onChange={(e) => setNumber(e.target.value)} /></label>
+        <button className={`${smallPrimary} justify-center self-end py-3`} disabled={saving || !legalName.trim()}>{saving ? tx("Creating…", "Создаю…") : tx("Create company", "Создать компанию")}</button>
+      </form>
+      <div className="mt-3"><ErrorNote text={error} /></div>
     </section>
-    {company&&<section className={panel}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">Earned Wage Access policy</h2><p className="mt-1 text-[12px] text-ink-soft">The policy is disabled by default and must be deliberately enabled.</p></div><span className={`rounded-full px-3 py-1 text-[11px] font-bold ${policy?.enabled?"bg-green-100 text-green-800":"bg-ink/5 text-ink-soft"}`}>{policy?.enabled?"Enabled":"Disabled"}</span></div>
-      <form onSubmit={savePolicy} className="mt-4 space-y-4"><label className="flex items-center gap-3 rounded-xl bg-cream p-3 text-[13px] font-semibold"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Enable employee EWA requests</label>
-      <div className="grid gap-3 sm:grid-cols-2"><label className="text-[12px] font-semibold">Maximum earned-wage access (%)<input className={field+" mt-2"} type="number" min="0" max="100" step="1" value={maxPct} onChange={e=>setMaxPct(e.target.value)}/></label><label className="text-[12px] font-semibold">Requests per pay period<input className={field+" mt-2"} type="number" min="0" step="1" value={maxRequests} onChange={e=>setMaxRequests(e.target.value)}/></label><label className="text-[12px] font-semibold">Minimum tenure (days)<input className={field+" mt-2"} type="number" min="0" step="1" value={tenure} onChange={e=>setTenure(e.target.value)}/></label><label className="text-[12px] font-semibold">Minimum salary remaining (KZT)<input className={field+" mt-2"} type="number" min="0" step="0.01" value={minimumBalance} onChange={e=>setMinimumBalance(e.target.value)}/></label><label className="text-[12px] font-semibold">Minimum request (KZT)<input className={field+" mt-2"} type="number" min="0" step="0.01" value={minimumRequest} onChange={e=>setMinimumRequest(e.target.value)}/></label><label className="text-[12px] font-semibold">Maximum request (KZT)<input className={field+" mt-2"} type="number" min="0" step="0.01" value={maximumRequest} onChange={e=>setMaximumRequest(e.target.value)}/></label></div>
-      <button className="btn-primary" disabled={saving}>{saving?"Saving…":"Save EWA policy"}</button></form>
-      <p className="mt-4 text-[11px] leading-relaxed text-ink-soft">Policy configuration enables eligibility calculations and requests only. It does not connect a bank, initiate salary advances or transfer money. A separate verified payout process is required.</p>
-    </section>}
-    <button onClick={()=>void load()} type="button" className="btn-secondary"><RefreshCw size={15}/> Refresh organization</button>
-  </div></AppShell></RequireAuth>;
+  );
 }
 
-export function BusinessOverviewPage(){
-  const locale=useLocale();
-  const [company,setCompany]=useState<EmployerRead|null>(null);
-  const [employees,setEmployees]=useState<EmployeeRead[]>([]);
-  const [requests,setRequests]=useState<WageAccessRequestRead[]>([]);
-  const [error,setError]=useState("");
-  const [loading,setLoading]=useState(true);
-  const load=useCallback(async()=>{setLoading(true);setError("");try{const c=await api.employers.mine();setCompany(c);const [e,r]=await Promise.all([api.employees.list(c.id),api.employers.listRequests(c.id)]);setEmployees(e);setRequests(r);}catch(err){setError(err instanceof Error?err.message:"Could not load business workspace.");}finally{setLoading(false);}},[]);
-  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
-  const fmt=(n:number)=>formatMinorAsTenge(n,locale);
-  const pending=requests.filter(r=>r.status==="pending").length;
-  const requested=requests.reduce((sum,r)=>sum+r.amount_minor,0);
-  if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
-  return <AppShell><div className="space-y-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow mb-3">BUSINESS WORKSPACE</p><h1 className="text-[42px] font-extrabold tracking-[-0.04em]">{company?.display_name||company?.legal_name||"Your business"}</h1><p className="mt-2 text-[13px] text-ink-soft">Employer data from your organization account.</p></div><button type="button" onClick={()=>void load()} className="btn-secondary"><RefreshCw size={15}/>Refresh</button></div>
-    {error&&<p role="alert" className="text-[13px] text-red-700">{error} <a href="/business/register" className="underline">Open business setup</a></p>}
-    <div className="grid gap-3 sm:grid-cols-3"><div className={panel}><p className="text-[12px] text-ink-soft">Employees</p><p className="mt-2 text-[32px] font-extrabold">{employees.length}</p></div><div className={panel}><p className="text-[12px] text-ink-soft">Pending EWA requests</p><p className="mt-2 text-[32px] font-extrabold">{pending}</p></div><div className={panel}><p className="text-[12px] text-ink-soft">Total requested</p><p className="mt-2 text-[24px] font-extrabold numbers">{fmt(requested)}</p></div></div>
-    <div className={panel}><h2 className="font-extrabold">Recent requests</h2><div className="mt-3 space-y-2">{requests.length===0?<p className="text-[13px] text-ink-soft">No employee requests yet.</p>:requests.slice(0,6).map(r=><div key={r.id} className="flex justify-between gap-3 border-b border-ink/[0.06] py-2"><span className="text-[12px] font-semibold">{r.status} · {r.user_id.slice(0,8)}</span><span className="text-[12px] font-bold">{fmt(r.amount_minor)}</span></div>)}</div></div>
-  </div></AppShell>;
-}
+function PolicyForm({ company, policy }: { company: EmployerRead; policy: EwaPolicyRead | null }) {
+  const tx = useText();
+  const locale = useLocale();
+  // An empty field means "no limit"; a saved zero stays zero.
+  const text = (value: number | null | undefined, fallback: string, scale = 1) =>
+    policy ? (value == null ? "" : String(value / scale)) : fallback;
+  const [enabled, setEnabled] = useState(policy?.enabled ?? false);
+  const [values, setValues] = useState({
+    percent: text(policy?.max_access_percentage, "50"),
+    requests: text(policy?.max_withdrawals_per_period, "2"),
+    tenure: text(policy?.minimum_tenure_days, "7"),
+    remaining: text(policy?.minimum_remaining_salary_minor, "0", 100),
+    minimum: text(policy?.minimum_withdrawal_minor, "5000", 100),
+    maximum: text(policy?.maximum_withdrawal_minor, "100000", 100),
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-export function BusinessEmployeesPage(){
-  const [company,setCompany]=useState<EmployerRead|null>(null);
-  const [employees,setEmployees]=useState<EmployeeRead[]>([]);
-  const [email,setEmail]=useState("");
-  const [name,setName]=useState("");
-  const [externalId,setExternalId]=useState("");
-  const [salary,setSalary]=useState("");
-  const [loading,setLoading]=useState(true);
-  const [saving,setSaving]=useState(false);
-  const [error,setError]=useState("");
-  const [message,setMessage]=useState("");
-  const load=useCallback(async()=>{setLoading(true);setError("");try{const c=await api.employers.mine();setCompany(c);setEmployees(await api.employees.list(c.id));}catch(e){setError(e instanceof Error?e.message:"Could not load employees.");}finally{setLoading(false);}},[]);
-  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
-  async function add(e:React.FormEvent){e.preventDefault();if(!company)return;const monthly=Number(salary);if(!Number.isFinite(monthly)||monthly<=0){setError("Enter a positive monthly salary in KZT.");return;}setSaving(true);setError("");setMessage("");
-    try{
-      await api.employers.onboardEmployee(company.id,{
-        email:email.trim(),
-        display_name:name.trim()||undefined,
-        external_employee_id:externalId.trim()||undefined,
-        monthly_salary_amount_minor:majorToMinor(monthly),
-        currency:"KZT",
-        pay_schedule:"monthly",
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setMessage("");
+    // undefined marks an unreadable value, null an empty one.
+    const whole = (value: string) => (value.trim() === "" ? null : /^\d{1,6}$/.test(value.trim()) ? Number(value) : undefined);
+    const money = (value: string) => (value.trim() === "" ? null : /^0+$/.test(value.trim()) ? 0 : (parseTenge(value) ?? undefined));
+    const percent = whole(values.percent);
+    const requests = whole(values.requests);
+    const tenure = whole(values.tenure);
+    const remaining = money(values.remaining);
+    const minimum = money(values.minimum);
+    const maximum = money(values.maximum);
+    if (percent == null || percent > 100) return setError(tx("Set the share of earned wages between 0 and 100%.", "Укажите долю заработка от 0 до 100%."));
+    if ([requests, tenure, remaining, minimum, maximum].includes(undefined)) return setError(tx("Use whole numbers or amounts, or leave a field empty.", "Введите числа или оставьте поле пустым."));
+    if (maximum != null && minimum != null && maximum < minimum) return setError(tx("The largest request must not be below the smallest.", "Максимальный запрос не может быть меньше минимального."));
+    setSaving(true);
+    setError("");
+    try {
+      await api.employers.savePolicy(company.id, {
+        enabled,
+        max_access_percentage: percent,
+        max_withdrawals_per_period: requests,
+        minimum_tenure_days: tenure,
+        minimum_remaining_salary_minor: remaining,
+        minimum_withdrawal_minor: minimum,
+        maximum_withdrawal_minor: maximum,
       });
-      setMessage("Employee account, employment and salary profile saved together. Eligibility is still subject to the policy and server-side rules.");
-      setEmail("");setName("");setExternalId("");setSalary("");await load();
-    }catch(err){setError((err instanceof Error?err.message:"Could not finish employee setup.")+" If the connection failed after submission, refresh the employee list before retrying.");}
-    finally{setSaving(false);}
+      setMessage(enabled ? tx("Saved. Early access is on.", "Сохранено. Досрочный доступ включён.") : tx("Saved. Early access is off.", "Сохранено. Досрочный доступ выключен."));
+    } catch (e) {
+      setError(errorText(e, locale));
+    } finally {
+      setSaving(false);
+    }
   }
-  if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
-  return <AppShell><div className="mx-auto max-w-5xl space-y-5"><div><p className="eyebrow mb-3">TEAM MANAGEMENT</p><h1 className="text-[42px] font-extrabold tracking-[-0.04em]">Employees</h1><p className="mt-2 text-[13px] text-ink-soft">Link an existing ARQAU account by email, then set its employment and salary profile.</p></div>
-    {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-[13px] text-red-700">{error}</p>}{message&&<p role="status" className="rounded-xl bg-green-50 p-3 text-[13px] text-green-800">{message}</p>}
-    <section className={panel}><h2 className="font-extrabold">Add employee</h2><form onSubmit={add} className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[12px] font-semibold">Registered ARQAU email<input className={field+" mt-2"} type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label className="text-[12px] font-semibold">Display name<input className={field+" mt-2"} value={name} onChange={e=>setName(e.target.value)}/></label><label className="text-[12px] font-semibold">Employee ID<input className={field+" mt-2"} value={externalId} onChange={e=>setExternalId(e.target.value)}/></label><label className="text-[12px] font-semibold">Monthly salary (KZT)<input className={field+" mt-2"} type="number" min="0.01" step="0.01" value={salary} onChange={e=>setSalary(e.target.value)} required/></label><button className="btn-primary justify-center sm:col-span-2" disabled={saving}><Plus size={15}/>{saving?"Saving employee…":"Link employee and save salary"}</button></form></section>
-    <section className={panel}><div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-extrabold"><Users size={18} className="text-orange"/>Employees ({employees.length})</h2><button onClick={()=>void load()} className="btn-secondary text-[12px]"><RefreshCw size={14}/>Refresh</button></div><div className="mt-3 space-y-2">{employees.length===0?<p className="text-[13px] text-ink-soft">No employees linked yet. The employee must first create an ARQAU account using their email.</p>:employees.map(employee=><div key={employee.id} className="flex justify-between gap-3 rounded-xl border border-ink/[0.07] p-3"><div><p className="text-[13px] font-bold">{employee.display_name||"Employee"}</p><p className="mt-1 text-[11px] text-ink-soft">User ID: {employee.user_id} · Employee ID: {employee.external_employee_id||"—"}</p></div><span className="text-[11px] font-semibold">{employee.status}</span></div>)}</div></section>
-  </div></AppShell>;
-}
 
-export function BusinessRequestsPage(){
-  const locale=useLocale();
-  const [company,setCompany]=useState<EmployerRead|null>(null);
-  const [requests,setRequests]=useState<WageAccessRequestRead[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [busy,setBusy]=useState("");
-  const [error,setError]=useState("");
-  const [message,setMessage]=useState("");
-  const load=useCallback(async()=>{setLoading(true);setError("");try{const c=await api.employers.mine();setCompany(c);setRequests(await api.employers.listRequests(c.id));}catch(e){setError(e instanceof Error?e.message:"Could not load requests.");}finally{setLoading(false);}},[]);
-  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) void load(); }); return () => { active = false; }; }, [load]);
-  const fmt=(n:number)=>formatMinorAsTenge(n,locale);
-  async function act(id:string,kind:"approve"|"reject"|"paid"){if(!company)return;const action=kind==="approve"?"approve this request":kind==="reject"?"reject this request":"record an external payout for this request";if(!window.confirm(`Are you sure you want to ${action}?${kind==="paid"?" This only updates ARQAU status and does not transfer funds.":""}`))return;setBusy(id);setError("");setMessage("");try{if(kind==="approve")await api.employers.approveRequest(company.id,id);else if(kind==="reject")await api.employers.rejectRequest(company.id,id,"Rejected by employer administrator");else await api.employers.recordExternalPayout(company.id,id);setMessage(kind==="paid"?"Payout status recorded. No money was transferred by ARQAU.":"Request status updated.");await load();}catch(e){setError(e instanceof Error?e.message:"Could not update request.");}finally{setBusy("");}}
-  if(loading)return <div className="h-48 animate-pulse rounded-2xl bg-white/70"/>;
-  return <AppShell><div className="mx-auto max-w-5xl space-y-5"><div><p className="eyebrow mb-3">EMPLOYER REVIEW</p><h1 className="text-[42px] font-extrabold tracking-[-0.04em]">EWA requests</h1><p className="mt-2 text-[13px] text-ink-soft">Review, approve or reject employee requests. Payout remains an external employer process.</p></div>{error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-[13px] text-red-700">{error}</p>}{message&&<p role="status" className="rounded-xl bg-green-50 p-3 text-[13px] text-green-800">{message}</p>}
-    <section className={panel}><div className="space-y-3">{requests.length===0?<p className="text-[13px] text-ink-soft">No requests yet.</p>:requests.map(r=><div key={r.id} className="rounded-xl border border-ink/[0.08] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[13px] font-bold">{r.status.toUpperCase()} · {r.user_id.slice(0,8)}</p><p className="mt-1 text-[11px] text-ink-soft">{new Date(r.created_at).toLocaleString(locale==="ru"?"ru-RU":"en-US")}</p></div><p className="text-[18px] font-extrabold numbers">{fmt(r.amount_minor)}</p></div>
-      {r.status==="pending"&&<div className="mt-3 flex flex-wrap gap-2"><button disabled={busy===r.id} onClick={()=>void act(r.id,"approve")} className="btn-primary text-[12px]">Approve</button><button disabled={busy===r.id} onClick={()=>void act(r.id,"reject")} className="btn-secondary text-[12px]">Reject</button></div>}
-      {r.status==="approved"&&<button disabled={busy===r.id} onClick={()=>void act(r.id,"paid")} className="btn-secondary mt-3 text-[12px]">Record external payout</button>}</div>)}</div></section>
-    <p className="text-[11px] leading-relaxed text-ink-soft">“Record external payout” only changes the request status after the employer has independently sent the funds. This application has no bank transfer or payroll disbursement integration.</p>
-  </div></AppShell>;
+  const input = (key: keyof typeof values, label: string) => (
+    <label className={labelText}>{label}
+      <input className={field} inputMode="decimal" value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
+    </label>
+  );
+  return (
+    <section className={panel}>
+      <h2 className="text-[18px] font-extrabold">{tx("Early-access rules", "Правила досрочного доступа")}</h2>
+      <p className="mt-1 text-[13px] text-ink-soft">{tx("They apply to every employee. Leave a field empty for no limit.", "Действуют для всех сотрудников. Пустое поле означает «без ограничения».")}</p>
+      <form onSubmit={save} className="mt-4 space-y-4">
+        <label className="flex items-center gap-3 rounded-xl bg-cream p-3 text-[14px] font-semibold">
+          <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+          {tx("Employees can request early access", "Сотрудники могут запрашивать досрочную выплату")}
+        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {input("percent", tx("Share of earned wages, %", "Доля от заработанного, %"))}
+          {input("requests", tx("Requests per pay period", "Запросов за период"))}
+          {input("minimum", tx("Smallest request, ₸", "Минимальный запрос, ₸"))}
+          {input("maximum", tx("Largest request, ₸", "Максимальный запрос, ₸"))}
+          {input("tenure", tx("Days worked before the first request", "Дней работы до первого запроса"))}
+          {input("remaining", tx("Earned wages to keep until payday, ₸", "Оставить до дня зарплаты, ₸"))}
+        </div>
+        <button className={`${smallPrimary} py-3`} disabled={saving}>{saving ? tx("Saving…", "Сохраняю…") : tx("Save rules", "Сохранить правила")}</button>
+      </form>
+      <div className="mt-3 space-y-3">
+        <ErrorNote text={error} />
+        <SuccessNote text={message} />
+      </div>
+    </section>
+  );
 }
