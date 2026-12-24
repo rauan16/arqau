@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.models import CLOSED_OFFERS, EMPLOYMENT_ENDED, Employment, User
+from app.models import CLOSED_OFFERS, EMPLOYMENT_ENDED, Employee, Employment, User
 from app.schemas.salary import SalaryProfileCreate, SalaryProfileRead, SalaryProfileUpdate
+from app.services.company_service import assert_not_own_salary
 from app.services.salary_service import (
     create_salary_profile as create_salary_profile_service,
     get_active_salary_profile_by_employment,
@@ -44,6 +45,8 @@ async def create_salary_profile(
         current_user, db, data.employment_id, SALARY_EDIT, lock=True
     )
     _assert_not_closed(employment)
+    employee = await db.get(Employee, employment.employee_id)
+    await assert_not_own_salary(db, current_user, employment.employer_id, employee.user_id, first=True)
     try:
         profile = await create_salary_profile_service(db, data)
     except ValueError as exc:
@@ -94,23 +97,16 @@ async def update_salary_profile(
             raise forbidden("Only the employer can change a salary") from exc
         raise
     _assert_not_closed(employment)
+    employee = await db.get(Employee, employment.employee_id)
+    await assert_not_own_salary(db, current_user, employment.employer_id, employee.user_id)
     await db.refresh(profile)
-    before = {
-        "monthly_salary_amount_minor": profile.monthly_salary_amount_minor,
-        "currency": profile.currency,
-        "pay_schedule": profile.pay_schedule,
-        "status": profile.status,
-    }
-    for field in data.model_fields:
-        value = getattr(data, field)
-        if value is not None:
-            setattr(profile, field, value)
-    after = {
-        "monthly_salary_amount_minor": profile.monthly_salary_amount_minor,
-        "currency": profile.currency,
-        "pay_schedule": profile.pay_schedule,
-        "status": profile.status,
-    }
+    fields = tuple(SalaryProfileUpdate.model_fields)
+    before = {field: getattr(profile, field) for field in fields}
+    after = {**before, **data.model_dump(exclude_none=True)}
+    if after == before:
+        return profile
+    for field in fields:
+        setattr(profile, field, after[field])
     await record_audit_event(
         db,
         actor_user_id=current_user.id,

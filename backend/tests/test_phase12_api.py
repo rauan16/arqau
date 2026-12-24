@@ -256,9 +256,26 @@ class Phase12ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fetched.status_code, 200)
         self.assertEqual(fetched.json()["monthly_salary_amount_minor"], 100000)
 
-        updated = await self.client.put(
+        # This owner is also the employee: the change must come from another owner.
+        own = await self.client.put(
             f"/salary-profiles/{profile_id}",
             headers=headers,
+            json={"monthly_salary_amount_minor": 120000},
+        )
+        self.assertEqual(own.status_code, 403)
+        second = (await self.client.post(
+            "/auth/register",
+            json={"email": "second-owner@example.com", "password": "password123", "name": "Second Owner"},
+        )).json()
+        async with self.sessions() as session:
+            await session.execute(
+                text("INSERT INTO employer_admins (id, user_id, employer_id, role) VALUES ('second', :u, :e, 'owner')"),
+                {"u": second["user_id"], "e": employer_id},
+            )
+            await session.commit()
+        updated = await self.client.put(
+            f"/salary-profiles/{profile_id}",
+            headers={"Authorization": f"Bearer {second['access_token']}"},
             json={"monthly_salary_amount_minor": 120000},
         )
         self.assertEqual(updated.status_code, 200)

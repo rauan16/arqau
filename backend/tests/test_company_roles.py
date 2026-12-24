@@ -239,10 +239,13 @@ class ManagerBoundaryTests(CompanyCase):
         self.assertEqual((await self.call(
             head, "PATCH", f"/employments/{w['other']['employment']}", {"display_name": "Bob"})).status_code, 404)
 
-        # Following a person out of the department ends the view of them.
+        # Someone who left the department is out of view, except for what they asked for while in it.
         await self.ok(w["owner"], "PATCH", f"/employments/{w['worker']['employment']}", {"department_id": w["stock"]})
-        self.assertEqual(await self.ok(head, "GET", f"/ewa/employers/{c}/requests"), [])
+        listed = await self.ok(head, "GET", f"/ewa/employers/{c}/requests")
+        self.assertEqual([r["id"] for r in listed], [w["worker_request"]])
         self.assertEqual((await self.call(head, "GET", f"/employments/{w['worker']['employment']}")).status_code, 404)
+        people = await self.ok(head, "GET", f"/employers/{c}/employees")
+        self.assertNotIn(w["worker"]["employment"], [p["employment_id"] for p in people])
 
     async def test_no_one_handles_their_own_request(self) -> None:
         w = await self.world()

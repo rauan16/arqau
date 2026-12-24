@@ -107,11 +107,14 @@ export function CompanyEmployeesPage() {
                   {working && !kind && (
                     <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
                       {can("employees.edit") && button("details", tx("Edit details", "Изменить данные"))}
-                      {can("salary.edit") && item.salary_profile_id && button("salary", tx("Edit salary", "Изменить зарплату"))}
+                      {can("salary.edit") && item.salary_profile_id && !item.is_you && button("salary", tx("Edit salary", "Изменить зарплату"))}
                       {can("employees.manage") && (item.employment_status === "invited"
                         ? button("withdraw", tx("Withdraw invitation", "Отозвать приглашение"))
                         : button("end", tx("End employment", "Завершить работу")))}
                     </div>
+                  )}
+                  {working && !kind && item.is_you && can("salary.edit") && (
+                    <p className="mt-2 text-[12px] text-ink-soft">{tx("Only another owner can change your salary.", "Вашу зарплату может изменить только другой владелец.")}</p>
                   )}
                   {kind === "salary" && <SalaryForm item={item} busy={busy} run={run} setError={setError} close={close} />}
                   {kind === "details" && <DetailsForm item={item} departments={can("employees.manage") ? departments : null} busy={busy} run={run} close={close} />}

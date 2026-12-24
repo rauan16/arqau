@@ -10,7 +10,7 @@ from typing import Optional
 from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.authorization import SALARY_VIEW, CompanyAccess, is_finance_manager, not_found
+from app.core.authorization import SALARY_VIEW, CompanyAccess, forbidden, is_finance_manager, not_found
 from app.core.clock import LOCAL_TIMEZONE
 from app.models import (
     CLOSED_OFFERS,
@@ -72,21 +72,50 @@ async def get_department(
     return department
 
 
-async def is_last_owner(db: AsyncSession, membership: EmployerAdmin) -> bool:
-    """Would the company be left without anyone who can manage it? Call under lock_company."""
-    if membership.role != COMPANY_OWNER:
-        return False
+async def _has_other_owner(db: AsyncSession, employer_id: str, user_id: str) -> bool:
+    """Is there an owner besides this person who can really act?"""
     others = await db.execute(
         select(User)
         .join(EmployerAdmin, EmployerAdmin.user_id == User.id)
         .where(
-            EmployerAdmin.employer_id == membership.employer_id,
+            EmployerAdmin.employer_id == employer_id,
             EmployerAdmin.role == COMPANY_OWNER,
-            EmployerAdmin.id != membership.id,
+            User.id != user_id,
             User.is_active.is_not(False),
         )
     )
-    return all(is_finance_manager(user) for user in others.scalars())
+    return any(not is_finance_manager(user) for user in others.scalars())
+
+
+async def is_last_owner(db: AsyncSession, membership: EmployerAdmin) -> bool:
+    """Would the company be left without anyone who can manage it? Call under lock_company."""
+    return membership.role == COMPANY_OWNER and not await _has_other_owner(
+        db, membership.employer_id, membership.user_id
+    )
+
+
+async def assert_not_own_salary(
+    db: AsyncSession, actor: User, employer_id: str, person_id: str, *, first: bool = False
+) -> None:
+    """Nobody decides their own pay: another owner does.
+
+    One exception, or a one-person company could never be set up: its only owner
+    may enter their own first salary. It cannot be changed afterwards, nor
+    replaced by leaving and being hired again.
+    """
+    if actor.id != person_id:
+        return
+    if first and not await _has_other_owner(db, employer_id, person_id):
+        earlier = await db.execute(
+            select(SalaryProfile.id)
+            .join(Employment, Employment.id == SalaryProfile.employment_id)
+            .join(Employee, Employee.id == Employment.employee_id)
+            .where(Employment.employer_id == employer_id, Employee.user_id == person_id)
+            .limit(1)
+        )
+        if earlier.scalar_one_or_none() is None:
+            return
+    raise forbidden("You cannot set your own salary. Another company owner must do it.")
 
 
 def month_bounds(month: date) -> tuple[datetime, datetime]:
@@ -141,12 +170,12 @@ async def build_overview(db: AsyncSession, access: CompanyAccess, month: date) -
     open_now = WageAccessRequest.status.in_(("pending", "approved"))
 
     def requests(*columns):
-        # Rows from before employments were recorded belong to no department.
+        # By the department the request was made in, not where the person is now.
         query = select(*columns).select_from(WageAccessRequest).outerjoin(
             Employment, Employment.id == WageAccessRequest.employment_id
         ).where(WageAccessRequest.employer_id == company)
         if access.department_id:
-            query = query.where(Employment.department_id == access.department_id)
+            query = query.where(WageAccessRequest.department_id == access.department_id)
         return query
 
     def total(when):
@@ -162,9 +191,9 @@ async def build_overview(db: AsyncSession, access: CompanyAccess, month: date) -
     paid_by: dict[Optional[str], RequestTotals] = defaultdict(RequestTotals)
     for department, state, open_n, open_sum, new_n, new_sum, paid_n, paid_sum in await db.execute(
         requests(
-            Employment.department_id, WageAccessRequest.status,
+            WageAccessRequest.department_id, WageAccessRequest.status,
             *total(open_now), *total(created_in_month), *total(paid_in_month),
-        ).group_by(Employment.department_id, WageAccessRequest.status)
+        ).group_by(WageAccessRequest.department_id, WageAccessRequest.status)
     ):
         def add(target: RequestTotals, count: int, amount: int) -> None:
             target.count += count
@@ -180,7 +209,7 @@ async def build_overview(db: AsyncSession, access: CompanyAccess, month: date) -
 
     requested_in_month = (await db.execute(
         requests(func.count(func.distinct(WageAccessRequest.employment_id))).where(
-            created_in_month, WageAccessRequest.status != "cancelled", employed,
+            created_in_month, WageAccessRequest.status != "cancelled", employed, *in_scope,
         )
     )).scalar_one()
 
@@ -254,6 +283,7 @@ ACTIVITY_DETAILS: dict[str, tuple[str, ...]] = {
     audit.EMPLOYMENT_DECLINED_EVENT: (),
     audit.INVITATION_WITHDRAWN: (),
     audit.EMPLOYMENT_ENDED_EVENT: ("last_day", "cancelled_requests", "access_removed"),
+    audit.SALARY_PROFILE_CREATED: ("monthly_salary_amount_minor",),
     audit.SALARY_PROFILE_UPDATED: ("before", "after"),
     audit.EWA_POLICY_CREATED: (),
     audit.EWA_POLICY_UPDATED: (),
@@ -274,6 +304,8 @@ ACTIVITY_DETAILS: dict[str, tuple[str, ...]] = {
 def _details(row: AuditLog) -> dict:
     source = row.details or {}
     shown = {key: source[key] for key in ACTIVITY_DETAILS[row.action] if source.get(key) is not None}
+    if row.action == audit.SALARY_PROFILE_CREATED:
+        return {"amount_minor": shown.get("monthly_salary_amount_minor")}
     if row.action == audit.SALARY_PROFILE_UPDATED:
         return {
             f"{side}_minor": shown[side].get("monthly_salary_amount_minor")

@@ -38,7 +38,7 @@ from app.services.audit_service import (
     EWA_POLICY_UPDATED,
     record_audit_event,
 )
-from app.services.company_service import employee_name, get_department
+from app.services.company_service import assert_not_own_salary, employee_name, get_department
 from app.services.employer_service import create_employer as create_employer_service
 from app.services.user_service import find_user_by_email
 from app.api.v1.auth import get_current_user
@@ -184,6 +184,8 @@ async def onboard_employer_employee(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="No ARQAU account found for this email",
         )
+
+    await assert_not_own_salary(db, current_user, employer_id, target_user.id, first=True)
 
     # A person has one employee profile, but it may hold unanswered offers from
     # other employers. Only real employment, or an open offer from this employer,

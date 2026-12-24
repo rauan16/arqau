@@ -10,7 +10,8 @@ class EmploymentCreate(BaseModel):
     employee_id: str
     employer_id: str
     employment_type: Optional[str] = None
-    status: Optional[str] = "active"
+    # Every other status is the result of an action, never a starting point.
+    status: Literal["active", "invited"] = "active"
     start_date: Optional[NaiveUtcDatetime] = None
     end_date: Optional[NaiveUtcDatetime] = None
     eligible_from: Optional[NaiveUtcDatetime] = None

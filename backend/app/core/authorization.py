@@ -34,6 +34,7 @@ from app.models import (
     Employment,
     SalaryProfile,
     User,
+    WageAccessRequest,
 )
 
 COMPANY_VIEW = "company.view"
@@ -78,14 +79,14 @@ class CompanyAccess:
     def can(self, permission: str) -> bool:
         return permission in self.permissions
 
-    def covers(self, employment: Optional[Employment]) -> bool:
-        """Is this employment inside the caller's part of the company?"""
-        if self.department_id is None:
-            return employment is None or employment.employer_id == self.employer.id
-        return (
-            employment is not None
-            and employment.employer_id == self.employer.id
-            and employment.department_id == self.department_id
+    def covers(self, record: Employment | WageAccessRequest) -> bool:
+        """Is this inside the caller's part of the company?
+
+        An employment belongs to its current department, a request to the one
+        it was made in.
+        """
+        return record.employer_id == self.employer.id and (
+            self.department_id is None or record.department_id == self.department_id
         )
 
 
@@ -180,16 +181,23 @@ async def assert_employment_permission(
 ) -> tuple[Employment, CompanyAccess]:
     """The employment, if the caller has this right over it. Outside their scope it is a 404."""
     employment = await db.get(Employment, employment_id)
+    access = await _check_employment(user, db, employment, permission)
+    if lock:
+        employment = await db.get(Employment, employment_id, with_for_update=True, populate_existing=True)
+        # While waiting for the lock the person may have moved, or the caller lost access.
+        access = await _check_employment(user, db, employment, permission)
+    return employment, access
+
+
+async def _check_employment(
+    user: User, db: AsyncSession, employment: Optional[Employment], permission: str
+) -> CompanyAccess:
     access = await get_company_access(user, db, employment.employer_id) if employment else None
     if access is None or not access.covers(employment):
         raise not_found("Employment")
     if not access.can(permission):
         raise forbidden()
-    if lock:
-        employment = await db.get(Employment, employment_id, with_for_update=True, populate_existing=True)
-        if not access.covers(employment):  # moved while waiting for the lock
-            raise not_found("Employment")
-    return employment, access
+    return access
 
 
 async def assert_employment_access(user: User, db: AsyncSession, employment_id: str) -> Employment:

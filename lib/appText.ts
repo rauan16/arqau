@@ -74,6 +74,7 @@ const ACTIVITY: Record<string, Pair> = {
   EMPLOYMENT_DECLINED: ["Invitation declined", "Приглашение отклонено"],
   INVITATION_WITHDRAWN: ["Invitation withdrawn", "Приглашение отозвано"],
   EMPLOYMENT_ENDED: ["Employment ended", "Работа завершена"],
+  SALARY_PROFILE_CREATED: ["Salary set", "Указана зарплата"],
   SALARY_PROFILE_UPDATED: ["Salary changed", "Изменена зарплата"],
   EWA_POLICY_CREATED: ["Early-access rules set", "Заданы правила досрочного доступа"],
   EWA_POLICY_UPDATED: ["Early-access rules changed", "Изменены правила досрочного доступа"],
@@ -126,6 +127,8 @@ const SERVER_ERRORS: Record<string, string> = {
   "This invitation was already answered": "На это приглашение уже ответили",
   "You cannot handle your own request. Another administrator must do it.":
     "Нельзя рассматривать собственный запрос. Это должен сделать другой администратор.",
+  "You cannot set your own salary. Another company owner must do it.":
+    "Нельзя менять собственную зарплату. Это должен сделать другой владелец компании.",
   "A company needs at least one owner": "В компании должен остаться хотя бы один владелец",
   "A department with this name already exists": "Отдел с таким названием уже есть",
   "Move the employees and managers of this department first": "Сначала переведите сотрудников и менеджеров этого отдела",

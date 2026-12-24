@@ -506,7 +506,7 @@ export function SettingsPage() {
         <dl className="mt-3 divide-y divide-ink/[0.07]">
           <div className="py-3">
             <dt className="font-bold">{tx("Owners and managers", "Владельцы и менеджеры")}</dt>
-            <dd className="mt-1 text-ink-soft">{tx("Your name, department and employment dates, and your early-access requests: amount, status and the reason you gave.", "Ваше имя, отдел, даты работы и запросы на досрочную выплату: сумму, статус и указанную вами причину.")}</dd>
+            <dd className="mt-1 text-ink-soft">{tx("Your name, department and employment dates, and your early-access requests: amount, status and the reason you gave. A department manager sees only the requests you made in that department.", "Ваше имя, отдел, даты работы и запросы на досрочную выплату: сумму, статус и указанную вами причину. Менеджер отдела видит только запросы, сделанные вами в этом отделе.")}</dd>
           </div>
           <div className="py-3">
             <dt className="font-bold">{tx("Owners only", "Только владельцы")}</dt>

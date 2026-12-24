@@ -156,6 +156,24 @@ describe("an owner", () => {
     expect(main()).toContain("Requests cancelled: 1. Still to be paid: 700 ₸.");
   });
 
+  it("is not offered a change of their own salary", async () => {
+    server.list.mockResolvedValue([person({ is_you: true })]);
+    await show(<CompanyEmployeesPage />);
+    expect(button("Edit salary")).toBeUndefined();
+    expect(button("Edit details")).toBeDefined();
+    expect(main()).toContain("Only another owner can change your salary");
+    unmount();
+    server.list.mockResolvedValue([person()]);
+    await show(<CompanyEmployeesPage />);
+    expect(button("Edit salary")).toBeDefined();
+  });
+
+  it("sees the first salary in the activity log", async () => {
+    server.activity.mockResolvedValue({ next_offset: null, items: [{ id: "1", created_at: "2026-12-01T00:00:00", action: "SALARY_PROFILE_CREATED", actor_name: "Boss", subject_name: "Ann", details: { amount_minor: 42_000_000 } }] });
+    await show(<CompanyActivityPage />);
+    expect(main()).toContain("Salary set · Ann · 420,000 ₸");
+  });
+
   it("must say which access is given", async () => {
     await show(<CompanyAccessPage />);
     await choose(labelled("Employee"), "e1");

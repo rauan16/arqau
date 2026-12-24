@@ -215,9 +215,9 @@ class TestS4LinkGuard(EwaLifecycleCase):
     async def test_cannot_link_person_employed_elsewhere(self) -> None:
         c = await self.company()
         shell = await self.employer(c["worker"], "ShellCo")
-        for status in ("active", "inactive"):
+        for status, refused in (("active", 409), ("invited", 409), ("inactive", 422)):
             response = await self.link(c["worker"], c["employee_id"], shell, status=status)
-            self.assertEqual(response.status_code, 409, response.text)
+            self.assertEqual(response.status_code, refused, response.text)
 
 
 class TestS1Ownership(EwaLifecycleCase):

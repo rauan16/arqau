@@ -294,6 +294,7 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
         idempotency_key=data.idempotency_key,
         employer_id=employment.employer_id,
         employment_id=employment.id,
+        department_id=employment.department_id,
     )
     db.add(req)
     try:
@@ -385,13 +386,13 @@ async def list_employer_requests(
         select(WageAccessRequest, Employment, Department.name, User.name, User.email)
         .join(User, User.id == WageAccessRequest.user_id)
         .outerjoin(Employment, Employment.id == WageAccessRequest.employment_id)
-        .outerjoin(Department, Department.id == Employment.department_id)
+        .outerjoin(Department, Department.id == WageAccessRequest.department_id)
         .where(WageAccessRequest.employer_id == employer_id)
         .order_by(WageAccessRequest.created_at.desc())
     )
 
     if access.department_id:
-        query = query.where(Employment.department_id == access.department_id)
+        query = query.where(WageAccessRequest.department_id == access.department_id)
     if status_filter:
         query = query.where(WageAccessRequest.status == status_filter)
 
@@ -401,7 +402,8 @@ async def list_employer_requests(
             **WageAccessRequestResponse.model_validate(req).model_dump(),
             employee_name=employee_name(employment, name, email) if employment else name or email,
             department_name=department,
-            employment_status=employment.status if employment else None,
+            # Not for a department the person has left.
+            employment_status=employment.status if employment and access.covers(employment) else None,
             is_own_request=req.user_id == current_user.id,
         )
         for req, employment, department, name, email in result.all()
@@ -409,31 +411,30 @@ async def list_employer_requests(
 
 
 async def _load_employer_request(
-    db: AsyncSession, access: CompanyAccess, request_id: str
+    user: User, db: AsyncSession, employer_id: str, request_id: str, permission: str
 ) -> WageAccessRequest:
-    """Lock and return a request in the caller's part of the company, else 404.
+    """Lock and return someone else's request in the caller's part of the company.
 
     The lock makes the status check and the update one step, so two actions on
     the same request cannot both succeed.
     """
+    await _assert_may(user, db, employer_id, permission)
     result = await db.execute(
         select(WageAccessRequest)
-        .where(WageAccessRequest.id == request_id, WageAccessRequest.employer_id == access.employer.id)
+        .where(WageAccessRequest.id == request_id, WageAccessRequest.employer_id == employer_id)
         .with_for_update()
     )
     req = result.scalar_one_or_none()
-    employment = await db.get(Employment, req.employment_id) if req and req.employment_id else None
-    if not req or not access.covers(employment):
+    # Again: access may have been taken away while waiting for the lock.
+    access = await _assert_may(user, db, employer_id, permission)
+    if not req or not access.covers(req):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
-    return req
-
-
-def _forbid_own_request(req: WageAccessRequest, user: User) -> None:
     if req.user_id == user.id:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="You cannot handle your own request. Another administrator must do it.",
         )
+    return req
 
 
 async def _assert_may(user: User, db: AsyncSession, employer_id: str, permission: str) -> CompanyAccess:
@@ -452,10 +453,7 @@ async def approve_request(
     db: AsyncSession = Depends(get_db),
 ):
     """Approve a pending withdrawal request (owner, manager)."""
-    access = await _assert_may(current_user, db, employer_id, REQUESTS_DECIDE)
-
-    req = await _load_employer_request(db, access, request_id)
-    _forbid_own_request(req, current_user)
+    req = await _load_employer_request(current_user, db, employer_id, request_id, REQUESTS_DECIDE)
 
     if req.status != "pending":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only pending requests can be approved")
@@ -493,10 +491,7 @@ async def reject_request(
     db: AsyncSession = Depends(get_db),
 ):
     """Reject a pending withdrawal request (owner, manager)."""
-    access = await _assert_may(current_user, db, employer_id, REQUESTS_DECIDE)
-
-    req = await _load_employer_request(db, access, request_id)
-    _forbid_own_request(req, current_user)
+    req = await _load_employer_request(current_user, db, employer_id, request_id, REQUESTS_DECIDE)
 
     if req.status != "pending":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only pending requests can be rejected")
@@ -534,10 +529,7 @@ async def pay_request(
     db: AsyncSession = Depends(get_db),
 ):
     """Mark an approved request as paid (owner, manager)."""
-    access = await _assert_may(current_user, db, employer_id, REQUESTS_PAY)
-
-    req = await _load_employer_request(db, access, request_id)
-    _forbid_own_request(req, current_user)
+    req = await _load_employer_request(current_user, db, employer_id, request_id, REQUESTS_PAY)
 
     if req.status not in ("approved",):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only approved requests can be paid")
