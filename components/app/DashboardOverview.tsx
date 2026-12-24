@@ -297,7 +297,7 @@ export function HeroEarningsCard({ calculation, status, onRetry }: { calculation
   if (earned <= 0) {
     return (
       <section className={cardPanel}>
-        <div className="flex items-center gap-2 text-orange">
+        <div className="flex items-center gap-2 text-orange-dark">
           <Wallet size={17} />
           <p className="text-[13px] font-semibold text-ink-soft">{o.availableNow}</p>
         </div>
@@ -387,7 +387,7 @@ export function HeroEarningsCard({ calculation, status, onRetry }: { calculation
           </div>
           <div className="mt-2 flex items-center justify-between gap-3 text-[12px] text-ink-soft">
             <span className="numbers">{formatShortDate(period.start, locale)}</span>
-            <span className="font-bold text-orange">
+            <span className="font-bold text-orange-dark">
               {o.paydayInDays
                 .replace("{days}", String(period.daysToPayday))
                 .replace("{unit}", dayUnitWord(period.daysToPayday, locale, o))}
@@ -426,7 +426,7 @@ export function ActivitySection({
     <section>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[18px] font-extrabold tracking-[-0.02em]">{o.recentActivity}</h2>
-        <OptionalLink href={historyHref} className="inline-flex items-center gap-1 text-[13px] font-semibold text-orange hover:text-orange-dark">
+        <OptionalLink href={historyHref} className="inline-flex items-center gap-1 text-[13px] font-semibold text-orange-dark hover:text-orange-dark">
           {o.allHistory} <ChevronRight size={15} />
         </OptionalLink>
       </div>
@@ -501,7 +501,7 @@ function AnalyticsChart({ data }: { data: ChartData }) {
           {gridlines.map((value, index) => (
             <span
               key={index}
-              className="absolute right-0 -translate-y-1/2 text-[10px] font-semibold text-ink-soft/70 numbers"
+              className="absolute right-0 -translate-y-1/2 text-[10px] font-semibold text-ink-soft numbers"
               style={{ top: `${position(value)}%` }}
             >
               {compactTenge(value)}
@@ -618,7 +618,7 @@ export function AnalyticsCard({ transactions, status, onRetry }: { transactions:
               aria-pressed={active}
               onClick={() => setMetric(option.key)}
               className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                active ? "bg-orange-soft text-orange" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
+                active ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
               }`}
             >
               {option.label}
@@ -702,7 +702,7 @@ export function InsightsCard({
               <p className="text-[14px] font-bold">{o.usualSpending}</p>
               <p className="mt-0.5 text-[12px] text-ink-soft">{o.usualSpendingHint}</p>
             </div>
-            <OptionalLink href={spendingHref} className="text-[16px] font-extrabold numbers hover:text-orange">
+            <OptionalLink href={spendingHref} className="text-[16px] font-extrabold numbers hover:text-orange-dark">
               {fmt(spendingTotal)}
             </OptionalLink>
           </li>
@@ -712,10 +712,10 @@ export function InsightsCard({
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink/[0.07] pt-4">
-        <OptionalLink href={aiHref} className="inline-flex items-center gap-1 text-[13px] font-bold text-orange-dark hover:text-orange">
+        <OptionalLink href={aiHref} className="inline-flex items-center gap-1 text-[13px] font-bold text-orange-dark hover:text-orange-dark">
           {o.openAI} <ChevronRight size={15} />
         </OptionalLink>
-        <OptionalLink href={aiHref} className="inline-flex items-center gap-1 text-[13px] font-bold text-orange-dark hover:text-orange">
+        <OptionalLink href={aiHref} className="inline-flex items-center gap-1 text-[13px] font-bold text-orange-dark hover:text-orange-dark">
           {o.withdrawalBreakdown} <ChevronRight size={15} />
         </OptionalLink>
       </div>

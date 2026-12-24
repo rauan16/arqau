@@ -73,7 +73,7 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
           <button className="lg:hidden focus-ring" onClick={() => setOpen(false)} aria-label={tx("Close menu", "Закрыть меню")}><X size={20} /></button>
         </div>
         {employer && (
-          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft/60">{tx("Company", "Компания")}</p>
+          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">{tx("Company", "Компания")}</p>
         )}
         <nav className="space-y-1">
           {nav
@@ -88,7 +88,7 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
                 href={target}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-[12px] px-3 py-3 text-[14px] font-semibold transition-colors ${active ? "bg-cream-orange text-ink" : "text-ink-soft hover:bg-orange-soft hover:text-orange"}`}
+                className={`flex items-center gap-3 rounded-[12px] px-3 py-3 text-[14px] font-semibold transition-colors ${active ? "bg-cream-orange text-ink" : "text-ink-soft hover:bg-orange-soft hover:text-orange-dark"}`}
               >
                 <Icon size={17} strokeWidth={1.8} className={active ? "text-orange" : undefined} />
                 {t[labelKey as keyof typeof t] as string}

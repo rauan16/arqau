@@ -40,7 +40,7 @@ export default function DifferenceSection() {
           >
             {t.landing.differenceTitle}
             <br />
-            <span className="font-serif italic font-medium text-orange">{t.landing.differenceSubtitle}</span>
+            <span className="font-serif italic font-medium text-orange-dark">{t.landing.differenceSubtitle}</span>
           </motion.h2>
 
           <motion.p
@@ -64,7 +64,7 @@ export default function DifferenceSection() {
               transition={{ duration: 0.5, delay: index * 0.07, ease: easeOut }}
               className="card p-6 min-h-[170px] flex flex-col"
             >
-              <div className="w-11 h-11 rounded-full border border-orange/25 bg-orange-soft flex items-center justify-center text-orange mb-4">
+              <div className="w-11 h-11 rounded-full border border-orange/25 bg-orange-soft flex items-center justify-center text-orange-dark mb-4">
                 <Icon size={18} strokeWidth={1.7} />
               </div>
               <h3 className="text-[15px] font-semibold mb-1.5 reveal-text">{title as string}</h3>

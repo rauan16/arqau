@@ -5,11 +5,11 @@
   --cream-soft: #f1ece4;
   --cream-orange: #fbeee6;
   --ink: #171310;
-  --ink-soft: #6f6a66;
-  --ink-muted: #9a948e;
+  --ink-soft: #69645f;
+  --ink-muted: #736d67;
   --orange: #f26722;
   --orange-2: #ff8a4c;
-  --orange-dark: #c84f12;
+  --orange-dark: #b04010;
   --orange-soft: #fbe7da;
   --near-black: #12100e;
   --border: #eae6e1;
@@ -67,9 +67,15 @@ body {
   font-feature-settings: "tnum";
 }
 
+/* Unlayered on purpose: it must win over `outline-none` on fields. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--orange-dark);
+  outline-offset: 2px;
+}
+
 ::selection {
   background: var(--orange);
-  color: var(--cream);
+  color: var(--ink);
 }
 
 ::-webkit-scrollbar {
@@ -197,7 +203,7 @@ body {
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--orange);
+    color: var(--orange-dark);
   }
 
   .statement-frame {
@@ -238,7 +244,7 @@ body {
     justify-content: center;
     gap: 8px;
     background: var(--orange);
-    color: #ffffff;
+    color: var(--ink);
     padding: 16px 30px;
     border-radius: 999px;
     font-weight: 700;
@@ -252,7 +258,7 @@ body {
   }
 
   .btn-primary:hover {
-    background: var(--orange-dark);
+    background: var(--orange-2);
     transform: translateY(-2px);
     box-shadow: 0 22px 42px -20px rgba(242, 103, 34, 0.7);
   }
@@ -318,7 +324,7 @@ body {
     justify-content: center;
     gap: 8px;
     background: var(--orange);
-    color: #ffffff;
+    color: var(--ink);
     padding: 11px 24px;
     border-radius: 999px;
     font-weight: 700;
@@ -331,7 +337,7 @@ body {
   }
 
   .btn-nav:hover {
-    background: var(--orange-dark);
+    background: var(--orange-2);
     transform: translateY(-2px);
   }
 

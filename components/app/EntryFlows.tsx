@@ -9,7 +9,7 @@ import { useText, useTranslation } from "@/lib/language-context";
 import { safeNext } from "@/lib/nextPath";
 import { useRouter } from "next/navigation";
 
-const inputClass = "mt-2 w-full rounded-[10px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-deep focus-ring";
+const inputClass = "mt-2 w-full rounded-[10px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark focus-ring";
 
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const isLogin = mode === "login";
@@ -119,7 +119,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
               </form>
               <p className="mt-7 text-center text-[13px] text-ink-soft">
                 {isLogin ? t.auth.noAccount : t.auth.hasAccount}{" "}
-                <Link className="font-bold text-orange" href={withNext(isLogin ? "/signup" : "/login")}>
+                <Link className="font-bold text-orange-dark" href={withNext(isLogin ? "/signup" : "/login")}>
                   {isLogin ? t.auth.switchSignup : t.auth.switchLogin}
                 </Link>
               </p>
@@ -128,7 +128,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                   <Link
                     href="/signup?next=/business/register"
                     onClick={() => setNext("/business/register")}
-                    className="text-[13px] font-semibold text-ink-soft hover:text-orange"
+                    className="text-[13px] font-semibold text-ink-soft hover:text-orange-dark"
                   >
                     {tx("Set up ARQAU for a company", "Подключить ARQAU для компании")} →
                   </Link>

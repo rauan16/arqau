@@ -45,7 +45,7 @@ export default function HowItWorks() {
                   {...fadeUp(0.1 + i * 0.08)}
                   className="grid grid-cols-[40px_1fr] gap-x-4 border-t border-border py-5 sm:block sm:border-t-0 sm:px-5 sm:py-0 first:sm:pl-0 last:sm:pr-0"
                 >
-                  <span className="numbers row-span-2 font-serif text-[22px] italic leading-none text-orange sm:block">{s.num}</span>
+                  <span className="numbers row-span-2 font-serif text-[22px] italic leading-none text-orange-dark sm:block">{s.num}</span>
                   <h3 className="text-[17px] font-bold leading-snug text-ink sm:mt-5 sm:text-[18px]">{s.title}</h3>
                   <p className="col-start-2 mt-1 text-[14px] leading-[1.65] text-ink-soft sm:mt-3 sm:text-[15px]">{s.text}</p>
                 </motion.div>

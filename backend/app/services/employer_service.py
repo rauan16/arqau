@@ -12,9 +12,10 @@ async def create_employer(db: AsyncSession, data: EmployerCreate) -> Employer:
         registration_number=data.registration_number,
         country=data.country,
     )
+    # The caller commits, together with the owner's membership: a company must
+    # never exist without someone who can manage it.
     db.add(employer)
-    await db.commit()
-    await db.refresh(employer)
+    await db.flush()
     return employer
 
 

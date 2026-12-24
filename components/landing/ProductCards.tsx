@@ -39,7 +39,7 @@ const card = `${cardBase} border-border bg-white`;
 const cardDark = `${cardBase} border-white/10 bg-ink`;
 
 const metricAccent: Record<AnalyticsMetricId, { bar: string; active: string; dot: string }> = {
-  expenses: { bar: "bg-orange", active: "bg-orange text-white", dot: "bg-orange" },
+  expenses: { bar: "bg-orange", active: "bg-orange text-ink", dot: "bg-orange" },
   income: { bar: "bg-ink", active: "bg-ink text-white", dot: "bg-ink" },
   savings: { bar: "bg-orange-dark", active: "bg-orange-dark text-white", dot: "bg-orange-dark" },
 };
@@ -78,7 +78,7 @@ const periodLabelKey = {
 
 function fill(template: string, values: Record<string, string>) {
   return Object.entries(values).reduce(
-    (text, [key, value]) => text.replace(`{${key}}`, value),
+    (text, [key, value]) => text.replaceAll(`{${key}}`, value),
     template,
   );
 }
@@ -140,12 +140,12 @@ export function EmployeeHomeCard({ l }: { l: Landing }) {
       <div className="mt-2.5 flex items-center justify-between rounded-[18px] bg-cream/70 px-4 py-3.5">
         <p className="text-[11.5px] text-ink-soft">{l.productHomeAvailable}</p>
         <p className="numbers text-[16px] font-extrabold text-ink">{formatTenge(scenario.available)}</p>
-        <span className="text-[10px] text-ink-soft/60">Illustrative demo value only.</span>
+        <span className="text-[10px] font-bold text-ink-soft">{l.productDemoTag}</span>
       </div>
 
       <div className="mt-auto flex items-center justify-between rounded-[18px] bg-orange-soft p-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange text-ink">
             <Wallet size={15} strokeWidth={2} />
           </span>
           <div>
@@ -291,7 +291,7 @@ export function WithdrawalCard({ l, demo }: { l: Landing; demo: ProductDemo }) {
           role="status"
           className="mt-6 rounded-[18px] border border-orange/30 bg-orange-soft p-4"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange text-ink">
             <Check size={16} strokeWidth={3} />
           </span>
           <p className="mt-3 text-[14px] font-extrabold leading-snug text-ink">
@@ -341,7 +341,7 @@ export function WithdrawalCard({ l, demo }: { l: Landing; demo: ProductDemo }) {
                   onClick={() => demo.selectAmount(preset)}
                   className={`numbers rounded-full border px-3 py-2 text-[12px] font-bold transition-colors focus-ring ${
                     isActive
-                      ? "border-orange bg-orange text-white"
+                      ? "border-orange bg-orange text-ink"
                       : available
                         ? "border-border bg-white text-ink-soft hover:border-ink hover:text-ink"
                         : "cursor-not-allowed border-border bg-cream/60 text-ink-muted opacity-60"
@@ -366,7 +366,7 @@ export function WithdrawalCard({ l, demo }: { l: Landing; demo: ProductDemo }) {
             onClick={demo.submitWithdrawal}
             disabled={!canSubmit}
             aria-busy={submitState === "sending"}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-orange py-3.5 text-[14px] font-bold text-white shadow-[0_16px_28px_-16px_rgba(242,103,34,0.85)] transition-colors hover:bg-orange-dark focus-ring disabled:cursor-progress disabled:opacity-70"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-orange py-3.5 text-[14px] font-bold text-ink shadow-[0_16px_28px_-16px_rgba(242,103,34,0.85)] transition-colors hover:bg-orange-2 focus-ring disabled:cursor-progress disabled:opacity-70"
           >
             {submitState === "sending" ? l.productWithdrawSending : l.productWithdrawCta}
             {submitState === "sending" ? null : <ArrowRight size={15} />}

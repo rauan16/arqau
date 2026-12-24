@@ -6,8 +6,8 @@ import { scenario, evaluateWithdrawal, formatTenge } from "@/lib/demoData";
 import { useTranslation } from "@/lib/language-context";
 
 const statusStyles: Record<string, { bg: string; text: string; bar: string }> = {
-  comfortable: { bg: "bg-orange-soft", text: "text-orange", bar: "bg-orange-2" },
-  caution: { bg: "bg-orange-soft/60", text: "text-orange", bar: "bg-orange" },
+  comfortable: { bg: "bg-orange-soft", text: "text-orange-dark", bar: "bg-orange-2" },
+  caution: { bg: "bg-orange-soft/60", text: "text-orange-dark", bar: "bg-orange" },
   "high-risk": { bg: "bg-red-50", text: "text-red-700", bar: "bg-red-500" },
 };
 
@@ -63,7 +63,7 @@ export default function WhatIfSimulator() {
           <div className="flex items-baseline justify-between mb-2">
             <p className="text-[13px] text-ink-soft">{t.landing.whatIfWithdrawalAmount}</p>
             <p className="text-[13px] text-ink-soft">{t.whatIf.available}: {formatTenge(scenario.available)}</p>
-          <p className="text-[11px] text-ink-soft/60">
+          <p className="text-[11px] text-ink-soft">
             This is an illustrative demo value, not an amount eligible for actual withdrawal. No EWA policy is configured for this employer.
           </p>
           </div>
@@ -92,7 +92,7 @@ export default function WhatIfSimulator() {
                 background: `linear-gradient(to right, var(--orange) ${pct}%, rgba(21,21,21,0.08) ${pct}%)`,
               }}
             />
-            <div className="flex justify-between text-[12px] text-ink-soft/60 mb-10">
+            <div className="flex justify-between text-[12px] text-ink-soft mb-10">
               <span>0 ₸</span>
               <span>{formatTenge(scenario.available)}</span>
             </div>

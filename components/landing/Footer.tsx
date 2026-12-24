@@ -61,7 +61,7 @@ export default function Footer() {
                 <ul className="space-y-3">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      <a href={link.href} className="text-[13.5px] text-ink-soft transition-colors hover:text-orange focus-ring">
+                      <a href={link.href} className="text-[13.5px] text-ink-soft transition-colors hover:text-orange-dark focus-ring">
                         {link.label}
                       </a>
                     </li>

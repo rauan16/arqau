@@ -116,7 +116,7 @@ export default function DemoOverview() {
       <DemoGreeting />
 
       <div className="flex flex-wrap items-center gap-3 rounded-[16px] border border-orange/25 bg-orange-soft px-4 py-3">
-        <span className="rounded-full bg-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-cream">
+        <span className="rounded-full bg-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-ink">
           {t.demo.persistentBadge}
         </span>
         <p className="text-[12.5px] font-semibold text-orange-dark">{t.demo.persistentBadgeLong}</p>

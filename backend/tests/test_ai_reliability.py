@@ -1,9 +1,12 @@
 """AI safety and correctness regressions (findings A1, A2), English and Russian."""
 
 import unittest
+from datetime import date
+from types import SimpleNamespace
 
 from app.core.rate_limit import get_provider_limiter, get_total_limiter
 from app.main import app
+from app.models import Budget
 from app.services.ai_copilot import (
     FALLBACK_MALFORMED,
     FALLBACK_UNSAFE_CONTENT,
@@ -24,6 +27,8 @@ from app.services.ai_guards import (
     labelled_amounts,
     localize_amounts,
 )
+from app.services.copilot_text import _purchase_text
+from app.services.money_overview import Entry, analyze_purchase, summarize
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
 
 # 187,400 KZT earned, 93,700 KZT available.
@@ -306,6 +311,26 @@ class CopilotApiTests(EwaLifecycleCase):
         self.assertIn("250,000 ₸ free", answer["response"])
         self.assertIn("10,000 ₸ would come out of money set aside", answer["response"])
         self.assertEqual(self.fake.last_payload["purchase_analysis"]["outcome"], "uses_budgets")
+
+    def test_purchase_text_says_what_happens_to_the_chosen_budget(self):
+        entries = [Entry("income", 30_000_000, "Salary", date(2026, 2, 1))]
+        overview = summarize(
+            entries,
+            [Budget(id="b", user_id="u", category="Food", limit_minor=2_000_000, period="monthly")],
+            date(2026, 2, 15),
+        )
+        facts = SimpleNamespace(currency="KZT")
+        for lang, over, inside, intact in (
+            ("en", "over its limit", "left in the Food budget", "budgets intact"),
+            ("ru", "будет превышен", "в бюджете «Food» останется", "бюджеты сохранятся"),
+        ):
+            text = lambda amount, category=None: _purchase_text(
+                facts, analyze_purchase(overview, amount, category), lang
+            )
+            self.assertIn(over, text(5_000_000, "Food"))
+            self.assertNotIn(intact, text(5_000_000, "Food"))
+            self.assertIn(inside, text(1_000_000, "Food"))
+            self.assertIn(intact, text(1_000_000))
 
     async def test_user_claimed_balance_is_not_confirmed(self):
         answer = await self.ask(

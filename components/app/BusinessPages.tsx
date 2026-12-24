@@ -60,7 +60,7 @@ function NoCompany() {
   const tx = useText();
   return (
     <section className={`${panel} mx-auto max-w-2xl p-8`}>
-      <Building2 className="text-orange" />
+      <Building2 className="text-orange-dark" />
       <h1 className="mt-4 text-[28px] font-extrabold">{tx("Set up your company", "Создайте компанию")}</h1>
       <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
         {tx(

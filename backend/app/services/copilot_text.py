@@ -327,6 +327,23 @@ def _withdrawal_text(facts: AuthoritativeCopilotFacts, analysis: WithdrawalAnaly
 def _purchase_text(facts: AuthoritativeCopilotFacts, purchase: dict[str, Any], lang: str) -> str:
     fmt = lambda key: money(purchase.get(key), facts.currency, lang)
     amount, outcome = fmt("purchase_amount_minor"), purchase["outcome"]
+    category, budget_left = purchase.get("category"), purchase.get("category_budget_remaining_after_minor")
+    if budget_left is None:
+        budgets = "бюджеты сохранятся" if lang == "ru" else "with your budgets intact"
+    elif budget_left < 0:
+        over = money(-budget_left, facts.currency, lang)
+        budgets = (
+            f"но бюджет «{category}» будет превышен на {over}"
+            if lang == "ru"
+            else f"but the {category} budget would be {over} over its limit"
+        )
+    else:
+        left = money(budget_left, facts.currency, lang)
+        budgets = (
+            f"в бюджете «{category}» останется {left}"
+            if lang == "ru"
+            else f"with {left} left in the {category} budget"
+        )
     if outcome == "no_income_recorded":
         head = (
             f"Доход за этот месяц не записан, поэтому нельзя сказать, укладывается ли покупка за {amount}. Добавьте доход, и я посчитаю."
@@ -335,9 +352,9 @@ def _purchase_text(facts: AuthoritativeCopilotFacts, purchase: dict[str, Any], l
         )
     elif outcome == "fits":
         head = (
-            f"Да, покупка за {amount} укладывается в этот месяц. Свободно было {fmt('safe_to_spend_before_minor')}, останется {fmt('safe_to_spend_after_minor')}, бюджеты сохранятся."
+            f"Да, покупка за {amount} укладывается в этот месяц. Свободно было {fmt('safe_to_spend_before_minor')}, останется {fmt('safe_to_spend_after_minor')}, {budgets}."
             if lang == "ru"
-            else f"Yes, a {amount} purchase fits this month. You have {fmt('safe_to_spend_before_minor')} free; {fmt('safe_to_spend_after_minor')} would remain, with your budgets intact."
+            else f"Yes, a {amount} purchase fits this month. You have {fmt('safe_to_spend_before_minor')} free; {fmt('safe_to_spend_after_minor')} would remain, {budgets}."
         )
     elif outcome == "uses_budgets":
         head = (

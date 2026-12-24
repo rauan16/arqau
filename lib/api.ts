@@ -179,6 +179,8 @@ export interface PurchaseAnalysis {
   outcome: PurchaseOutcome;
   purchase_amount_minor: number;
   category: string | null;
+  /** The requested category when no budget exists for it. */
+  unbudgeted_category: string | null;
   period_start: string;
   period_end: string;
   income_minor: number;

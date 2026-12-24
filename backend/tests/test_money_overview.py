@@ -69,6 +69,9 @@ class MoneyOverviewUnitTests(unittest.TestCase):
         self.assertEqual(food["outcome"], "fits")
         self.assertEqual(food["safe_to_spend_after_minor"], 40_000)
         self.assertEqual(food["category_budget_remaining_after_minor"], -10_000)
+        self.assertIsNone(food["unbudgeted_category"])
+        cars = analyze_purchase(overview, 10_000, " Cars ")
+        self.assertEqual((cars["category"], cars["unbudgeted_category"]), (None, "Cars"))
 
 
 class FinanceApiTests(EwaLifecycleCase):

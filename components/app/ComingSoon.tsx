@@ -55,7 +55,7 @@ export function ComingSoon() {
                         type="email"
                         autoComplete="email"
                         placeholder={a.comingSoonEmailPlaceholder}
-                        className="mt-2 w-full rounded-[10px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-deep focus-ring"
+                        className="mt-2 w-full rounded-[10px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark focus-ring"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                       />
@@ -75,7 +75,7 @@ export function ComingSoon() {
                 </>
               ) : (
                 <div className="text-center py-12">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-orange text-cream">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-orange text-ink">
                     <CheckCircle size={24} />
                   </div>
                   <p className="eyebrow mt-8">ARQAU</p>

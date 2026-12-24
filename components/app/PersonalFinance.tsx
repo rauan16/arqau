@@ -220,7 +220,7 @@ export default function PersonalFinancePage() {
                     </form>
                   )}
                 </div>
-                <button type="button" aria-label={tx(`Edit ${budget.category} budget`, `Изменить бюджет «${budget.category}»`)} onClick={() => setEditing({ id: budget.id, limit: String(budget.limit_minor / 100) })} className="p-1 text-ink-soft hover:text-orange">
+                <button type="button" aria-label={tx(`Edit ${budget.category} budget`, `Изменить бюджет «${budget.category}»`)} onClick={() => setEditing({ id: budget.id, limit: String(budget.limit_minor / 100) })} className="p-1 text-ink-soft hover:text-orange-dark">
                   <Pencil size={15} />
                 </button>
                 <button type="button" disabled={saving} aria-label={tx(`Delete ${budget.category} budget`, `Удалить бюджет «${budget.category}»`)} onClick={() => remove(tx(`Delete the ${budget.category} budget?`, `Удалить бюджет «${budget.category}»?`), () => api.finance.deleteBudget(budget.id))} className="p-1 text-ink-soft hover:text-red-600">

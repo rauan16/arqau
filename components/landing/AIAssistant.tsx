@@ -82,7 +82,7 @@ export default function AIAssistant() {
                 transition={{ duration: 0.4, delay: i * 0.15, ease: easeOut }}
                 className={`max-w-[84%] rounded-2xl px-5 py-4 text-[15px] leading-[1.6] ${
                   m.from === "user"
-                    ? "ml-auto bg-orange text-cream rounded-tr-sm"
+                    ? "ml-auto bg-orange text-ink rounded-tr-sm"
                     : "mr-auto bg-white/[0.06] text-cream/90 rounded-tl-sm"
                 }`}
               >

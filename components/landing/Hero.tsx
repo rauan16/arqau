@@ -57,7 +57,7 @@ export default function Hero() {
             >
               <span className="block">{h.titleLead}</span>
               <span className="block">{h.titleTail}</span>
-              <span className="block font-serif text-[0.94em] text-orange italic tracking-[-0.02em]">
+              <span className="block font-serif text-[0.94em] text-orange-dark italic tracking-[-0.02em]">
                 {h.titleHighlight}
               </span>
             </h1>
@@ -73,7 +73,7 @@ export default function Hero() {
               className="reveal-up mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
               style={{ animationDelay: "0.33s" }}
             >
-              <a href="/signup" className="btn-primary focus-ring">
+              <a href="/demo" className="btn-primary focus-ring">
                 {h.ctaPrimary} <ArrowRight size={17} className="btn-arrow" aria-hidden="true" />
               </a>
               <a

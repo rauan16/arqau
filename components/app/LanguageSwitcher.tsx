@@ -11,7 +11,7 @@ export default function LanguageSwitcher() {
         type="button"
         onClick={() => setLocale("en")}
         className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
-          locale === "en" ? "bg-orange text-cream" : "text-ink-soft hover:text-ink"
+          locale === "en" ? "bg-orange text-ink" : "text-ink-soft hover:text-ink"
         }`}
       >
         EN
@@ -20,7 +20,7 @@ export default function LanguageSwitcher() {
         type="button"
         onClick={() => setLocale("ru")}
         className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
-          locale === "ru" ? "bg-orange text-cream" : "text-ink-soft hover:text-ink"
+          locale === "ru" ? "bg-orange text-ink" : "text-ink-soft hover:text-ink"
         }`}
       >
         RU

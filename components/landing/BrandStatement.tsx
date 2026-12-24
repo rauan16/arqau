@@ -19,7 +19,7 @@ export default function BrandStatement() {
           className="text-[38px] sm:text-[52px] lg:text-[68px] leading-[1.04] font-medium tracking-[-0.03em] max-w-[940px] text-balance"
         >
           {t.landing.brandStatementTitle}{" "}
-          <span className="font-serif italic text-orange">{t.landing.brandStatementSubtitle}</span>
+          <span className="font-serif italic text-orange-dark">{t.landing.brandStatementSubtitle}</span>
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, y: 12 }}

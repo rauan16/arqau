@@ -8,7 +8,7 @@ export function EarningsScreen() {
   return (
     <div className={base}>
       <p className="text-[11px] font-bold text-ink-soft mb-0.5">Earnings</p>
-      <p className="text-[10px] text-ink-soft/70 mb-4">{scenario.month}</p>
+      <p className="text-[10px] text-ink-soft mb-4">{scenario.month}</p>
       <p className="text-[27px] font-extrabold leading-none mb-1 numbers">{formatTenge(scenario.earned)}</p>
       <p className="text-[10.5px] text-ink-soft mb-4">Earned so far</p>
       <div className="flex items-end gap-[3px] h-12 mb-4">
@@ -23,7 +23,7 @@ export function EarningsScreen() {
         </div>
         <div className="flex justify-between text-[11px] pt-2 border-t border-ink/[0.07]">
           <span className="text-ink-soft">Available</span>
-          <span className="font-semibold text-orange numbers">{formatTenge(scenario.available)}</span>
+          <span className="font-semibold text-orange-dark numbers">{formatTenge(scenario.available)}</span>
         </div>
       </div>
     </div>
@@ -44,7 +44,7 @@ export function ExpensesScreen() {
         ))}
       </div>
       <div className="mt-auto rounded-xl bg-orange-soft p-3">
-        <p className="text-[10.5px] text-orange font-medium leading-snug">
+        <p className="text-[10.5px] text-orange-dark font-medium leading-snug">
           Your planned expenses are covered.
         </p>
       </div>
@@ -61,10 +61,10 @@ export function RecommendationScreen() {
       <p className="text-[11px] text-ink-soft leading-snug mb-4">
         This amount keeps your upcoming expenses covered while maintaining a {formatTenge(scenario.reserveTarget)} reserve.
       </p>
-      <span className="inline-block w-fit text-[10px] font-semibold text-orange bg-orange-soft px-2.5 py-1 rounded-full mb-4">
+      <span className="inline-block w-fit text-[10px] font-semibold text-orange-dark bg-orange-soft px-2.5 py-1 rounded-full mb-4">
         Recommended
       </span>
-      <div className="mt-auto flex items-center gap-1 text-[11.5px] font-semibold text-orange">
+      <div className="mt-auto flex items-center gap-1 text-[11.5px] font-semibold text-orange-dark">
         See why <ArrowRight size={13} />
       </div>
     </div>
@@ -82,7 +82,7 @@ export function WhatIfScreen() {
           <div className="h-1.5 rounded-full bg-orange" style={{ width: "67%" }} />
           <div className="absolute -top-1 w-3.5 h-3.5 rounded-full bg-orange border-2 border-white shadow" style={{ left: "63%" }} />
         </div>
-        <div className="flex justify-between text-[9px] text-ink-soft/60 mt-1">
+        <div className="flex justify-between text-[9px] text-ink-soft mt-1">
           <span>0 ₸</span>
           <span>120,000 ₸</span>
           <span className="text-[9px] text-ink-soft/80 ml-2">Illustrative demo value only.</span>
@@ -93,7 +93,7 @@ export function WhatIfScreen() {
         {result.label}
       </span>
       <p className="text-[10.5px] text-ink-soft leading-snug mb-4">{result.note}</p>
-      <div className="mt-auto flex items-center gap-1 text-[11.5px] font-semibold text-orange">
+      <div className="mt-auto flex items-center gap-1 text-[11.5px] font-semibold text-orange-dark">
         Compare scenarios <ArrowRight size={13} />
       </div>
     </div>

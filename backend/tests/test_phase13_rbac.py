@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from app.core.database import Base, configure_database, create_database
 from app.config import get_settings
@@ -490,6 +491,29 @@ class Phase13RbacTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(directory.status_code, 200, directory.text)
         self.assertIn(payload["employee"]["id"], {item["id"] for item in directory.json()})
+
+    async def test_company_is_not_saved_without_its_owner(self) -> None:
+        owner = await self._register("no-owner@example.com", name="Company Owner")
+        async with self.engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "CREATE TRIGGER fail_owner_insert BEFORE INSERT ON employer_admins "
+                    "BEGIN SELECT RAISE(ABORT, 'forced owner failure'); END;"
+                )
+            )
+        try:
+            await self.client.post(
+                "/employers/",
+                headers={"Authorization": f"Bearer {owner['access_token']}"},
+                json={"legal_name": "Ownerless Company"},
+            )
+        except IntegrityError:
+            pass  # The test transport re-raises what the server answers with a 500.
+        async with self.engine.connect() as connection:
+            count = await connection.scalar(
+                text("SELECT count(*) FROM employers WHERE legal_name = 'Ownerless Company'")
+            )
+        self.assertEqual(count, 0)
 
     async def test_employer_employee_onboarding_rolls_back_partial_records(self) -> None:
         owner = await self._register("atomic-rollback-owner@example.com", name="Company Owner")

@@ -49,7 +49,7 @@ export default function EmployerSection() {
             className="mt-4 text-balance text-[34px] font-extrabold leading-[1.06] tracking-normal text-ink sm:text-[46px] lg:text-[54px]"
           >
             {l.employerTitleLead}{" "}
-            <span className="font-serif font-medium italic text-orange">{l.employerTitleHighlight}</span>
+            <span className="font-serif font-medium italic text-orange-dark">{l.employerTitleHighlight}</span>
             {l.employerTitleTail}
           </motion.h2>
 

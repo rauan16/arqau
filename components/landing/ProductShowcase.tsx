@@ -52,7 +52,7 @@ export default function ProductShowcase() {
               className="max-w-[12ch] text-[34px] font-extrabold leading-[1.08] tracking-normal text-ink text-balance sm:text-[44px] lg:text-[48px]"
             >
               {l.productTitleLead}
-              <span className="font-serif font-medium italic text-orange">{l.productTitleHighlight}</span>
+              <span className="font-serif font-medium italic text-orange-dark">{l.productTitleHighlight}</span>
               {l.productTitleTail}
             </motion.h2>
             <motion.p

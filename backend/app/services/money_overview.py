@@ -224,6 +224,8 @@ def analyze_purchase(
         "outcome": outcome,
         "purchase_amount_minor": amount_minor,
         "category": budget.category if budget else None,
+        # Asked for, but there is no such budget: the caller must be told.
+        "unbudgeted_category": " ".join(category.split()) if key and not budget else None,
         "period_start": overview.period_start.isoformat(),
         "period_end": overview.period_end.isoformat(),
         "income_minor": overview.income_minor,

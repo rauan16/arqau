@@ -3,18 +3,19 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BarChart3, CalendarClock, HelpCircle, ShieldCheck } from "lucide-react";
-import { scenario, formatTenge } from "@/lib/demoData";
+import { formatTenge } from "@/lib/demoData";
 import { useTranslation } from "@/lib/language-context";
 import { easeOut, fadeUp } from "@/lib/animations";
 
-const SLIDER_MAX = scenario.available;
-const SAFE_AMOUNT = scenario.recommended;
-const UPCOMING_7D = 32000;
-const REGULAR_SPENDING = 48000;
+// Sample month, checked with the same rule as the product's purchase check.
+const LEFT_THIS_MONTH = 190000;
+const SET_ASIDE = 60000;
+const FREE = LEFT_THIS_MONTH - SET_ASIDE;
+const SLIDER_MAX = LEFT_THIS_MONTH;
 
 function fill(template: string, values: Record<string, string>) {
   return Object.entries(values).reduce(
-    (text, [key, value]) => text.replace(`{${key}}`, value),
+    (text, [key, value]) => text.replaceAll(`{${key}}`, value),
     template,
   );
 }
@@ -22,19 +23,17 @@ function fill(template: string, values: Record<string, string>) {
 export default function RecommendationSection() {
   const { t } = useTranslation();
   const l = t.landing;
-  const [demoAmount, setDemoAmount] = useState(SAFE_AMOUNT);
+  const [price, setPrice] = useState(50000);
   const [whyOpen, setWhyOpen] = useState(false);
 
-  // The demo slider is the visitor's selection; the headline recommendation is
-  // bounded by the existing safe amount, so the two never contradict each other.
-  const exceedsSafeAmount = demoAmount > SAFE_AMOUNT;
-  const recommendedAmount = exceedsSafeAmount ? SAFE_AMOUNT : demoAmount;
-  const percent = (demoAmount / SLIDER_MAX) * 100;
+  const freeAfter = Math.max(0, FREE - price);
+  const fromBudgets = Math.max(0, price - FREE);
+  const percent = (price / SLIDER_MAX) * 100;
 
   const factors = [
-    { icon: CalendarClock, label: l.aiRecommendationsUpcoming, value: -UPCOMING_7D },
-    { icon: BarChart3, label: l.aiRecommendationsRegular, value: REGULAR_SPENDING },
-    { icon: ShieldCheck, label: l.aiRecommendationsSafety, value: scenario.recommended, strong: true },
+    { icon: BarChart3, label: l.aiRecommendationsRegular, value: LEFT_THIS_MONTH },
+    { icon: CalendarClock, label: l.aiRecommendationsUpcoming, value: -SET_ASIDE },
+    { icon: ShieldCheck, label: l.aiRecommendationsSafety, value: FREE, strong: true },
   ];
 
   return (
@@ -83,13 +82,13 @@ export default function RecommendationSection() {
               <div>
                 <p className="text-[15px] font-semibold text-white/80">{l.aiRecommendationsRecommended}</p>
                 <p className="numbers mt-2 text-[38px] font-extrabold leading-none text-white sm:text-[44px]">
-                  {formatTenge(recommendedAmount)}
+                  {formatTenge(freeAfter)}
                 </p>
-                {exceedsSafeAmount && (
+                {fromBudgets > 0 && (
                   <p className="mt-2 max-w-[300px] text-[12.5px] font-semibold leading-snug text-orange">
                     {fill(l.aiRecommendationsAboveSafe, {
-                      selected: formatTenge(demoAmount),
-                      safe: formatTenge(SAFE_AMOUNT),
+                      selected: formatTenge(price),
+                      short: formatTenge(fromBudgets),
                     })}
                   </p>
                 )}
@@ -119,17 +118,17 @@ export default function RecommendationSection() {
             <div className="py-6">
               <div className="mb-3 flex items-center justify-between text-[13px] font-semibold">
                 <span className="text-white/60">{l.aiRecommendationsSliderDemo}</span>
-                <span className="numbers text-orange">{formatTenge(demoAmount)}</span>
+                <span className="numbers text-orange">{formatTenge(price)}</span>
               </div>
               <input
                 type="range"
                 min={0}
                 max={SLIDER_MAX}
                 step={5000}
-                value={demoAmount}
-                onChange={(e) => setDemoAmount(Number(e.target.value))}
+                value={price}
+                onChange={(e) => setPrice(Number(e.target.value))}
                 aria-label={l.aiRecommendationsSliderDemo}
-                aria-valuetext={formatTenge(demoAmount)}
+                aria-valuetext={formatTenge(price)}
                 className="slider-orange"
                 style={{
                   background: `linear-gradient(to right, var(--orange) 0%, var(--orange) ${percent}%, rgba(255,255,255,0.14) ${percent}%, rgba(255,255,255,0.14) 100%)`,

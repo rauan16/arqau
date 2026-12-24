@@ -134,7 +134,7 @@ export function SpendingChart({ data }: { data: SpendingChartData }) {
           {gridlines.map((value, index) => (
             <span
               key={index}
-              className="absolute right-0 -translate-y-1/2 text-[10px] font-semibold text-ink-soft/70 numbers"
+              className="absolute right-0 -translate-y-1/2 text-[10px] font-semibold text-ink-soft numbers"
               style={{ top: `${position(value)}%` }}
             >
               {compactTenge(value)}

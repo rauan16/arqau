@@ -249,6 +249,7 @@ class PurchaseAnalysis(BaseModel):
     outcome: Literal["fits", "uses_budgets", "exceeds_income", "no_income_recorded"]
     purchase_amount_minor: int
     category: Optional[str] = None
+    unbudgeted_category: Optional[str] = None
     period_start: date
     period_end: date
     income_minor: int

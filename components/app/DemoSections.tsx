@@ -51,8 +51,8 @@ import { AiGuidancePanelView } from "@/components/app/DashboardOverview";
 type DemoTransactionExtended = Transaction & { amount: number };
 
 const panel = "rounded-[24px] border border-ink/[0.07] bg-white p-5 shadow-[0_18px_38px_-32px_rgba(22,20,18,0.5)] sm:p-6";
-const finInput = "w-full rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-deep";
-const pillActive = "bg-orange-soft text-orange";
+const finInput = "w-full rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark";
+const pillActive = "bg-orange-soft text-orange-dark";
 const pillIdle = "text-ink-soft hover:bg-cream-soft hover:text-ink";
 
 const periodOptions: Array<{ value: ChartPeriod; label: string }> = [
@@ -123,13 +123,13 @@ function AddTransactionForm({
     <section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{e.addTransaction}</h2>
-        <button type="button" onClick={onCancel} className="text-[13px] font-semibold text-ink-soft hover:text-orange">
+        <button type="button" onClick={onCancel} className="text-[13px] font-semibold text-ink-soft hover:text-orange-dark">
           {e.cancel}
         </button>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_1fr]">
         <div className="flex gap-2 sm:col-span-1">
-          <button type="button" onClick={() => setTxType("income")} className={`flex-1 rounded-[12px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "income" ? "border-orange bg-orange-soft text-orange" : "border-ink/10 hover:border-orange/30"}`}>{e.typeIncome}</button>
+          <button type="button" onClick={() => setTxType("income")} className={`flex-1 rounded-[12px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "income" ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10 hover:border-orange/30"}`}>{e.typeIncome}</button>
           <button type="button" onClick={() => setTxType("expense")} className={`flex-1 rounded-[12px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "expense" ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10 hover:border-orange/30"}`}>{e.typeExpense}</button>
         </div>
         <input type="number" value={txAmount} onChange={(event) => setTxAmount(event.target.value)} placeholder={e.amount} aria-label={e.amount} className={`${finInput} numbers`} />
@@ -181,15 +181,15 @@ function EditTransactionRow({
     <li className="rounded-[12px] border border-ink/[0.07] bg-white/70 p-3">
       {isEditing && draft ? (
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">
-          <select value={draft.type} onChange={(event) => setEditDraft(draft ? { ...draft, type: event.target.value as "income" | "expense" } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-deep">
+          <select value={draft.type} onChange={(event) => setEditDraft(draft ? { ...draft, type: event.target.value as "income" | "expense" } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark">
             <option value="income">{e.typeIncome}</option>
             <option value="expense">{e.typeExpense}</option>
           </select>
-          <input type="number" value={draft.amount} onChange={(event) => setEditDraft(draft ? { ...draft, amount: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-deep numbers" />
-          <input value={draft.category} onChange={(event) => setEditDraft(draft ? { ...draft, category: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-deep" />
-          <input type="date" value={draft.date} onChange={(event) => setEditDraft(draft ? { ...draft, date: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-deep numbers" />
+          <input type="number" value={draft.amount} onChange={(event) => setEditDraft(draft ? { ...draft, amount: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark numbers" />
+          <input value={draft.category} onChange={(event) => setEditDraft(draft ? { ...draft, category: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark" />
+          <input type="date" value={draft.date} onChange={(event) => setEditDraft(draft ? { ...draft, date: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark numbers" />
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => onEdit(tx.id)} className="rounded-full bg-orange px-3 py-1.5 text-[11px] font-bold text-cream">{e.save}</button>
+            <button type="button" onClick={() => onEdit(tx.id)} className="rounded-full bg-orange px-3 py-1.5 text-[11px] font-bold text-ink">{e.save}</button>
             <button type="button" onClick={() => setEditDraft(null)} className="rounded-full border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft">{e.cancel}</button>
           </div>
         </div>
@@ -209,7 +209,7 @@ function EditTransactionRow({
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className={`text-[14px] font-bold numbers ${tx.type === "income" ? "text-green-600" : "text-orange"}`}>
+            <span className={`text-[14px] font-bold numbers ${tx.type === "income" ? "text-green-600" : "text-orange-dark"}`}>
               {tx.type === "income" ? "+" : "-"}
               {fmt(tx.amount)}
             </span>
@@ -381,7 +381,7 @@ export function DemoFinancePage() {
                   aria-pressed={filter === option.key}
                   onClick={() => setFilter(option.key)}
                   className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                    filter === option.key ? "bg-orange-soft text-orange" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
+                    filter === option.key ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
                   }`}
                 >
                   {option.label}
@@ -396,7 +396,7 @@ export function DemoFinancePage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={f.searchPlaceholder}
               aria-label={f.searchAria}
-              className="w-[220px] rounded-full border border-ink/10 bg-cream px-4 py-2 text-[13px] outline-none transition-colors focus:border-orange-deep"
+              className="w-[220px] rounded-full border border-ink/10 bg-cream px-4 py-2 text-[13px] outline-none transition-colors focus:border-orange-dark"
             />
           </div>
           {visibleTransactions.length === 0 ? (
@@ -430,7 +430,7 @@ export function DemoFinancePage() {
                   aria-pressed={period === option.value}
                   onClick={() => setPeriod(option.value)}
                   className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                    period === option.value ? "bg-orange-soft text-orange" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
+                    period === option.value ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
                   }`}
                 >
                   {option.label}
@@ -448,7 +448,7 @@ export function DemoFinancePage() {
                 aria-pressed={metric === option.key}
                 onClick={() => setMetric(option.key)}
                 className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                  metric === option.key ? "bg-orange-soft text-orange" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
+                  metric === option.key ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
                 }`}
               >
                 {option.label}
@@ -569,7 +569,7 @@ export function DemoHistoryPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={h.searchPlaceholder}
               aria-label={h.searchPlaceholder}
-              className="w-full rounded-[12px] border border-ink/[0.12] bg-cream py-2.5 pl-9 pr-3 text-[14px] outline-none transition-colors focus:border-orange-deep"
+              className="w-full rounded-[12px] border border-ink/[0.12] bg-cream py-2.5 pl-9 pr-3 text-[14px] outline-none transition-colors focus:border-orange-dark"
             />
           </div>
           <div className="relative sm:w-[220px]">
@@ -578,7 +578,7 @@ export function DemoHistoryPage() {
               value={periodFilter}
               onChange={(event) => setPeriodFilter(event.target.value as "all" | "1" | "3" | "6" | "12")}
               aria-label={h.period}
-              className="w-full appearance-none rounded-[12px] border border-ink/[0.12] bg-cream py-2.5 pl-9 pr-8 text-[13px] font-semibold outline-none transition-colors focus:border-orange-deep"
+              className="w-full appearance-none rounded-[12px] border border-ink/[0.12] bg-cream py-2.5 pl-9 pr-8 text-[13px] font-semibold outline-none transition-colors focus:border-orange-dark"
             >
               {periodOptions.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -598,7 +598,7 @@ export function DemoHistoryPage() {
               aria-pressed={typeFilter === option.id}
               onClick={() => setTypeFilter(option.id)}
               className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition-colors ${
-                typeFilter === option.id ? "bg-orange text-white" : "bg-cream text-ink-soft hover:bg-cream-soft hover:text-ink"
+                typeFilter === option.id ? "bg-orange text-ink" : "bg-cream text-ink-soft hover:bg-cream-soft hover:text-ink"
               }`}
             >
               {option.label}
@@ -1228,7 +1228,7 @@ addMessage({
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
                   {isUser ? (
-                    <span className="bg-orange text-[11px] font-bold text-cream">A</span>
+                    <span className="bg-orange text-[11px] font-bold text-ink">A</span>
                   ) : (
                     <span className="bg-ink text-[11px] font-bold text-cream">AR</span>
                   )}
@@ -1236,7 +1236,7 @@ addMessage({
                 <div
                   className={`rounded-[16px] px-4 py-3 text-[13px] leading-relaxed min-w-0 ${
                     isUser
-                      ? "bg-orange text-cream"
+                      ? "bg-orange text-ink"
                       : msg.error
                         ? "bg-red-50 text-red-900 border border-red-200"
                         : "bg-cream/40 text-ink"
@@ -1253,7 +1253,7 @@ addMessage({
                         {msg.product_search_results.map((product, idx) => (
                           <div key={idx} className="rounded-[12px] border border-ink/[0.08] bg-white p-3">
                             <p className="font-semibold text-[13px] text-ink">{product.title}</p>
-                            <p className="text-[14px] font-bold text-orange mt-1">
+                            <p className="text-[14px] font-bold text-orange-dark mt-1">
                               {product.price_minor ? (product.price_minor / 100).toLocaleString() : "—"} {product.currency || "KZT"}
                             </p>
                             {product.seller && <p className="text-[12px] text-ink-soft mt-1">Продавец: {product.seller}</p>}
@@ -1265,7 +1265,7 @@ addMessage({
                     </div>
                   )}
                   {msg.fallbackUsed && (
-                    <p className="mt-2 text-[11px] text-ink-soft/70">
+                    <p className="mt-2 text-[11px] text-ink-soft">
                       {locale === "ru" ? "Использован детерминированный расчёт." : "Deterministic calculation used."}
                     </p>
                   )}
@@ -1280,7 +1280,7 @@ addMessage({
                     <button
                       type="button"
                       onClick={() => handleRetry(index)}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-orange hover:underline"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-orange-dark hover:underline"
                     >
                       <RefreshCw size={12} /> {ai.retry}
                     </button>
@@ -1301,7 +1301,7 @@ addMessage({
             placeholder={ai.askPlaceholder}
             aria-label={ai.askAria}
             disabled={isSending}
-            className="flex-1 rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-deep disabled:opacity-60"
+            className="flex-1 rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark disabled:opacity-60"
           />
           <button
             type="submit"

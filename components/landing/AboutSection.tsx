@@ -39,7 +39,7 @@ export default function AboutSection() {
             className="mt-5 text-balance text-[clamp(2.2rem,5.4vw,4.25rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-ink"
           >
             <span className="block">{l.aboutTitleLead}</span>
-            <span className="block font-serif font-medium italic tracking-[-0.02em] text-orange">
+            <span className="block font-serif font-medium italic tracking-[-0.02em] text-orange-dark">
               {l.aboutTitleHighlight}
             </span>
           </motion.h2>

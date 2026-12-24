@@ -94,13 +94,13 @@ export default function HeroScreen() {
       <div className="mb-2.5 flex items-center justify-between rounded-[18px] border border-ink/[0.07] bg-cream/60 px-4 py-3">
         <p className="text-[11px] text-ink-soft">{p.available}</p>
         <p className="numbers text-[16px] font-extrabold text-ink">{formatTenge(scenario.available)}</p>
-        <span className="text-[10px] text-ink-soft/60">Illustrative demo value only.</span>
+        <span className="text-[10px] text-ink-soft">Illustrative demo value only.</span>
       </div>
 
       {/* recommended */}
       <div className="mb-3 flex items-center justify-between rounded-[18px] bg-orange-soft p-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange text-ink">
             <Briefcase size={14} strokeWidth={2} />
           </span>
           <div>
@@ -112,7 +112,7 @@ export default function HeroScreen() {
       </div>
 
       {/* primary action */}
-      <button type="button" className="mb-4 w-full rounded-full bg-orange py-3 text-[13.5px] font-bold text-white shadow-[0_14px_26px_-14px_rgba(242,103,34,0.8)]">
+      <button type="button" className="mb-4 w-full rounded-full bg-orange py-3 text-[13.5px] font-bold text-ink shadow-[0_14px_26px_-14px_rgba(242,103,34,0.8)]">
         {p.getMoney}
       </button>
 
@@ -152,7 +152,7 @@ export default function HeroScreen() {
       {/* tab bar */}
       <div className="mt-3 flex items-center justify-between border-t border-ink/[0.07] pt-3">
         {tabs.map(({ icon: Icon, label }, i) => (
-          <div key={label} className={`flex flex-col items-center gap-1 ${i === 0 ? "text-orange" : "text-ink-muted"}`}>
+          <div key={label} className={`flex flex-col items-center gap-1 ${i === 0 ? "text-orange-dark" : "text-ink-muted"}`}>
             <Icon size={17} strokeWidth={2} />
             <span className="text-[8.5px] font-semibold">{label}</span>
           </div>

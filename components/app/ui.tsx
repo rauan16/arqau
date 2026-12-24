@@ -5,12 +5,12 @@ import { useText } from "@/lib/language-context";
 
 export const panel = "rounded-[18px] border border-ink/[0.08] bg-white/80 p-5";
 export const field =
-  "mt-1.5 w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2.5 text-[14px] font-normal outline-none focus:border-orange-deep disabled:opacity-50";
+  "mt-1.5 w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2.5 text-[14px] font-normal outline-none focus:border-orange-dark disabled:opacity-50";
 export const labelText = "block text-[12px] font-semibold";
 export const smallButton =
-  "inline-flex items-center gap-1.5 rounded-full border border-ink/[0.14] bg-white px-3.5 py-2 text-[12px] font-bold transition-colors hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-full border border-ink/[0.14] bg-white px-3.5 py-2 text-[12px] font-bold transition-colors hover:border-orange hover:text-orange-dark disabled:pointer-events-none disabled:opacity-50";
 export const smallPrimary =
-  "inline-flex items-center gap-1.5 rounded-full bg-orange px-4 py-2 text-[12px] font-bold text-cream transition-colors hover:bg-orange-dark disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-full bg-orange px-4 py-2 text-[12px] font-bold text-ink transition-colors hover:bg-orange-2 disabled:pointer-events-none disabled:opacity-50";
 
 export function PageHeader({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (

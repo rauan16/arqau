@@ -211,8 +211,19 @@ function PurchaseScenario() {
     }
   }
 
+  // An answer belongs to the price it was calculated for, so any edit clears it.
+  const edit = (update: () => void) => { update(); setResult(null); setError(""); };
+
+  const budgetLeft = result?.category_budget_remaining_after_minor ?? null;
   const verdict = result && {
-    fits: tx("It fits. Your budgets stay untouched.", "Укладывается. Бюджеты не пострадают."),
+    fits: budgetLeft === null
+      ? tx("It fits. Your budgets stay untouched.", "Укладывается. Бюджеты не пострадают.")
+      : budgetLeft >= 0
+        ? tx(`It fits inside the ${result.category} budget.`, `Укладывается в бюджет «${result.category}».`)
+        : tx(
+            `You have enough this month, but the ${result.category} budget would be ${fmt(-budgetLeft)} over its limit.`,
+            `Денег в этом месяце хватает, но бюджет «${result.category}» будет превышен на ${fmt(-budgetLeft)}.`,
+          ),
     uses_budgets: tx(`Only by taking ${fmt(result.shortfall_minor)} from money set aside for budgets.`, `Только если взять ${fmt(result.shortfall_minor)} из денег, отложенных на бюджеты.`),
     exceeds_income: tx("It costs more than you have left this month.", "Это больше, чем осталось у вас в этом месяце."),
     no_income_recorded: tx("No income is recorded this month, so this cannot be judged yet.", "Доход за этот месяц не записан, поэтому оценить пока нельзя."),
@@ -222,10 +233,10 @@ function PurchaseScenario() {
     <section className={panel}>
       <form onSubmit={check} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className={labelText}>{tx("Price, ₸", "Цена, ₸")}
-          <input className={field} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="30 000" required />
+          <input className={field} inputMode="decimal" value={amount} onChange={(e) => edit(() => setAmount(e.target.value))} disabled={loading} placeholder="30 000" required />
         </label>
         <label className={labelText}>{tx("Budget", "Бюджет")}
-          <select className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <select className={field} value={category} onChange={(e) => edit(() => setCategory(e.target.value))} disabled={loading}>
             <option value="">{tx("Not from a budget", "Не из бюджета")}</option>
             {budgets.map((item) => <option key={item.id} value={item.category}>{item.category}</option>)}
           </select>
@@ -235,7 +246,8 @@ function PurchaseScenario() {
       <div className="mt-4"><ErrorNote text={error} /></div>
       {result && (
         <div className="mt-2 space-y-4">
-          <p className={`text-[18px] font-extrabold ${result.outcome === "fits" ? "text-green-700" : "text-orange-dark"}`}>{verdict}</p>
+          <p className="text-[13px] text-ink-soft">{tx("Purchase", "Покупка")}: <b className="numbers text-ink">{fmt(result.purchase_amount_minor)}</b></p>
+          <p className={`text-[18px] font-extrabold ${result.outcome === "fits" && (budgetLeft ?? 0) >= 0 ? "text-green-700" : "text-orange-dark"}`}>{verdict}</p>
           <Rows
             rows={[
               [tx("Left this month", "Остаток за месяц"), fmt(result.net_before_minor), fmt(result.net_after_minor)],
@@ -245,6 +257,9 @@ function PurchaseScenario() {
                 : []),
             ]}
           />
+          {result.unbudgeted_category && (
+            <p className="text-[13px]">{tx(`There is no “${result.unbudgeted_category}” budget, so none was used.`, `Бюджета «${result.unbudgeted_category}» нет, поэтому он не учтён.`)}</p>
+          )}
           <p className="text-[12px] leading-relaxed text-ink-soft">
             {tx(
               "Based on the income, expenses and budgets you recorded this month, not on your bank balance.",
@@ -294,7 +309,7 @@ function WagesScenario() {
     <section className={panel}>
       <form onSubmit={check} className="flex flex-wrap items-end gap-3">
         <label className={`${labelText} min-w-[200px] flex-1`}>{tx("Amount, ₸", "Сумма, ₸")}
-          <input className={field} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="30 000" required />
+          <input className={field} inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setResult(null); setError(""); }} disabled={loading} placeholder="30 000" required />
         </label>
         <button className={`${smallPrimary} justify-center py-3`} disabled={loading}>{loading ? tx("Checking…", "Считаю…") : tx("Check", "Проверить")}</button>
       </form>

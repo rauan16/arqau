@@ -66,11 +66,11 @@ export default function FinalCTA() {
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.6, delay: 0.3, ease: easeOut }}
             >
-              <a href="/signup" className="btn-primary">
+              <a href="/demo" className="btn-primary">
                 {l.finalCTACtaPrimary} <ArrowRight size={17} className="btn-arrow" />
               </a>
               <a
-                href="/business/register"
+                href="/signup"
                 className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/70 px-7 py-[15px] text-[15.5px] font-bold text-white transition-colors hover:border-white hover:bg-white/10"
               >
                 {l.finalCTACtaSecondary}

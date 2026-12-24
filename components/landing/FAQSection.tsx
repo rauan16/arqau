@@ -33,7 +33,7 @@ export default function FAQSection() {
               className="max-w-[11ch] text-[34px] font-extrabold leading-[1.08] tracking-normal text-ink text-balance sm:text-[44px] lg:text-[48px]"
             >
               {l.faqTitleLead}
-              <span className="font-serif font-medium italic text-orange">{l.faqTitleHighlight}</span>
+              <span className="font-serif font-medium italic text-orange-dark">{l.faqTitleHighlight}</span>
               {l.faqTitleTail}
             </motion.h2>
           </div>
@@ -58,7 +58,7 @@ export default function FAQSection() {
                       <span className="text-[15px] font-bold leading-snug text-ink sm:text-[16px]">{item.q}</span>
                       <Plus
                         size={18}
-                        className={`shrink-0 text-orange transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
+                        className={`shrink-0 text-orange-dark transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
                         aria-hidden="true"
                       />
                     </button>
