@@ -57,7 +57,7 @@ export default function Invitations({ onChange }: { onChange?: () => void }) {
     <div className="space-y-3">
       <ErrorNote text={error} onRetry={() => void load()} />
       {items.map((item) => (
-        <section key={idOf(item)} className="rounded-[18px] border border-orange/30 bg-orange-soft p-5">
+        <section key={idOf(item)} className="rounded-panel border border-orange/30 bg-orange-soft p-5">
           <h2 className="flex items-center gap-2 text-[17px] font-extrabold">
             <Building2 size={18} className="text-orange" />
             {tx(`${item.employer_name} invites you as an employee`, `«${item.employer_name}» приглашает вас как сотрудника`)}

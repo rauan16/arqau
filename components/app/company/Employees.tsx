@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
-import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "../ui";
+import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "../ui";
 import { Confirm, DepartmentSelect, PAGE, ShowMore, useAction, useCompanyGate } from "./shared";
 
 const read = async ({ employer, permissions }: CompanyMembership) => {
@@ -82,7 +82,7 @@ export function CompanyEmployeesPage() {
               </select>
             </label>
           </div>
-          {found.length === 0 && <p className="mt-4 text-[13px] text-ink-soft">{employees.length ? tx("Nobody matches these filters.", "По этим условиям никого нет.") : tx("No employees yet.", "Сотрудников пока нет.")}</p>}
+          {found.length === 0 && <EmptyNote>{employees.length ? tx("Nobody matches these filters.", "По этим условиям никого нет.") : tx("No employees yet.", "Сотрудников пока нет.")}</EmptyNote>}
           <ul className="mt-2 divide-y divide-ink/[0.07]">
             {found.slice(0, shown).map((item) => {
               const working = item.employment_status !== "ended";
@@ -130,7 +130,7 @@ export function CompanyEmployeesPage() {
                   {kind === "withdraw" && (
                     <Confirm
                       title={tx("Withdraw this invitation?", "Отозвать это приглашение?")}
-                      action={tx("Yes, withdraw", "Да, отозвать")} busy={busy} onCancel={close}
+                      action={tx("Yes, withdraw", "Да, отозвать")} busy={busy} danger onCancel={close}
                       onConfirm={() => void run(() => api.employments.withdraw(item.employment_id), tx("Invitation withdrawn.", "Приглашение отозвано."), close)}
                     />
                   )}
@@ -254,7 +254,7 @@ function InvitationList({ companyId, items, busy, run, load }: {
               {asking === item.id ? (
                 <Confirm
                   title={tx("Withdraw this invitation?", "Отозвать это приглашение?")} text={tx("The link in the email stops working.", "Ссылка из письма перестанет работать.")}
-                  action={tx("Yes, withdraw", "Да, отозвать")} busy={busy} onCancel={() => setAsking("")}
+                  action={tx("Yes, withdraw", "Да, отозвать")} busy={busy} danger onCancel={() => setAsking("")}
                   onConfirm={() => void run(() => api.company.withdrawInvitation(companyId, item.id), tx("Invitation withdrawn.", "Приглашение отозвано."), () => setAsking(""))}
                 />
               ) : waitingOrExpired && (
@@ -349,7 +349,7 @@ function EndForm({ item, busy, run, close }: RowForm) {
         "It takes effect now and cannot be undone. Requests waiting for a decision are cancelled. Approved requests still have to be paid. All records are kept.",
         "Вступает в силу сразу, отменить нельзя. Запросы, ожидающие решения, будут отменены. Одобренные всё равно нужно выплатить. Все записи сохранятся.",
       )}
-      action={tx("End employment", "Завершить работу")} busy={busy} onCancel={close}
+      action={tx("End employment", "Завершить работу")} busy={busy} danger onCancel={close}
       onConfirm={() => void run(
         () => api.employments.end(item.employment_id, { last_day: day, keep_owner_access: keep }),
         (result) => [

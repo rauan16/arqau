@@ -123,7 +123,7 @@ export function CompanyAccessPage() {
                   <Confirm
                     title={item.is_you ? tx("Remove your own access?", "Закрыть доступ самому себе?") : tx(`Remove access for ${item.name}?`, `Закрыть доступ: ${item.name}?`)}
                     text={tx("It takes effect at once. Their employment does not change.", "Действует сразу. На работу в компании это не влияет.")}
-                    action={tx("Yes, remove", "Да, закрыть")} busy={busy} onCancel={close}
+                    action={tx("Yes, remove", "Да, закрыть")} busy={busy} danger onCancel={close}
                     onConfirm={() => void run(() => api.company.removeMember(company.id, item.id), tx("Access removed.", "Доступ закрыт."), close)}
                   />
                 )}

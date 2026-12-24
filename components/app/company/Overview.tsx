@@ -7,7 +7,7 @@ import { requestStatusText, roleText, todayInput } from "@/lib/appText";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
-import { ErrorNote, field, PageHeader, panel, RefreshButton, Stat, StatusBadge } from "../ui";
+import { EmptyNote, ErrorNote, field, PageHeader, panel, RefreshButton, Stat, StatusBadge } from "../ui";
 import { companyName, orNull, useCompanyGate } from "./shared";
 
 /** This month and the eleven before it, as YYYY-MM. */
@@ -57,7 +57,7 @@ export function CompanyOverviewPage() {
       </PageHeader>
       <ErrorNote text={error} onRetry={() => void load()} />
       {steps.length > 0 && (
-        <section className="rounded-[18px] border border-orange/30 bg-orange-soft p-5">
+        <section className="rounded-panel border border-orange/30 bg-orange-soft p-5">
           <h2 className="text-[17px] font-extrabold">{tx("Finish the setup", "Завершите настройку")}</h2>
           <ul className="mt-3 space-y-2 text-[14px]">
             {steps.map((step) => <li key={step.href}><Link href={step.href} className="font-bold text-orange-dark underline">{step.text}</Link></li>)}
@@ -89,7 +89,7 @@ export function CompanyOverviewPage() {
           <h2 className="text-[18px] font-extrabold">{tx("Recent requests", "Последние запросы")}</h2>
           <Link href="/business/requests" className="text-[13px] font-bold text-orange-dark">{tx("Review all", "Все запросы")}</Link>
         </div>
-        {requests.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No requests yet.", "Запросов пока нет.")}</p>}
+        {requests.length === 0 && <EmptyNote>{tx("No requests yet.", "Запросов пока нет.")}</EmptyNote>}
         <ul className="mt-2 divide-y divide-ink/[0.07]">
           {requests.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[14px]">

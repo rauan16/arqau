@@ -50,8 +50,8 @@ import { AiGuidancePanelView } from "@/components/app/DashboardOverview";
 
 type DemoTransactionExtended = Transaction & { amount: number };
 
-const panel = "rounded-[24px] border border-ink/[0.07] bg-white p-5 shadow-[0_18px_38px_-32px_rgba(22,20,18,0.5)] sm:p-6";
-const finInput = "w-full rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark";
+const panel = "ui-panel";
+const finInput = "w-full rounded-control border border-field-border bg-canvas px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark";
 const pillActive = "bg-orange-soft text-orange-dark";
 const pillIdle = "text-ink-soft hover:bg-cream-soft hover:text-ink";
 
@@ -74,7 +74,7 @@ const filterOptions: Array<{ key: "all" | "income" | "expense"; label: string }>
 
 function Pill({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${active ? pillActive : pillIdle}`}>
+    <button type="button" onClick={onClick} className={`rounded-control px-3 py-1.5 text-[12px] font-bold transition-colors ${active ? pillActive : pillIdle}`}>
       {label}
     </button>
   );
@@ -129,8 +129,8 @@ function AddTransactionForm({
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_1fr]">
         <div className="flex gap-2 sm:col-span-1">
-          <button type="button" onClick={() => setTxType("income")} className={`flex-1 rounded-[12px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "income" ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10 hover:border-orange/30"}`}>{e.typeIncome}</button>
-          <button type="button" onClick={() => setTxType("expense")} className={`flex-1 rounded-[12px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "expense" ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10 hover:border-orange/30"}`}>{e.typeExpense}</button>
+          <button type="button" onClick={() => setTxType("income")} className={`flex-1 rounded-control border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "income" ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10 hover:border-orange/30"}`}>{e.typeIncome}</button>
+          <button type="button" onClick={() => setTxType("expense")} className={`flex-1 rounded-control border px-3 py-2.5 text-[13px] font-semibold transition-colors ${txType === "expense" ? "border-orange bg-orange-soft text-orange-dark" : "border-ink/10 hover:border-orange/30"}`}>{e.typeExpense}</button>
         </div>
         <input type="number" value={txAmount} onChange={(event) => setTxAmount(event.target.value)} placeholder={e.amount} aria-label={e.amount} className={`${finInput} numbers`} />
         <input value={txCategory} list="demo-finance-categories" onChange={(event) => setTxCategory(event.target.value)} placeholder={e.category} aria-label={e.category} className={finInput} />
@@ -178,26 +178,26 @@ function EditTransactionRow({
   const fmt = (value: number) => formatDemoAmount(value, locale);
 
   return (
-    <li className="rounded-[12px] border border-ink/[0.07] bg-white/70 p-3">
+    <li className="rounded-control border border-ink/[0.07] bg-canvas p-3">
       {isEditing && draft ? (
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">
-          <select value={draft.type} onChange={(event) => setEditDraft(draft ? { ...draft, type: event.target.value as "income" | "expense" } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark">
+          <select value={draft.type} onChange={(event) => setEditDraft(draft ? { ...draft, type: event.target.value as "income" | "expense" } : null)} className="rounded-control border border-field-border bg-canvas px-3 py-2 text-[13px] outline-none focus:border-orange-dark">
             <option value="income">{e.typeIncome}</option>
             <option value="expense">{e.typeExpense}</option>
           </select>
-          <input type="number" value={draft.amount} onChange={(event) => setEditDraft(draft ? { ...draft, amount: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark numbers" />
-          <input value={draft.category} onChange={(event) => setEditDraft(draft ? { ...draft, category: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark" />
-          <input type="date" value={draft.date} onChange={(event) => setEditDraft(draft ? { ...draft, date: event.target.value } : null)} className="rounded-[10px] border border-ink/10 bg-cream px-3 py-2 text-[13px] outline-none focus:border-orange-dark numbers" />
+          <input type="number" value={draft.amount} onChange={(event) => setEditDraft(draft ? { ...draft, amount: event.target.value } : null)} className="rounded-control border border-field-border bg-canvas px-3 py-2 text-[13px] outline-none focus:border-orange-dark numbers" />
+          <input value={draft.category} onChange={(event) => setEditDraft(draft ? { ...draft, category: event.target.value } : null)} className="rounded-control border border-field-border bg-canvas px-3 py-2 text-[13px] outline-none focus:border-orange-dark" />
+          <input type="date" value={draft.date} onChange={(event) => setEditDraft(draft ? { ...draft, date: event.target.value } : null)} className="rounded-control border border-field-border bg-canvas px-3 py-2 text-[13px] outline-none focus:border-orange-dark numbers" />
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => onEdit(tx.id)} className="rounded-full bg-orange px-3 py-1.5 text-[11px] font-bold text-ink">{e.save}</button>
-            <button type="button" onClick={() => setEditDraft(null)} className="rounded-full border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft">{e.cancel}</button>
+            <button type="button" onClick={() => onEdit(tx.id)} className="rounded-control bg-orange px-3 py-1.5 text-[11px] font-bold text-ink">{e.save}</button>
+            <button type="button" onClick={() => setEditDraft(null)} className="rounded-control border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft">{e.cancel}</button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {tx.type === "income" ? (
-              <ArrowUpRight size={18} className="text-green-600" />
+              <ArrowUpRight size={18} className="text-success" />
             ) : (
               <ArrowDownLeft size={18} className="text-orange" />
             )}
@@ -209,13 +209,13 @@ function EditTransactionRow({
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className={`text-[14px] font-bold numbers ${tx.type === "income" ? "text-green-600" : "text-orange-dark"}`}>
+            <span className={`text-[14px] font-bold numbers ${tx.type === "income" ? "text-success" : "text-orange-dark"}`}>
               {tx.type === "income" ? "+" : "-"}
               {fmt(tx.amount)}
             </span>
             <span className="flex items-center gap-1.5">
-              <button type="button" onClick={() => onEdit(tx.id)} className="rounded-full border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft hover:border-orange/30">{e.edit}</button>
-              <button type="button" onClick={() => onDelete(tx.id)} className="rounded-full border border-red-200 px-3 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50">{e.delete}</button>
+              <button type="button" onClick={() => onEdit(tx.id)} className="rounded-control border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft hover:border-orange/30">{e.edit}</button>
+              <button type="button" onClick={() => onDelete(tx.id)} className="rounded-control border border-red-200 px-3 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50">{e.delete}</button>
             </span>
           </div>
         </div>
@@ -329,7 +329,7 @@ export function DemoFinancePage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+        <div className="flex items-center gap-2 rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
           <AlertCircle size={16} /> {error}
         </div>
       )}
@@ -346,7 +346,7 @@ export function DemoFinancePage() {
         />
       )}
 
-      <section className="overflow-hidden rounded-[24px] border border-ink/[0.07] bg-white shadow-[0_18px_38px_-32px_rgba(22,20,18,0.5)]">
+      <section className="overflow-hidden rounded-panel border border-ink/[0.07] bg-white">
         <div className="grid gap-px bg-ink/[0.07] sm:grid-cols-2 lg:grid-cols-4">
           <div className="bg-white p-5">
             <p className="text-[13px] font-semibold text-ink-soft">{e.income}</p>
@@ -380,7 +380,7 @@ export function DemoFinancePage() {
                   data-filter={option.key}
                   aria-pressed={filter === option.key}
                   onClick={() => setFilter(option.key)}
-                  className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
+                  className={`rounded-control px-3 py-1.5 text-[12px] font-bold transition-colors ${
                     filter === option.key ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
                   }`}
                 >
@@ -396,7 +396,7 @@ export function DemoFinancePage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={f.searchPlaceholder}
               aria-label={f.searchAria}
-              className="w-[220px] rounded-full border border-ink/10 bg-cream px-4 py-2 text-[13px] outline-none transition-colors focus:border-orange-dark"
+              className="w-[220px] rounded-control border border-field-border bg-canvas px-4 py-2 text-[13px] outline-none transition-colors focus:border-orange-dark"
             />
           </div>
           {visibleTransactions.length === 0 ? (
@@ -409,7 +409,7 @@ export function DemoFinancePage() {
                     <p className="font-semibold">{tx.merchant || tx.category || tx.type}</p>
                     <p className="text-ink-soft">{tx.date ? new Date(tx.date).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US") : ""}</p>
                   </div>
-                  <span className={`font-bold numbers ${tx.type === "income" ? "text-green-600" : "text-orange-dark"}`}>
+                  <span className={`font-bold numbers ${tx.type === "income" ? "text-success" : "text-orange-dark"}`}>
                     {tx.type === "income" ? "+" : "-"}{fmt(tx.amount)}
                   </span>
                 </div>
@@ -429,7 +429,7 @@ export function DemoFinancePage() {
                   data-period={String(option.value)}
                   aria-pressed={period === option.value}
                   onClick={() => setPeriod(option.value)}
-                  className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
+                  className={`rounded-control px-3 py-1.5 text-[12px] font-bold transition-colors ${
                     period === option.value ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
                   }`}
                 >
@@ -447,7 +447,7 @@ export function DemoFinancePage() {
                 data-metric={option.key}
                 aria-pressed={metric === option.key}
                 onClick={() => setMetric(option.key)}
-                className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
+                className={`rounded-control px-3 py-1.5 text-[12px] font-bold transition-colors ${
                   metric === option.key ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
                 }`}
               >
@@ -456,7 +456,7 @@ export function DemoFinancePage() {
             ))}
           </div>
           {chartData.monthsWithData === 0 ? (
-            <div className="mt-6 rounded-[14px] bg-cream-soft px-4 py-8 text-center">
+            <div className="mt-6 rounded-control bg-cream-soft px-4 py-8 text-center">
               <p className="text-[13px] font-bold">{f.insufficientHistory}</p>
               <p className="mx-auto mt-2 max-w-[280px] text-[12px] leading-relaxed text-ink-soft">{f.chartEmptyDescription}</p>
             </div>
@@ -569,7 +569,7 @@ export function DemoHistoryPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={h.searchPlaceholder}
               aria-label={h.searchPlaceholder}
-              className="w-full rounded-[12px] border border-ink/[0.12] bg-cream py-2.5 pl-9 pr-3 text-[14px] outline-none transition-colors focus:border-orange-dark"
+              className="w-full rounded-control border border-field-border bg-canvas py-2.5 pl-9 pr-3 text-[14px] outline-none transition-colors focus:border-orange-dark"
             />
           </div>
           <div className="relative sm:w-[220px]">
@@ -578,7 +578,7 @@ export function DemoHistoryPage() {
               value={periodFilter}
               onChange={(event) => setPeriodFilter(event.target.value as "all" | "1" | "3" | "6" | "12")}
               aria-label={h.period}
-              className="w-full appearance-none rounded-[12px] border border-ink/[0.12] bg-cream py-2.5 pl-9 pr-8 text-[13px] font-semibold outline-none transition-colors focus:border-orange-dark"
+              className="w-full appearance-none rounded-control border border-field-border bg-canvas py-2.5 pl-9 pr-8 text-[13px] font-semibold outline-none transition-colors focus:border-orange-dark"
             >
               {periodOptions.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -597,7 +597,7 @@ export function DemoHistoryPage() {
               type="button"
               aria-pressed={typeFilter === option.id}
               onClick={() => setTypeFilter(option.id)}
-              className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition-colors ${
+              className={`rounded-control px-3.5 py-1.5 text-[12.5px] font-bold transition-colors ${
                 typeFilter === option.id ? "bg-orange text-ink" : "bg-cream text-ink-soft hover:bg-cream-soft hover:text-ink"
               }`}
             >
@@ -653,13 +653,13 @@ export function DemoHistoryPage() {
                       {group.entries.map((tx) => {
                         const badge =
                           tx.type === "income"
-                            ? { label: h.incomeBadge, tone: "bg-green-100 text-green-700" }
+                            ? { label: h.incomeBadge, tone: "bg-green-100 text-success" }
                             : { label: h.expenseBadge, tone: "bg-ink/10 text-ink-soft" };
                         return (
                           <div
                             key={tx.id}
                             onClick={() => setSelectedId(selectedId === tx.id ? null : tx.id)}
-                            className={`flex items-center justify-between border-b border-ink/[0.06] pb-3 px-2 last:border-0 cursor-pointer hover:bg-cream/30 rounded-[8px] transition-colors ${
+                            className={`flex items-center justify-between border-b border-ink/[0.06] pb-3 px-2 last:border-0 cursor-pointer hover:bg-cream/30 rounded-control transition-colors ${
                               selectedId === tx.id ? "bg-orange/10" : ""
                             }`}
                             role="button"
@@ -677,7 +677,7 @@ export function DemoHistoryPage() {
                                 {new Date(tx.date).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US")}
                               </p>
                             </div>
-                            <span className={`font-bold numbers ${tx.type === "income" ? "text-green-600" : "text-orange-dark"}`}>
+                            <span className={`font-bold numbers ${tx.type === "income" ? "text-success" : "text-orange-dark"}`}>
                               {tx.type === "income" ? "+" : "-"}{fmt(tx.amount)}
                             </span>
                             <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${badge.tone}`}>
@@ -696,33 +696,33 @@ export function DemoHistoryPage() {
                 <div className="space-y-4">
                   <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{h.detailsTitle}</h2>
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-4 rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+                    <div className="flex items-start justify-between gap-4 rounded-control border border-ink/[0.08] bg-canvas p-4">
                       <div className="flex flex-col gap-1">
                         <p className="text-[12px] font-semibold text-ink-soft">{h.type}</p>
                         <p className="font-bold">{selected.type === "income" ? h.incomeBadge : h.expenseBadge}</p>
                       </div>
-                      <span className={`font-bold text-[20px] numbers ${selected.type === "income" ? "text-green-600" : "text-orange-dark"}`}>
+                      <span className={`font-bold text-[20px] numbers ${selected.type === "income" ? "text-success" : "text-orange-dark"}`}>
                         {selected.type === "income" ? "+" : "-"}{fmt(selected.amount)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+                    <div className="flex items-center justify-between rounded-control border border-ink/[0.08] bg-canvas p-4">
                       <p className="text-[12px] font-semibold text-ink-soft">{h.date}</p>
                       <p className="text-ink-soft">{new Date(selected.date).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US")}</p>
                     </div>
                     {selected.category && (
-                      <div className="flex items-center justify-between rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+                      <div className="flex items-center justify-between rounded-control border border-ink/[0.08] bg-canvas p-4">
                         <p className="text-[12px] font-semibold text-ink-soft">{h.category}</p>
                         <p className="text-ink-soft">{getCategoryLabel(selected.category, locale)}</p>
                       </div>
                     )}
                     {selected.merchant && (
-                      <div className="flex items-center justify-between rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+                      <div className="flex items-center justify-between rounded-control border border-ink/[0.08] bg-canvas p-4">
                         <p className="text-[12px] font-semibold text-ink-soft">{h.merchantLabel}</p>
                         <p className="text-ink-soft">{selected.merchant}</p>
                       </div>
                     )}
                     {selected.description && (
-                      <div className="flex items-center justify-between rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+                      <div className="flex items-center justify-between rounded-control border border-ink/[0.08] bg-canvas p-4">
                         <p className="text-[12px] font-semibold text-ink-soft">{h.description}</p>
                         <p className="text-ink-soft">{selected.description}</p>
                       </div>
@@ -730,7 +730,7 @@ export function DemoHistoryPage() {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center rounded-[16px] border border-dashed border-ink/[0.1] bg-cream/30">
+                <div className="flex flex-col items-center justify-center py-12 text-center rounded-panel border border-dashed border-ink/[0.1] bg-cream/30">
                   <p className="text-[14px] leading-relaxed text-ink-soft">{h.detailsEmpty}</p>
                 </div>
               )}
@@ -893,7 +893,7 @@ const renderMarkdown = (text: string): React.ReactNode => {
         };
 
         const tableElement: React.ReactNode = (
-          <div className="relative overflow-x-auto rounded-[12px] border border-ink/[0.08] bg-white p-4 mt-3" style={{ marginBottom: 12 }}>
+          <div className="relative overflow-x-auto rounded-control border border-ink/[0.08] bg-white p-4 mt-3" style={{ marginBottom: 12 }}>
 <table className="w-full text-sm text-ink">
               <thead>
                 <tr>
@@ -1112,7 +1112,7 @@ addMessage({
     if (!calc) return null;
     const statusColor =
       calc.status === "comfortable"
-        ? "bg-green-100 text-green-700"
+        ? "bg-green-100 text-success"
         : calc.status === "caution"
           ? "bg-orange-soft text-orange-dark"
           : "bg-red-100 text-red-600";
@@ -1126,19 +1126,19 @@ addMessage({
           </span>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-4">
-          <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+          <div className="rounded-control border border-ink/[0.08] bg-canvas p-4">
             <p className="text-[12px] font-semibold text-ink-soft">{ai.availableAmount}</p>
             <p className="mt-1 font-bold numbers text-ink">{calc.availableAmount != null ? fmt(calc.availableAmount) : "—"}</p>
           </div>
-          <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+          <div className="rounded-control border border-ink/[0.08] bg-canvas p-4">
             <p className="text-[12px] font-semibold text-ink-soft">{ai.impactRemainingAvailable}</p>
             <p className="mt-1 font-bold numbers text-ink">{calc.remainingAvailable != null ? fmt(calc.remainingAvailable) : "—"}</p>
           </div>
-          <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+          <div className="rounded-control border border-ink/[0.08] bg-canvas p-4">
             <p className="text-[12px] font-semibold text-ink-soft">{t.demo.upcomingBills}</p>
             <p className="mt-1 font-bold numbers text-ink">{calc.upcomingBillsTotal != null ? fmt(calc.upcomingBillsTotal) : "—"}</p>
           </div>
-          <div className="rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
+          <div className="rounded-control border border-ink/[0.08] bg-canvas p-4">
             <p className="text-[12px] font-semibold text-ink-soft">{ai.impactShareOfEarned}</p>
             <p className="mt-1 font-bold numbers text-ink">
               {calc.shareOfEarned != null ? `${(calc.shareOfEarned * 100).toFixed(0)}%` : "—"}
@@ -1146,8 +1146,8 @@ addMessage({
           </div>
         </div>
         {calc.requestable !== undefined && (
-          <div className="mt-4 rounded-[12px] border border-ink/[0.08] bg-white/50 p-4">
-            <p className={`text-[13px] font-bold ${calc.requestable ? "text-green-600" : "text-red-600"}`}>
+          <div className="mt-4 rounded-control border border-ink/[0.08] bg-canvas p-4">
+            <p className={`text-[13px] font-bold ${calc.requestable ? "text-success" : "text-red-600"}`}>
               {calc.requestable ? ai.impactRequestable : ai.impactNotRequestable}
             </p>
             {calc.reason && <p className="mt-1 text-[12px] text-ink-soft">{calc.reason}</p>}
@@ -1174,19 +1174,19 @@ addMessage({
         </div>
         <Link
           href="/demo/what-if"
-          className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 px-4 py-2 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50"
+          className="inline-flex items-center gap-1.5 rounded-control border border-orange/40 px-4 py-2 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50"
         >
           {ai.whatIfCta} <ArrowRight size={13} />
         </Link>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+        <div className="flex items-center gap-2 rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
           <AlertCircle size={16} /> {error}
           <button
             type="button"
             onClick={clearError}
-            className="ml-auto rounded-full border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft hover:border-orange/30"
+            className="ml-auto rounded-control border border-ink/10 px-3 py-1.5 text-[11px] font-bold text-ink-soft hover:border-orange/30"
           >
             {ai.retry}
           </button>
@@ -1206,7 +1206,7 @@ addMessage({
                     key={q.key}
                     type="button"
                     onClick={() => handleSuggestedQuestion(q.text)}
-                    className="rounded-full border border-ink/[0.12] bg-cream px-3 py-2 text-[13px] outline-none transition-colors hover:border-orange/30 text-left"
+                    className="rounded-control border border-field-border bg-canvas px-3 py-2 text-[13px] outline-none transition-colors hover:border-orange/30 text-left"
                   >
                     {q.text}
                   </button>
@@ -1234,7 +1234,7 @@ addMessage({
                   )}
                 </div>
                 <div
-                  className={`rounded-[16px] px-4 py-3 text-[13px] leading-relaxed min-w-0 ${
+                  className={`rounded-panel px-4 py-3 text-[13px] leading-relaxed min-w-0 ${
                     isUser
                       ? "bg-orange text-ink"
                       : msg.error
@@ -1251,7 +1251,7 @@ addMessage({
                       </p>
                       <div className="grid gap-3 sm:grid-cols-2">
                         {msg.product_search_results.map((product, idx) => (
-                          <div key={idx} className="rounded-[12px] border border-ink/[0.08] bg-white p-3">
+                          <div key={idx} className="rounded-control border border-ink/[0.08] bg-white p-3">
                             <p className="font-semibold text-[13px] text-ink">{product.title}</p>
                             <p className="text-[14px] font-bold text-orange-dark mt-1">
                               {product.price_minor ? (product.price_minor / 100).toLocaleString() : "—"} {product.currency || "KZT"}
@@ -1270,7 +1270,7 @@ addMessage({
                     </p>
                   )}
                   {process.env.NODE_ENV === "development" && !isUser && (
-                    <div className="mt-2 p-2 bg-ink/5 rounded-[8px] text-[10px] font-mono text-ink-soft">
+                    <div className="mt-2 p-2 bg-ink/5 rounded-control text-[10px] font-mono text-ink-soft">
                       <div>fallbackUsed: {String(msg.fallbackUsed)}</div>
                       <div>fallbackReason: {msg.fallbackReason ?? "null"}</div>
                       <div>provider: {msg.provider ?? "null"}</div>
@@ -1301,12 +1301,12 @@ addMessage({
             placeholder={ai.askPlaceholder}
             aria-label={ai.askAria}
             disabled={isSending}
-            className="flex-1 rounded-[12px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark disabled:opacity-60"
+            className="flex-1 rounded-control border border-field-border bg-canvas px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={!inputValue.trim() || isSending}
-            className="rounded-[12px] px-4 py-3 text-[14px] font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-control px-4 py-3 text-[14px] font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             style={{
               backgroundColor: isSending || !inputValue.trim() ? "rgba(22,20,18,0.05)" : "#f26722",
               color: isSending || !inputValue.trim() ? "rgba(22,20,18,0.3)" : "#ffffff",
@@ -1327,12 +1327,12 @@ addMessage({
       {state.available > 0 ? (
         <Link
           href="/demo/get-money"
-          className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 px-4 py-2 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50 mt-4"
+          className="inline-flex items-center gap-1.5 rounded-control border border-orange/40 px-4 py-2 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50 mt-4"
         >
           {ai.getAmount.replace("{amount}", fmt(state.available))} <ArrowRight size={13} />
         </Link>
       ) : (
-        <p className="mt-4 rounded-[12px] border border-orange/20 bg-orange-soft/50 px-4 py-3 text-[12px] leading-relaxed text-orange-dark">
+        <p className="mt-4 rounded-control border border-orange/20 bg-orange-soft/50 px-4 py-3 text-[12px] leading-relaxed text-orange-dark">
           {locale === "ru"
             ? "Досрочная выплата (EWA) пока недоступна: работодатель ещё не настроил соответствующую политику."
             : "Early wage access (EWA) is unavailable because the employer has not configured an EWA policy yet."}

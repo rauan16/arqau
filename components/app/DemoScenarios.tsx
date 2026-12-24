@@ -22,7 +22,7 @@ export function DemoPurchaseCard() {
       ? { tone: "text-red-700", text: tx("Not enough: upcoming bills would not be covered.", "Не хватит: ближайшие счета останутся без покрытия.") }
       : left < context.reserveTarget
         ? { tone: "text-orange-dark", text: tx(`Bills are covered, but the reserve would be ${fmt(context.reserveTarget - left)} below target.`, `Счета покрыты, но до цели по резерву не хватит ${fmt(context.reserveTarget - left)}.`) }
-        : { tone: "text-green-700", text: tx("It fits. Bills and reserve are covered.", "Укладывается: счета и резерв покрыты.") };
+        : { tone: "text-success", text: tx("It fits. Bills and reserve are covered.", "Укладывается: счета и резерв покрыты.") };
   const rows: [string, string][] = [
     [tx("Left after spending", "Остаток после расходов"), fmt(context.netAmount)],
     [tx("Upcoming bills", "Ближайшие счета"), `−${fmt(context.upcomingBillsUnpaidTotal)}`],

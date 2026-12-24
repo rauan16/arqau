@@ -6,7 +6,7 @@ import { Building2 } from "lucide-react";
 import { ApiError, type CompanyDepartment, type CompanyMembership } from "@/lib/api";
 import { errorText } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
-import { ErrorNote, field, labelText, panel, Skeleton, smallButton, smallPrimary } from "../ui";
+import { dangerButton, ErrorNote, field, labelText, panel, Skeleton, smallButton, smallPrimary } from "../ui";
 
 export const PAGE = 50;
 
@@ -94,18 +94,18 @@ export function DepartmentSelect({ label, none, value, departments, onChange }: 
   );
 }
 
-/** Asks once more, in place, before something is changed. */
-export function Confirm({ title, text, action, busy, onConfirm, onCancel, children }: {
-  title: string; text?: string; action: string; busy: boolean; onConfirm: () => void; onCancel: () => void; children?: React.ReactNode;
+/** Asks once more, in place, before something is changed. `danger` is for what ends, removes or refuses. */
+export function Confirm({ title, text, action, busy, danger = false, onConfirm, onCancel, children }: {
+  title: string; text?: string; action: string; busy: boolean; danger?: boolean; onConfirm: () => void; onCancel: () => void; children?: React.ReactNode;
 }) {
   const tx = useText();
   return (
-    <div className="mt-3 rounded-xl bg-orange-soft p-4 text-[13px]">
+    <div className={`mt-3 rounded-control border p-4 text-label ${danger ? "border-danger-line bg-danger-soft" : "border-border bg-cream"}`}>
       <p className="font-bold">{title}</p>
       {text && <p className="mt-1 leading-relaxed text-ink-soft">{text}</p>}
       {children}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" disabled={busy} onClick={onConfirm} className={smallPrimary}>{action}</button>
+        <button type="button" disabled={busy} onClick={onConfirm} className={danger ? dangerButton : smallPrimary}>{action}</button>
         <button type="button" disabled={busy} onClick={onCancel} className={smallButton}>{tx("Back", "Назад")}</button>
       </div>
     </div>

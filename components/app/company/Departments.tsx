@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { api, type CompanyMembership } from "@/lib/api";
 import { useCompany } from "@/lib/company-context";
 import { useText } from "@/lib/language-context";
-import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, SuccessNote } from "../ui";
+import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, SuccessNote } from "../ui";
 import { Confirm, useAction, useCompanyGate } from "./shared";
 
 const read = ({ employer }: CompanyMembership) => api.company.departments(employer.id);
@@ -36,7 +36,7 @@ export function CompanyDepartmentsPage() {
           <label className={`${labelText} min-w-[200px] flex-1`}>{tx("New department", "Новый отдел")}<input className={field} maxLength={80} placeholder={tx("Sales", "Продажи")} value={name} onChange={(e) => setName(e.target.value)} required /></label>
           <button className={`${smallPrimary} py-3`} disabled={busy || !name.trim()}><Plus size={15} />{tx("Add department", "Добавить отдел")}</button>
         </form>
-        {data?.length === 0 && <p className="mt-4 text-[13px] text-ink-soft">{tx("No departments yet.", "Отделов пока нет.")}</p>}
+        {data?.length === 0 && <EmptyNote>{tx("No departments yet.", "Отделов пока нет.")}</EmptyNote>}
         <ul className="mt-3 divide-y divide-ink/[0.07]">
           {data?.map((item) => (
             <li key={item.id} className="py-4">
@@ -66,7 +66,7 @@ export function CompanyDepartmentsPage() {
                 <Confirm
                   title={tx("Remove this department?", "Убрать этот отдел?")}
                   text={tx("Only an empty department can be removed. Former employees keep it in their records.", "Убрать можно только пустой отдел. В записях бывших сотрудников он останется.")}
-                  action={tx("Yes, remove", "Да, убрать")} busy={busy} onCancel={close}
+                  action={tx("Yes, remove", "Да, убрать")} busy={busy} danger onCancel={close}
                   onConfirm={() => void run(() => api.company.removeDepartment(company.id, item.id), tx("Department removed.", "Отдел убран."), close)}
                 />
               )}

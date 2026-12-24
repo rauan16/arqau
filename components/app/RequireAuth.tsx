@@ -18,7 +18,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
 
   if (state === "authenticated") return <>{children}</>;
   return (
-    <main className="min-h-screen bg-cream px-5 py-16">
+    <main data-ui="app" className="min-h-screen bg-canvas px-5 py-16">
       <div className="mx-auto max-w-4xl space-y-5">
         {state === "unavailable" ? (
           <ErrorNote
@@ -27,8 +27,8 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
           />
         ) : (
           <>
-            <div className="h-10 w-56 animate-pulse rounded-xl bg-white/70" />
-            <div className="h-56 animate-pulse rounded-2xl bg-white/70" />
+            <div className="h-10 w-56 animate-pulse rounded-control bg-cream-soft" />
+            <div className="h-56 animate-pulse rounded-panel bg-cream-soft" />
           </>
         )}
       </div>

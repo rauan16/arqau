@@ -168,7 +168,7 @@ export default function InvitePage() {
     }
 
     const decline = declining ? (
-      <div className="mt-5 rounded-xl bg-orange-soft p-4 text-[14px]">
+      <div className="mt-5 rounded-control border border-danger-line bg-danger-soft p-4 text-[14px]">
         <p className="font-bold">{tx(`Decline the invitation from ${company}?`, `Отклонить приглашение от «${company}»?`)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={() => void answer(false, company)} className={smallButton}>{tx("Yes, decline", "Да, отклонить")}</button>
@@ -248,7 +248,7 @@ export default function InvitePage() {
   }
 
   return (
-    <main className="min-h-screen bg-cream px-5 py-8 text-ink sm:py-16">
+    <main data-ui="app" className="min-h-screen bg-canvas px-5 py-8 text-ink sm:py-16">
       <div className="mx-auto max-w-[520px]">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="text-[19px] font-extrabold tracking-[0.08em]">ARQAU</Link>

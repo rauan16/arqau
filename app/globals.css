@@ -26,6 +26,49 @@
   --hero-title-size: clamp(3.75rem, 4.4vw, 4rem);
   --hero-title-size-mobile: clamp(2.5rem, 10vw, 2.8rem);
   --hero-device-width: 21rem;
+
+  /* Design system (docs/DESIGN_SYSTEM.md). New names only: the landing page keeps the values above. */
+  --canvas: #ffffff;
+  --field-border: #8c8c89;
+  --placeholder: #70706d;
+  --success: #166534;
+  --success-soft: #eef8f1;
+  --success-line: #b9dfc5;
+  --warning: #7a4b00;
+  --warning-soft: #fdf5e2;
+  --warning-line: #ead7a4;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --danger-line: #f4c7c3;
+  --info: #1f4e79;
+  --info-soft: #eff5fb;
+  --info-line: #c3d6e8;
+  --overlay-shadow: 0 12px 32px -12px rgba(20, 20, 20, 0.24);
+}
+
+/*
+ * The application: signed-in screens, sign-in, onboarding, /invite and /demo.
+ * Existing names get white and graphite values here, so classes such as
+ * `bg-cream` or `rounded-xl` follow without being edited on every page.
+ */
+[data-ui="app"] {
+  --cream: #f7f7f6;
+  --cream-soft: #f1f1ef;
+  --cream-orange: #fdf1ea;
+  --ink: #171717;
+  --ink-soft: #5a5a58;
+  --ink-muted: #6b6b69;
+  --near-black: #171717;
+  --border: #e4e4e2;
+  --border-strong: rgba(23, 23, 23, 0.18);
+  --font-weight-extrabold: 700;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+}
+
+html:has([data-ui="app"]),
+body:has([data-ui="app"]) {
+  background: var(--canvas);
 }
 
 @theme inline {
@@ -42,6 +85,39 @@
   --color-near-black: var(--near-black);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-canvas: var(--canvas);
+  --color-field-border: var(--field-border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --shadow-overlay: var(--overlay-shadow);
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-label: 13px;
+  --text-label--line-height: 1.45;
+  --text-body: 14px;
+  --text-body--line-height: 1.55;
+  --text-lead: 16px;
+  --text-lead--line-height: 1.5;
+  --text-title: 18px;
+  --text-title--line-height: 1.35;
+  --text-figure: 24px;
+  --text-figure--line-height: 1.2;
+  --text-page: 32px;
+  --text-page--line-height: 1.15;
+  --text-display: 44px;
+  --text-display--line-height: 1.1;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces", ui-serif, Georgia, serif;
 }
@@ -441,5 +517,234 @@ body {
   .slider-orange:focus-visible {
     outline: 2px solid var(--orange);
     outline-offset: 4px;
+  }
+
+  /* ---- Application components (docs/DESIGN_SYSTEM.md) ---- */
+
+  .ui-panel {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--canvas);
+    padding: 20px;
+  }
+
+  .ui-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* 16px on phones: iOS zooms into smaller fields. */
+  .ui-field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 9px 12px;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    transition: border-color 0.15s ease;
+  }
+
+  .ui-field::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+
+  .ui-field:hover {
+    border-color: var(--ink);
+  }
+
+  .ui-field:focus {
+    border-color: var(--orange-dark);
+  }
+
+  .ui-field:disabled {
+    border-color: var(--border);
+    background: var(--cream);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .ui-button,
+  .ui-button-primary,
+  .ui-button-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ui-button:hover {
+    border-color: var(--ink);
+  }
+
+  .ui-button:active {
+    background: var(--cream-soft);
+  }
+
+  .ui-button-primary {
+    border-color: transparent;
+    background: var(--orange);
+  }
+
+  .ui-button-primary:hover {
+    background: var(--orange-2);
+  }
+
+  .ui-button-primary:active {
+    background: var(--orange);
+  }
+
+  .ui-button-danger {
+    border-color: transparent;
+    background: var(--danger);
+    color: #ffffff;
+  }
+
+  .ui-button-danger:hover {
+    background: #8f1c13;
+  }
+
+  .ui-icon-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ui-icon-button:hover {
+    background: var(--cream-soft);
+    color: var(--ink);
+  }
+
+  .ui-icon-button-danger:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  :is(.ui-button, .ui-button-primary, .ui-button-danger, .ui-icon-button):disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .ui-table {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .ui-table :is(th, td) {
+    padding: 10px 0 10px 16px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-table :is(th, td):first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .ui-table thead th {
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .ui-table tbody tr {
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .ui-panel {
+      padding: 24px;
+    }
+
+    .ui-field {
+      min-height: 40px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .ui-button,
+    .ui-button-primary,
+    .ui-button-danger,
+    .ui-field {
+      min-height: 44px;
+    }
+
+    .ui-icon-button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  /* The landing buttons, in the shape and calm of the application. */
+  [data-ui="app"] :is(.btn-primary, .btn-secondary, .btn-outline) {
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  [data-ui="app"] :is(.btn-primary, .btn-secondary, .btn-outline):hover {
+    box-shadow: none;
+    transform: none;
+  }
+
+  [data-ui="app"] :is(.btn-secondary, .btn-outline) {
+    border: 1px solid var(--border-strong);
+    background: var(--canvas);
+  }
+
+  [data-ui="app"] :is(.btn-secondary, .btn-outline):hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  [data-ui="app"] :is(.card, .card:hover) {
+    border-radius: 12px;
+    background: var(--canvas);
+    box-shadow: none;
+  }
+
+  [data-ui="app"] .eyebrow {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  [data-ui="app"] .slider-orange::-webkit-slider-thumb {
+    box-shadow: none;
+  }
+
+  [data-ui="app"] .slider-orange::-moz-range-thumb {
+    box-shadow: none;
   }
 }

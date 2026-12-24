@@ -6,7 +6,7 @@ import { api, type FinancialSettings, type PlannedBill } from "@/lib/api";
 import { amountError, formatDay, todayInput } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
-import { field, labelText, panel, smallButton, smallPrimary } from "./ui";
+import { dangerIconButton, EmptyNote, field, labelText, panel, smallButton, smallPrimary } from "./ui";
 
 type Props = {
   bills: PlannedBill[];
@@ -59,7 +59,7 @@ export default function PlannedMoney({ bills, settings, saving, onError, save, r
       <section className={panel}>
         <h2 className="text-[18px] font-extrabold">{tx("Upcoming bills", "Предстоящие счета")}</h2>
         <p className="mt-1 text-[12px] text-ink-soft">{tx("Unpaid bills due this month are kept out of the money you can spend.", "Неоплаченные счета этого месяца не входят в сумму, которую можно потратить.")}</p>
-        {bills.length === 0 && <p className="mt-4 text-[13px] text-ink-soft">{tx("No bills yet.", "Счетов пока нет.")}</p>}
+        {bills.length === 0 && <EmptyNote>{tx("No bills yet.", "Счетов пока нет.")}</EmptyNote>}
         <ul className="mt-2 divide-y divide-ink/[0.07]">
           {bills.map((bill) => (
             <li key={bill.id} className="py-3">
@@ -70,7 +70,7 @@ export default function PlannedMoney({ bills, settings, saving, onError, save, r
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="whitespace-nowrap text-[14px] font-bold numbers">{fmt(bill.amount_minor)}</span>
-                  <button type="button" disabled={saving} aria-label={tx(`Delete bill ${bill.title}`, `Удалить счёт «${bill.title}»`)} onClick={() => remove(tx(`Delete the bill ${bill.title}?`, `Удалить счёт «${bill.title}»?`), () => api.finance.deleteBill(bill.id))} className="p-1 text-ink-soft hover:text-red-600"><Trash2 size={15} /></button>
+                  <button type="button" disabled={saving} aria-label={tx(`Delete bill ${bill.title}`, `Удалить счёт «${bill.title}»`)} onClick={() => remove(tx(`Delete the bill ${bill.title}?`, `Удалить счёт «${bill.title}»?`), () => api.finance.deleteBill(bill.id))} className={dangerIconButton}><Trash2 size={15} /></button>
                 </div>
               </div>
               {bill.status !== "paid" && (paying === bill.id ? (

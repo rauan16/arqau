@@ -12,7 +12,7 @@ import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import EmailPreferences from "./EmailPreferences";
 import Invitations from "./Invitations";
 import PurchaseScenario from "./PurchaseScenario";
-import { AnswerText, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
+import { AnswerText, EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
 
 interface Turn {
   question: string;
@@ -81,11 +81,11 @@ export function PersonalAIPage() {
       <div className="space-y-5" aria-live="polite">
         {turns.map((turn, index) => (
           <div key={index} className="space-y-3">
-            <p className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-[18px] rounded-br-md bg-ink px-4 py-3 text-[14px] text-cream">{turn.question}</p>
+            <p className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-panel rounded-br-md bg-ink px-4 py-3 text-[14px] text-cream">{turn.question}</p>
             {turn.reply && <Answer reply={turn.reply} />}
             {turn.error && <ErrorNote text={turn.error} onRetry={loading ? undefined : () => void send(turn.question)} />}
             {!turn.reply && !turn.error && (
-              <p className="flex w-fit items-center gap-2 rounded-[18px] bg-white/80 px-4 py-3 text-[14px] text-ink-soft">
+              <p className="flex w-fit items-center gap-2 rounded-panel bg-cream px-4 py-3 text-[14px] text-ink-soft">
                 <Sparkles size={15} className="animate-pulse text-orange" /> {tx("Checking your figures…", "Проверяю ваши данные…")}
               </p>
             )}
@@ -98,7 +98,7 @@ export function PersonalAIPage() {
           <button key={text} type="button" disabled={loading} onClick={() => void send(text)} className={`${smallButton} text-left font-semibold`}>{text}</button>
         ))}
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); void send(question); }} className="sticky bottom-4 flex items-center gap-2 rounded-[18px] border border-ink/[0.12] bg-white p-2 shadow-[0_18px_38px_-28px_rgba(22,20,18,0.6)]">
+      <form onSubmit={(e) => { e.preventDefault(); void send(question); }} className="sticky bottom-4 flex items-center gap-2 rounded-panel border border-ink/[0.12] bg-white p-2 shadow-overlay">
         <input
           aria-label={tx("Your question", "Ваш вопрос")}
           className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[14px] outline-none"
@@ -118,7 +118,7 @@ export function PersonalAIPage() {
 function Answer({ reply }: { reply: CopilotResponse }) {
   const tx = useText();
   return (
-    <div className="max-w-[92%] rounded-[18px] rounded-bl-md border border-ink/[0.08] bg-white/80 px-4 py-4">
+    <div className="max-w-[92%] rounded-panel rounded-bl-md border border-ink/[0.08] bg-white/80 px-4 py-4">
       <AnswerText text={reply.response} />
       {reply.key_facts.length > 0 && (
         <details className="mt-3 text-[13px]">
@@ -148,7 +148,7 @@ export function WhatIfPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title={tx("What if?", "Что, если?")} text={tx("Try a decision before you make it. Nothing is sent, reserved or saved.", "Проверьте решение заранее. Ничего не отправляется, не резервируется и не сохраняется.")} />
-      <div role="tablist" className="flex gap-1 rounded-2xl border border-ink/[0.08] bg-white/80 p-1">
+      <div role="tablist" className="flex gap-1 rounded-2xl border border-ink/[0.08] bg-cream p-1">
         {tab("purchase", tx("I buy something", "Куплю что-то"))}
         {tab("wages", tx("I take wages early", "Возьму зарплату раньше"))}
       </div>
@@ -160,20 +160,20 @@ export function WhatIfPage() {
 function Rows({ rows }: { rows: [label: string, before: string, after: string][] }) {
   const tx = useText();
   return (
-    <table className="w-full text-[14px]">
+    <table className="ui-table">
       <thead>
-        <tr className="text-left text-[12px] text-ink-soft">
-          <th className="py-2 font-semibold"><span className="sr-only">{tx("Figure", "Показатель")}</span></th>
-          <th className="py-2 text-right font-semibold">{tx("Now", "Сейчас")}</th>
-          <th className="py-2 text-right font-semibold">{tx("After", "После")}</th>
+        <tr>
+          <th scope="col"><span className="sr-only">{tx("Figure", "Показатель")}</span></th>
+          <th scope="col">{tx("Now", "Сейчас")}</th>
+          <th scope="col">{tx("After", "После")}</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-ink/[0.07]">
+      <tbody>
         {rows.map(([label, before, after]) => (
           <tr key={label}>
-            <td className="py-2.5 pr-2">{label}</td>
-            <td className="py-2.5 text-right numbers">{before}</td>
-            <td className="py-2.5 pl-2 text-right font-bold numbers">{after}</td>
+            <td>{label}</td>
+            <td>{before}</td>
+            <td className="font-bold">{after}</td>
           </tr>
         ))}
       </tbody>
@@ -402,7 +402,7 @@ function RequestList({ requests, onChange }: { requests: WageAccessRequest[]; on
     <section className={panel}>
       <h2 className="text-[18px] font-extrabold">{tx("Your requests", "Ваши запросы")}</h2>
       <ErrorNote text={error} />
-      {requests.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No requests yet.", "Запросов пока нет.")}</p>}
+      {requests.length === 0 && <EmptyNote>{tx("No requests yet.", "Запросов пока нет.")}</EmptyNote>}
       <ul className="mt-2 divide-y divide-ink/[0.07]">
         {requests.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -454,7 +454,7 @@ export function HistoryPage() {
           <RequestList requests={requests} onChange={load} />
           <section className={panel}>
             <h2 className="text-[18px] font-extrabold">{tx("Transactions", "Операции")}</h2>
-            {transactions.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No transactions yet.", "Операций пока нет.")}</p>}
+            {transactions.length === 0 && <EmptyNote>{tx("No transactions yet.", "Операций пока нет.")}</EmptyNote>}
             <ul className="mt-2 divide-y divide-ink/[0.07]">
               {transactions.map((item) => (
                 <li key={item.id} className="flex justify-between gap-3 py-3">

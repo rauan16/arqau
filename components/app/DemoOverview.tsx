@@ -115,7 +115,7 @@ export default function DemoOverview() {
     <div className="space-y-6">
       <DemoGreeting />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-[16px] border border-orange/25 bg-orange-soft px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-panel border border-orange/25 bg-orange-soft px-4 py-3">
         <span className="rounded-full bg-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-ink">
           {t.demo.persistentBadge}
         </span>
@@ -125,7 +125,7 @@ export default function DemoOverview() {
             type="button"
             aria-label={t.demo.resetDemoAria}
             onClick={() => commitDemoState(resetDemoState())}
-            className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 px-3 py-1.5 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50"
+            className="inline-flex items-center gap-1.5 rounded-control border border-orange/40 px-3 py-1.5 text-[12px] font-bold text-orange-dark transition-colors hover:border-orange hover:bg-white/50"
           >
             <RefreshCw size={13} /> {t.demo.resetDemo}
           </button>

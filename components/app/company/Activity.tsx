@@ -5,7 +5,7 @@ import { api, type CompanyMembership } from "@/lib/api";
 import { activityDetail, activityText } from "@/lib/appText";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
-import { ErrorNote, PageHeader, panel, RefreshButton, smallButton } from "../ui";
+import { EmptyNote, ErrorNote, PageHeader, panel, RefreshButton, smallButton } from "../ui";
 import { PAGE, useCompanyGate } from "./shared";
 
 export function CompanyActivityPage() {
@@ -31,7 +31,7 @@ export function CompanyActivityPage() {
       <ErrorNote text={error} onRetry={() => void load()} />
       {data && (
         <section className={panel}>
-          {data.items.length === 0 && <p className="text-[13px] text-ink-soft">{tx("Nothing here yet.", "Здесь пока пусто.")}</p>}
+          {data.items.length === 0 && <EmptyNote>{tx("Nothing here yet.", "Здесь пока пусто.")}</EmptyNote>}
           <ul className="divide-y divide-ink/[0.07]">
             {data.items.map((item) => (
               <li key={item.id} className="grid gap-x-6 gap-y-0.5 py-3 text-[14px] sm:grid-cols-[1fr_auto]">

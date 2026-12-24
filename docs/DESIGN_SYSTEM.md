@@ -1,0 +1,120 @@
+# ARQAU design system
+
+Direction: **Modern Swiss × Orange & White**. White canvas, graphite text, one orange accent, hairlines instead of shadows.
+
+Tokens and component classes live in `app/globals.css`. React helpers live in `components/app/ui.tsx` and `components/app/company/shared.tsx`.
+
+## Scope
+
+The system applies inside `data-ui="app"`: signed-in screens, sign-in, onboarding, `/invite` and `/demo`. Older names such as `--cream`, `--ink` and `rounded-xl` get new values there, so existing classes keep working. The landing page is outside the scope and keeps its own values. A component used in both places (`LanguageSwitcher`) takes the application look with the `in-data-[ui=app]:` variant.
+
+A new full-page layout outside `AppShell` must set `data-ui="app"` on its root element.
+
+## Principles
+
+1. **The figure first.** Show the amount before the controls that change it.
+2. **One accent, one meaning.** A filled orange button is the main action. Aim for one per section.
+3. **Status is not brand.** Success, warning, danger and info have their own colours and always come with words.
+4. **Lines before boxes.** Separate with space, then a hairline, then a panel. Do not put a panel inside a panel.
+5. **Numbers align.** Amounts use `numbers` (tabular figures) and align right in tables.
+6. **Say what will happen.** Anything that ends, removes or refuses asks once more, in red.
+
+## Colour
+
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `canvas` | `#ffffff` | Page, panels, fields | |
+| `cream` | `#f7f7f6` | Quiet area inside a panel | |
+| `cream-soft` | `#f1f1ef` | Selected menu item, skeleton | |
+| `ink` | `#171717` | Text | 17.9 on white |
+| `ink-soft` | `#5a5a58` | Secondary text | 6.9 on white |
+| `ink-muted` | `#6b6b69` | Least important text | 5.3 on white |
+| `--placeholder` | `#70706d` | Placeholders | 5.0 on white |
+| `border` | `#e4e4e2` | Hairlines, panel edges | Decorative |
+| `field-border` | `#8c8c89` | Field edges | 3.4 on white |
+| `orange` | `#f26722` | Main action, progress, icons | Ink on it: 5.8 |
+| `orange-2` | `#ff8a4c` | Hover of the main action | Ink on it: 7.7 |
+| `orange-dark` | `#b04010` | Orange text, links, focus ring | 5.9 on white |
+| `orange-soft` | `#fbe7da` | Selected option | |
+
+`orange` on white is only 3.1:1. Never use it for normal text: use `orange-dark`. Text on orange is ink, never white.
+
+| Status | Text | Background | Line | Use |
+|---|---|---|---|---|
+| `success` | `#166534` | `#eef8f1` | `#b9dfc5` | Approved, paid, active, income |
+| `warning` | `#7a4b00` | `#fdf5e2` | `#ead7a4` | Waiting for a decision |
+| `danger` | `#b42318` | `#fef3f2` | `#f4c7c3` | Error, rejected, destructive action |
+| `info` | `#1f4e79` | `#eff5fb` | `#c3d6e8` | Invited, neutral notice |
+
+Classes: `text-success`, `bg-success-soft`, `border-success-line`, and the same for the others.
+
+## Typography
+
+Manrope, which covers Latin and Cyrillic. Fraunces has no Cyrillic, so do not use it in the application.
+
+| Class | Size / line | Use |
+|---|---|---|
+| `text-caption` | 12 / 1.4 | Notes, badges, table heads |
+| `text-label` | 13 / 1.45 | Field labels, buttons, messages |
+| `text-body` | 14 / 1.55 | Default text |
+| `text-lead` | 16 / 1.5 | Introductions, fields on phones |
+| `text-title` | 18 / 1.35 | Section titles |
+| `text-figure` | 24 / 1.2 | Amounts, page title on phones |
+| `text-page` | 32 / 1.15 | Page title |
+| `text-display` | 44 / 1.1 | The one main amount of a page |
+
+Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amounts. `font-extrabold` equals 700 in the application. Nothing is smaller than 12px. Uppercase labels are not for new screens.
+
+## Space and layout
+
+- Steps: 4, 8, 12, 16, 24, 32, 48. Tailwind `1 2 3 4 6 8 12`.
+- Panel padding: 20 on phones, 24 from 640px. Between panels: 20 to 24.
+- Widths: 768 for reading and single forms, 1024 for lists, 1440 for dashboards.
+- Breakpoints: Tailwind defaults. The menu becomes a drawer below 1024px.
+- Sidebar 250px and header 64px; both stay in view.
+
+## Shape
+
+- `rounded-control` 8px: buttons, fields, messages, menu items.
+- `rounded-panel` 12px: panels. `rounded-full`: status badges, avatars, progress bars only.
+- No shadows on panels or buttons. `shadow-overlay` is for things that float above the page.
+
+## Components
+
+| Component | Use | Notes |
+|---|---|---|
+| `panel` → `ui-panel` | A group that needs an edge | Utilities such as `p-8` override it |
+| `smallPrimary` → `ui-button-primary` | Main action | |
+| `smallButton` → `ui-button` | Everything else | |
+| `dangerButton` → `ui-button-danger` | Final step of a destructive action | Never the first click |
+| `iconButton`, `dangerIconButton` | Small tools in a row | Always with `aria-label`. 32px, 44px on touch |
+| `btn-primary`, `btn-secondary` | Larger, stand-alone links and submits | Shared with the landing page |
+| `field`, `labelText` | Inputs and selects | The `label` wraps the field |
+| `ui-table` | Comparing figures | First column left, the rest right |
+| `Stat` | One labelled figure | |
+| `StatusBadge` | State of a record | Add new states to `TONES` |
+| `ErrorNote`, `SuccessNote` | Result of an action | Announced to screen readers |
+| `EmptyNote` | A list with nothing in it | Say what to do next |
+| `Skeleton` | First load | |
+| `Confirm` | Asks once more, in place | `danger` for ending, removing or refusing |
+
+### States
+
+| State | Rule |
+|---|---|
+| Hover | Darker edge on neutral buttons, `orange-2` on the main action. Nothing moves |
+| Focus | 2px `orange-dark` ring, 2px away. Never remove it |
+| Disabled | 50% opacity; fields turn grey |
+| Busy | Disabled, and the text says so: "Saving…" |
+| Touch | At least 44px high on touch screens, 40px otherwise |
+
+## Rules for components that do not exist yet
+
+- **Dialog.** Only when the page behind must wait; otherwise use `Confirm`. Use the native `<dialog>` element, `rounded-panel`, `shadow-overlay`, 480px at most, a full-width sheet on phones. Escape closes it and focus returns.
+- **Dropdown menu.** For three or more row actions. `rounded-control`, `border`, `shadow-overlay`, rows of 40px, destructive item last in `danger`. Works with arrow keys and Escape.
+- **Data table.** `ui-table` with sortable heads as buttons. Below 640px each row becomes a labelled block, as in the overview's department table.
+- **Chart.** One orange series on a grey grid, axis labels at 12px, exact values available as text.
+
+## Do not
+
+Gradients, glass, coloured glows, hover lift, emoji icons, a panel around every section, new hex values in components, sizes such as `text-[13.5px]`.

@@ -39,9 +39,9 @@ import {
 import { compactTenge, formatMinorAsTenge } from "@/lib/money";
 import { locales } from "@/lib/i18n";
 
-export const cardPanel = "rounded-[24px] border border-ink/[0.07] bg-white p-5 shadow-[0_18px_38px_-32px_rgba(22,20,18,0.5)] sm:p-6";
-export const beigePanel = "rounded-[24px] border border-ink/[0.07] bg-[#f0e9e2] p-5 shadow-[0_18px_38px_-32px_rgba(22,20,18,0.5)] sm:p-6";
-export const inputLike = "rounded-[10px] border border-ink/10 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink focus-ring";
+export const cardPanel = "ui-panel";
+export const beigePanel = "ui-panel bg-cream";
+export const inputLike = "rounded-control border border-field-border bg-canvas px-3 py-1.5 text-caption font-semibold text-ink";
 
 export type Locale = "en" | "ru";
 export type OverviewCopy = typeof locales.en.overview;
@@ -432,7 +432,7 @@ export function ActivitySection({
       </div>
 
       {failedSources.length > 0 && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] border border-orange/25 bg-orange-soft px-4 py-3">
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-control border border-orange/25 bg-orange-soft px-4 py-3">
           <p className="text-[12px] font-semibold text-orange-dark">{o.sectionError.replace("{section}", o.sectionActivity)}</p>
           <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 text-[12px] font-bold text-orange-dark">
             <RefreshCw size={13} /> {o.retry}
@@ -462,7 +462,7 @@ export function ActivitySection({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className={`text-[15px] font-extrabold numbers ${income ? "text-green-600" : "text-ink"}`}>
+                  <p className={`text-[15px] font-extrabold numbers ${income ? "text-success" : "text-ink"}`}>
                     {income ? "+" : "−"}
                     {fmt(item.amountMinor)}
                   </p>
@@ -617,7 +617,7 @@ export function AnalyticsCard({ transactions, status, onRetry }: { transactions:
               data-metric={option.key}
               aria-pressed={active}
               onClick={() => setMetric(option.key)}
-              className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
+              className={`rounded-control px-3 py-1.5 text-[12px] font-bold transition-colors ${
                 active ? "bg-orange-soft text-orange-dark" : "text-ink-soft hover:bg-cream-soft hover:text-ink"
               }`}
             >
@@ -628,7 +628,7 @@ export function AnalyticsCard({ transactions, status, onRetry }: { transactions:
       </div>
 
       {data.monthsWithData === 0 ? (
-        <div className="mt-6 rounded-[14px] bg-cream-soft px-4 py-8 text-center">
+        <div className="mt-6 rounded-control bg-cream-soft px-4 py-8 text-center">
           <p className="text-[13px] font-bold">{o.insufficientHistory}</p>
           <p className="mx-auto mt-2 max-w-[280px] text-[12px] leading-relaxed text-ink-soft">{o.chartEmptyDescription}</p>
         </div>
@@ -759,12 +759,7 @@ export function AiGuidancePanelView({
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
 
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-near-black p-5 shadow-[0_30px_70px_-40px_rgba(22,20,18,0.5)] sm:p-6">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(120% 90% at 0% 0%, rgba(242,103,34,0.28) 0%, rgba(242,103,34,0) 55%)" }}
-        aria-hidden="true"
-      />
+    <section className="relative overflow-hidden rounded-panel bg-near-black p-5 sm:p-6">
       <div className="relative">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full border border-orange/40 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-orange">
@@ -772,7 +767,7 @@ export function AiGuidancePanelView({
           </span>
           <OptionalLink
             href={whyHref}
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream/20 px-3 py-1.5 text-[11px] font-semibold text-cream/70 transition-colors hover:border-cream/40 hover:text-cream"
+            className="inline-flex items-center gap-1.5 rounded-control border border-cream/20 px-3 py-1.5 text-[11px] font-semibold text-cream/70 transition-colors hover:border-cream/40 hover:text-cream"
           >
             <Info size={12} /> {o.whyThisAmount}
           </OptionalLink>
@@ -821,13 +816,13 @@ export function AiGuidancePanelView({
         <p className="mt-5 text-[12px] leading-relaxed text-cream/55">{o.analysisNote}</p>
 
         {decisionError && (
-          <p className="mt-4 rounded-[10px] border border-red-400/30 bg-red-500/10 px-3 py-2 text-[12px] font-semibold text-red-200">
+          <p className="mt-4 rounded-control border border-red-400/30 bg-red-500/10 px-3 py-2 text-[12px] font-semibold text-red-200">
             {decisionError}
           </p>
         )}
 
         {decision && (
-          <div className="mt-5 rounded-[14px] border border-cream/10 bg-cream/[0.06] p-4">
+          <div className="mt-5 rounded-control border border-cream/10 bg-cream/[0.06] p-4">
             <p className={`text-[13px] font-bold ${decision.requestable ? "text-green-300" : "text-orange"}`}>
               {decision.requestable ? o.decisionRequestable : o.decisionNotRequestable}
             </p>
@@ -887,7 +882,7 @@ export function AiGuidancePanelView({
           </button>
           <OptionalLink
             href={whatIfHref}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-cream/25 px-4 py-3 text-[13px] font-bold text-cream transition-colors hover:border-cream/50"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-control border border-cream/25 px-4 py-3 text-[13px] font-bold text-cream transition-colors hover:border-cream/50"
           >
             <ArrowLeftRight size={15} /> {o.whatIf}
           </OptionalLink>
@@ -901,10 +896,10 @@ export function LoadingOverview() {
   const { t } = useTranslation();
   return (
     <div className="space-y-6">
-      <div className="h-[300px] animate-pulse rounded-[24px] bg-white/50" />
+      <div className="h-[300px] animate-pulse rounded-panel bg-cream-soft" />
       <div className="grid items-start gap-5 lg:grid-cols-[1.06fr_0.94fr]">
-        <div className="h-[280px] animate-pulse rounded-[24px] bg-white/50" />
-        <div className="h-[380px] animate-pulse rounded-[24px] bg-white/50" />
+        <div className="h-[280px] animate-pulse rounded-panel bg-cream-soft" />
+        <div className="h-[380px] animate-pulse rounded-panel bg-cream-soft" />
       </div>
       <p className="sr-only">{t.overview.loading}</p>
     </div>

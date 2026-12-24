@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, ChevronRight, CircleDollarSign, History, Home, KeyRound, Menu, MessageCircle, Network, ScrollText, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CompanyPermission } from "@/lib/api";
 import { roleText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
@@ -65,6 +65,26 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
   const { t } = useTranslation();
   const tx = useText();
   const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
+
+  // The menu is a drawer on small screens only: focus goes in and comes back, Escape closes it.
+  useEffect(() => {
+    if (!open) return;
+    const back = opener.current;
+    closer.current?.focus();
+    const close = () => setOpen(false);
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
+    const wide = window.matchMedia("(min-width: 1024px)");
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", close);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", close);
+      // After React has made the page behind the drawer usable again.
+      requestAnimationFrame(() => back?.focus());
+    };
+  }, [open]);
 
   const user = isDemo && demoUser ? demoUser : authUser;
   const displayName = user?.name || user?.email?.split("@")[0] || t.navGuest;
@@ -78,16 +98,16 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
     : employeeNav;
 
   return (
-    <div className="min-h-screen bg-cream text-ink lg:grid lg:grid-cols-[250px_1fr]">
-      <aside className={`${open ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col overflow-y-auto border-r border-ink/[0.08] bg-white px-5 py-6 transition-transform lg:static lg:translate-x-0`}>
-        <div className="mb-10 flex items-center justify-between">
+    <div data-ui="app" className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[250px_1fr]">
+      <aside className={`${open ? "visible translate-x-0 transition-transform" : "invisible -translate-x-full transition-[transform,visibility]"} fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col overflow-y-auto border-r border-border bg-canvas px-4 py-5 lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0`}>
+        <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="flex items-center"><BrandLogo size={44} /></Link>
-          <button className="lg:hidden focus-ring" onClick={() => setOpen(false)} aria-label={tx("Close menu", "Закрыть меню")}><X size={20} /></button>
+          <button ref={closer} type="button" className="ui-icon-button lg:hidden" onClick={() => setOpen(false)} aria-label={tx("Close menu", "Закрыть меню")}><X size={20} /></button>
         </div>
         {employer && company && company.companies.length > 1 ? (
           <label className="mb-4 block text-[12px] font-semibold text-ink-soft">{tx("Company", "Компания")}
             <select
-              className="mt-1.5 w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2 text-[13px] font-semibold text-ink"
+              className="ui-field"
               value={current?.employer.id}
               onChange={(event) => company.select(event.target.value)}
             >
@@ -110,7 +130,7 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
                 href={target}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-[12px] px-3 py-3 text-[14px] font-semibold transition-colors ${active ? "bg-cream-orange text-ink" : "text-ink-soft hover:bg-orange-soft hover:text-orange-dark"}`}
+                className={`flex items-center gap-3 min-h-11 rounded-control px-3 py-2 text-body transition-colors ${active ? "bg-cream-soft font-semibold text-ink" : "font-medium text-ink-soft hover:bg-cream hover:text-ink"}`}
               >
                 <Icon size={17} strokeWidth={1.8} className={active ? "text-orange" : undefined} />
                 {t[labelKey as keyof typeof t] as string}
@@ -120,15 +140,15 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
         </nav>
         <div className="mt-auto pt-8">
           {employer ? (
-            <Link href="/dashboard" className="flex items-center justify-between rounded-[14px] border border-orange/25 bg-orange-soft p-3 text-[13px] font-semibold text-orange-dark">
+            <Link href="/dashboard" className="flex items-center justify-between rounded-control border border-border-strong p-3 text-label font-semibold text-ink transition-colors hover:border-ink">
               {tx("My personal account", "Мой личный кабинет")} <ChevronRight size={16} />
             </Link>
           ) : !isDemo ? (
-            <Link href="/business" className="flex items-center justify-between rounded-[14px] border border-orange/25 bg-orange-soft p-3 text-[13px] font-semibold text-orange-dark">
+            <Link href="/business" className="flex items-center justify-between rounded-control border border-border-strong p-3 text-label font-semibold text-ink transition-colors hover:border-ink">
               {tx("For employers", "Для работодателей")} <ChevronRight size={16} />
             </Link>
           ) : (
-            <div className="rounded-[14px] bg-cream/60 p-4">
+            <div className="rounded-control bg-cream p-4">
               <p className="text-[12px] font-bold text-ink">{t.navDemoNoticeTitle}</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ink-soft">{t.navDemoNoticeBody}</p>
             </div>
@@ -142,18 +162,19 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
           </div>
         </div>
       </aside>
-      {open && <button className="fixed inset-0 z-40 bg-ink/20 lg:hidden" aria-label={tx("Close menu", "Закрыть меню")} onClick={() => setOpen(false)} />}
-      <main className="min-w-0 overflow-x-hidden">
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-3 border-b border-ink/[0.08] bg-cream/90 px-5 backdrop-blur-md sm:px-8 lg:px-12">
+      {open && <button type="button" tabIndex={-1} className="fixed inset-0 z-40 bg-ink/40 lg:hidden" aria-label={tx("Close menu", "Закрыть меню")} onClick={() => setOpen(false)} />}
+      {/* `clip`, not `hidden`: `hidden` makes a scroll box and the header would not stick. */}
+      <main inert={open} className="min-w-0 overflow-x-clip">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-canvas px-5 sm:px-8 lg:px-12">
           <div className="flex items-center gap-3">
-            <button className="lg:hidden focus-ring" onClick={() => setOpen(true)} aria-label={tx("Open menu", "Открыть меню")}><Menu size={22} /></button>
+            <button ref={opener} type="button" className="ui-icon-button -ml-1.5 lg:hidden" aria-expanded={open} onClick={() => setOpen(true)} aria-label={tx("Open menu", "Открыть меню")}><Menu size={22} /></button>
             <Link href="/" className="lg:hidden"><BrandLogo size={38} /></Link>
           </div>
           <div className="ml-auto flex items-center gap-3">
             <LanguageSwitcher />
           </div>
         </header>
-        <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-12">{children}</div>
+        <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">{children}</div>
       </main>
     </div>
   );

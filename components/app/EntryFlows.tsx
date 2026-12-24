@@ -8,8 +8,7 @@ import { errorText } from "@/lib/appText";
 import { useText, useTranslation } from "@/lib/language-context";
 import { safeNext } from "@/lib/nextPath";
 import { useRouter } from "next/navigation";
-
-const inputClass = "mt-2 w-full rounded-[10px] border border-ink/[0.12] bg-cream px-4 py-3 text-[14px] outline-none transition-colors focus:border-orange-dark focus-ring";
+import { ErrorNote, field, labelText } from "./ui";
 
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const isLogin = mode === "login";
@@ -49,9 +48,9 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <main className="min-h-screen bg-cream px-5 py-8 sm:px-8">
+    <main data-ui="app" className="min-h-screen bg-canvas text-ink px-5 py-8 sm:px-8">
       <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-[1120px] items-center justify-center">
-        <div className="grid w-full overflow-hidden rounded-[28px] border border-ink/[0.08] bg-white/70 shadow-[0_30px_80px_-45px_rgba(21,21,21,0.45)] lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="grid w-full overflow-hidden rounded-panel border border-border bg-canvas lg:grid-cols-[0.8fr_1.2fr]">
           <div className="hidden bg-ink p-12 text-cream lg:block">
             <Link href="/" className="text-[20px] font-extrabold tracking-[0.08em]">ARQAU</Link>
             <div className="mt-32 max-w-[360px]">
@@ -66,25 +65,21 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
               <p className="eyebrow mb-4">{isLogin ? t.auth.loginTitle : t.auth.signupTitle}</p>
               <h2 className="text-[38px] font-extrabold leading-none tracking-[-0.04em]">{isLogin ? t.auth.loginSubtitle : t.auth.signupSubtitle}</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{isLogin ? t.auth.loginDetail : t.auth.signupDetail}</p>
-              {error && (
-                <div className="mt-4 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
-                  {error}
-                </div>
-              )}
+              <div className="mt-4 empty:hidden"><ErrorNote text={error} /></div>
               <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-                <label className="block text-[13px] font-semibold">
+                <label className={labelText}>
                   {t.auth.email}
                   <input
                     required
                     type="email"
                     placeholder={t.auth.emailPlaceholder}
-                    className={inputClass}
+                    className={field}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loading}
                   />
                 </label>
-                <label className="block text-[13px] font-semibold">
+                <label className={labelText}>
                   {t.auth.password}
                   <input
                     required
@@ -93,19 +88,19 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                     maxLength={isLogin ? undefined : 72}
                     autoComplete={isLogin ? "current-password" : "new-password"}
                     placeholder={t.auth.passwordPlaceholder}
-                    className={inputClass}
+                    className={field}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={loading}
                   />
                 </label>
                 {!isLogin && (
-                  <label className="block text-[13px] font-semibold">
+                  <label className={labelText}>
                     {t.auth.name}
                     <input
                       type="text"
                       placeholder={t.auth.namePlaceholder}
-                      className={inputClass}
+                      className={field}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       disabled={loading}

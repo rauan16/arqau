@@ -6,7 +6,7 @@ import { employmentStatusText, errorText, formatDay, requestStatusText } from "@
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
-import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "../ui";
+import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "../ui";
 import { Confirm, PAGE, ShowMore, useCompanyGate } from "./shared";
 
 const read = ({ employer }: CompanyMembership) => api.employers.listRequests(employer.id);
@@ -77,7 +77,7 @@ export function CompanyRequestsPage() {
               </label>
             </div>
           )}
-          {found.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{requests.length ? tx("Nothing matches these filters.", "По этим условиям ничего нет.") : tx("No requests yet.", "Запросов пока нет.")}</p>}
+          {found.length === 0 && <EmptyNote>{requests.length ? tx("Nothing matches these filters.", "По этим условиям ничего нет.") : tx("No requests yet.", "Запросов пока нет.")}</EmptyNote>}
           <ul className="divide-y divide-ink/[0.07]">
             {found.slice(0, shown).map((item) => (
               <li key={item.id} className="py-4">
@@ -104,7 +104,7 @@ export function CompanyRequestsPage() {
                       paid: tx("Have you already sent this money to the employee?", "Вы уже отправили эти деньги сотруднику?"),
                     }[open.action]}
                     action={{ approve: tx("Yes, approve", "Да, одобрить"), reject: tx("Yes, reject", "Да, отклонить"), paid: tx("Yes, mark as paid", "Да, отметить") }[open.action]}
-                    busy={busy} onConfirm={() => void confirm()} onCancel={() => setOpen(null)}
+                    busy={busy} danger={open.action === "reject"} onConfirm={() => void confirm()} onCancel={() => setOpen(null)}
                   >
                     {open.action === "reject" && (
                       <label className={`${labelText} mt-3`}>{tx("Reason, shown to the employee (optional)", "Причина, её увидит сотрудник (необязательно)")}

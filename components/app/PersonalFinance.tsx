@@ -8,7 +8,7 @@ import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import { BudgetBar } from "./DashboardHome";
 import PlannedMoney from "./PlannedMoney";
-import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, Stat } from "./ui";
+import { dangerIconButton, EmptyNote, ErrorNote, field, iconButton, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, Stat } from "./ui";
 
 export default function PersonalFinancePage() {
   const tx = useText();
@@ -222,7 +222,7 @@ export default function PersonalFinancePage() {
         <section className={panel}>
           <h2 className="text-[18px] font-extrabold">{tx("Monthly budgets", "Бюджеты на месяц")}</h2>
           <div className="mt-4 space-y-4">
-            {budgets.length === 0 && <p className="text-[13px] text-ink-soft">{tx("No budgets yet.", "Бюджетов пока нет.")}</p>}
+            {budgets.length === 0 && <EmptyNote>{tx("No budgets yet.", "Бюджетов пока нет.")}</EmptyNote>}
             {budgets.map((budget) => (
               <div key={budget.id} className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
@@ -238,10 +238,10 @@ export default function PersonalFinancePage() {
                     </form>
                   )}
                 </div>
-                <button type="button" aria-label={tx(`Edit ${budget.category} budget`, `Изменить бюджет «${budget.category}»`)} onClick={() => setEditing({ id: budget.id, limit: String(budget.limit_minor / 100) })} className="p-1 text-ink-soft hover:text-orange-dark">
+                <button type="button" aria-label={tx(`Edit ${budget.category} budget`, `Изменить бюджет «${budget.category}»`)} onClick={() => setEditing({ id: budget.id, limit: String(budget.limit_minor / 100) })} className={iconButton}>
                   <Pencil size={15} />
                 </button>
-                <button type="button" disabled={saving} aria-label={tx(`Delete ${budget.category} budget`, `Удалить бюджет «${budget.category}»`)} onClick={() => remove(tx(`Delete the ${budget.category} budget?`, `Удалить бюджет «${budget.category}»?`), () => api.finance.deleteBudget(budget.id))} className="p-1 text-ink-soft hover:text-red-600">
+                <button type="button" disabled={saving} aria-label={tx(`Delete ${budget.category} budget`, `Удалить бюджет «${budget.category}»`)} onClick={() => remove(tx(`Delete the ${budget.category} budget?`, `Удалить бюджет «${budget.category}»?`), () => api.finance.deleteBudget(budget.id))} className={dangerIconButton}>
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -266,7 +266,7 @@ export default function PersonalFinancePage() {
       <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <section className={panel}>
           <h2 className="text-[18px] font-extrabold">{tx("Transactions", "Операции")}</h2>
-          {transactions.length === 0 && <p className="mt-3 text-[13px] text-ink-soft">{tx("No transactions yet. Add the first one above.", "Операций пока нет. Добавьте первую выше.")}</p>}
+          {transactions.length === 0 && <EmptyNote>{tx("No transactions yet. Add the first one above.", "Операций пока нет. Добавьте первую выше.")}</EmptyNote>}
           <ul className="mt-2 divide-y divide-ink/[0.07]">
             {transactions.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-3 py-3">
@@ -278,7 +278,7 @@ export default function PersonalFinancePage() {
                   <span className={`whitespace-nowrap text-[14px] font-bold numbers ${item.type === "income" ? "text-green-700" : ""}`}>
                     {item.type === "income" ? "+" : "−"}{fmt(item.amount_minor)}
                   </span>
-                  <button type="button" aria-label={tx("Delete transaction", "Удалить операцию")} disabled={saving} onClick={() => remove(tx("Delete this transaction?", "Удалить эту операцию?"), () => api.finance.deleteTransaction(item.id))} className="p-1 text-ink-soft hover:text-red-600">
+                  <button type="button" aria-label={tx("Delete transaction", "Удалить операцию")} disabled={saving} onClick={() => remove(tx("Delete this transaction?", "Удалить эту операцию?"), () => api.finance.deleteTransaction(item.id))} className={dangerIconButton}>
                     <Trash2 size={15} />
                   </button>
                 </div>
@@ -291,12 +291,12 @@ export default function PersonalFinancePage() {
           <h2 className="text-[18px] font-extrabold">{tx("Savings goals", "Цели накоплений")}</h2>
           <p className="mt-1 text-[12px] text-ink-soft">{tx("ARQAU tracks progress only. No money is moved. This month's plan is kept out of the money you can spend.", "ARQAU только отмечает прогресс. Деньги не переводятся. План на этот месяц не входит в сумму, которую можно потратить.")}</p>
           <div className="mt-4 space-y-5">
-            {goals.length === 0 && <p className="text-[13px] text-ink-soft">{tx("No goals yet.", "Целей пока нет.")}</p>}
+            {goals.length === 0 && <EmptyNote>{tx("No goals yet.", "Целей пока нет.")}</EmptyNote>}
             {goals.map((goal) => (
               <div key={goal.id}>
                 <div className="flex items-start justify-between gap-2 text-[13px]">
                   <span className="font-bold">{goal.title}</span>
-                  <button type="button" disabled={saving} aria-label={tx(`Delete goal ${goal.title}`, `Удалить цель «${goal.title}»`)} onClick={() => remove(tx(`Delete the goal ${goal.title}?`, `Удалить цель «${goal.title}»?`), () => api.finance.deleteGoal(goal.id))} className="p-1 text-ink-soft hover:text-red-600"><Trash2 size={15} /></button>
+                  <button type="button" disabled={saving} aria-label={tx(`Delete goal ${goal.title}`, `Удалить цель «${goal.title}»`)} onClick={() => remove(tx(`Delete the goal ${goal.title}?`, `Удалить цель «${goal.title}»?`), () => api.finance.deleteGoal(goal.id))} className={dangerIconButton}><Trash2 size={15} /></button>
                 </div>
                 <div className="mt-1 h-2 rounded-full bg-ink/10"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
                 <p className="mt-1 text-[12px] text-ink-soft numbers">{tx(`${fmt(goal.current_minor)} of ${fmt(goal.target_minor)}`, `${fmt(goal.current_minor)} из ${fmt(goal.target_minor)}`)} · {goal.progress_pct}%</p>

@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import Invitations from "./Invitations";
-import { ErrorNote, PageHeader, panel, Skeleton, Stat, StatusBadge } from "./ui";
+import { EmptyNote, ErrorNote, PageHeader, panel, Skeleton, Stat, StatusBadge } from "./ui";
 
 export default function DashboardHome() {
   const { user } = useAuth();
@@ -68,7 +68,7 @@ export default function DashboardHome() {
 
       <ErrorNote text={errors.wages} onRetry={() => void load()} />
       {wages && (
-        <section className="rounded-[18px] bg-ink p-6 text-cream sm:p-8">
+        <section className="rounded-panel bg-ink p-6 text-cream sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className="text-[13px] font-semibold text-cream/70">{tx("Available for early access", "Доступно досрочно")}</p>
@@ -138,7 +138,7 @@ export default function DashboardHome() {
             <Link href="/dashboard/finance" className="text-[13px] font-bold text-orange-dark">{tx("Manage", "Изменить")}</Link>
           </div>
           {budgets.length === 0 ? (
-            <p className="mt-3 text-[13px] text-ink-soft">{tx("No budgets yet. Set a limit for a category to follow it here.", "Бюджетов пока нет. Задайте лимит для категории, и он появится здесь.")}</p>
+            <EmptyNote>{tx("No budgets yet. Set a limit for a category to follow it here.", "Бюджетов пока нет. Задайте лимит для категории, и он появится здесь.")}</EmptyNote>
           ) : (
             <div className="mt-4 space-y-4">
               {budgets.slice(0, 4).map((budget) => <BudgetBar key={budget.id} budget={budget} />)}

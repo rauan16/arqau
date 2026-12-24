@@ -3,21 +3,22 @@
 import { AlertCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useText } from "@/lib/language-context";
 
-export const panel = "rounded-[18px] border border-ink/[0.08] bg-white/80 p-5";
-export const field =
-  "mt-1.5 w-full rounded-xl border border-ink/[0.12] bg-cream px-3 py-2.5 text-[14px] font-normal outline-none focus:border-orange-dark disabled:opacity-50";
-export const labelText = "block text-[12px] font-semibold";
-export const smallButton =
-  "inline-flex items-center gap-1.5 rounded-full border border-ink/[0.14] bg-white px-3.5 py-2 text-[12px] font-bold transition-colors hover:border-orange hover:text-orange-dark disabled:pointer-events-none disabled:opacity-50";
-export const smallPrimary =
-  "inline-flex items-center gap-1.5 rounded-full bg-orange px-4 py-2 text-[12px] font-bold text-ink transition-colors hover:bg-orange-2 disabled:pointer-events-none disabled:opacity-50";
+// Styles and states live in app/globals.css; the rules are in docs/DESIGN_SYSTEM.md.
+export const panel = "ui-panel";
+export const field = "ui-field";
+export const labelText = "ui-label";
+export const smallButton = "ui-button";
+export const smallPrimary = "ui-button-primary";
+export const dangerButton = "ui-button-danger";
+export const iconButton = "ui-icon-button";
+export const dangerIconButton = "ui-icon-button ui-icon-button-danger";
 
 export function PageHeader({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[34px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[42px]">{title}</h1>
-        {text && <p className="mt-2 max-w-[640px] text-[14px] leading-relaxed text-ink-soft">{text}</p>}
+        <h1 className="text-figure font-bold tracking-[-0.02em] sm:text-page">{title}</h1>
+        {text && <p className="mt-2 max-w-[640px] text-body text-ink-soft">{text}</p>}
       </div>
       {children}
     </header>
@@ -28,7 +29,7 @@ export function ErrorNote({ text, onRetry }: { text: string; onRetry?: () => voi
   const tx = useText();
   if (!text) return null;
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] text-red-700">
+    <div role="alert" className="flex flex-wrap items-center gap-2 rounded-control border border-danger-line bg-danger-soft p-3 text-label text-danger">
       <AlertCircle size={16} className="shrink-0" />
       <span className="min-w-0 flex-1">{text}</span>
       {onRetry && (
@@ -43,18 +44,23 @@ export function ErrorNote({ text, onRetry }: { text: string; onRetry?: () => voi
 export function SuccessNote({ text }: { text: string }) {
   if (!text) return null;
   return (
-    <p role="status" className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-[13px] text-green-800">
+    <p role="status" className="flex items-center gap-2 rounded-control border border-success-line bg-success-soft p-3 text-label text-success">
       <CheckCircle2 size={16} className="shrink-0" />
       {text}
     </p>
   );
 }
 
+/** What a list shows while it has nothing to list. */
+export function EmptyNote({ children }: { children: React.ReactNode }) {
+  return <p className="mt-3 rounded-control bg-cream px-4 py-3 text-label text-ink-soft">{children}</p>;
+}
+
 export function Skeleton() {
   return (
     <div className="space-y-5" aria-busy="true">
-      <div className="h-12 w-60 animate-pulse rounded-xl bg-white/70" />
-      <div className="h-48 animate-pulse rounded-2xl bg-white/70" />
+      <div className="h-10 w-60 animate-pulse rounded-control bg-cream-soft" />
+      <div className="h-48 animate-pulse rounded-panel bg-cream-soft" />
     </div>
   );
 }
@@ -71,27 +77,27 @@ export function RefreshButton({ onClick }: { onClick: () => void }) {
 export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className={panel}>
-      <p className="text-[12px] font-semibold text-ink-soft">{label}</p>
-      <p className="mt-2 text-[26px] font-extrabold leading-tight numbers">{value}</p>
-      {note && <p className="mt-1 text-[12px] text-ink-soft">{note}</p>}
+      <p className="text-label font-medium text-ink-soft">{label}</p>
+      <p className="mt-2 text-figure font-bold tracking-[-0.01em] numbers">{value}</p>
+      {note && <p className="mt-1 text-caption text-ink-soft">{note}</p>}
     </div>
   );
 }
 
 const TONES: Record<string, string> = {
-  pending: "bg-orange-soft text-orange-dark",
-  invited: "bg-orange-soft text-orange-dark",
-  approved: "bg-green-100 text-green-800",
-  active: "bg-green-100 text-green-800",
-  paid: "bg-green-100 text-green-800",
-  completed: "bg-green-100 text-green-800",
-  declined: "bg-red-50 text-red-700",
-  rejected: "bg-red-50 text-red-700",
+  pending: "border-warning-line bg-warning-soft text-warning",
+  invited: "border-info-line bg-info-soft text-info",
+  approved: "border-success-line bg-success-soft text-success",
+  active: "border-success-line bg-success-soft text-success",
+  paid: "border-success-line bg-success-soft text-success",
+  completed: "border-success-line bg-success-soft text-success",
+  declined: "border-danger-line bg-danger-soft text-danger",
+  rejected: "border-danger-line bg-danger-soft text-danger",
 };
 
 export function StatusBadge({ status, text }: { status: string; text: string }) {
   return (
-    <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold ${TONES[status] ?? "bg-ink/5 text-ink-soft"}`}>
+    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-caption font-semibold ${TONES[status] ?? "border-border bg-cream text-ink-soft"}`}>
       {text}
     </span>
   );
@@ -103,7 +109,7 @@ export function AnswerText({ text }: { text: string }) {
     line.split(/\*\*(.+?)\*\*/).map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part));
   const blocks = text.split(/\n{2,}/).filter((block) => block.trim());
   return (
-    <div className="space-y-3 text-[14px] leading-relaxed">
+    <div className="space-y-3 text-body">
       {blocks.map((block, index) => {
         const lines = block.split("\n");
         const isItem = (line: string) => /^\s*(?:[-*•]|\d+\.)\s+/.test(line);
