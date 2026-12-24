@@ -13,9 +13,9 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.types import PositiveAmountMinor
+from app.schemas.types import NonNegativeAmountMinor, PositiveAmountMinor
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +116,11 @@ class SpendingContext(BaseModel):
     period_end: Optional[date] = None
     income_minor: Optional[int] = None
     net_minor: Optional[int] = None
+    carried_over_minor: Optional[int] = None
+    bills_unpaid_minor: Optional[int] = None  # None: no bills are listed
     budgets_set_aside_minor: Optional[int] = None
+    goals_set_aside_minor: Optional[int] = None
+    reserve_minor: Optional[int] = None  # None: never set
     # None when no income is recorded this month: unknown, not zero.
     safe_to_spend_minor: Optional[int] = None
     safe_to_spend_per_day_minor: Optional[int] = None
@@ -243,17 +247,58 @@ class PurchaseAnalysisRequest(BaseModel):
     category: Optional[Annotated[str, Field(max_length=80)]] = None
 
 
+class FinancialSettingsUpdate(BaseModel):
+    """Only the fields sent are changed; null clears one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reserve_minor: Optional[NonNegativeAmountMinor] = None
+    carried_over_minor: Optional[NonNegativeAmountMinor] = None
+
+
+class FinancialSettingsRead(BaseModel):
+    reserve_minor: Optional[int] = None
+    # Left from last month, entered for the current month.
+    carried_over_minor: Optional[int] = None
+    month: str
+
+
+class PurchaseProtection(BaseModel):
+    """Money with a purpose, after the purchase."""
+
+    kind: Literal["goals", "reserve", "budgets", "bills"]
+    needed_minor: int
+    covered_minor: int
+    short_minor: int
+    # Missing already before the purchase.
+    short_before_minor: int
+
+
 class PurchaseAnalysis(BaseModel):
-    """Read-only result; see money_overview.analyze_purchase."""
+    """Read-only result; see money_overview.analyze_purchase.
+
+    `outcome` is the coarse result ("uses_budgets": any set-aside money is
+    needed). `verdict` names the first protection the purchase would use.
+    """
 
     outcome: Literal["fits", "uses_budgets", "exceeds_income", "no_income_recorded"]
+    verdict: Literal[
+        "covered", "over_budget", "uses_goals", "uses_reserve", "uses_budgets", "uses_bills",
+        "already_short", "exceeds_money_left", "unknown",
+    ]
+    safer_amount_minor: Optional[int] = None
+    protections: list[PurchaseProtection] = Field(default_factory=list)
+    reasons: list[str] = Field(default_factory=list)
+    missing_data: list[str] = Field(default_factory=list)
     purchase_amount_minor: int
     category: Optional[str] = None
     unbudgeted_category: Optional[str] = None
     period_start: date
     period_end: date
     income_minor: int
+    carried_over_minor: int = 0
     expense_minor: int
+    # Income plus money carried over, minus expenses.
     net_before_minor: int
     net_after_minor: int
     set_aside_in_budgets_minor: int

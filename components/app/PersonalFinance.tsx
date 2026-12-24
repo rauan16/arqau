@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { api, type Budget, type FinanceSummary, type Goal, type Transaction } from "@/lib/api";
-import { errorText, formatDay, todayInput } from "@/lib/appText";
+import { api, type Budget, type FinanceSummary, type FinancialSettings, type Goal, type PlannedBill, type Transaction } from "@/lib/api";
+import { amountError, errorText, formatDay, keptAsideText, todayInput } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import { BudgetBar } from "./DashboardHome";
+import PlannedMoney from "./PlannedMoney";
 import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, Stat } from "./ui";
 
 export default function PersonalFinancePage() {
@@ -16,6 +17,8 @@ export default function PersonalFinancePage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
+  const [bills, setBills] = useState<PlannedBill[]>([]);
+  const [settings, setSettings] = useState<FinancialSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -31,23 +34,28 @@ export default function PersonalFinancePage() {
   const [editing, setEditing] = useState<{ id: string; limit: string } | null>(null);
   const [goalTitle, setGoalTitle] = useState("");
   const [goalTarget, setGoalTarget] = useState("");
+  const [goalPlan, setGoalPlan] = useState("");
+  const [planning, setPlanning] = useState<{ id: string; plan: string } | null>(null);
   const [contributions, setContributions] = useState<Record<string, string>>({});
 
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
-  const invalidAmount = tx("Enter an amount greater than zero, for example 25 000.", "Введите сумму больше нуля, например 25 000.");
 
   const load = useCallback(async () => {
     try {
-      const [nextSummary, nextTransactions, nextBudgets, nextGoals] = await Promise.all([
+      const [nextSummary, nextTransactions, nextBudgets, nextGoals, nextBills, nextSettings] = await Promise.all([
         api.finance.getSummary(),
         api.finance.getTransactions(100, 0),
         api.finance.getBudgets(),
         api.finance.getGoals(),
+        api.finance.getBills(),
+        api.financial.getSettings(),
       ]);
       setSummary(nextSummary);
       setTransactions(nextTransactions);
       setBudgets(nextBudgets);
       setGoals(nextGoals);
+      setBills(nextBills);
+      setSettings(nextSettings);
       setLoadError("");
     } catch (e) {
       setLoadError(errorText(e, locale));
@@ -78,7 +86,7 @@ export default function PersonalFinancePage() {
   function addTransaction(event: React.FormEvent) {
     event.preventDefault();
     const minor = parseTenge(amount);
-    if (minor === null) return setError(invalidAmount);
+    if (minor === null) return setError(amountError(amount, locale));
     void save(
       () => api.finance.createTransaction({
         type: kind, amount_minor: minor, date: day || undefined,
@@ -91,7 +99,7 @@ export default function PersonalFinancePage() {
   function addBudget(event: React.FormEvent) {
     event.preventDefault();
     const minor = parseTenge(budgetLimit);
-    if (minor === null) return setError(invalidAmount);
+    if (minor === null) return setError(amountError(budgetLimit, locale));
     void save(
       () => api.finance.createBudget({ category: budgetCategory.trim(), limit_minor: minor, period: "monthly" }),
       () => { setBudgetCategory(""); setBudgetLimit(""); },
@@ -102,24 +110,34 @@ export default function PersonalFinancePage() {
     event.preventDefault();
     if (!editing) return;
     const minor = parseTenge(editing.limit);
-    if (minor === null) return setError(invalidAmount);
+    if (minor === null) return setError(amountError(editing.limit, locale));
     void save(() => api.finance.updateBudget(editing.id, { limit_minor: minor }), () => setEditing(null));
   }
 
   function addGoal(event: React.FormEvent) {
     event.preventDefault();
     const minor = parseTenge(goalTarget);
-    if (minor === null) return setError(invalidAmount);
+    if (minor === null) return setError(amountError(goalTarget, locale));
+    const plan = goalPlan.trim() ? parseTenge(goalPlan) : undefined;
+    if (plan === null) return setError(amountError(goalPlan, locale));
     void save(
-      () => api.finance.createGoal({ title: goalTitle.trim(), target_minor: minor }),
-      () => { setGoalTitle(""); setGoalTarget(""); },
+      () => api.finance.createGoal({ title: goalTitle.trim(), target_minor: minor, monthly_plan_minor: plan }),
+      () => { setGoalTitle(""); setGoalTarget(""); setGoalPlan(""); },
     );
+  }
+
+  function saveGoalPlan(event: React.FormEvent) {
+    event.preventDefault();
+    if (!planning) return;
+    const plan = planning.plan.trim() ? parseTenge(planning.plan) : null;
+    if (planning.plan.trim() && plan === null) return setError(amountError(planning.plan, locale));
+    void save(() => api.finance.updateGoal(planning.id, { monthly_plan_minor: plan }), () => setPlanning(null));
   }
 
   function addGoalProgress(event: React.FormEvent, goal: Goal) {
     event.preventDefault();
     const minor = parseTenge(contributions[goal.id] ?? "");
-    if (minor === null) return setError(invalidAmount);
+    if (minor === null) return setError(amountError(contributions[goal.id] ?? "", locale));
     void save(
       () => api.finance.updateGoal(goal.id, { add_minor: minor }),
       () => setContributions((current) => ({ ...current, [goal.id]: "" })),
@@ -164,7 +182,7 @@ export default function PersonalFinancePage() {
             note={
               summary.safe_to_spend_minor === null
                 ? tx("Add this month's income to see it", "Добавьте доход за этот месяц")
-                : tx(`${fmt(summary.budgets_set_aside_minor)} is kept aside for budgets`, `${fmt(summary.budgets_set_aside_minor)} отложено на бюджеты`)
+                : keptAsideText(summary, tx, fmt)
             }
           />
         </section>
@@ -243,6 +261,8 @@ export default function PersonalFinancePage() {
         </section>
       </div>
 
+      {settings && <PlannedMoney bills={bills} settings={settings} saving={saving} onError={setError} save={save} remove={remove} />}
+
       <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <section className={panel}>
           <h2 className="text-[18px] font-extrabold">{tx("Transactions", "Операции")}</h2>
@@ -269,7 +289,7 @@ export default function PersonalFinancePage() {
 
         <section className={panel}>
           <h2 className="text-[18px] font-extrabold">{tx("Savings goals", "Цели накоплений")}</h2>
-          <p className="mt-1 text-[12px] text-ink-soft">{tx("ARQAU tracks progress only. No money is moved.", "ARQAU только отмечает прогресс. Деньги не переводятся.")}</p>
+          <p className="mt-1 text-[12px] text-ink-soft">{tx("ARQAU tracks progress only. No money is moved. This month's plan is kept out of the money you can spend.", "ARQAU только отмечает прогресс. Деньги не переводятся. План на этот месяц не входит в сумму, которую можно потратить.")}</p>
           <div className="mt-4 space-y-5">
             {goals.length === 0 && <p className="text-[13px] text-ink-soft">{tx("No goals yet.", "Целей пока нет.")}</p>}
             {goals.map((goal) => (
@@ -280,6 +300,23 @@ export default function PersonalFinancePage() {
                 </div>
                 <div className="mt-1 h-2 rounded-full bg-ink/10"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
                 <p className="mt-1 text-[12px] text-ink-soft numbers">{tx(`${fmt(goal.current_minor)} of ${fmt(goal.target_minor)}`, `${fmt(goal.current_minor)} из ${fmt(goal.target_minor)}`)} · {goal.progress_pct}%</p>
+                {planning?.id === goal.id ? (
+                  <form onSubmit={saveGoalPlan} className="mt-2 flex items-end gap-2">
+                    <label className={`${labelText} min-w-0 flex-1`}>
+                      {tx("Plan per month, ₸", "План на месяц, ₸")}
+                      <input autoFocus className={field} inputMode="decimal" value={planning.plan} onChange={(e) => setPlanning({ id: goal.id, plan: e.target.value })} placeholder={tx("No plan", "Без плана")} />
+                    </label>
+                    <button type="submit" disabled={saving} className={smallPrimary}>{tx("Save", "Сохранить")}</button>
+                    <button type="button" onClick={() => setPlanning(null)} className={smallButton}>{tx("Cancel", "Отмена")}</button>
+                  </form>
+                ) : (
+                  <p className="mt-1 text-[12px] text-ink-soft">
+                    {goal.monthly_plan_minor
+                      ? tx(`This month: ${fmt(goal.saved_this_month_minor)} of ${fmt(goal.monthly_plan_minor)} planned`, `В этом месяце: ${fmt(goal.saved_this_month_minor)} из ${fmt(goal.monthly_plan_minor)} по плану`)
+                      : tx("No monthly plan", "Нет плана на месяц")}{" "}
+                    <button type="button" onClick={() => setPlanning({ id: goal.id, plan: goal.monthly_plan_minor ? String(goal.monthly_plan_minor / 100) : "" })} className="font-bold text-orange-dark underline" aria-label={tx(`Change the monthly plan of ${goal.title}`, `Изменить план на месяц для «${goal.title}»`)}>{tx("Change", "Изменить")}</button>
+                  </p>
+                )}
                 <form onSubmit={(e) => addGoalProgress(e, goal)} className="mt-2 flex items-end gap-2">
                   <label className={`${labelText} min-w-0 flex-1`}>
                     {tx("Add saved amount, ₸", "Добавить накопленное, ₸")}
@@ -298,6 +335,10 @@ export default function PersonalFinancePage() {
             <label className={labelText}>
               {tx("Target, ₸", "Сумма, ₸")}
               <input className={field} inputMode="decimal" value={goalTarget} onChange={(e) => setGoalTarget(e.target.value)} placeholder="300 000" required />
+            </label>
+            <label className={`${labelText} sm:col-span-2`}>
+              {tx("Plan per month, ₸ (optional)", "План на месяц, ₸ (необязательно)")}
+              <input className={field} inputMode="decimal" value={goalPlan} onChange={(e) => setGoalPlan(e.target.value)} placeholder="25 000" />
             </label>
             <button disabled={saving} className={`${smallButton} justify-center sm:col-span-2`} type="submit"><Plus size={14} /> {tx("Add goal", "Добавить цель")}</button>
           </form>

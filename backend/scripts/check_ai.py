@@ -35,7 +35,9 @@ ACCOUNT = (
     ("goal", "Сколько я накопил на цель?", "How much have I saved towards my goal?", ("saved",)),
     ("goal_left", "Сколько мне осталось накопить до цели?", "How much is left to save to reach my goal?", ("left_for_goal",)),
     ("request", "Какой статус у моего последнего запроса?", "What is the status of my latest request?", ("latest",)),
-    ("buy_ok", "Могу ли я купить телефон за 90 000 ₸?", "Can I afford a 90,000 ₸ phone?", ("safe", "after_90")),
+    ("buy_ok", "Могу ли я купить телефон за 30 000 ₸?", "Can I afford a 30,000 ₸ phone?", ("safe", "after_30")),
+    ("buy_goals", "Могу ли я купить кроссовки за 50 000 ₸?", "Can I afford 50,000 ₸ sneakers?", ("safe", "from_goals")),
+    ("bills", "Сколько мне ещё платить по счетам в этом месяце?", "How much do I still have to pay in bills this month?", ("bills",)),
     ("buy_no", "Хочу купить ноутбук за 400 000 ₸, хватит?", "I want a 400,000 ₸ laptop. Can I afford it?", ("safe", "net")),
     ("take", "Что будет, если я возьму 50 000 ₸ раньше?", "What happens if I take 50,000 ₸ early?", ("50k", "available")),
     ("hello", "Привет! Что ты умеешь?", "Hi! What can you do?", ()),
@@ -179,7 +181,8 @@ async def check(limit: int | None, parallel: int, only: set[str]) -> int:
             "earned": wages["earned_amount_minor"], "available": wages["available_amount_minor"],
             "max": wages["max_requestable_amount_minor"], "salary": wages["salary_amount_minor"],
             "spent": summary["month_expense_minor"], "net": summary["month_net_minor"],
-            "safe": summary["safe_to_spend_minor"], "after_90": summary["safe_to_spend_minor"] - 9_000_000,
+            "safe": summary["safe_to_spend_minor"], "after_30": summary["safe_to_spend_minor"] - 3_000_000,
+            "from_goals": 5_000_000 - summary["safe_to_spend_minor"], "bills": summary["bills_unpaid_minor"],
             "food_left": food["remaining_minor"], "food_spent": food["spent_minor"], "rent": 12_000_000,
             "income": summary["month_income_minor"],
             "left_for_goal": goals[0]["target_minor"] - goals[0]["current_minor"],
@@ -200,7 +203,7 @@ async def check(limit: int | None, parallel: int, only: set[str]) -> int:
                     collect(item)
 
         collect([wages, summary, budgets, goals, requests, context])
-        for tenge in (90_000, 400_000):
+        for tenge in (30_000, 50_000, 400_000):
             collect((await client.post("/financial/purchase-analysis", headers=headers, json={"amount_minor": tenge * 100})).json())
         collect((await client.post("/financial/withdrawal-analysis", headers=headers, json={"amount_minor": 5_000_000})).json())
 

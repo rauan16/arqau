@@ -127,6 +127,9 @@ class AuthoritativeCopilotFacts(BaseModel):
     income_amount_minor: Optional[int] = None
     net_amount_minor: Optional[int] = None
     expense_amount_minor: Optional[int] = None
+    carried_over_minor: Optional[int] = None
+    budgets_set_aside_minor: Optional[int] = None
+    goals_set_aside_minor: Optional[int] = None
     safe_to_spend_minor: Optional[int] = None
     safe_to_spend_per_day_minor: Optional[int] = None
     spending_period_start: Optional[str] = None

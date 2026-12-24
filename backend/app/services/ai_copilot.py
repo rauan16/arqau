@@ -31,7 +31,7 @@ import logging
 import re
 import time
 from abc import ABC, abstractmethod
-from datetime import date, datetime
+from datetime import date
 from typing import Any, Optional
 
 from openai import (
@@ -43,6 +43,7 @@ from openai import (
 )
 
 from app.config import get_settings, provider_base_url
+from app.core.clock import local_today
 from app.schemas.ai_copilot import (
     AuthoritativeCopilotFacts,
     BudgetFact,
@@ -162,13 +163,14 @@ SYSTEM_PROMPT = """You are ARQAU AI, a friendly personal finance assistant for e
 - income, expense, net, total_spending, top_spending_categories: transactions the user recorded in the period spending_period_start to spending_period_end.
 - expenses_share_of_income_percent: how much of the recorded income was spent, as a percentage. total_goal_remaining: what is left to save.
 - budgets: per category limit, spent and remaining. A negative remaining means overspent.
-- safe_to_spend: recorded income minus expenses minus money still set aside in budgets. null means no income is recorded. Call it "free to spend" or "свободно", never "safe".
+- upcoming_bills_unpaid: listed bills still to pay this month. reserve_target: what the user wants to keep untouched. budgets_set_aside, goals_set_aside: this month's money for budgets and savings goals. carried_over: money left from last month. null means the user has not entered it.
+- safe_to_spend: recorded income plus carried_over, minus expenses, unpaid bills, budgets_set_aside, goals_set_aside and reserve_target. null means no income is recorded. Expected salary is never included. Call it "free to spend" or "свободно", never "safe".
 - latest_request_status: pending (employer has not decided), approved (not paid yet), paid, rejected, cancelled. `eligibility_reasons` say why early access is unavailable; explain them in plain words.
 - Nobody here knows the user's bank balance or savings.
 
 # Scenarios
 - `analyzed_*` is the server's result for a withdrawal the user asked about: say whether it can be requested, why not, and what would remain.
-- `purchase_analysis` is the server's result for a purchase. With `outcome`: fits (free money covers it; if category_budget_remaining_after is given, say what is left in that budget, and say it goes over its limit when negative), uses_budgets (shortfall comes out of budget money), exceeds_income (more than is left this month), no_income_recorded (cannot be judged). With `fits_period_buffer`: judge by purchase_headroom and shortfall after bills and the reserve target. Do not mention early wage access unless asked.
+- `purchase_analysis` is the server's result for a purchase. Explain `verdict`: covered (free money covers it), over_budget (free money covers it, but the budget in `category` goes over its limit by the negative category_budget_remaining_after), uses_goals / uses_reserve / uses_budgets / uses_bills (money set aside for that would be needed), already_short (set-aside money was missing before the purchase), exceeds_money_left (more than is left this month), unknown (no income recorded). `protections` shows what stays covered and what is short; name every one with short above zero. `safer_amount` is the most that keeps everything covered. If `missing_data` has bills or reserve, say they were not counted. Do not mention early wage access unless asked. If the result has `fits_period_buffer` instead, judge by purchase_headroom and shortfall after bills and the reserve target.
 - `product_search_results` is a demonstration catalogue. Call it demo data, never real offers. Mention products only if asked.
 
 # Never
@@ -668,6 +670,9 @@ _ALLOWED_INPUT_FIELDS = (
     "expense_amount_minor",
     "upcoming_bills_total_minor",
     "upcoming_bills_unpaid_minor",
+    "carried_over_minor",
+    "budgets_set_aside_minor",
+    "goals_set_aside_minor",
     "safe_to_spend_minor",
     "safe_to_spend_per_day_minor",
     "spending_period_start",
@@ -739,6 +744,11 @@ def build_authoritative_facts(
         income_amount_minor=spending.income_minor,
         expense_amount_minor=spending.total_spending_minor,
         net_amount_minor=spending.net_minor,
+        carried_over_minor=spending.carried_over_minor,
+        upcoming_bills_unpaid_minor=spending.bills_unpaid_minor,
+        budgets_set_aside_minor=spending.budgets_set_aside_minor,
+        goals_set_aside_minor=spending.goals_set_aside_minor,
+        reserve_target_minor=spending.reserve_minor,
         safe_to_spend_minor=spending.safe_to_spend_minor,
         safe_to_spend_per_day_minor=spending.safe_to_spend_per_day_minor,
         spending_period_start=_iso(spending.period_start),
@@ -876,7 +886,7 @@ def build_sanitized_input(
         "missing_data": list(quality.missing_data),
         # Demo-specific fields (not present in production context; default to None/0)
         "period_net_surplus_minor": None,
-        "reserve_target_minor": None,
+        "reserve_target_minor": spending.reserve_minor,
         "reserve_available_after_bills_minor": None,
         "reserve_shortfall_minor": None,
         "reserve_progress_ratio": None,
@@ -885,6 +895,9 @@ def build_sanitized_input(
         "income_amount_minor": spending.income_minor,
         "net_amount_minor": spending.net_minor,
         "expense_amount_minor": spending.total_spending_minor,
+        "carried_over_minor": spending.carried_over_minor,
+        "budgets_set_aside_minor": spending.budgets_set_aside_minor,
+        "goals_set_aside_minor": spending.goals_set_aside_minor,
         "safe_to_spend_minor": spending.safe_to_spend_minor,
         "safe_to_spend_per_day_minor": spending.safe_to_spend_per_day_minor,
         "spending_period_start": _iso(spending.period_start),
@@ -896,7 +909,7 @@ def build_sanitized_input(
         "latest_request_amount_minor": latest.amount_minor if latest else None,
         "product_search_results": product_search_results or [],
         "upcoming_bills_total_minor": None,
-        "upcoming_bills_unpaid_minor": None,
+        "upcoming_bills_unpaid_minor": spending.bills_unpaid_minor,
         "purchase_analysis": purchase_analysis,
     }
 
@@ -1588,7 +1601,7 @@ async def answer_copilot_query(
             analysis = analyze_withdrawal_from_context(ctx, amount_minor)
         else:
             overview = await load_money_overview(
-                db, user.id, ctx.calculation_date or datetime.utcnow().date()
+                db, user.id, ctx.calculation_date or local_today()
             )
             purchase = analyze_purchase(
                 overview, amount_minor, _mentioned_budget_category(message, overview)

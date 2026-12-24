@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, Index, JSON, String, Text, UniqueConstraint, text
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Integer, Index, JSON, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import relationship, Mapped
 from datetime import datetime
 from uuid import uuid4
@@ -65,6 +65,7 @@ class Onboarding(Base):
 
 class Transaction(Base):
     __tablename__ = "transactions"
+    __table_args__ = (Index("ix_transactions_user_date", "user_id", "date"),)
 
     id = Column(String, primary_key=True)
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
@@ -83,7 +84,7 @@ class Budget(Base):
     __tablename__ = "budgets"
 
     id = Column(String, primary_key=True)
-    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     category = Column(String, nullable=False)
     limit_minor = Column(Integer, nullable=False)
     spent_minor = Column(Integer, default=0)
@@ -97,16 +98,52 @@ class Goal(Base):
     __tablename__ = "goals"
 
     id = Column(String, primary_key=True)
-    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     title = Column(String, nullable=False)
     target_minor = Column(Integer, nullable=False)
     current_minor = Column(Integer, default=0)
     deadline = Column(String, nullable=True)
     status = Column(String, default="active")
     progress_pct = Column(Integer, default=0)
+    monthly_plan_minor = Column(Integer, nullable=True)
+    # Saved in `saved_month` (YYYY-MM): that money is no longer free this month.
+    month_saved_minor = Column(Integer, nullable=True)
+    saved_month = Column(String(7), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="goals")
+
+
+class PlannedBill(Base):
+    """A payment the person expects. `due_date` is the next unpaid one."""
+
+    __tablename__ = "planned_bills"
+    __table_args__ = (CheckConstraint("amount_minor > 0", name="ck_planned_bills_amount_positive"),)
+
+    id = Column(String, primary_key=True)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    title = Column(String, nullable=False)
+    amount_minor = Column(Integer, nullable=False)
+    category = Column(String, nullable=True)
+    due_date = Column(Date, nullable=False)
+    # Kept apart from due_date, so 31 January → 28 February → 31 March.
+    due_day = Column(Integer, nullable=False)
+    repeats_monthly = Column(Boolean, nullable=False, default=False)
+    # Last payment. A one-off bill with a payment is finished.
+    paid_on = Column(Date, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class FinancialSettings(Base):
+    __tablename__ = "financial_settings"
+
+    user_id = Column(String, ForeignKey("users.id"), primary_key=True)
+    # NULL means never set, which is different from a reserve of zero.
+    reserve_minor = Column(Integer, nullable=True)
+    # Money left from the previous month, valid only for `carried_over_month`.
+    carried_over_minor = Column(Integer, nullable=True)
+    carried_over_month = Column(String(7), nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class EarnedWages(Base):

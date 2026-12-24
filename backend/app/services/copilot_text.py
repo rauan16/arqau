@@ -265,6 +265,21 @@ def _spending_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
     return f"You have spent {fmt(facts.total_spending_minor)} this month. By category: {top}."
 
 
+# Works after "money for" and "деньги на".
+_PROTECTED = {
+    "bills": {"en": "bills", "ru": "счета"},
+    "budgets": {"en": "budgets", "ru": "бюджеты"},
+    "goals": {"en": "goals", "ru": "цели"},
+    "reserve": {"en": "your reserve", "ru": "резерв"},
+}
+
+
+def _joined(items: list[str], lang: str) -> str:
+    if len(items) < 2:
+        return "".join(items)
+    return ", ".join(items[:-1]) + (" и " if lang == "ru" else " and ") + items[-1]
+
+
 def _safe_to_spend_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
     fmt = lambda value: money(value, facts.currency, lang)
     if facts.safe_to_spend_minor is None:
@@ -273,14 +288,27 @@ def _safe_to_spend_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
             if lang == "ru"
             else "No income is recorded this month, so a safe-to-spend amount cannot be calculated."
         )
+    kept = _joined(
+        [
+            _PROTECTED[kind][lang]
+            for kind, amount in (
+                ("bills", facts.upcoming_bills_unpaid_minor),
+                ("budgets", facts.budgets_set_aside_minor),
+                ("goals", facts.goals_set_aside_minor),
+                ("reserve", facts.reserve_target_minor),
+            )
+            if amount
+        ],
+        lang,
+    )
+    free = fmt(facts.safe_to_spend_minor)
     if lang == "ru":
         return (
-            f"По записанным доходам и расходам в этом месяце можно потратить "
-            f"{fmt(facts.safe_to_spend_minor)} и сохранить бюджеты."
+            f"По записанным доходам и расходам в этом месяце можно потратить {free}"
+            + (f". Отложены деньги на {kept}." if kept else ".")
         )
-    return (
-        f"Based on the income and expenses you recorded, you can spend "
-        f"{fmt(facts.safe_to_spend_minor)} this month and still keep your budgets."
+    return f"Based on the income and expenses you recorded, you can spend {free} this month" + (
+        f". Money for {kept} is set aside." if kept else "."
     )
 
 
@@ -325,55 +353,93 @@ def _withdrawal_text(facts: AuthoritativeCopilotFacts, analysis: WithdrawalAnaly
 
 
 def _purchase_text(facts: AuthoritativeCopilotFacts, purchase: dict[str, Any], lang: str) -> str:
-    fmt = lambda key: money(purchase.get(key), facts.currency, lang)
-    amount, outcome = fmt("purchase_amount_minor"), purchase["outcome"]
+    ru = lang == "ru"
+    cash = lambda value: money(value, facts.currency, lang)
+    fmt = lambda key: cash(purchase.get(key))
+    amount, verdict = fmt("purchase_amount_minor"), purchase["verdict"]
     category, budget_left = purchase.get("category"), purchase.get("category_budget_remaining_after_minor")
-    if budget_left is None:
-        budgets = "бюджеты сохранятся" if lang == "ru" else "with your budgets intact"
-    elif budget_left < 0:
-        over = money(-budget_left, facts.currency, lang)
-        budgets = (
-            f"но бюджет «{category}» будет превышен на {over}"
-            if lang == "ru"
-            else f"but the {category} budget would be {over} over its limit"
-        )
-    else:
-        left = money(budget_left, facts.currency, lang)
-        budgets = (
-            f"в бюджете «{category}» останется {left}"
-            if lang == "ru"
-            else f"with {left} left in the {category} budget"
-        )
-    if outcome == "no_income_recorded":
-        head = (
+    protections = purchase["protections"]
+    used = [
+        (item["kind"], item["short_minor"] - item["short_before_minor"])
+        for item in protections
+        if item["short_minor"] > item["short_before_minor"]
+    ]
+    kept = _joined([_PROTECTED[item["kind"]][lang] for item in protections if item["needed_minor"]], lang)
+    parts = []
+
+    if verdict == "unknown":
+        parts.append(
             f"Доход за этот месяц не записан, поэтому нельзя сказать, укладывается ли покупка за {amount}. Добавьте доход, и я посчитаю."
-            if lang == "ru"
+            if ru
             else f"No income is recorded this month, so I cannot tell whether a {amount} purchase fits. Add your income and I can work it out."
         )
-    elif outcome == "fits":
-        head = (
-            f"Да, покупка за {amount} укладывается в этот месяц. Свободно было {fmt('safe_to_spend_before_minor')}, останется {fmt('safe_to_spend_after_minor')}, {budgets}."
-            if lang == "ru"
-            else f"Yes, a {amount} purchase fits this month. You have {fmt('safe_to_spend_before_minor')} free; {fmt('safe_to_spend_after_minor')} would remain, {budgets}."
+    elif verdict in ("covered", "over_budget"):
+        parts.append(
+            f"Да, покупка за {amount} укладывается в этот месяц. Свободно было {fmt('safe_to_spend_before_minor')}, останется {fmt('safe_to_spend_after_minor')}."
+            if ru
+            else f"Yes, a {amount} purchase fits this month. You have {fmt('safe_to_spend_before_minor')} free; {fmt('safe_to_spend_after_minor')} would remain."
         )
-    elif outcome == "uses_budgets":
-        head = (
-            f"Только за счёт бюджетов: на покупку за {amount} свободно {fmt('safe_to_spend_before_minor')}, не хватает {fmt('shortfall_minor')}, их пришлось бы взять из денег, отложенных на бюджеты."
-            if lang == "ru"
-            else f"Only by using budget money: you have {fmt('safe_to_spend_before_minor')} free for a {amount} purchase, so {fmt('shortfall_minor')} would come out of money set aside for budgets."
+        if verdict == "covered" and kept:
+            parts.append(f"Деньги на {kept} остаются отложенными." if ru else f"Money for {kept} stays set aside.")
+    elif verdict == "exceeds_money_left":
+        parts.append(
+            f"Нет, покупка за {amount} больше того, что осталось в этом месяце: {fmt('net_before_minor')}."
+            if ru
+            else f"No, a {amount} purchase is more than what is left this month: {fmt('net_before_minor')}."
+        )
+    elif verdict == "already_short":
+        parts.append(
+            f"Денег на запланированное в этом месяце уже не хватает: {fmt('shortfall_minor')}. Покупка за {amount} эту нехватку не увеличит, потому что деньги на неё отложены в бюджете."
+            if ru
+            else f"This month is already {fmt('shortfall_minor')} short of what you planned. A {amount} purchase does not add to that, because its budget covers it."
         )
     else:
-        head = (
-            f"Нет, покупка за {amount} больше того, что осталось от дохода за месяц: {fmt('net_before_minor')}."
-            if lang == "ru"
-            else f"No, a {amount} purchase is more than what is left of this month's income: {fmt('net_before_minor')}."
+        if len(used) == 1:
+            kind, value = used[0]
+            details = (
+                f"{cash(value)} пришлось бы взять из денег на {_PROTECTED[kind][lang]}"
+                if ru
+                else f"{cash(value)} would come out of money set aside for {_PROTECTED[kind][lang]}"
+            )
+        else:
+            items = _joined([f"{cash(value)} ({_PROTECTED[kind][lang]})" for kind, value in used], lang)
+            details = f"пришлось бы взять {items}" if ru else f"it would take {items}"
+        parts.append(
+            f"Только за счёт отложенных денег: на покупку за {amount} свободно {fmt('safe_to_spend_before_minor')}, {details}."
+            if ru
+            else f"Only by using money you set aside: you have {fmt('safe_to_spend_before_minor')} free for a {amount} purchase, so {details}."
         )
-    note = (
+        if purchase["safer_amount_minor"]:
+            parts.append(
+                f"Не трогая отложенное, можно потратить до {fmt('safer_amount_minor')}."
+                if ru
+                else f"You can spend up to {fmt('safer_amount_minor')} without touching it."
+            )
+
+    if budget_left is not None and verdict not in ("unknown", "exceeds_money_left"):
+        if budget_left < 0:
+            parts.append(
+                f"Бюджет «{category}» будет превышен на {cash(-budget_left)}."
+                if ru
+                else f"The {category} budget would be {cash(-budget_left)} over its limit."
+            )
+        else:
+            parts.append(
+                f"В бюджете «{category}» останется {cash(budget_left)}."
+                if ru
+                else f"The {category} budget would have {cash(budget_left)} left."
+            )
+    missing = _joined([_PROTECTED[kind][lang] for kind in ("bills", "reserve") if kind in purchase["missing_data"]], lang)
+    if missing and verdict != "unknown":
+        parts.append(
+            f"Не учтено, потому что не указано: {missing}." if ru else f"Not counted, because you have not entered them: {missing}."
+        )
+    parts.append(
         "Расчёт основан на записанных операциях, а не на балансе банковского счёта."
-        if lang == "ru"
+        if ru
         else "This uses the transactions you recorded, not your bank balance."
     )
-    return f"{head} {note}"
+    return " ".join(parts)
 
 
 def fallback_text(

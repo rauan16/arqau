@@ -20,6 +20,7 @@ from typing import Optional
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import local_today
 from app.models import (
     Employee,
     Employer,
@@ -78,7 +79,7 @@ async def build_financial_context(
     All EWA values are delegated to calculate_ewa() (Phase 2 engine).
     """
     if calculation_date is None:
-        calculation_date = datetime.utcnow().date()
+        calculation_date = local_today()
 
     employee = (
         await db.execute(select(Employee).where(Employee.user_id == user.id))
@@ -265,7 +266,11 @@ def _build_spending_context(overview: MoneyOverview) -> SpendingContext:
         period_end=overview.period_end,
         income_minor=overview.income_minor,
         net_minor=overview.net_minor,
+        carried_over_minor=overview.carried_over_minor,
+        bills_unpaid_minor=overview.bills_minor if overview.has_bills else None,
         budgets_set_aside_minor=overview.set_aside_minor,
+        goals_set_aside_minor=overview.goals_minor,
+        reserve_minor=overview.reserve_minor,
         safe_to_spend_minor=overview.safe_to_spend_minor,
         safe_to_spend_per_day_minor=overview.safe_to_spend_per_day_minor,
         total_spending_minor=overview.expense_minor,
@@ -578,5 +583,5 @@ async def analyze_purchase_for_user(
     db: AsyncSession, user: User, amount_minor: int, category: Optional[str] = None
 ) -> PurchaseAnalysis:
     """Read-only: what a purchase would do to this month's money."""
-    overview = await load_money_overview(db, user.id, datetime.utcnow().date())
+    overview = await load_money_overview(db, user.id, local_today())
     return PurchaseAnalysis(**analyze_purchase(overview, amount_minor, category))

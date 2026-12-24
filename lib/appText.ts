@@ -1,5 +1,6 @@
-import { ApiError } from "./api";
+import { ApiError, type FinanceSummary } from "./api";
 import type { Locale } from "./i18n";
+import { formatMinorAsTenge, isTooLarge, MAX_AMOUNT_MINOR } from "./money";
 
 type Pair = readonly [en: string, ru: string];
 
@@ -59,6 +60,7 @@ const SERVER_ERRORS: Record<string, string> = {
   "Invalid credentials": "Неверный email или пароль",
   "Inactive account": "Аккаунт отключён",
   "A budget for this category already exists": "Бюджет для этой категории уже есть",
+  "This payment is already recorded": "Этот платёж уже отмечен",
   "No ARQAU account found for this email": "Аккаунт ARQAU с таким email не найден",
   "This ARQAU account is already linked to an employer": "Этот аккаунт уже привязан к работодателю",
   "This person is already linked to another employer": "Этот человек уже привязан к другому работодателю",
@@ -92,6 +94,15 @@ export function errorText(error: unknown, locale: Locale): string {
   return error.message;
 }
 
+/** Why an amount typed by a person was not accepted. */
+export function amountError(input: string, locale: Locale): string {
+  if (isTooLarge(input)) {
+    const most = formatMinorAsTenge(Math.floor(MAX_AMOUNT_MINOR / 100) * 100, locale);
+    return pick([`The largest amount ARQAU accepts is ${most}.`, `Наибольшая сумма, которую принимает ARQAU: ${most}.`], locale);
+  }
+  return pick(["Enter an amount greater than zero, for example 25 000.", "Введите сумму больше нуля, например 25 000."], locale);
+}
+
 /** Dates arrive as naive UTC ("2026-02-01T00:00:00") or plain days. */
 export function formatDay(value: string | null | undefined, locale: Locale): string {
   if (!value) return "—";
@@ -106,4 +117,21 @@ export function formatDay(value: string | null | undefined, locale: Locale): str
 export function todayInput(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+/** Names what "safe to spend" keeps aside, so the figure is never shown without its meaning. */
+export function keptAsideText(
+  summary: Pick<FinanceSummary, "bills_unpaid_minor" | "budgets_set_aside_minor" | "goals_set_aside_minor" | "reserve_minor">,
+  tx: (en: string, ru: string) => string,
+  fmt: (minor: number) => string,
+): string {
+  const kept: [number, string][] = [
+    [summary.bills_unpaid_minor, tx("bills", "счета")],
+    [summary.budgets_set_aside_minor, tx("budgets", "бюджеты")],
+    [summary.goals_set_aside_minor, tx("goals", "цели")],
+    [summary.reserve_minor ?? 0, tx("reserve", "резерв")],
+  ];
+  const used = kept.filter(([minor]) => minor > 0);
+  if (!used.length) return tx("Bills, budgets and a reserve are not set", "Счета, бюджеты и резерв не указаны");
+  return `${tx("Kept aside", "Отложено")}: ${used.map(([minor, name]) => `${name} ${fmt(minor)}`).join(", ")}`;
 }

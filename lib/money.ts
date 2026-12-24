@@ -33,6 +33,12 @@ export function formatMinorAsTenge(minor: number, locale: "en" | "ru" = "en"): s
   return `${major.toLocaleString(locale === "ru" ? "ru-RU" : "en-US")} ₸`;
 }
 
+/** True when a readable amount is above what one record can hold. */
+export function isTooLarge(input: string): boolean {
+  const digits = input.replace(/[\s\u00a0\u202f₸]/g, "").replace(/[.,]\d{1,2}$/, "").replace(/,/g, "");
+  return /^\d+$/.test(digits) && Number(digits) * MINOR_UNITS_PER_MAJOR > MAX_AMOUNT_MINOR;
+}
+
 /** Read an amount typed by a person: "50000", "50 000", "50,000", "50 000,50". Null if invalid. */
 export function parseTenge(input: string): number | null {
   const compact = input.replace(/[\s\u00a0\u202f₸]/g, "");

@@ -13,6 +13,7 @@ from typing import Optional
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import local_today
 from app.models import (
     EwaPolicy,
     Employee,
@@ -259,13 +260,13 @@ async def calculate_ewa(
     Args:
         db: Database session.
         user_id: Authenticated user ID.
-        calculation_date: Date for calculation (defaults to today UTC).
+        calculation_date: Date for calculation (defaults to today in Kazakhstan).
 
     Returns:
         EWAResult with all calculated fields and eligibility status.
     """
     if calculation_date is None:
-        calculation_date = datetime.utcnow().date()
+        calculation_date = local_today()
 
     # 1. Get employee record
     result = await db.execute(select(Employee).where(Employee.user_id == user_id))

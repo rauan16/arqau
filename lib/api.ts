@@ -166,7 +166,11 @@ export interface FinanceSummary {
   month_income_minor: number;
   month_expense_minor: number;
   month_net_minor: number;
+  carried_over_minor: number;
+  bills_unpaid_minor: number;
   budgets_set_aside_minor: number;
+  goals_set_aside_minor: number;
+  reserve_minor: number | null;
   /** null when no income is recorded this month: unknown, not zero. */
   safe_to_spend_minor: number | null;
   safe_to_spend_per_day_minor: number | null;
@@ -175,8 +179,25 @@ export interface FinanceSummary {
 
 export type PurchaseOutcome = "fits" | "uses_budgets" | "exceeds_income" | "no_income_recorded";
 
+export type ProtectionKind = "goals" | "reserve" | "budgets" | "bills";
+
 export interface PurchaseAnalysis {
   outcome: PurchaseOutcome;
+  /** "uses_*" names the first protection the purchase would take money from. */
+  verdict: "covered" | "over_budget" | `uses_${ProtectionKind}` | "already_short" | "exceeds_money_left" | "unknown";
+  /** The most that keeps everything covered. null without recorded income. */
+  safer_amount_minor: number | null;
+  /** Money with a purpose, after the purchase. */
+  protections: {
+    kind: ProtectionKind;
+    needed_minor: number;
+    covered_minor: number;
+    short_minor: number;
+    /** Missing already before the purchase. */
+    short_before_minor: number;
+  }[];
+  reasons: string[];
+  missing_data: string[];
   purchase_amount_minor: number;
   category: string | null;
   /** The requested category when no budget exists for it. */
@@ -184,7 +205,9 @@ export interface PurchaseAnalysis {
   period_start: string;
   period_end: string;
   income_minor: number;
+  carried_over_minor: number;
   expense_minor: number;
+  /** Includes money carried over from last month. */
   net_before_minor: number;
   net_after_minor: number;
   set_aside_in_budgets_minor: number;
@@ -367,6 +390,27 @@ export interface Goal {
   deadline?: string;
   status: string;
   progress_pct: number;
+  monthly_plan_minor: number | null;
+  saved_this_month_minor: number;
+}
+
+export interface PlannedBill {
+  id: string;
+  title: string;
+  amount_minor: number;
+  category: string | null;
+  /** The next unpaid date. */
+  due_date: string;
+  repeats_monthly: boolean;
+  paid_on: string | null;
+  status: "due" | "overdue" | "paid";
+}
+
+export interface FinancialSettings {
+  /** null: never set. */
+  reserve_minor: number | null;
+  carried_over_minor: number | null;
+  month: string;
 }
 
 export interface WithdrawalDecisionResponse {
@@ -1093,12 +1137,20 @@ export const api = {
     deleteBudget: (id: string) =>
       request<void>(`/budgets/${id}`, { method: "DELETE" }),
     getGoals: () => request<Goal[]>("/goals"),
-    createGoal: (data: { title: string; target_minor: number; current_minor?: number; deadline?: string }) =>
+    createGoal: (data: { title: string; target_minor: number; current_minor?: number; monthly_plan_minor?: number; deadline?: string }) =>
       request<Goal>("/goals", { method: "POST", body: JSON.stringify(data) }),
-    updateGoal: (id: string, data: { title?: string; target_minor?: number; add_minor?: number }) =>
+    updateGoal: (id: string, data: { title?: string; target_minor?: number; add_minor?: number; monthly_plan_minor?: number | null }) =>
       request<Goal>(`/goals/${id}`, { method: "PUT", body: JSON.stringify(data) }),
     deleteGoal: (id: string) =>
       request<void>(`/goals/${id}`, { method: "DELETE" }),
+    getBills: () => request<PlannedBill[]>("/planned-bills"),
+    createBill: (data: { title: string; amount_minor: number; due_date: string; repeats_monthly: boolean; category?: string }) =>
+      request<PlannedBill>("/planned-bills", { method: "POST", body: JSON.stringify(data) }),
+    /** Records that a bill was paid. No money is moved. */
+    payBill: (id: string, data: { due_date: string; record_expense: boolean }) =>
+      request<PlannedBill>(`/planned-bills/${id}/pay`, { method: "POST", body: JSON.stringify(data) }),
+    deleteBill: (id: string) =>
+      request<void>(`/planned-bills/${id}`, { method: "DELETE" }),
   },
 
   ewa: {
@@ -1135,6 +1187,10 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ amount_minor }),
       }),
+
+    getSettings: () => request<FinancialSettings>("/financial/settings"),
+    updateSettings: (data: { reserve_minor?: number | null; carried_over_minor?: number | null }) =>
+      request<FinancialSettings>("/financial/settings", { method: "PUT", body: JSON.stringify(data) }),
 
     // What a purchase would do to this month's money. Read-only.
     analyzePurchase: (amount_minor: number, category?: string) =>

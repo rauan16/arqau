@@ -1,18 +1,18 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
+from app.core.clock import local_today
 from app.database import get_db
-from app.models import User, Transaction, Budget, Goal
+from app.models import User, Transaction, Budget, Goal, PlannedBill
 from app.schemas.finance import (
     TransactionCreate, TransactionResponse, FinanceSummary,
     BudgetCreate, BudgetResponse, BudgetUpdate, GoalCreate, GoalResponse, GoalUpdate,
-    TransactionUpdate,
+    TransactionUpdate, PlannedBillCreate, PlannedBillPayment, PlannedBillResponse, PlannedBillUpdate,
 )
 from app.schemas.types import MAX_AMOUNT_MINOR
-from app.services.money_overview import category_key, load_money_overview
+from app.services.money_overview import category_key, load_money_overview, month_key, next_month_due
 from app.api.v1.auth import get_current_user
 import uuid
-from datetime import datetime
 
 router = APIRouter(tags=["finance"])
 
@@ -32,7 +32,7 @@ async def get_summary(current_user: User = Depends(get_current_user), db: AsyncS
     )
     total_income = await total("income")
     total_expense = await total("expense")
-    month = await load_money_overview(db, current_user.id, datetime.utcnow().date())
+    month = await load_money_overview(db, current_user.id, local_today())
     return FinanceSummary(
         total_income_minor=total_income,
         total_expense_minor=total_expense,
@@ -43,7 +43,11 @@ async def get_summary(current_user: User = Depends(get_current_user), db: AsyncS
         month_income_minor=month.income_minor,
         month_expense_minor=month.expense_minor,
         month_net_minor=month.net_minor,
+        carried_over_minor=month.carried_over_minor,
+        bills_unpaid_minor=month.bills_minor,
         budgets_set_aside_minor=month.set_aside_minor,
+        goals_set_aside_minor=month.goals_minor,
+        reserve_minor=month.reserve_minor,
         safe_to_spend_minor=month.safe_to_spend_minor,
         safe_to_spend_per_day_minor=month.safe_to_spend_per_day_minor,
         days_left_in_month=month.days_left,
@@ -84,7 +88,7 @@ async def create_transaction(data: TransactionCreate, current_user: User = Depen
         category=data.category,
         merchant=data.merchant,
         description=data.description,
-        date=data.date or datetime.utcnow().isoformat(),
+        date=data.date or local_today().isoformat(),
     )
     db.add(tx)
     await db.commit()
@@ -137,7 +141,7 @@ async def delete_transaction(tx_id: str, current_user: User = Depends(get_curren
 
 
 async def _budget_responses(db: AsyncSession, user_id: str) -> list[BudgetResponse]:
-    overview = await load_money_overview(db, user_id, datetime.utcnow().date())
+    overview = await load_money_overview(db, user_id, local_today())
     return [
         BudgetResponse(
             id=budget.id,
@@ -220,23 +224,27 @@ def _progress_pct(current_minor: int | None, target_minor: int) -> int:
     return min(100, (current_minor or 0) * 100 // target_minor)
 
 
+def _goal_response(goal: Goal) -> GoalResponse:
+    return GoalResponse(
+        id=goal.id,
+        user_id=goal.user_id,
+        title=goal.title,
+        target_minor=goal.target_minor,
+        current_minor=goal.current_minor,
+        deadline=goal.deadline,
+        status=goal.status,
+        progress_pct=goal.progress_pct,
+        monthly_plan_minor=goal.monthly_plan_minor,
+        saved_this_month_minor=(
+            (goal.month_saved_minor or 0) if goal.saved_month == month_key(local_today()) else 0
+        ),
+    )
+
+
 @router.get("/goals", response_model=list[GoalResponse])
 async def get_goals(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Goal).where(Goal.user_id == current_user.id))
-    goals = result.scalars().all()
-    return [
-        GoalResponse(
-            id=g.id,
-            user_id=g.user_id,
-            title=g.title,
-            target_minor=g.target_minor,
-            current_minor=g.current_minor,
-            deadline=g.deadline,
-            status=g.status,
-            progress_pct=g.progress_pct,
-        )
-        for g in goals
-    ]
+    return [_goal_response(goal) for goal in result.scalars()]
 
 
 @router.post("/goals", response_model=GoalResponse)
@@ -251,20 +259,12 @@ async def create_goal(data: GoalCreate, current_user: User = Depends(get_current
         deadline=data.deadline,
         status="active",
         progress_pct=progress_pct,
+        monthly_plan_minor=data.monthly_plan_minor,
     )
     db.add(goal)
     await db.commit()
     await db.refresh(goal)
-    return GoalResponse(
-        id=goal.id,
-        user_id=goal.user_id,
-        title=goal.title,
-        target_minor=goal.target_minor,
-        current_minor=goal.current_minor,
-        deadline=goal.deadline,
-        status=goal.status,
-        progress_pct=goal.progress_pct,
-    )
+    return _goal_response(goal)
 
 
 @router.put("/goals/{goal_id}", response_model=GoalResponse)
@@ -277,24 +277,20 @@ async def update_goal(goal_id: str, data: GoalUpdate, current_user: User = Depen
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
     changes = data.model_dump(exclude_unset=True)
     if "add_minor" in changes:
-        changes["current_minor"] = (goal.current_minor or 0) + changes.pop("add_minor")
+        added = changes.pop("add_minor")
+        changes["current_minor"] = (goal.current_minor or 0) + added
         if changes["current_minor"] > MAX_AMOUNT_MINOR:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Saved amount is too large")
+        # This month's saving is no longer free to spend this month.
+        month = month_key(local_today())
+        earlier = (goal.month_saved_minor or 0) if goal.saved_month == month else 0
+        goal.saved_month, goal.month_saved_minor = month, min(MAX_AMOUNT_MINOR, earlier + added)
     for key, value in changes.items():
         setattr(goal, key, value)
     goal.progress_pct = _progress_pct(goal.current_minor, goal.target_minor)
     await db.commit()
     await db.refresh(goal)
-    return GoalResponse(
-        id=goal.id,
-        user_id=goal.user_id,
-        title=goal.title,
-        target_minor=goal.target_minor,
-        current_minor=goal.current_minor,
-        deadline=goal.deadline,
-        status=goal.status,
-        progress_pct=goal.progress_pct,
-    )
+    return _goal_response(goal)
 
 
 @router.delete("/goals/{goal_id}")
@@ -304,5 +300,102 @@ async def delete_goal(goal_id: str, current_user: User = Depends(get_current_use
     if not goal:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
     await db.delete(goal)
+    await db.commit()
+    return None
+
+
+def _bill_response(bill: PlannedBill) -> PlannedBillResponse:
+    finished = bill.paid_on is not None and not bill.repeats_monthly
+    return PlannedBillResponse(
+        id=bill.id,
+        title=bill.title,
+        amount_minor=bill.amount_minor,
+        category=bill.category,
+        due_date=bill.due_date,
+        repeats_monthly=bill.repeats_monthly,
+        paid_on=bill.paid_on,
+        status="paid" if finished else "overdue" if bill.due_date < local_today() else "due",
+    )
+
+
+async def _own_bill(db: AsyncSession, bill_id: str, user_id: str) -> PlannedBill:
+    result = await db.execute(
+        select(PlannedBill)
+        .where(PlannedBill.id == bill_id, PlannedBill.user_id == user_id)
+        .with_for_update()
+    )
+    bill = result.scalar_one_or_none()
+    if not bill:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bill not found")
+    return bill
+
+
+@router.get("/planned-bills", response_model=list[PlannedBillResponse])
+async def get_planned_bills(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(PlannedBill)
+        .where(PlannedBill.user_id == current_user.id)
+        .order_by(PlannedBill.due_date, PlannedBill.id)
+    )
+    return [_bill_response(bill) for bill in result.scalars()]
+
+
+@router.post("/planned-bills", response_model=PlannedBillResponse, status_code=status.HTTP_201_CREATED)
+async def create_planned_bill(data: PlannedBillCreate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    bill = PlannedBill(
+        id=str(uuid.uuid4()),
+        user_id=current_user.id,
+        due_day=data.due_date.day,
+        **data.model_dump(),
+    )
+    db.add(bill)
+    await db.commit()
+    return _bill_response(bill)
+
+
+@router.put("/planned-bills/{bill_id}", response_model=PlannedBillResponse)
+async def update_planned_bill(bill_id: str, data: PlannedBillUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    bill = await _own_bill(db, bill_id, current_user.id)
+    for key, value in data.model_dump(exclude_unset=True).items():
+        setattr(bill, key, value)
+    if data.due_date is not None:
+        bill.due_day = data.due_date.day
+    await db.commit()
+    return _bill_response(bill)
+
+
+@router.post("/planned-bills/{bill_id}/pay", response_model=PlannedBillResponse)
+async def pay_planned_bill(bill_id: str, data: PlannedBillPayment, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Note that a bill was paid. ARQAU does not move any money.
+
+    The expense is recorded in the same transaction unless the person already
+    has it. Otherwise the money would look free again.
+    """
+    user_id = current_user.id
+    bill = await _own_bill(db, bill_id, user_id)
+    # A repeated click carries the old date and must not pay the next month.
+    if bill.due_date != data.due_date or (bill.paid_on and not bill.repeats_monthly):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This payment is already recorded")
+    today = local_today()
+    if data.record_expense:
+        db.add(Transaction(
+            id=str(uuid.uuid4()),
+            user_id=user_id,
+            type="expense",
+            amount_minor=bill.amount_minor,
+            category=bill.category or bill.title,
+            description=bill.title,
+            date=today.isoformat(),
+        ))
+    bill.paid_on = today
+    if bill.repeats_monthly:
+        bill.due_date = next_month_due(bill.due_date, bill.due_day)
+    await db.commit()
+    return _bill_response(bill)
+
+
+@router.delete("/planned-bills/{bill_id}")
+async def delete_planned_bill(bill_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    await db.delete(await _own_bill(db, bill_id, current_user.id))
     await db.commit()
     return None

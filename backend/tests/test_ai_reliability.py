@@ -321,8 +321,8 @@ class CopilotApiTests(EwaLifecycleCase):
         )
         facts = SimpleNamespace(currency="KZT")
         for lang, over, inside, intact in (
-            ("en", "over its limit", "left in the Food budget", "budgets intact"),
-            ("ru", "будет превышен", "в бюджете «Food» останется", "бюджеты сохранятся"),
+            ("en", "over its limit", "budget would have", "Money for budgets stays set aside"),
+            ("ru", "будет превышен", "В бюджете «Food» останется", "Деньги на бюджеты остаются"),
         ):
             text = lambda amount, category=None: _purchase_text(
                 facts, analyze_purchase(overview, amount, category), lang
@@ -331,6 +331,7 @@ class CopilotApiTests(EwaLifecycleCase):
             self.assertNotIn(intact, text(5_000_000, "Food"))
             self.assertIn(inside, text(1_000_000, "Food"))
             self.assertIn(intact, text(1_000_000))
+            self.assertNotIn(over, text(1_000_000))
 
     async def test_user_claimed_balance_is_not_confirmed(self):
         answer = await self.ask(

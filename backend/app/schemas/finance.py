@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Optional
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, model_validator
 
+from app.core.clock import local_today
 from app.schemas.types import NonNegativeAmountMinor, PositiveAmountMinor
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
@@ -17,8 +18,8 @@ def _valid_entry_date(value: str) -> str:
             datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
         raise ValueError("date must be an ISO date") from exc
-    # One day of slack: users ahead of UTC may already be in tomorrow.
-    if day > datetime.utcnow().date() + timedelta(days=1):
+    # One day of slack for devices in another time zone.
+    if day > local_today() + timedelta(days=1):
         raise ValueError("date cannot be in the future")
     return value
 
@@ -76,7 +77,12 @@ class FinanceSummary(BaseModel):
     month_income_minor: int = 0
     month_expense_minor: int = 0
     month_net_minor: int = 0
+    # Money with a purpose. free = net + carried over - all of these.
+    carried_over_minor: int = 0
+    bills_unpaid_minor: int = 0
     budgets_set_aside_minor: int = 0
+    goals_set_aside_minor: int = 0
+    reserve_minor: Optional[int] = None
     safe_to_spend_minor: Optional[int] = None
     safe_to_spend_per_day_minor: Optional[int] = None
     days_left_in_month: int = 0
@@ -110,6 +116,7 @@ class GoalCreate(BaseModel):
     title: Name
     target_minor: PositiveAmountMinor
     current_minor: Optional[NonNegativeAmountMinor] = 0
+    monthly_plan_minor: Optional[NonNegativeAmountMinor] = None
     deadline: Optional[Note] = None
 
 
@@ -120,6 +127,7 @@ class GoalUpdate(_Update):
     # Adds to the saved amount in the database, so two updates cannot overwrite
     # each other.
     add_minor: PositiveAmountMinor = None
+    monthly_plan_minor: Optional[NonNegativeAmountMinor] = None
     deadline: Optional[Note] = None
     status: Literal["active", "completed", "paused"] = None
 
@@ -139,5 +147,53 @@ class GoalResponse(BaseModel):
     deadline: Optional[str] = None
     status: str
     progress_pct: int
+    monthly_plan_minor: Optional[int] = None
+    saved_this_month_minor: int = 0
 
     model_config = {"from_attributes": True}
+
+
+def _valid_due_date(value: Date) -> Date:
+    if not local_today() - timedelta(days=366) <= value <= local_today() + timedelta(days=3660):
+        raise ValueError("due_date must be within one year back and ten years ahead")
+    return value
+
+
+DueDate = Annotated[Date, AfterValidator(_valid_due_date)]
+
+
+class PlannedBillCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: Name
+    amount_minor: PositiveAmountMinor
+    category: Optional[Name] = None
+    due_date: DueDate
+    repeats_monthly: bool = False
+
+
+class PlannedBillUpdate(_Update):
+    title: Name = None
+    amount_minor: PositiveAmountMinor = None
+    category: Optional[Name] = None
+    due_date: DueDate = None
+    repeats_monthly: bool = None
+
+
+class PlannedBillPayment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # The payment being confirmed, as it was shown to the person.
+    due_date: Date
+    record_expense: bool = True
+
+
+class PlannedBillResponse(BaseModel):
+    id: str
+    title: str
+    amount_minor: int
+    category: Optional[str] = None
+    due_date: Date
+    repeats_monthly: bool
+    paid_on: Optional[Date] = None
+    status: Literal["due", "overdue", "paid"]

@@ -15,6 +15,7 @@ import httpx
 from sqlalchemy.engine import make_url
 
 from app.config import get_settings
+from app.core.clock import local_today
 from app.main import app
 
 EMPLOYER = "demo.employer@example.com"
@@ -75,7 +76,7 @@ async def seed(password: str) -> None:
     settings = get_settings()
     if not is_local(settings.database_url, settings.environment):
         sys.exit("Refused: the sample company may only be created in a local database.")
-    now = datetime.utcnow()
+    now, today = datetime.utcnow(), local_today()
 
     async with app.router.lifespan_context(app), httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://localhost"
@@ -115,12 +116,19 @@ async def seed(password: str) -> None:
                                  start_date=(now - timedelta(days=days)).isoformat())
             await call("POST", f"/employments/{invited['employment']['id']}/accept", token)
 
-        for row in transactions(now.date()):
+        for row in transactions(today):
             await call("POST", "/transactions", worker, **row)
         for category, tenge in ((FOOD, 90_000), (TRAVEL, 25_000)):
             await call("POST", "/budgets", worker, category=category, limit_minor=tenge * 100)
-        goal = await call("POST", "/goals", worker, title="Отпуск", target_minor=30_000_000)
-        await call("PUT", f"/goals/{goal['id']}", worker, add_minor=7_500_000)
+        # Free to spend: 420,000 - 232,000 - 22,500 budgets - 40,000 bills - 25,000 goal - 60,000 reserve.
+        await call("POST", "/goals", worker, title="Отпуск", target_minor=30_000_000,
+                   current_minor=7_500_000, monthly_plan_minor=2_500_000)
+        month_end = month_start(today, 0) + timedelta(days=31)
+        month_end -= timedelta(days=month_end.day)
+        for title, tenge, days in (("Коммунальные услуги", 28_000, 4), ("Интернет", 12_000, 6)):
+            await call("POST", "/planned-bills", worker, title=title, amount_minor=tenge * 100,
+                       due_date=min(today + timedelta(days=days), month_end).isoformat(), repeats_monthly=True)
+        await call("PUT", "/financial/settings", worker, reserve_minor=6_000_000)
 
         # History: one rejected, one paid. The new request is made live.
         requests = f"/ewa/employers/{company}/requests"

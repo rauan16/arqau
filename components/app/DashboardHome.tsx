@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, ChevronRight, Sparkles } from "lucide-react";
 import { api, type Budget, type EWAResultResponse, type FinanceSummary, type WageAccessRequest } from "@/lib/api";
-import { errorText, reasonText, requestStatusText } from "@/lib/appText";
+import { errorText, keptAsideText, reasonText, requestStatusText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
@@ -120,10 +120,10 @@ export default function DashboardHome() {
             note={
               summary.safe_to_spend_minor === null
                 ? tx("Add this month's income to see it", "Добавьте доход за этот месяц")
-                : tx(
-                    `About ${fmt(summary.safe_to_spend_per_day_minor ?? 0)} a day. Budgets are kept aside.`,
-                    `Около ${fmt(summary.safe_to_spend_per_day_minor ?? 0)} в день. Деньги на бюджеты отложены.`,
-                  )
+                : `${tx(
+                    `About ${fmt(summary.safe_to_spend_per_day_minor ?? 0)} a day.`,
+                    `Около ${fmt(summary.safe_to_spend_per_day_minor ?? 0)} в день.`,
+                  )} ${keptAsideText(summary, tx, fmt)}.`
             }
           />
           <Stat label={tx("Income this month", "Доходы за месяц")} value={fmt(summary.month_income_minor)} />

@@ -364,7 +364,7 @@ _LABEL_FIELDS = {
     ),
     "free": (
         "safe_to_spend_minor", "safe_to_spend_per_day_minor", "safe_to_spend_before_minor", "safe_to_spend_after_minor",
-        "purchase_headroom_minor", "amount_after_bills_minor", "reserve_available_after_bills_minor",
+        "safer_amount_minor", "purchase_headroom_minor", "amount_after_bills_minor", "reserve_available_after_bills_minor",
     ),
     "available": (
         "available_amount_minor", "max_requestable_amount_minor", "analyzed_remaining_available_minor",

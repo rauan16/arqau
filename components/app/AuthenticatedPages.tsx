@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogOut, Send, Sparkles } from "lucide-react";
-import { api, ApiError, type Budget, type CopilotResponse, type EWAResultResponse, type PurchaseAnalysis, type Transaction, type WageAccessRequest, type WithdrawalAnalysis } from "@/lib/api";
-import { errorText, formatDay, reasonText, requestStatusText } from "@/lib/appText";
+import { api, ApiError, type CopilotResponse, type EWAResultResponse, type Transaction, type WageAccessRequest, type WithdrawalAnalysis } from "@/lib/api";
+import { amountError, errorText, formatDay, reasonText, requestStatusText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import Invitations from "./Invitations";
+import PurchaseScenario from "./PurchaseScenario";
 import { AnswerText, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
 
 interface Turn {
@@ -179,100 +180,6 @@ function Rows({ rows }: { rows: [label: string, before: string, after: string][]
   );
 }
 
-function PurchaseScenario() {
-  const tx = useText();
-  const locale = useLocale();
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("");
-  const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [result, setResult] = useState<PurchaseAnalysis | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const fmt = (minor: number | null) => (minor === null ? "—" : formatMinorAsTenge(minor, locale));
-
-  useEffect(() => {
-    // Optional: without budgets the scenario still works, just without categories.
-    api.finance.getBudgets().then(setBudgets).catch(() => setBudgets([]));
-  }, []);
-
-  async function check(event: React.FormEvent) {
-    event.preventDefault();
-    const minor = parseTenge(amount);
-    if (minor === null) return setError(tx("Enter a price greater than zero.", "Введите цену больше нуля."));
-    setLoading(true);
-    setError("");
-    try {
-      setResult(await api.financial.analyzePurchase(minor, category || undefined));
-    } catch (e) {
-      setResult(null);
-      setError(errorText(e, locale));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // An answer belongs to the price it was calculated for, so any edit clears it.
-  const edit = (update: () => void) => { update(); setResult(null); setError(""); };
-
-  const budgetLeft = result?.category_budget_remaining_after_minor ?? null;
-  const verdict = result && {
-    fits: budgetLeft === null
-      ? tx("It fits. Your budgets stay untouched.", "Укладывается. Бюджеты не пострадают.")
-      : budgetLeft >= 0
-        ? tx(`It fits inside the ${result.category} budget.`, `Укладывается в бюджет «${result.category}».`)
-        : tx(
-            `You have enough this month, but the ${result.category} budget would be ${fmt(-budgetLeft)} over its limit.`,
-            `Денег в этом месяце хватает, но бюджет «${result.category}» будет превышен на ${fmt(-budgetLeft)}.`,
-          ),
-    uses_budgets: tx(`Only by taking ${fmt(result.shortfall_minor)} from money set aside for budgets.`, `Только если взять ${fmt(result.shortfall_minor)} из денег, отложенных на бюджеты.`),
-    exceeds_income: tx("It costs more than you have left this month.", "Это больше, чем осталось у вас в этом месяце."),
-    no_income_recorded: tx("No income is recorded this month, so this cannot be judged yet.", "Доход за этот месяц не записан, поэтому оценить пока нельзя."),
-  }[result.outcome];
-
-  return (
-    <section className={panel}>
-      <form onSubmit={check} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-        <label className={labelText}>{tx("Price, ₸", "Цена, ₸")}
-          <input className={field} inputMode="decimal" value={amount} onChange={(e) => edit(() => setAmount(e.target.value))} disabled={loading} placeholder="30 000" required />
-        </label>
-        <label className={labelText}>{tx("Budget", "Бюджет")}
-          <select className={field} value={category} onChange={(e) => edit(() => setCategory(e.target.value))} disabled={loading}>
-            <option value="">{tx("Not from a budget", "Не из бюджета")}</option>
-            {budgets.map((item) => <option key={item.id} value={item.category}>{item.category}</option>)}
-          </select>
-        </label>
-        <button className={`${smallPrimary} justify-center py-3`} disabled={loading}>{loading ? tx("Checking…", "Считаю…") : tx("Check", "Проверить")}</button>
-      </form>
-      <div className="mt-4"><ErrorNote text={error} /></div>
-      {result && (
-        <div className="mt-2 space-y-4">
-          <p className="text-[13px] text-ink-soft">{tx("Purchase", "Покупка")}: <b className="numbers text-ink">{fmt(result.purchase_amount_minor)}</b></p>
-          <p className={`text-[18px] font-extrabold ${result.outcome === "fits" && (budgetLeft ?? 0) >= 0 ? "text-green-700" : "text-orange-dark"}`}>{verdict}</p>
-          <Rows
-            rows={[
-              [tx("Left this month", "Остаток за месяц"), fmt(result.net_before_minor), fmt(result.net_after_minor)],
-              [tx("Safe to spend", "Можно потратить"), fmt(result.safe_to_spend_before_minor), fmt(result.safe_to_spend_after_minor)],
-              ...(result.category
-                ? ([[tx(`${result.category} budget`, `Бюджет «${result.category}»`), fmt(result.category_budget_remaining_before_minor), fmt(result.category_budget_remaining_after_minor)]] as [string, string, string][])
-                : []),
-            ]}
-          />
-          {result.unbudgeted_category && (
-            <p className="text-[13px]">{tx(`There is no “${result.unbudgeted_category}” budget, so none was used.`, `Бюджета «${result.unbudgeted_category}» нет, поэтому он не учтён.`)}</p>
-          )}
-          <p className="text-[12px] leading-relaxed text-ink-soft">
-            {tx(
-              "Based on the income, expenses and budgets you recorded this month, not on your bank balance.",
-              "Расчёт по доходам, расходам и бюджетам, записанным в этом месяце, а не по балансу банковского счёта.",
-            )}{" "}
-            {result.outcome === "no_income_recorded" && <Link href="/dashboard/finance" className="font-bold text-orange-dark underline">{tx("Add income", "Добавить доход")}</Link>}
-          </p>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function WagesScenario() {
   const tx = useText();
   const locale = useLocale();
@@ -285,7 +192,7 @@ function WagesScenario() {
   async function check(event: React.FormEvent) {
     event.preventDefault();
     const minor = parseTenge(amount);
-    if (minor === null) return setError(tx("Enter an amount greater than zero.", "Введите сумму больше нуля."));
+    if (minor === null) return setError(amountError(amount, locale));
     setLoading(true);
     setError("");
     try {
@@ -377,7 +284,7 @@ export function GetMoneyPage() {
     setMessage("");
     const minor = parseTenge(amount);
     if (!calc) return;
-    if (minor === null) return setError(tx("Enter an amount greater than zero.", "Введите сумму больше нуля."));
+    if (minor === null) return setError(amountError(amount, locale));
     if (calc.minimum_withdrawal_minor && minor < calc.minimum_withdrawal_minor) {
       return setError(tx(`The minimum is ${fmt(calc.minimum_withdrawal_minor)}.`, `Минимальная сумма — ${fmt(calc.minimum_withdrawal_minor)}.`));
     }

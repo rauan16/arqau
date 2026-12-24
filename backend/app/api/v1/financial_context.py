@@ -10,13 +10,17 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import local_today
 from app.database import get_db
-from app.models import User
+from app.models import FinancialSettings, User
 from app.schemas.ai_decision import WithdrawalDecisionResponse
 from app.schemas.financial_context import (
     FinancialContext,
+    FinancialSettingsRead,
+    FinancialSettingsUpdate,
     PurchaseAnalysis,
     PurchaseAnalysisRequest,
     WithdrawalAnalysis,
@@ -28,6 +32,7 @@ from app.services.financial_context_service import (
     analyze_withdrawal,
     build_financial_context,
 )
+from app.services.money_overview import month_key
 from app.services.ai_decision import (
     DecisionAIProvider,
     get_decision_provider,
@@ -128,3 +133,45 @@ async def withdrawal_decision(
         calculation_date,
         provider,
     )
+
+
+def _settings_response(row: Optional[FinancialSettings]) -> FinancialSettingsRead:
+    month = month_key(local_today())
+    current = row is not None and row.carried_over_month == month
+    return FinancialSettingsRead(
+        reserve_minor=row.reserve_minor if row else None,
+        carried_over_minor=row.carried_over_minor if current else None,
+        month=month,
+    )
+
+
+@router.get("/settings", response_model=FinancialSettingsRead)
+async def get_financial_settings(
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+) -> FinancialSettingsRead:
+    return _settings_response(await db.get(FinancialSettings, current_user.id))
+
+
+@router.put("/settings", response_model=FinancialSettingsRead)
+async def update_financial_settings(
+    data: FinancialSettingsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> FinancialSettingsRead:
+    user_id = current_user.id
+    row = await db.get(FinancialSettings, user_id)
+    if row is None:
+        try:
+            async with db.begin_nested():
+                db.add(FinancialSettings(user_id=user_id))
+        except IntegrityError:
+            pass  # A parallel request created it first.
+        row = await db.get(FinancialSettings, user_id)
+    changes = data.model_dump(exclude_unset=True)
+    if "carried_over_minor" in changes:
+        changes["carried_over_month"] = month_key(local_today())
+    for key, value in changes.items():
+        setattr(row, key, value)
+    await db.commit()
+    await db.refresh(row)
+    return _settings_response(row)

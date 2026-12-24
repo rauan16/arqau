@@ -6,20 +6,24 @@ every AI answer reports the same figures. Integer tiyin only, no AI.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Iterable, Optional
 
-from sqlalchemy import select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Budget, Transaction
+from app.core.clock import local_date
+from app.models import Budget, FinancialSettings, Goal, PlannedBill, Transaction
 
 # Purchase scenario outcomes.
 PURCHASE_FITS = "fits"
 PURCHASE_USES_BUDGETS = "uses_budgets"
 PURCHASE_EXCEEDS_INCOME = "exceeds_income"
 PURCHASE_NO_INCOME = "no_income_recorded"
+
+# When free money is not enough, the shortfall is taken in this order.
+PROTECTIONS = ("goals", "reserve", "budgets", "bills")
 
 
 def category_key(category: Optional[str]) -> str:
@@ -69,10 +73,28 @@ class BudgetStatus:
     period: str
     limit_minor: int
     spent_minor: int
+    # Weekly budgets: weeks that still start before the month ends.
+    weeks_ahead: int = 0
 
     @property
     def remaining_minor(self) -> int:
         return self.limit_minor - self.spent_minor
+
+    @property
+    def reserved_minor(self) -> int:
+        """Needed until the end of the month, not only this week."""
+        return max(0, self.remaining_minor) + self.limit_minor * self.weeks_ahead
+
+
+@dataclass(frozen=True)
+class BillStatus:
+    """An unpaid bill due by the end of the month, overdue ones included."""
+
+    id: str
+    title: str
+    category: str
+    amount_minor: int
+    overdue: bool
 
 
 @dataclass(frozen=True)
@@ -86,22 +108,66 @@ class MoneyOverview:
     expense_count: int
     categories: list[CategoryTotal] = field(default_factory=list)
     budgets: list[BudgetStatus] = field(default_factory=list)
+    bills: list[BillStatus] = field(default_factory=list)
+    has_bills: bool = False
+    goals_minor: int = 0
+    goals_without_plan: bool = False
+    # None: never set by the person.
+    reserve_minor: Optional[int] = None
+    carried_over_minor: int = 0
 
     @property
     def net_minor(self) -> int:
         return self.income_minor - self.expense_minor
 
     @property
+    def money_left_minor(self) -> int:
+        """What is left before anything is set aside."""
+        return self.net_minor + self.carried_over_minor
+
+    @property
+    def bills_minor(self) -> int:
+        return sum(bill.amount_minor for bill in self.bills)
+
+    def bills_in_minor(self, category: str) -> int:
+        key = category_key(category)
+        return sum(bill.amount_minor for bill in self.bills if category_key(bill.category) == key)
+
+    @property
     def set_aside_minor(self) -> int:
-        """Budget money not spent yet."""
-        return sum(max(0, budget.remaining_minor) for budget in self.budgets)
+        """Budget money not spent yet, without the part that is for listed bills.
+
+        Together with the bills this reserves the larger of the two amounts for
+        a category, never both.
+        """
+        return sum(
+            max(0, budget.reserved_minor - self.bills_in_minor(budget.category))
+            for budget in self.budgets
+        )
+
+    @property
+    def needs_minor(self) -> dict[str, int]:
+        """Money that already has a purpose."""
+        return {
+            "goals": self.goals_minor,
+            "reserve": self.reserve_minor or 0,
+            "budgets": self.set_aside_minor,
+            "bills": self.bills_minor,
+        }
+
+    @property
+    def money_known(self) -> bool:
+        return self.income_minor > 0 or self.carried_over_minor > 0
+
+    @property
+    def free_minor(self) -> int:
+        """Below zero when the month is already short."""
+        return self.money_left_minor - sum(self.needs_minor.values())
 
     @property
     def safe_to_spend_minor(self) -> Optional[int]:
-        """Recorded income - expenses - unspent budgets. Unknown without income."""
-        if self.income_minor <= 0:
-            return None
-        return max(0, self.net_minor - self.set_aside_minor)
+        """Money without a purpose. Unknown when no income is recorded."""
+        return max(0, self.free_minor) if self.money_known else None
 
     @property
     def days_left(self) -> int:
@@ -120,7 +186,7 @@ def _entry_day(transaction: Transaction) -> Optional[date]:
             return date.fromisoformat(str(transaction.date)[:10])
         except ValueError:
             pass
-    return transaction.created_at.date() if transaction.created_at else None
+    return local_date(transaction.created_at) if transaction.created_at else None
 
 
 def _in_window(day: Optional[date], window: Optional[tuple[date, date]]) -> bool:
@@ -129,8 +195,49 @@ def _in_window(day: Optional[date], window: Optional[tuple[date, date]]) -> bool
     return day is not None and window[0] <= day < window[1]
 
 
-def summarize(entries: Iterable[Entry], budgets: Iterable[Budget], as_of: date) -> MoneyOverview:
-    entries = list(entries)
+def month_key(day: date) -> str:
+    return f"{day:%Y-%m}"
+
+
+def next_month_due(due_date: date, due_day: int) -> date:
+    """The same day next month, or its last day when the month is shorter."""
+    start, end = month_window(month_window(due_date)[1])
+    return start.replace(day=min(due_day, (end - timedelta(days=1)).day))
+
+
+def _bill_status(bill: PlannedBill, as_of: date) -> Optional[BillStatus]:
+    if bill.due_date >= month_window(as_of)[1] or (bill.paid_on and not bill.repeats_monthly):
+        return None
+    payments = 1
+    if bill.repeats_monthly:  # every missed month is still owed
+        payments += (as_of.year - bill.due_date.year) * 12 + as_of.month - bill.due_date.month
+    return BillStatus(
+        id=bill.id,
+        title=bill.title,
+        category=bill.category or bill.title,
+        amount_minor=bill.amount_minor * payments,
+        overdue=bill.due_date < as_of,
+    )
+
+
+def goal_month_minor(goal: Goal, as_of: date) -> int:
+    """This month's goal money: what was saved plus the rest of the plan."""
+    saved = (goal.month_saved_minor or 0) if goal.saved_month == month_key(as_of) else 0
+    if goal.status != "active":
+        return saved
+    planned = max(0, (goal.monthly_plan_minor or 0) - saved)
+    return saved + min(planned, max(0, goal.target_minor - (goal.current_minor or 0)))
+
+
+def summarize(
+    entries: Iterable[Entry],
+    budgets: Iterable[Budget],
+    as_of: date,
+    bills: Iterable[PlannedBill] = (),
+    goals: Iterable[Goal] = (),
+    settings: Optional[FinancialSettings] = None,
+) -> MoneyOverview:
+    entries, bills, goals = list(entries), list(bills), list(goals)
     window = month_window(as_of)
     month = [entry for entry in entries if _in_window(entry.day, window)]
     expenses = [entry for entry in month if entry.type == "expense"]
@@ -162,6 +269,11 @@ def summarize(entries: Iterable[Entry], budgets: Iterable[Budget], as_of: date) 
                     and category_key(entry.category) == key
                     and _in_window(entry.day, budget_days)
                 ),
+                weeks_ahead=(
+                    (window[1] - budget_days[1] + timedelta(days=6)).days // 7
+                    if budget.period == "weekly" and budget_days[1] < window[1]
+                    else 0
+                ),
             )
         )
 
@@ -175,23 +287,60 @@ def summarize(entries: Iterable[Entry], budgets: Iterable[Budget], as_of: date) 
         expense_count=len(expenses),
         categories=sorted(totals.values(), key=lambda item: (-item.amount_minor, item.category)),
         budgets=statuses,
+        bills=[status for bill in bills if (status := _bill_status(bill, as_of))],
+        has_bills=bool(bills),
+        goals_minor=sum(goal_month_minor(goal, as_of) for goal in goals),
+        goals_without_plan=any(
+            goal.status == "active" and goal.monthly_plan_minor is None for goal in goals
+        ),
+        reserve_minor=settings.reserve_minor if settings else None,
+        carried_over_minor=(
+            (settings.carried_over_minor or 0)
+            if settings and settings.carried_over_month == month_key(as_of)
+            else 0
+        ),
     )
 
 
 async def load_money_overview(db: AsyncSession, user_id: str, as_of: date) -> MoneyOverview:
-    transactions = (
-        await db.execute(select(Transaction).where(Transaction.user_id == user_id))
-    ).scalars().all()
     budgets = (
         await db.execute(
             select(Budget).where(Budget.user_id == user_id).order_by(Budget.category, Budget.id)
         )
     ).scalars().all()
-    return summarize(
+    query = select(Transaction).where(Transaction.user_id == user_id)
+    windows = [budget_window(budget.period, as_of) for budget in budgets]
+    if None not in windows:  # only a budget without a known period needs all history
+        first = min([month_window(as_of)[0], *(window[0] for window in windows)])
+        query = query.where(or_(Transaction.date >= first.isoformat(), Transaction.date.is_(None)))
+    transactions = (await db.execute(query)).scalars().all()
+    bills = (
+        await db.execute(
+            select(PlannedBill).where(PlannedBill.user_id == user_id).order_by(PlannedBill.due_date)
+        )
+    ).scalars().all()
+    goals = (await db.execute(select(Goal).where(Goal.user_id == user_id))).scalars().all()
+    overview = summarize(
         (Entry(t.type, t.amount_minor, t.category or "", _entry_day(t)) for t in transactions),
         budgets,
         as_of,
+        bills,
+        goals,
+        await db.get(FinancialSettings, user_id),
     )
+    if overview.has_transactions:
+        return overview
+    has_any = await db.scalar(select(exists().where(Transaction.user_id == user_id)))
+    return replace(overview, has_transactions=bool(has_any))
+
+
+def _shortfalls(needs: dict[str, int], shortage: int) -> dict[str, int]:
+    """Split missing money between the protections, in the order of PROTECTIONS."""
+    result = {}
+    for kind in PROTECTIONS:
+        result[kind] = min(needs[kind], shortage)
+        shortage -= result[kind]
+    return result
 
 
 def analyze_purchase(
@@ -200,28 +349,80 @@ def analyze_purchase(
     """What a purchase would do to this month's money. Read-only arithmetic.
 
     A purchase in a budgeted category uses that budget first, because the money
-    was already set aside for it.
+    was already set aside for it, except the part needed for a listed bill.
     """
     key = category_key(category)
     budget = next(
         (item for item in overview.budgets if key and category_key(item.category) == key), None
     )
-    from_budget = min(amount_minor, max(0, budget.remaining_minor)) if budget else 0
-    net_after = overview.net_minor - amount_minor
-    free_after = net_after - (overview.set_aside_minor - from_budget)
+    budget_free = 0
+    if budget:
+        for_bills = overview.bills_in_minor(budget.category)
+        budget_free = max(0, min(budget.remaining_minor, budget.reserved_minor - for_bills))
+    from_budget = min(amount_minor, budget_free)
 
-    if overview.income_minor <= 0:
-        outcome = PURCHASE_NO_INCOME
-    elif net_after < 0:
-        outcome = PURCHASE_EXCEEDS_INCOME
+    left_before = overview.money_left_minor
+    left_after = left_before - amount_minor
+    needs_before = overview.needs_minor
+    needs_after = {**needs_before, "budgets": needs_before["budgets"] - from_budget}
+    free_after = left_after - sum(needs_after.values())
+    short_before = _shortfalls(needs_before, max(0, -overview.free_minor))
+    short_after = _shortfalls(needs_after, max(0, -free_after))
+    broken = [kind for kind in PROTECTIONS if short_after[kind] > short_before[kind]]
+    over_budget = budget is not None and budget.remaining_minor < amount_minor
+
+    known = overview.money_known
+    if not known:
+        outcome, verdict = PURCHASE_NO_INCOME, "unknown"
+    elif left_after < 0:
+        outcome, verdict = PURCHASE_EXCEEDS_INCOME, "exceeds_money_left"
     elif free_after < 0:
         outcome = PURCHASE_USES_BUDGETS
+        verdict = f"uses_{broken[0]}" if broken else "already_short"
     else:
-        outcome = PURCHASE_FITS
+        outcome, verdict = PURCHASE_FITS, "over_budget" if over_budget else "covered"
 
-    known = outcome != PURCHASE_NO_INCOME
+    reasons = []
+    if known:
+        if overview.free_minor < 0:
+            reasons.append("already_short")
+        if left_after < 0:
+            reasons.append("exceeds_money_left")
+        reasons += [f"uses_{kind}" for kind in broken]
+        if over_budget:
+            reasons.append("over_category_budget")
+
+    missing = []
+    if not known:
+        missing.append("income")
+    if not overview.has_bills:
+        missing.append("bills")
+    if overview.reserve_minor is None:
+        missing.append("reserve")
+    if overview.goals_without_plan:
+        missing.append("goal_plan")
+    if key and not budget:
+        missing.append("category_budget")
+
     return {
         "outcome": outcome,
+        "verdict": verdict,
+        # The most that breaks nothing. Zero when the month is already short.
+        "safer_amount_minor": (
+            (overview.free_minor + budget_free if overview.free_minor >= 0 else 0) if known else None
+        ),
+        "protections": [
+            {
+                "kind": kind,
+                "needed_minor": needs_after[kind],
+                "covered_minor": needs_after[kind] - short_after[kind],
+                "short_minor": short_after[kind],
+                "short_before_minor": short_before[kind],
+            }
+            for kind in PROTECTIONS
+        ] if known else [],
+        "reasons": reasons,
+        "missing_data": missing,
         "purchase_amount_minor": amount_minor,
         "category": budget.category if budget else None,
         # Asked for, but there is no such budget: the caller must be told.
@@ -229,9 +430,10 @@ def analyze_purchase(
         "period_start": overview.period_start.isoformat(),
         "period_end": overview.period_end.isoformat(),
         "income_minor": overview.income_minor,
+        "carried_over_minor": overview.carried_over_minor,
         "expense_minor": overview.expense_minor,
-        "net_before_minor": overview.net_minor,
-        "net_after_minor": net_after,
+        "net_before_minor": left_before,
+        "net_after_minor": left_after,
         "set_aside_in_budgets_minor": overview.set_aside_minor,
         "safe_to_spend_before_minor": overview.safe_to_spend_minor,
         "safe_to_spend_after_minor": max(0, free_after) if known else None,

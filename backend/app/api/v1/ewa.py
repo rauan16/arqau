@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from typing import Optional
 import uuid
 
+from app.core.clock import local_today
 from app.database import get_db
 from app.models import User, EarnedWages, WageAccessRequest, Employee, Employment, Employer, EwaPolicy
 from app.schemas.ewa import (
@@ -174,7 +175,7 @@ async def _resolve_employment_and_policy(
     )
     employments = result.scalars().all()
 
-    calculation_date = datetime.utcnow().date()
+    calculation_date = local_today()
     qualifying = []
     for emp in employments:
         if emp.start_date and emp.start_date.date() > calculation_date:

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import Home from "@/app/page";
 import { WhatIfPage } from "@/components/app/AuthenticatedPages";
 import SmartOnboarding from "@/components/app/SmartOnboarding";
+import { keptAsideText } from "@/lib/appText";
 import { LanguageProvider } from "@/lib/language-context";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
@@ -51,7 +52,7 @@ beforeAll(() => {
   vi.stubGlobal("ResizeObserver", observer);
   window.matchMedia ??= (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as never;
 });
-beforeEach(() => { host = document.body.appendChild(document.createElement("div")); });
+beforeEach(() => { analyzePurchase.mockReset(); host = document.body.appendChild(document.createElement("div")); });
 afterEach(() => { unmount(); host.remove(); localStorage.clear(); });
 
 describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
@@ -73,31 +74,94 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     );
   });
 
-  it("purchase check names the budget it uses and forgets a stale answer", async () => {
-    const base = {
-      outcome: "fits", category: "Food", unbudgeted_category: null, purchase_amount_minor: 5_000_000,
-      net_before_minor: 30_000_000, net_after_minor: 25_000_000,
-      safe_to_spend_before_minor: 28_000_000, safe_to_spend_after_minor: 25_000_000, shortfall_minor: 0,
-      category_budget_remaining_before_minor: 2_000_000, category_budget_remaining_after_minor: -3_000_000,
-    };
+  const T = (en: string, ru: string) => (locale === "en" ? en : ru);
+  const text = () => host.textContent!.replace(/\s/g, " ").replace(/(\d)[, ](?=\d{3})/g, "$1 ");
+  const row = (kind: string, needed_minor: number, short_minor = 0) =>
+    ({ kind, needed_minor, covered_minor: needed_minor - short_minor, short_minor, short_before_minor: 0 });
+  // 188,000 left; bills 40,000, budgets 22,500, goals 25,000, reserve 60,000.
+  const base = {
+    outcome: "uses_budgets", verdict: "uses_goals", safer_amount_minor: 4_050_000, reasons: ["uses_goals"], missing_data: [] as string[],
+    protections: [row("goals", 2_500_000, 950_000), row("reserve", 6_000_000), row("budgets", 2_250_000), row("bills", 4_000_000)],
+    category: null as string | null, unbudgeted_category: null, purchase_amount_minor: 5_000_000,
+    income_minor: 42_000_000, carried_over_minor: 0, expense_minor: 23_200_000,
+    net_before_minor: 18_800_000, net_after_minor: 13_800_000, set_aside_in_budgets_minor: 2_250_000,
+    safe_to_spend_before_minor: 4_050_000, safe_to_spend_after_minor: 0, shortfall_minor: 950_000,
+    category_budget_remaining_before_minor: null as number | null, category_budget_remaining_after_minor: null as number | null,
+  };
+  const check = async (result: object, price = "50000") => {
+    analyzePurchase.mockResolvedValueOnce(result);
+    await type(host.querySelector("input")!, price);
+    await act(async () => { host.querySelector("form")!.requestSubmit(); });
+    return text();
+  };
+
+  it("purchase check answers every question on one screen", async () => {
     await show(<WhatIfPage />, locale);
-    const check = async (result: object) => {
-      analyzePurchase.mockResolvedValueOnce(result);
-      await type(host.querySelector("input")!, "50000");
-      await act(async () => { host.querySelector("form")!.requestSubmit(); });
-      return host.textContent!.replace(/\s/g, " ");
-    };
-    const untouched = locale === "en" ? "budgets stay untouched" : "Бюджеты не пострадают";
+    const shown = await check(base);
+    expect(shown).toContain(T("Possible, but it uses 9 500 ₸ planned for your goals", "Можно, но придётся взять 9 500 ₸, запланированные на цели"));
+    expect(shown).toMatch(/188 000 ₸ → 138 000 ₸/);
+    expect(shown).toContain(T("40 000 ₸ covered", "40 000 ₸ обеспечено"));
+    expect(shown).toContain(T("9 500 ₸ short of 25 000 ₸", "не хватает 9 500 ₸ из 25 000 ₸"));
+    // The calculation adds up to the same missing amount.
+    expect(host.querySelector("details")!.textContent!.replace(/\s/g, " ")).toMatch(new RegExp(T("Missing", "Не хватает") + "9.500 ₸"));
 
-    const over = await check(base);
-    expect(over).toContain(locale === "en" ? "over its limit" : "будет превышен");
-    expect(over).not.toContain(untouched);
+    analyzePurchase.mockClear();
+    analyzePurchase.mockResolvedValueOnce({
+      ...base, verdict: "covered", outcome: "fits", reasons: [], purchase_amount_minor: 4_050_000, shortfall_minor: 0,
+      protections: base.protections.map((item) => row(item.kind, item.needed_minor)),
+    });
+    const use = [...host.querySelectorAll("button")].find((b) => b.textContent === T("Use this amount", "Подставить эту сумму"))!;
+    await act(async () => use.click());
+    expect(analyzePurchase).toHaveBeenCalledWith(4_050_000, undefined);
+    expect(host.querySelector("input")!.value).toBe("40500");
+    expect(text()).toContain(T("It fits. Still covered: bills, budgets, goals and reserve", "Укладывается. По-прежнему обеспечены: счета, бюджеты, цели и резерв"));
+  });
 
-    const inside = await check({ ...base, category_budget_remaining_after_minor: 0 });
-    expect(inside).toContain(locale === "en" ? "inside the Food budget" : "Укладывается в бюджет");
+  it("purchase check never calls a purchase fine for a budget it breaks", async () => {
+    await show(<WhatIfPage />, locale);
+    const over = await check({ ...base, outcome: "fits", verdict: "over_budget", category: "Food", category_budget_remaining_after_minor: -3_000_000 });
+    expect(over).toContain(T("Food budget would be 30 000 ₸ over its limit", "«Food» будет превышен на 30 000 ₸"));
+    expect(over).not.toMatch(/It fits|Укладывается/);
+    expect(await check({ ...base, category: "Food", category_budget_remaining_after_minor: 0 })).toContain(T("would stay in the Food budget", "В бюджете «Food» останется"));
+  });
 
-    expect(await check({ ...base, category: null, category_budget_remaining_after_minor: null })).toContain(untouched);
+  it("purchase check forgets a stale answer and says what it did not count", async () => {
+    await show(<WhatIfPage />, locale);
+    const shown = await check({
+      ...base, outcome: "fits", verdict: "covered", missing_data: ["bills", "reserve", "goal_plan", "category_budget"], unbudgeted_category: "Cars",
+      protections: base.protections.map((item) => row(item.kind, 0)),
+    });
+    expect(shown).toContain(T("Not set, so not counted", "Не указано и не учтено"));
+    expect(shown).toContain("Cars");
+    expect(host.querySelector('a[href="/dashboard/finance#plans"]')!.textContent).toBe(T("Add bills and a reserve", "Добавить счета и резерв"));
     await type(host.querySelector("input")!, "90000");
-    expect(host.textContent).not.toContain(untouched);
+    expect(text()).not.toContain(T("It fits", "Укладывается"));
+  });
+
+  it.each([
+    ["exceeds_money_left", "more than you have left", "больше, чем осталось"],
+    ["already_short", "already 9 500 ₸ short", "уже не хватает 9 500 ₸"],
+    ["unknown", "No income is recorded", "не записан"],
+  ])("explains the %s result", async (verdict, en, ru) => {
+    await show(<WhatIfPage />, locale);
+    const unknown = verdict === "unknown" ? { safer_amount_minor: null, protections: [] } : {};
+    expect(await check({ ...base, ...unknown, verdict })).toContain(T(en, ru));
+  });
+
+  it("says why an amount is not accepted", async () => {
+    await show(<WhatIfPage />, locale);
+    analyzePurchase.mockClear();
+    expect(await check(base, "30 000 000")).toContain(T("The largest amount ARQAU accepts is 21 474 836 ₸", "Наибольшая сумма, которую принимает ARQAU: 21 474 836 ₸"));
+    expect(await check(base, "0")).toContain(T("greater than zero", "больше нуля"));
+    expect(analyzePurchase).not.toHaveBeenCalled();
+  });
+});
+
+describe("safe to spend note", () => {
+  const plain = (minor: number) => String(minor);
+  const summary = { bills_unpaid_minor: 5, budgets_set_aside_minor: 0, goals_set_aside_minor: 7, reserve_minor: null };
+  it("names what is kept aside", () => {
+    expect(keptAsideText(summary, (en) => en, plain)).toBe("Kept aside: bills 5, goals 7");
+    expect(keptAsideText({ ...summary, bills_unpaid_minor: 0, goals_set_aside_minor: 0 }, (en) => en, plain)).toMatch(/not set/);
   });
 });
