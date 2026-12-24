@@ -7,7 +7,7 @@ No AI, no demo income ranges, no floating-point money.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Optional
 
 from sqlalchemy import select, func
@@ -114,6 +114,7 @@ async def _get_active_employment(db: AsyncSession, employee_id: str, calculation
             Employment.employee_id == employee_id,
             Employment.status == "active",
         )
+        .order_by(Employment.created_at, Employment.id)
     )
     employments = result.scalars().all()
 
@@ -138,7 +139,9 @@ async def _get_active_salary_profile(db: AsyncSession, employment_id: str, calcu
         .where(
             SalaryProfile.employment_id == employment_id,
             SalaryProfile.status == "active",
-            SalaryProfile.effective_from <= calculation_date,
+            # Effective any time on the calculation date counts as in force.
+            SalaryProfile.effective_from
+            < datetime.combine(calculation_date, time.max),
         )
     )
     profiles = result.scalars().all()

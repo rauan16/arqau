@@ -5,6 +5,7 @@ from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.schemas.employment import EmploymentRead
 from app.schemas.salary import SalaryProfileRead
+from app.schemas.types import MAX_AMOUNT_MINOR, NaiveUtcDatetime
 
 
 class EmployeeCreate(BaseModel):
@@ -33,6 +34,17 @@ class EmployeeRead(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class EmployerEmployeeRead(EmployeeRead):
+    """Employer directory row: the person plus this employer's terms."""
+
+    employment_id: str
+    employment_status: str
+    start_date: Optional[datetime] = None
+    salary_profile_id: Optional[str] = None
+    monthly_salary_amount_minor: Optional[int] = None
+    currency: Optional[str] = None
+
+
 class EmployeeUpdate(BaseModel):
     external_employee_id: Optional[str] = None
     display_name: Optional[str] = None
@@ -46,13 +58,13 @@ class EmployeeOnboardingCreate(BaseModel):
     email: EmailStr
     external_employee_id: Optional[str] = None
     display_name: Optional[str] = None
-    monthly_salary_amount_minor: int = Field(..., gt=0)
+    monthly_salary_amount_minor: int = Field(..., gt=0, le=MAX_AMOUNT_MINOR)
     currency: str = Field(default="KZT", min_length=3, max_length=3)
     pay_schedule: Literal["monthly", "biweekly", "weekly", "other"] = "monthly"
     payday_day: Optional[int] = Field(default=None, ge=1, le=31)
-    start_date: Optional[datetime] = None
-    eligible_from: Optional[datetime] = None
-    effective_from: Optional[datetime] = None
+    start_date: Optional[NaiveUtcDatetime] = None
+    eligible_from: Optional[NaiveUtcDatetime] = None
+    effective_from: Optional[NaiveUtcDatetime] = None
 
 
 class EmployeeOnboardingResponse(BaseModel):

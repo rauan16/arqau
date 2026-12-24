@@ -5,9 +5,26 @@ from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 
 from app.database import get_db
-from app.models import Employer, EmployerAdmin, User, EwaPolicy, Employee, Employment, SalaryProfile
+from app.config import get_settings
+from app.models import (
+    EMPLOYMENT_ACTIVE,
+    EMPLOYMENT_DECLINED,
+    EMPLOYMENT_INVITED,
+    Employee,
+    Employer,
+    EmployerAdmin,
+    Employment,
+    EwaPolicy,
+    SalaryProfile,
+    User,
+)
 from app.schemas.employer import EmployerCreate, EmployerRead
-from app.schemas.employee import EmployeeOnboardingCreate, EmployeeOnboardingResponse
+from app.schemas.employee import (
+    EmployeeOnboardingCreate,
+    EmployeeOnboardingResponse,
+    EmployeeRead,
+    EmployerEmployeeRead,
+)
 from app.schemas.ewa import EwaPolicyCreate, EwaPolicyUpdate, EwaPolicyRead
 from app.services.audit_service import (
     EMPLOYER_CREATED,
@@ -19,6 +36,7 @@ from app.services.audit_service import (
     record_audit_event,
 )
 from app.services.employer_service import create_employer as create_employer_service
+from app.services.user_service import find_user_by_email
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
     assert_employer_access,
@@ -75,24 +93,41 @@ async def get_my_employer(
     return employer
 
 
-@router.get("/{employer_id}/employees")
+@router.get("/{employer_id}/employees", response_model=list[EmployerEmployeeRead])
 async def list_employer_employees(
     employer_id: str,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """List only employees connected to the authenticated employer's scope."""
-    from app.models import Employee, Employment
-    from app.schemas.employee import EmployeeRead
-
     await assert_employer_access(current_user, db, employer_id)
     result = await db.execute(
-        select(Employee)
+        select(Employee, Employment, SalaryProfile, User.name, User.email)
         .join(Employment, Employment.employee_id == Employee.id)
-        .where(Employment.employer_id == employer_id)
-        .order_by(Employee.created_at.desc())
+        .join(User, User.id == Employee.user_id)
+        .outerjoin(SalaryProfile, SalaryProfile.employment_id == Employment.id)
+        .where(
+            Employment.employer_id == employer_id,
+            Employment.status != EMPLOYMENT_DECLINED,
+        )
+        .order_by(Employment.created_at.desc())
     )
-    return [EmployeeRead.model_validate(item) for item in result.scalars().unique().all()]
+    rows = []
+    for employee, employment, salary, name, email in result.all():
+        base = EmployeeRead.model_validate(employee).model_dump()
+        base["display_name"] = employee.display_name or name or email
+        rows.append(
+            EmployerEmployeeRead(
+                **base,
+                employment_id=employment.id,
+                employment_status=employment.status,
+                start_date=employment.start_date,
+                salary_profile_id=salary.id if salary else None,
+                monthly_salary_amount_minor=salary.monthly_salary_amount_minor if salary else None,
+                currency=salary.currency if salary else None,
+            )
+        )
+    return rows
 
 
 @router.post(
@@ -118,39 +153,52 @@ async def onboard_employer_employee(
             detail="Finance manager cannot onboard employees",
         )
 
-    result = await db.execute(
-        select(User).where(User.email == str(data.email).lower())
-    )
-    target_user = result.scalar_one_or_none()
+    target_user = await find_user_by_email(db, str(data.email))
     if not target_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="No ARQAU account found for this email",
         )
 
-    existing_employee = await db.execute(
-        select(Employee.id).where(Employee.user_id == target_user.id)
+    # A person has one employee profile, but it may hold unanswered offers from
+    # other employers. Only real employment, or an open offer from this employer,
+    # blocks a new one.
+    result = await db.execute(
+        select(Employee).where(Employee.user_id == target_user.id).with_for_update()
     )
-    if existing_employee.scalar_one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="This ARQAU account already has an employee profile",
+    employee = result.scalar_one_or_none()
+    if employee:
+        result = await db.execute(
+            select(Employment.employer_id, Employment.status).where(
+                Employment.employee_id == employee.id,
+                Employment.status != EMPLOYMENT_DECLINED,
+            )
         )
+        for linked_employer_id, linked_status in result.all():
+            if linked_employer_id == employer_id or linked_status != EMPLOYMENT_INVITED:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This ARQAU account is already linked to an employer",
+                )
 
     start_date = data.start_date or datetime.utcnow()
     eligible_from = data.eligible_from or start_date
     effective_from = data.effective_from or start_date
-    employee = Employee(
-        user_id=target_user.id,
-        external_employee_id=data.external_employee_id,
-        display_name=data.display_name or target_user.name,
-        status="active",
+    if employee is None:
+        employee = Employee(
+            user_id=target_user.id,
+            external_employee_id=data.external_employee_id,
+            display_name=data.display_name or target_user.name,
+            status="active",
+        )
+    needs_consent = (
+        get_settings().require_employment_consent and target_user.id != current_user.id
     )
     employment = Employment(
         employee=employee,
         employer_id=employer_id,
         employment_type="full_time",
-        status="active",
+        status=EMPLOYMENT_INVITED if needs_consent else EMPLOYMENT_ACTIVE,
         start_date=start_date,
         eligible_from=eligible_from,
     )

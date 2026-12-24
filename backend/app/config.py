@@ -132,6 +132,8 @@ class Settings(BaseModel):
     # Number of trusted proxy hops. 0 = disabled (default).
     # When > 0, X-Forwarded-For is parsed and the IP at position [-trusted_proxy_count] is used.
     trusted_proxy_count: int = 0
+    # When true, an employer's link becomes active only after the employee accepts.
+    require_employment_consent: bool = True
     openai_max_tokens: int = 900
     openai_base_url: Optional[str] = Field(default="", repr=False)
 
@@ -208,5 +210,7 @@ def get_settings() -> Settings:
         jwt_issuer=os.getenv("JWT_ISSUER", "arqau"),
         jwt_audience=os.getenv("JWT_AUDIENCE", "arqau-api"),
         trusted_proxy_count=int(os.getenv("TRUSTED_PROXY_COUNT", "0")),
+        require_employment_consent=os.getenv("REQUIRE_EMPLOYMENT_CONSENT", "true").strip().lower()
+        not in ("0", "false", "no", "off"),
         openai_max_tokens=int(os.getenv("OPENAI_MAX_TOKENS", "900")),
     )

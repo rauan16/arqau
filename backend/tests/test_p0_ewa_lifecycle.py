@@ -305,3 +305,118 @@ class TestS3SelfApproval(EwaLifecycleCase):
                 )
             ).scalars().all()
         self.assertEqual(actors, [c["boss"]["id"]])
+
+
+class TestS4Consent(EwaLifecycleCase):
+    async def test_invited_employee_must_accept_first(self) -> None:
+        boss = await self.register("boss@example.com")
+        worker = await self.register("worker@example.com")
+        stranger = await self.register("stranger@example.com")
+        employer_id = await self.employer(boss, "RealCo")
+        onboarded = await self.onboard(boss, employer_id, "worker@example.com")
+        employment = onboarded.json()["employment"]
+        self.assertEqual(employment["status"], "invited")
+        self.assertEqual((await self.request(worker)).status_code, 400)
+
+        offers = (await self.client.get("/employments/invitations", headers=worker["h"])).json()
+        self.assertEqual(offers[0]["employer_name"], "RealCo")
+        self.assertEqual(offers[0]["monthly_salary_amount_minor"], 30_000_000)
+
+        for outsider in (stranger, boss):
+            self.assertEqual((await self.accept(outsider, employment["id"])).status_code, 404)
+        self.assertEqual((await self.accept(worker, employment["id"])).status_code, 200)
+        self.assertEqual((await self.accept(worker, employment["id"])).status_code, 409)
+        self.assertEqual((await self.request(worker)).status_code, 200)
+
+    async def test_offer_from_one_employer_does_not_lock_out_another(self) -> None:
+        worker = await self.register("worker@example.com")
+        offers = []
+        for name in ("squatter", "real"):
+            owner = await self.register(f"{name}@example.com")
+            employer_id = await self.employer(owner, name)
+            response = await self.onboard(owner, employer_id, "worker@example.com")
+            self.assertEqual(response.status_code, 201, response.text)
+            offers.append(response.json()["employment"]["id"])
+            again = await self.onboard(owner, employer_id, "worker@example.com")
+            self.assertEqual(again.status_code, 409)
+        self.assertEqual((await self.accept(worker, offers[1])).status_code, 200)
+        self.assertEqual((await self.accept(worker, offers[0])).status_code, 409)
+        declined = await self.client.post(
+            f"/employments/{offers[0]}/decline", headers=worker["h"]
+        )
+        self.assertEqual(declined.json()["status"], "declined")
+
+    async def test_direct_employment_also_needs_consent(self) -> None:
+        boss = await self.register("boss@example.com")
+        await self.register("worker@example.com")
+        employer_id = await self.employer(boss, "RealCo")
+        person = await self.client.post(
+            "/employees/", headers=boss["h"], json={"email": "worker@example.com"}
+        )
+        linked = await self.link(boss, person.json()["id"], employer_id)
+        self.assertEqual(linked.json()["status"], "invited")
+
+
+class TestRelatedFixes(EwaLifecycleCase):
+    async def test_same_day_onboarding_is_eligible(self) -> None:
+        boss = await self.register("boss@example.com")
+        worker = await self.register("worker@example.com")
+        employer_id = await self.employer(boss, "RealCo")
+        response = await self.client.post(
+            f"/employers/{employer_id}/employees/onboard",
+            headers=boss["h"],
+            json={"email": "worker@example.com", "monthly_salary_amount_minor": 30_000_000},
+        )
+        await self.accept(worker, response.json()["employment"]["id"])
+        calc = (await self.client.get("/ewa/calculation", headers=worker["h"])).json()
+        self.assertTrue(calc["eligible"], calc["eligibility_reasons"])
+
+    async def test_email_case_and_timezone_dates(self) -> None:
+        boss = await self.register("boss@example.com")
+        await self.register("Mixed.Case@example.com")
+        employer_id = await self.employer(boss, "RealCo")
+        response = await self.onboard(
+            boss, employer_id, "mixed.case@example.com", start_date="2026-01-01T00:00:00Z"
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["employment"]["start_date"], "2026-01-01T00:00:00")
+        login = await self.client.post(
+            "/auth/login", json={"email": "MIXED.case@example.com", "password": PASSWORD}
+        )
+        self.assertEqual(login.status_code, 200)
+        duplicate = await self.client.post(
+            "/auth/register", json={"email": "MIXED.CASE@example.com", "password": PASSWORD}
+        )
+        self.assertEqual(duplicate.status_code, 400)
+
+    async def test_failed_login_is_audited(self) -> None:
+        await self.register("boss@example.com")
+        response = await self.client.post(
+            "/auth/login", json={"email": "boss@example.com", "password": "wrong"}
+        )
+        self.assertEqual(response.status_code, 401)
+        async with self.sessions() as session:
+            rows = (
+                await session.execute(select(AuditLog).where(AuditLog.action == "LOGIN_FAILED"))
+            ).scalars().all()
+        self.assertEqual(len(rows), 1)
+
+    async def test_owner_reads_own_records_only(self) -> None:
+        c = await self.company()
+        rival = await self.register("rival@example.com")
+        await self.employer(rival, "RivalCo")
+        paths = [
+            f"/employees/{c['employee_id']}",
+            f"/employments/{c['employment_id']}",
+            f"/salary-profiles/{c['salary_id']}",
+        ]
+        for path in paths:
+            self.assertEqual((await self.client.get(path, headers=c["boss"]["h"])).status_code, 200)
+            self.assertEqual((await self.client.get(path, headers=rival["h"])).status_code, 404)
+        logs = await self.client.get("/admin/audit-logs", headers=c["boss"]["h"])
+        self.assertEqual({row["employer_id"] for row in logs.json()}, {c["employer_id"]})
+        row = (
+            await self.client.get(f"/employers/{c['employer_id']}/employees", headers=c["boss"]["h"])
+        ).json()[0]
+        self.assertEqual(row["employment_status"], "active")
+        self.assertEqual(row["monthly_salary_amount_minor"], 30_000_000)

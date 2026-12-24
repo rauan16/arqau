@@ -7,6 +7,7 @@ from app.models import Employee, User
 from app.schemas.employee import EmployeeCreate, EmployeeRead
 from app.services.audit_service import EMPLOYEE_CREATED, record_audit_event
 from app.services.employee_service import create_employee as create_employee_service
+from app.services.user_service import find_user_by_email
 from app.api.v1.auth import get_current_user
 from app.core.authorization import (
     assert_employee_access,
@@ -33,8 +34,7 @@ async def create_employee(
         # Adding another employee by email is restricted to the caller's employer scope.
         if not (is_super_admin(current_user) or await _user_has_scope(current_user, db)):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
-        result = await db.execute(select(User).where(User.email == str(data.email).lower()))
-        target_user = result.scalar_one_or_none()
+        target_user = await find_user_by_email(db, str(data.email))
         if not target_user:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No ARQAU account found for this email")
         target_user_id = target_user.id

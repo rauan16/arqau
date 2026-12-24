@@ -16,6 +16,12 @@ DEFAULT_ROLE = ROLE_EMPLOYEE
 VALID_ROLES = (ROLE_EMPLOYEE, ROLE_EMPLOYER_ADMIN, ROLE_FINANCE_MANAGER, ROLE_SUPER_ADMIN)
 
 
+# Employment.status values. Only "active" gives access to earned wages.
+EMPLOYMENT_ACTIVE = "active"
+EMPLOYMENT_INVITED = "invited"  # waiting for the employee to accept
+EMPLOYMENT_DECLINED = "declined"
+
+
 class User(Base):
     __tablename__ = "users"
 

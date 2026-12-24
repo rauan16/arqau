@@ -38,6 +38,7 @@ from app.core.auth_rate_limit import (
     enforce_refresh_rate_limit,
 )
 from app.config import get_settings
+from app.services.user_service import find_user_by_email
 
 settings = get_settings()
 import uuid
@@ -94,18 +95,18 @@ async def register(
     db: AsyncSession = Depends(get_db),
     _rate_limit: None = Depends(enforce_register_rate_limit),
 ):
-    result = await db.execute(select(User).where(User.email == data.email))
-    existing = result.scalar_one_or_none()
+    existing = await find_user_by_email(db, data.email)
     if existing:
         await record_audit_event(
             db,
             action=LOGIN_FAILED,
             metadata={"reason": "email_already_registered", "email": data.email},
         )
+        await db.commit()  # raising rolls back, which would lose the event
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
     user = User(
         id=str(uuid.uuid4()),
-        email=data.email,
+        email=data.email.lower(),
         name=data.name,
         hashed_password=get_password_hash(data.password),
     )
@@ -129,14 +130,14 @@ async def login(
     db: AsyncSession = Depends(get_db),
     _rate_limit: None = Depends(enforce_login_rate_limit),
 ):
-    result = await db.execute(select(User).where(User.email == data.email))
-    user = result.scalar_one_or_none()
+    user = await find_user_by_email(db, data.email)
     if not user or not verify_password(data.password, user.hashed_password):
         await record_audit_event(
             db,
             action=LOGIN_FAILED,
             metadata={"reason": "invalid_credentials", "email": data.email},
         )
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     if not user.is_active:
         await record_audit_event(
@@ -145,6 +146,7 @@ async def login(
             action=LOGIN_FAILED,
             metadata={"reason": "inactive_account", "email": data.email},
         )
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Inactive account")
     await record_audit_event(
         db,

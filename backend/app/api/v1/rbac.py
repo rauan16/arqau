@@ -64,8 +64,10 @@ async def get_audit_logs(
             limit=limit,
             offset=offset,
         )
-    elif role in ("employer_admin", "finance_manager"):
-        scope = await get_employer_scope(current_user, db)
+    elif (scope := await get_employer_scope(current_user, db)) or role in (
+        "employer_admin",
+        "finance_manager",
+    ):
         if not scope:
             return []
         rows = await list_audit_logs(

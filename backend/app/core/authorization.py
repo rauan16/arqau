@@ -5,7 +5,8 @@ Rules:
 - employer_admin: scoped to employers in their EmployerAdmin rows.
 - finance_manager: scoped to employers in their EmployerAdmin rows, read-only
   finance operations only. Never granted mutation permissions automatically.
-- employee: own Employee/Employment/SalaryProfile only.
+- employee: own Employee/Employment/SalaryProfile, plus any employer they
+  administer (company owners keep this role).
 
 Never trust client-provided employer_id. Scope is derived server-side from the
 authenticated user.
@@ -148,7 +149,6 @@ async def assert_employment_access(user: User, db: AsyncSession, employment_id: 
         employee = await db.get(Employee, employment.employee_id)
         if employee and employee.user_id == user.id:
             return employment
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employment not found")
     scope = await get_employer_scope(user, db)
     if employment.employer_id in scope:
         return employment
@@ -165,7 +165,6 @@ async def assert_employee_access(user: User, db: AsyncSession, employee_id: str)
     if is_employee(user):
         if employee.user_id == user.id:
             return employee
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
     scope = await get_employer_scope(user, db)
     if not scope:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
@@ -173,7 +172,7 @@ async def assert_employee_access(user: User, db: AsyncSession, employee_id: str)
         select(Employment.id).where(
             Employment.employee_id == employee_id,
             Employment.employer_id.in_(scope),
-        )
+        ).limit(1)
     )
     if result.scalar_one_or_none() is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
@@ -195,7 +194,6 @@ async def assert_salary_profile_access(
             employee = await db.get(Employee, employment.employee_id)
             if employee and employee.user_id == user.id:
                 return profile
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Salary profile not found")
     scope = await get_employer_scope(user, db)
     employment = await db.get(Employment, profile.employment_id)
     if employment and employment.employer_id in scope:
