@@ -138,6 +138,10 @@ class WageAccessRequest(Base):
     cancelled_by_user_id = Column(String, ForeignKey("users.id", name="fk_wara_cancelled_by_user_id"), nullable=True)
     paid_by_user_id = Column(String, ForeignKey("users.id", name="fk_wara_paid_by_user_id"), nullable=True)
     rejection_reason = Column(String, nullable=True)
+    # Owner of the request, fixed at creation. NULL only for legacy rows whose
+    # employer could not be determined; employers can never act on those.
+    employer_id = Column(String, ForeignKey("employers.id", name="fk_wara_employer_id"), nullable=True)
+    employment_id = Column(String, ForeignKey("employments.id", name="fk_wara_employment_id"), nullable=True)
     idempotency_key = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -147,6 +151,7 @@ class WageAccessRequest(Base):
     __table_args__ = (
         Index("ix_wage_access_requests_user_pay_period", "user_id", "pay_period_start", "pay_period_end"),
         Index("ix_wage_access_requests_status_created", "status", "created_at"),
+        Index("ix_wage_access_requests_employer_created", "employer_id", "created_at"),
         Index("ix_wage_access_requests_idempotency_key", "idempotency_key", unique=True),
     )
 

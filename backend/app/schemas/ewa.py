@@ -53,6 +53,13 @@ class WageAccessRequestResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class EmployerWageAccessRequestResponse(WageAccessRequestResponse):
+    """What an employer sees: also who is asking, and if it is the viewer."""
+
+    employee_name: Optional[str] = None
+    is_own_request: bool = False
+
+
 class EwaPolicyBase(BaseModel):
     enabled: bool = True
     max_access_percentage: int = Field(..., ge=0, le=100)

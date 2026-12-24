@@ -218,3 +218,90 @@ class TestS4LinkGuard(EwaLifecycleCase):
         for status in ("active", "inactive"):
             response = await self.link(c["worker"], c["employee_id"], shell, status=status)
             self.assertEqual(response.status_code, 409, response.text)
+
+
+class TestS1Ownership(EwaLifecycleCase):
+    async def test_other_employer_cannot_see_or_act_on_request(self) -> None:
+        c = await self.company()
+        shell = await self.employer(c["worker"], "ShellCo")
+        # Force the cross-employer link the API now refuses (legacy data).
+        async with self.sessions() as session:
+            await session.execute(
+                text(
+                    "INSERT INTO employments (id, employee_id, employer_id, status) "
+                    "VALUES ('legacy-link', :e, :s, 'inactive')"
+                ),
+                {"e": c["employee_id"], "s": shell},
+            )
+            await session.commit()
+        rid = (await self.request(c["worker"])).json()["id"]
+        listed = await self.client.get(f"/ewa/employers/{shell}/requests", headers=c["worker"]["h"])
+        self.assertEqual(listed.json(), [])
+        for action in ("approve", "reject", "pay"):
+            response = await self.act(c["worker"], shell, rid, action)
+            self.assertEqual(response.status_code, 404, response.text)
+        ok = await self.act(c["boss"], c["employer_id"], rid, "approve")
+        self.assertEqual(ok.status_code, 200, ok.text)
+
+    async def test_two_active_employments_are_refused(self) -> None:
+        c = await self.company()
+        shell = await self.employer(c["worker"], "ShellCo")
+        async with self.sessions() as session:
+            await session.execute(
+                text(
+                    "INSERT INTO employments (id, employee_id, employer_id, status) "
+                    "VALUES ('second', :e, :s, 'active')"
+                ),
+                {"e": c["employee_id"], "s": shell},
+            )
+            await session.commit()
+        self.assertEqual((await self.request(c["worker"])).status_code, 409)
+
+    async def test_employer_sees_who_is_asking(self) -> None:
+        c = await self.company()
+        await self.request(c["worker"])
+        listed = await self.client.get(
+            f"/ewa/employers/{c['employer_id']}/requests", headers=c["boss"]["h"]
+        )
+        self.assertEqual(listed.json()[0]["employee_name"], "worker")
+        self.assertFalse(listed.json()[0]["is_own_request"])
+
+    async def test_idempotency_key(self) -> None:
+        c = await self.company()
+        first = await self.request(c["worker"], 100, idempotency_key="k")
+        again = await self.request(c["worker"], 100, idempotency_key="k")
+        self.assertEqual(first.json()["id"], again.json()["id"])
+        self.assertEqual((await self.request(c["worker"], 200, idempotency_key="k")).status_code, 409)
+
+    async def test_finished_request_cannot_change_again(self) -> None:
+        c = await self.company()
+        rid = (await self.request(c["worker"])).json()["id"]
+        await self.act(c["boss"], c["employer_id"], rid, "reject")
+        for action in ("approve", "pay", "reject"):
+            response = await self.act(c["boss"], c["employer_id"], rid, action)
+            self.assertEqual(response.status_code, 400, response.text)
+
+
+class TestS3SelfApproval(EwaLifecycleCase):
+    async def test_cannot_approve_or_pay_own_request(self) -> None:
+        c = await self.company()
+        async with self.sessions() as session:
+            await session.execute(
+                text("INSERT INTO employer_admins (id, user_id, employer_id) VALUES ('m', :u, :e)"),
+                {"u": c["worker"]["id"], "e": c["employer_id"]},
+            )
+            await session.commit()
+        rid = (await self.request(c["worker"])).json()["id"]
+        own = await self.act(c["worker"], c["employer_id"], rid, "approve")
+        self.assertEqual(own.status_code, 409, own.text)
+        ok = await self.act(c["boss"], c["employer_id"], rid, "approve")
+        self.assertEqual(ok.status_code, 200)
+        own = await self.act(c["worker"], c["employer_id"], rid, "pay")
+        self.assertEqual(own.status_code, 409, own.text)
+        async with self.sessions() as session:
+            actors = (
+                await session.execute(
+                    select(AuditLog.actor_user_id).where(AuditLog.action == "WITHDRAWAL_APPROVED")
+                )
+            ).scalars().all()
+        self.assertEqual(actors, [c["boss"]["id"]])

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from sqlalchemy.dialects.postgresql import dialect as pg_dialect
 from datetime import date, datetime
+from sqlalchemy.exc import IntegrityError
 from typing import Optional
 import uuid
 
@@ -14,6 +14,7 @@ from app.schemas.ewa import (
     AvailableResponse,
     WageAccessRequestCreate,
     WageAccessRequestResponse,
+    EmployerWageAccessRequestResponse,
     EWAResultResponse,
 )
 from app.api.v1.auth import get_current_user
@@ -173,6 +174,7 @@ async def _resolve_employment_and_policy(
     employments = result.scalars().all()
 
     calculation_date = datetime.utcnow().date()
+    qualifying = []
     for emp in employments:
         if emp.start_date and emp.start_date.date() > calculation_date:
             continue
@@ -182,14 +184,36 @@ async def _resolve_employment_and_policy(
             continue
         if emp.eligible_to and emp.eligible_to.date() <= calculation_date:
             continue
-        # Found active employment
-        result = await db.execute(
-            select(EwaPolicy).where(EwaPolicy.employer_id == emp.employer_id)
-        )
-        policy = result.scalar_one_or_none()
-        return emp, policy, employee
+        qualifying.append(emp)
 
-    return None, None, employee
+    if not qualifying:
+        return None, None, employee
+    if len(qualifying) > 1:
+        # Never guess which employer a request belongs to.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="More than one active employment. Contact your employer before requesting.",
+        )
+    employment = qualifying[0]
+    result = await db.execute(
+        select(EwaPolicy).where(EwaPolicy.employer_id == employment.employer_id)
+    )
+    return employment, result.scalar_one_or_none(), employee
+
+
+async def _replay_idempotent_request(
+    db: AsyncSession, data: WageAccessRequestCreate, user_id: str
+) -> Optional[WageAccessRequest]:
+    """Return the request already created with this key, or None."""
+    if not data.idempotency_key:
+        return None
+    result = await db.execute(
+        select(WageAccessRequest).where(WageAccessRequest.idempotency_key == data.idempotency_key)
+    )
+    existing = result.scalar_one_or_none()
+    if existing and (existing.user_id != user_id or existing.amount_minor != data.amount_minor):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Idempotency key conflict")
+    return existing
 
 
 @router.post("/request", response_model=WageAccessRequestResponse)
@@ -204,17 +228,11 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
     if data.amount_minor <= 0:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Amount must be positive")
 
-    # Idempotency: check for existing request with same key
-    if data.idempotency_key:
-        result = await db.execute(
-            select(WageAccessRequest).where(WageAccessRequest.idempotency_key == data.idempotency_key)
-        )
-        existing = result.scalar_one_or_none()
-        if existing:
-            # Return existing request if it belongs to the same user
-            if existing.user_id != current_user.id:
-                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Idempotency key conflict")
-            return WageAccessRequestResponse.model_validate(existing)
+    # Read now: attributes expire if the insert below is rolled back.
+    user_id = current_user.id
+    existing = await _replay_idempotent_request(db, data, user_id)
+    if existing:
+        return WageAccessRequestResponse.model_validate(existing)
 
     # Resolve employment and policy. The authoritative path requires a real
     # Employee -> Employment -> SalaryProfile -> EwaPolicy chain; if any piece
@@ -228,16 +246,18 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
             detail="No active employment or EWA policy",
         )
 
-    # Primary path: authoritative deterministic EWA engine backed by real
-    # Employee/Employment/SalaryProfile/EwaPolicy data.
-    # Recompute EWA result server-side
+    # Serialize requests for this employment, so two of them cannot both see the
+    # same available capacity. Everything below is computed under the lock.
+    await db.execute(
+        select(Employment).where(Employment.id == employment.id).with_for_update()
+    )
+
     calc = await calculate_ewa(db, current_user.id)
     if not calc.eligible:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Not eligible for earned wage access",
         )
-            # Validate amount against maximum requestable
     max_requestable = calc.available_amount_minor
     if policy.maximum_withdrawal_minor is not None:
         max_requestable = min(max_requestable, policy.maximum_withdrawal_minor)
@@ -247,32 +267,10 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Amount exceeds maximum requestable of {max_requestable}",
         )
-
-    # Validate minimum withdrawal
     if policy.minimum_withdrawal_minor is not None and data.amount_minor < policy.minimum_withdrawal_minor:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Amount below minimum withdrawal of {policy.minimum_withdrawal_minor}",
-        )
-
-    # Concurrency safety: lock the employment row to serialize requests for this employment
-    # This prevents two concurrent requests from both seeing the same available capacity
-    await db.execute(
-        select(Employment)
-        .where(Employment.id == employment.id)
-        .with_for_update(nowait=True)
-    )
-
-    # Re-validate availability after acquiring lock (recompute inside transaction)
-    calc = await calculate_ewa(db, current_user.id)
-    max_requestable = calc.available_amount_minor
-    if policy.maximum_withdrawal_minor is not None:
-        max_requestable = min(max_requestable, policy.maximum_withdrawal_minor)
-
-    if data.amount_minor > max_requestable:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Amount exceeds available capacity after concurrency check ({max_requestable})",
         )
 
     # Create pending request with pay-period binding
@@ -285,8 +283,19 @@ async def create_request(data: WageAccessRequestCreate, current_user: User = Dep
         pay_period_start=calc.pay_period_start,
         pay_period_end=calc.pay_period_end,
         idempotency_key=data.idempotency_key,
+        employer_id=employment.employer_id,
+        employment_id=employment.id,
     )
     db.add(req)
+    try:
+        await db.flush()
+    except IntegrityError:
+        # The same key was used by a parallel submission that finished first.
+        await db.rollback()
+        existing = await _replay_idempotent_request(db, data, user_id)
+        if existing:
+            return WageAccessRequestResponse.model_validate(existing)
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Request conflict")
 
     await record_audit_event(
         db,
@@ -315,7 +324,9 @@ async def get_requests(current_user: User = Depends(get_current_user), db: Async
 @router.post("/requests/{request_id}/cancel", response_model=WageAccessRequestResponse)
 async def cancel_request(request_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     """Employee cancels their own pending request."""
-    result = await db.execute(select(WageAccessRequest).where(WageAccessRequest.id == request_id))
+    result = await db.execute(
+        select(WageAccessRequest).where(WageAccessRequest.id == request_id).with_for_update()
+    )
     req = result.scalar_one_or_none()
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
@@ -334,7 +345,7 @@ async def cancel_request(request_id: str, current_user: User = Depends(get_curre
     await record_audit_event(
         db,
         actor_user_id=current_user.id,
-        employer_id=None,  # Will be filled by employment lookup if needed
+        employer_id=req.employer_id,
         action=WITHDRAWAL_CANCELLED,
         entity_type="wage_access_request",
         entity_id=req.id,
@@ -352,7 +363,7 @@ async def cancel_request(request_id: str, current_user: User = Depends(get_curre
 # EMPLOYER-SCOPED ENDPOINTS
 # ============================================================
 
-@router.get("/employers/{employer_id}/requests", response_model=list[WageAccessRequestResponse])
+@router.get("/employers/{employer_id}/requests", response_model=list[EmployerWageAccessRequestResponse])
 async def list_employer_requests(
     employer_id: str,
     status_filter: Optional[str] = None,
@@ -365,10 +376,10 @@ async def list_employer_requests(
     # finance_manager can only read (and pay), not approve/reject
     # but listing is allowed for all three roles
     query = (
-        select(WageAccessRequest)
-        .join(Employee, WageAccessRequest.user_id == Employee.user_id)
-        .join(Employment, Employee.id == Employment.employee_id)
-        .where(Employment.employer_id == employer_id)
+        select(WageAccessRequest, Employee.display_name, User.name, User.email)
+        .join(User, User.id == WageAccessRequest.user_id)
+        .outerjoin(Employee, Employee.user_id == User.id)
+        .where(WageAccessRequest.employer_id == employer_id)
         .order_by(WageAccessRequest.created_at.desc())
     )
 
@@ -376,8 +387,41 @@ async def list_employer_requests(
         query = query.where(WageAccessRequest.status == status_filter)
 
     result = await db.execute(query)
-    reqs = result.scalars().all()
-    return [WageAccessRequestResponse.model_validate(r) for r in reqs]
+    return [
+        EmployerWageAccessRequestResponse(
+            **WageAccessRequestResponse.model_validate(req).model_dump(),
+            employee_name=display_name or name or email,
+            is_own_request=req.user_id == current_user.id,
+        )
+        for req, display_name, name, email in result.all()
+    ]
+
+
+async def _load_employer_request(
+    db: AsyncSession, employer_id: str, request_id: str
+) -> WageAccessRequest:
+    """Lock and return a request that belongs to this employer, else 404.
+
+    The lock makes the status check and the update one step, so two actions on
+    the same request cannot both succeed.
+    """
+    result = await db.execute(
+        select(WageAccessRequest)
+        .where(WageAccessRequest.id == request_id, WageAccessRequest.employer_id == employer_id)
+        .with_for_update()
+    )
+    req = result.scalar_one_or_none()
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+    return req
+
+
+def _forbid_own_request(req: WageAccessRequest, user: User) -> None:
+    if req.user_id == user.id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You cannot approve or pay your own request. Another administrator must do it.",
+        )
 
 
 async def _employer_action_require_approval_role(current_user: User, db: AsyncSession, employer_id: str) -> None:
@@ -425,15 +469,8 @@ async def approve_request(
     """Approve a pending withdrawal request (employer_admin, super_admin)."""
     await _employer_action_require_approval_role(current_user, db, employer_id)
 
-    result = await db.execute(
-        select(WageAccessRequest)
-        .join(Employee, WageAccessRequest.user_id == Employee.user_id)
-        .join(Employment, Employee.id == Employment.employee_id)
-        .where(WageAccessRequest.id == request_id, Employment.employer_id == employer_id)
-    )
-    req = result.scalar_one_or_none()
-    if not req:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+    req = await _load_employer_request(db, employer_id, request_id)
+    _forbid_own_request(req, current_user)
 
     if req.status != "pending":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only pending requests can be approved")
@@ -473,15 +510,7 @@ async def reject_request(
     """Reject a pending withdrawal request (employer_admin, super_admin)."""
     await _employer_action_require_approval_role(current_user, db, employer_id)
 
-    result = await db.execute(
-        select(WageAccessRequest)
-        .join(Employee, WageAccessRequest.user_id == Employee.user_id)
-        .join(Employment, Employee.id == Employment.employee_id)
-        .where(WageAccessRequest.id == request_id, Employment.employer_id == employer_id)
-    )
-    req = result.scalar_one_or_none()
-    if not req:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+    req = await _load_employer_request(db, employer_id, request_id)
 
     if req.status != "pending":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only pending requests can be rejected")
@@ -521,15 +550,8 @@ async def pay_request(
     """Mark an approved request as paid (finance_manager, employer_admin, super_admin)."""
     await _employer_action_require_finance_role(current_user, db, employer_id)
 
-    result = await db.execute(
-        select(WageAccessRequest)
-        .join(Employee, WageAccessRequest.user_id == Employee.user_id)
-        .join(Employment, Employee.id == Employment.employee_id)
-        .where(WageAccessRequest.id == request_id, Employment.employer_id == employer_id)
-    )
-    req = result.scalar_one_or_none()
-    if not req:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+    req = await _load_employer_request(db, employer_id, request_id)
+    _forbid_own_request(req, current_user)
 
     if req.status not in ("approved",):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only approved requests can be paid")
