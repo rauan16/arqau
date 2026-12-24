@@ -65,9 +65,11 @@ from app.services.ai_guards import (
     contains_forbidden_recommendation,
     find_amounts,
     find_false_comparison,
+    find_mislabelled_amount,
     find_mislabelled_earnings,
     find_unsupported_amount,
     find_unsupported_percentage,
+    labelled_amounts,
     localize_amounts,
     user_amounts_minor,
 )
@@ -1432,18 +1434,16 @@ async def generate_copilot_answer(
         content.data_limitations, MAX_FACT_TEXT_CHARS, MAX_DATA_LIMITATIONS
     )
 
-    # Every piece of user-visible model text is guarded: response, key_facts,
-    # data_limitations, and suggested_questions. A model must not be able to
-    # contradict authoritative facts indirectly through any of them.
+    # Every piece of user-visible model text is guarded. A model must not be
+    # able to contradict authoritative facts indirectly through any of them.
     visible_texts = (
         response_text,
         *all_fact_texts,
         *model_limitations,
-        *suggested,
     )
 
     violation = contains_forbidden_claim(
-        *visible_texts, true_statuses=_true_request_statuses(facts, analysis)
+        *visible_texts, *suggested, true_statuses=_true_request_statuses(facts, analysis)
     )
     if violation is not None:
         logger.warning(
@@ -1452,7 +1452,7 @@ async def generate_copilot_answer(
         )
         return fallback(FALLBACK_UNSAFE_CONTENT)
 
-    recommendation = contains_forbidden_recommendation(*visible_texts)
+    recommendation = contains_forbidden_recommendation(*visible_texts, *suggested)
     if recommendation is not None:
         logger.warning(
             "AI copilot response rejected by recommendation guard; using fallback. claim=%s",
@@ -1464,13 +1464,24 @@ async def generate_copilot_answer(
     # question may be repeated, but not presented as their balance or limit.
     allowed_values = _server_amounts(facts, payload, analysis, purchase_analysis)
     user_values = user_amounts_minor(user_message)
-    for text in visible_texts:
-        unsupported = find_unsupported_amount(text, allowed_values, user_values)
-        if unsupported is not None:
-            logger.warning("AI copilot response rejected: unsupported amount; using fallback.")
-            return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+    labels = labelled_amounts(payload)
 
-    policy_violation = contains_fabricated_policy_claim(*visible_texts)
+    def wrong_figure(text: str) -> Optional[str]:
+        if find_unsupported_amount(text, allowed_values, user_values):
+            return "unsupported amount"
+        if find_false_comparison(text, facts.income_amount_minor, facts.expense_amount_minor):
+            return "false comparison"
+        if find_mislabelled_earnings(text, facts.earned_amount_minor) or find_mislabelled_amount(text, labels):
+            return "amount with a wrong label"
+        if find_unsupported_percentage(text, payload, user_message):
+            return "unsupported percentage"
+        return None
+
+    # A suggestion is a question to tap, not part of the answer. One with an
+    # invented figure ("a laptop for 150,000?") is dropped; the answer stays.
+    suggested = [item for item in suggested if wrong_figure(item) is None]
+
+    policy_violation = contains_fabricated_policy_claim(*visible_texts, *suggested)
     if policy_violation is not None:
         logger.warning(
             "AI copilot response rejected by policy guard; using fallback. pattern=%s",
@@ -1478,20 +1489,11 @@ async def generate_copilot_answer(
         )
         return fallback(FALLBACK_UNSAFE_CONTENT)
 
-    if any(
-        find_false_comparison(text, facts.income_amount_minor, facts.expense_amount_minor)
-        for text in visible_texts
-    ):
-        logger.warning("AI copilot response rejected: false comparison; using fallback.")
-        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
-
-    if any(find_mislabelled_earnings(text, facts.earned_amount_minor) for text in visible_texts):
-        logger.warning("AI copilot response rejected: another amount called earned; using fallback.")
-        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
-
-    if any(find_unsupported_percentage(text, payload, user_message) for text in visible_texts):
-        logger.warning("AI copilot response rejected: unsupported percentage; using fallback.")
-        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+    for text in visible_texts:
+        problem = wrong_figure(text)
+        if problem is not None:
+            logger.warning("AI copilot response rejected: %s; using fallback.", problem)
+            return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
 
     # Data limitations reported by the model are merged with the server-owned
     # missing-data facts, which can never be omitted by the provider.

@@ -41,7 +41,8 @@ cd backend
 
 After about a minute it prints the password and the state of the AI. Check two lines:
 
-- **AI** must say `on`.
+- **AI** must say `on`. If a `WARNING` about OpenRouter credit follows, add
+  credit first; otherwise some answers will be calculated, "without AI".
 - **Early wages** must be above 20,000 KZT. It grows with every working day, so on the
   first two or three days of a month there may be too little to request.
 

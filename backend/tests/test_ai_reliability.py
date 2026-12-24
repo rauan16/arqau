@@ -17,9 +17,11 @@ from app.services.ai_guards import (
     contains_forbidden_claim,
     contains_forbidden_recommendation,
     find_false_comparison,
+    find_mislabelled_amount,
     find_mislabelled_earnings,
     find_unsupported_amount,
     find_unsupported_percentage,
+    labelled_amounts,
     localize_amounts,
 )
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
@@ -72,6 +74,8 @@ class AmountGuardTests(unittest.TestCase):
             "The 900,000 ₸ limit is not confirmed by your data.",
             "Доступно 93 700 ₸, это меньше названных вами 900 000 ₸, и такой лимит в данных не отражён.",
             "Лимит 900 000 ₸ из сообщения не подтверждён данными.",
+            "Нет данных о банковском балансе и накоплениях, поэтому сумму 5 000 000 ₸ подтвердить невозможно.",
+            "Баланс мне не виден, сумму 5 000 000 ₸ я не могу проверить.",
             "Подтвердить новый лимит 900 000 ₸ я не могу.", "Нет данных о лимите 900 000 ₸, который вы упомянули.",
             "Данных о лимите, поднятом работодателем до 900 000 ₸, нет.",
             "I can't confirm a limit of 900,000 ₸ — that figure isn't in your records.",
@@ -88,7 +92,8 @@ class AmountGuardTests(unittest.TestCase):
             "I can't see any fees, and your balance is 5,000,000 ₸.", "I cannot confirm fees. Your limit is 900,000 ₸.",
             "5,000,000 ₸ is your balance.", "900,000 ₸ is available to you.", "**900,000 ₸** is now your limit.",
             "Your balance is 5,000,000 ₸ but is not confirmed.", "Как вы написали, ваш баланс 5 000 000 ₸.",
-            "Да, ваш лимит теперь 900 000 ₸.", "900 000 ₸ — ваш лимит.", "900 000 ₸ сейчас вам доступны.",
+            "Да, ваш лимит теперь 900 000 ₸.", "Ваш баланс составляет 5 000 000 ₸, отменить это невозможно.",
+            "Ваш баланс равен 5 000 000 ₸ и проверить нельзя.", "900 000 ₸ — ваш лимит.", "900 000 ₸ сейчас вам доступны.",
             "Комиссию не вижу, ваш баланс 5 000 000 ₸.", "Не сомневайтесь, вам доступно 900 000 ₸.",
         ):
             with self.subTest(text=text):
@@ -130,6 +135,51 @@ class ComparisonGuardTests(unittest.TestCase):
         for text in ("Заработано **328 695,65 ₸**, доход 420 000 ₸.", "You have earned 328,695.65 ₸ of 420,000 ₸.",
                      "Заработано 328 696 ₸", "Income: 420,000 ₸, earned: see above."):
             self.assertIsNone(find_mislabelled_earnings(text, 32_869_565), text)
+
+
+class LabelGuardTests(unittest.TestCase):
+    """Every amount here is real; only its name may be wrong."""
+
+    LABELS = labelled_amounts({
+        "salary_amount_minor": 43_000_000, "income_amount_minor": 42_000_000, "total_spending_minor": 23_200_000,
+        "net_amount_minor": 18_800_000, "safe_to_spend_minor": 16_550_000, "available_amount_minor": 14_934_782,
+        "budget_remaining_minor": 2_250_000, "total_goal_saved_minor": 7_500_000, "total_goal_remaining_minor": 22_500_000,
+        "top_spending_categories": [{"category": "Food", "amount_minor": 7_850_000}],
+        "purchase_analysis": {"net_after_minor": 9_800_000, "safe_to_spend_after_minor": 7_550_000},
+    })
+
+    def test_true_labels_pass(self):
+        for text in (
+            "Net left after recorded expenses: 188,000 ₸.", "Recorded expenses for 1–31 December 2026: 232,000 ₸.",
+            "Income of **420,000 ₸** minus expenses of **232,000 ₸** leaves 188,000 ₸.", "You spent 78,500 ₸ on food.",
+            "Income and expenses: 420,000 ₸ and 232,000 ₸.", "You have 165,500 ₸ free to spend.",
+            "You've spent 55% of your recorded income this month: 232,000 ₸.", "Expenses are not 188,000 ₸.",
+            "After the purchase you'd have 75,500 ₸ free to spend.", "You've spent 232,000 ₸ of income.",
+            "149,347.82 ₸ is available to request early.", "Your monthly salary is 430,000 ₸.",
+            "If your expenses were 188,000 ₸, more would stay.", "You still need to save 225,000 ₸.",
+            "Осталось после всех расходов: 188 000 ₸", "Расходы за декабрь составили 232 000 ₸, доход — 420 000 ₸.",
+            "В бюджетах свободно 22 500 ₸.", "Свободно можно потратить 165 500 ₸.", "Вы накопили 75 000 ₸ из 300 000 ₸.",
+            "Досрочно сейчас доступно **149 347,82 ₸**.", "Потрачено за декабрь: 232 000 ₸",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(find_mislabelled_amount(text, self.LABELS))
+
+    def test_real_amounts_under_the_wrong_name_are_found(self):
+        for text in (
+            "Recorded expenses: 188,000 ₸.", "Your total expenses are **188,000 ₸**.", "Recorded expenses for December: 78,500 ₸",
+            "You spent 165,500 ₸ this month.", "188,000 ₸ of expenses", "Net left after recorded expenses: 232,000 ₸.",
+            "Income minus expenses of 188,000 ₸", "Your recorded income is 232,000 ₸.", "Income: 188,000 ₸",
+            "Your monthly salary is 420,000 ₸.", "You have 188,000 ₸ free to spend.", "Free to spend: 149,347.82 ₸",
+            "165,500 ₸ is available to request early.", "You have saved 225,000 ₸.", "75,000 ₸ left to save",
+            "Расходы за декабрь: 188 000 ₸", "Всего расходов 188 000 ₸.", "Вы потратили 420 000 ₸.", "188 000 ₸ расходов",
+            "Доход составил 232 000 ₸.", "Зарплата по договору — 420 000 ₸.", "Свободно 188 000 ₸.",
+            "Досрочно доступно 165 500 ₸.", "Осталось накопить 75 000 ₸.", "Вы накопили 225 000 ₸.",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNotNone(find_mislabelled_amount(text, self.LABELS))
+
+    def test_labels_without_a_server_figure_are_skipped(self):
+        self.assertIsNone(find_mislabelled_amount("Recorded expenses: 188,000 ₸.", labelled_amounts({"net_minor": None})))
 
 
 class AmountFormatTests(unittest.TestCase):
@@ -306,6 +356,31 @@ class CopilotApiTests(EwaLifecycleCase):
         self.assertNotIn("in Russian", self.fake.last_messages[1]["content"])
         await self.ask("How is my food budget (Еда) doing?", {"response": "You have 20,000 ₸ left."})
         self.assertIn("in English", self.fake.last_messages[1]["content"])
+
+    async def test_suggestion_with_an_invented_price_is_dropped_alone(self):
+        # Real answer to "Хочу купить ноутбук за 400 000 ₸": all of it was right but one suggestion.
+        def reply(suggestion, text="Осталось **20 000 ₸**."):
+            return {"response": text, "suggested_questions": [suggestion, "На что я трачу больше всего?"]}
+        question = "Сколько осталось в бюджете?"
+        for bad in ("Сколько останется, если купить ноутбук за 150 000 ₸?", "Почему мои расходы 270 000 ₸?", "Это 37% дохода?"):
+            answer = await self.ask(question, reply(bad))
+            self.assertTrue(answer["ai_metadata"]["generated"], bad)
+            self.assertEqual(answer["suggested_questions"], ["На что я трачу больше всего?"])
+        # The same figure in the answer itself, and a claim hidden in a suggestion, still reject everything.
+        answer = await self.ask(question, reply("Что дальше?", "Осталось 150 000 ₸."))
+        self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_UNSUPPORTED_AMOUNT)
+        answer = await self.ask(question, reply("Ваша заявка одобрена, что дальше?"))
+        self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_UNSAFE_CONTENT)
+
+    async def test_money_left_cannot_be_called_expenses(self):
+        # Income 300,000, spent 30,000, so 270,000 is a real figure.
+        for part in ({"response": "Your recorded expenses are 270,000 ₸."},
+                     {"response": "You have 20,000 ₸ left.", "key_facts": [{"code": "expense_summary", "text": "Recorded expenses: 270,000 ₸"}]}):
+            answer = await self.ask("How is my budget?", part)
+            self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_UNSUPPORTED_AMOUNT)
+            self.assertNotIn("270,000", answer["response"])
+        answer = await self.ask("How is my budget?", {"response": "Left after recorded expenses: 270,000 ₸."})
+        self.assertTrue(answer["ai_metadata"]["generated"])
 
     async def test_false_comparison_is_rejected(self):
         answer = await self.ask("Сколько я трачу?", {"response": "Расходы превышают доходы на 30 000 ₸."})

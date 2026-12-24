@@ -51,7 +51,10 @@ from app.services.ai_guards import (
     contains_fabricated_policy_claim,
     contains_forbidden_claim,
     contains_forbidden_recommendation,
+    find_mislabelled_amount,
+    find_mislabelled_earnings,
     find_unsupported_amount,
+    labelled_amounts,
 )
 from app.services.ai_service import log_provider_error
 from app.services.copilot_text import money
@@ -538,12 +541,21 @@ def _is_unsafe(content: DecisionContent, payload: dict[str, Any], analysis: Any)
     allowed = collect_minor_values(
         [payload, analysis.model_dump()], skip=("requested_amount_minor",)
     )
+    labels = labelled_amounts(payload)
+    # The decision also states what stays available after the request.
+    labels["available"] |= {
+        analysis.impact.remaining_available_amount_minor, analysis.impact.remaining_max_requestable_amount_minor
+    } - {None}
     return (
         contains_forbidden_claim(*texts) is not None
         or contains_forbidden_recommendation(*texts) is not None
         or contains_fabricated_policy_claim(*texts) is not None
         or any(
             find_unsupported_amount(text, allowed, {analysis.requested_amount_minor})
+            for text in texts
+        )
+        or any(
+            find_mislabelled_amount(text, labels) or find_mislabelled_earnings(text, payload.get("earned_amount_minor"))
             for text in texts
         )
     )

@@ -100,6 +100,24 @@ def wait_for(url: str, process: subprocess.Popen, log: Path) -> None:
     sys.exit(f"{url} did not start. See {log}")
 
 
+def credit_warning(env: dict[str, str]) -> str:
+    """Why OpenRouter may refuse questions (HTTP 402), or "". Never shows the key."""
+    if not env["OPENAI_API_KEY"].startswith("sk-or-"):
+        return ""
+    try:
+        reply = httpx.get("https://openrouter.ai/api/v1/credits", timeout=10,
+                          headers={"Authorization": f"Bearer {env['OPENAI_API_KEY']}"})
+        if reply.status_code == 401:
+            return "OpenRouter does not accept the key in backend/.env. Answers will be calculated, without AI."
+        data = reply.json()["data"]
+        left = float(data["total_credits"]) - float(data["total_usage"])
+    except (httpx.HTTPError, KeyError, TypeError, ValueError):
+        return ""  # Only a hint; the demonstration works without it.
+    if left < 0.10:
+        return f"OpenRouter credit is ${left:.2f}. Some answers will be calculated, without AI, until credit is added."
+    return ""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Start the local ARQAU demonstration.")
     parser.add_argument("--reset", action="store_true", help="delete the sample data and create it again")
@@ -164,6 +182,8 @@ def main() -> None:
             f"  Password      {password}  (the same for all)\n"
             f"  AI            {ai}\n"
             f"  Early wages   {available:,.0f} KZT can be requested today", flush=True)
+        if warning := credit_warning(env):
+            print(f"  WARNING: {warning}", flush=True)
         if available < 20_000:
             print("  WARNING: too little is earned so far this month to show the 20,000 KZT request.", flush=True)
         print("Press Ctrl+C to stop.", flush=True)

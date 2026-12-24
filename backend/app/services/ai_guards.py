@@ -186,6 +186,8 @@ _DENIED_AFTER_RE = re.compile(
     r"\b(?:is|was|are)\s+(?:only|just)\s+(?:the\s+|an?\s+)?(?:figure|amount|number|limit|sum)\s+(?:that\s+)?(?:you|from\s+your)\b"
     r"|(?:\b(?:is|are|was|has|does|do|can|could)\s+not|\bcannot|n['’]t)\s+(?:be\s+|been\s+)?(?:something\s+)?(?:I\s+can\s+)?"
     r"(?:confirm|record|show|reflect|appear|verif|support|in\s+(?:the|your|my)\b)"
+    r"|\b(?:подтвердить|проверить)\s+(?:невозможно|нельзя|не\s+(?:могу|можем|получится|удалось))\b"
+    r"|\bне\s+(?:могу|можем|удалось)\s+(?:подтвердить|проверить)\b"
     r"|\bне\s+(?:\w+\s+)?(?:подтвержд|отраж|указан|значит|видн|числит))",
     re.I,
 )
@@ -338,6 +340,164 @@ def find_mislabelled_earnings(text: Optional[str], earned_minor: Optional[int]) 
             continue
         if _EARNED_LABEL_RE.search(text[max(0, amount.start - 60) : amount.start]):
             return amount.token
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Labels: a real amount under the wrong name is as wrong as an invented one.
+# ---------------------------------------------------------------------------
+
+# Which server fields each label may stand for.
+_LABEL_FIELDS = {
+    "expenses": ("total_spending_minor", "expense_amount_minor", "expense_minor"),
+    # "Spent" and plain "expenses" may also be about one category or budget.
+    "spent": (
+        "total_spending_minor", "expense_amount_minor", "expense_minor", "budget_spent_minor", "spent_minor",
+        "essential_spending_minor", "discretionary_spending_minor", "amount_minor",
+    ),
+    "recorded_income": ("income_amount_minor", "income_minor"),
+    "income": ("income_amount_minor", "income_minor", "salary_amount_minor"),
+    "salary": ("salary_amount_minor",),
+    "left": (
+        "net_amount_minor", "net_before_minor", "net_after_minor", "period_net_surplus_minor", "period_surplus_minor",
+        "safe_to_spend_minor", "safe_to_spend_before_minor", "safe_to_spend_after_minor",
+    ),
+    "free": (
+        "safe_to_spend_minor", "safe_to_spend_per_day_minor", "safe_to_spend_before_minor", "safe_to_spend_after_minor",
+        "purchase_headroom_minor", "amount_after_bills_minor", "reserve_available_after_bills_minor",
+    ),
+    "available": (
+        "available_amount_minor", "max_requestable_amount_minor", "analyzed_remaining_available_minor",
+        "analyzed_remaining_max_requestable_minor",
+    ),
+    "budget_left": ("budget_remaining_minor", "remaining_minor", "set_aside_in_budgets_minor"),
+    "goal_saved": ("total_goal_saved_minor",),
+    "goal_left": ("total_goal_remaining_minor",),
+}
+
+_MONTHS = (
+    r"january|february|march|april|may|june|july|august|september|october|november|december"
+    r"|январ\w|феврал\w|март\w?|апрел\w|ма[йяе]|июн\w|июл\w|август\w?|сентябр\w|октябр\w|ноябр\w|декабр\w"
+)
+# "Expenses *for 1–31 December*: X" is still about expenses, "expenses on food: X" is not.
+_PERIOD = (
+    rf"(?:\s+(?:for|in|over|during|this|so|far|the|same|current|pay|month|period|until|now|already"
+    rf"|за|в|с|по|этот|этом|этого|текущ\w+|период\w?|месяц\w?|сейчас|уже|{_MONTHS}|\d{{1,2}}(?:\s?[–-]\s?\d{{1,2}})?|20\d\d|года?))*"
+)
+_COLON = r"\s*(?::|=|\s[—–-]\s)\s*(?:about\s+|около\s+)?[*_₸]*$"
+_JOIN = (
+    r"\s*(?::|=|\s[—–-]\s|\s(?:is|are|was|were|of|at|total|totals|totalled|totaled|came\s+to|составил\w*|составля\w+"
+    r"|равн\w+|это|на)(?=\s))?\s*(?:about\s+|only\s+|около\s+|примерно\s+|всего\s+)?[*_₸]*$"
+)
+_NOTED = r"(?:recorded|total|overall|записанн\w+|общ\w+|всего)"
+_EXPENSE_NOUN = r"(?:expenses|spending|расходы|расходов|расход)"
+_INCOME_NOUN = r"(?:income|доход(?:ы|ов|а)?)"
+
+
+def _label(words: str) -> re.Pattern[str]:
+    return re.compile(rf"\b(?:{words}){_PERIOD}{_JOIN}", re.I)
+
+
+_LABELS_BEFORE = (
+    ("expenses", _label(rf"{_NOTED}\s+{_EXPENSE_NOUN}(?:\s+recorded)?")),
+    ("spent", _label(rf"{_EXPENSE_NOUN}|you(?:['’]ve|\s+have)?\s+(?:already\s+)?spent|вы\s+(?:уже\s+)?потратили|потрачено")),
+    ("recorded_income", _label(rf"{_NOTED}\s+{_INCOME_NOUN}")),
+    ("income", _label(_INCOME_NOUN)),
+    ("salary", _label(r"(?:monthly|contractual|contract)\s+salary|зарплата(?:\s+по\s+договору)?(?:\s+в\s+месяц)?")),
+    ("free", _label(r"(?:free|left|safe)\s+to\s+spend|свободно(?:\s+(?:к\s+тратам|можно\s+потратить|потратить))?")),
+    ("available", _label(
+        r"available\s+(?:to\s+request|for\s+early\s+(?:wage\s+)?access|early)(?:\s+(?:early|right))?"
+        r"|доступно\s+(?:сейчас\s+)?досрочно|досрочно\s+(?:сейчас\s+)?доступно")),
+    ("goal_saved", _label(r"you(?:['’]ve|\s+have)?\s+(?:already\s+)?saved|(?:вы\s+)?(?:уже\s+)?накопи(?:ли|л)|накоплено")),
+    ("goal_left", _label(r"(?:left|remaining|still\s+need)\s+to\s+save|осталось\s+накопить")),
+)
+_UNIT = rf"^[*_\s]*(?:{_KZT})?[*_\s]*"
+_LABELS_AFTER = (
+    ("spent", re.compile(rf"{_UNIT}(?:(?:of|in)\s+(?:{_NOTED}\s+)?(?:expenses|spending)|расходов)\b", re.I)),
+    ("income", re.compile(rf"{_UNIT}(?:(?:of|in)\s+(?:{_NOTED}\s+)?income|дохода)\b", re.I)),
+    ("free", re.compile(rf"{_UNIT}(?:is\s+|are\s+)?(?:free|left|safe)\s+to\s+spend\b", re.I)),
+    ("available", re.compile(rf"{_UNIT}(?:is\s+|are\s+)?(?:still\s+)?available\s+(?:to\s+request|for\s+early)\b", re.I)),
+    ("goal_left", re.compile(rf"{_UNIT}(?:is\s+)?(?:still\s+)?(?:left\s+)?to\s+save\b", re.I)),
+)
+_ADJECTIVES = rf"(?:(?:your|the|all|{_NOTED}|ваш\w*|всех|все)\s+)*"
+_REMAINDER_BEFORE_RE = re.compile(rf"\b(?P<word>after|minus|less|net\s+of|после|минус|за\s+вычетом)\s+{_ADJECTIVES}$", re.I)
+# "Income and expenses: X and Y" cannot be matched one by one.
+_PAIR_BEFORE_RE = re.compile(rf"\w\s*(?:\band\b|\bи\b|/|\bvs\b\.?)\s*{_ADJECTIVES}$", re.I)
+# "You spent 55% of your income: X" gives the part, not the income.
+_SHARE_BEFORE_RE = re.compile(rf"%\W*(?:of\s+)?{_ADJECTIVES}$", re.I)
+_IN_BUDGETS_RE = re.compile(r"\b(?:in|в)\s+(?:\w+\s+)?(?:budgets?|бюджет\w*)\b", re.I)
+_PARTITIVE_RE = re.compile(r"\b(?:spent|used|left|remain\w*|потра\w+|остал\w+)\b[^.!?\n]*$", re.I)
+_SUPPOSED_RE = re.compile(r"\b(?:if|once|would|suppose|если|бы|допустим)\b", re.I)
+
+
+def labelled_amounts(source: Any) -> dict[str, set[int]]:
+    """For each label, the server amounts it may truthfully name (absolute tiyin)."""
+    by_field: dict[str, set[int]] = {}
+
+    def walk(item: Any) -> None:
+        if isinstance(item, dict):
+            for key, value in item.items():
+                if isinstance(value, (dict, list)):
+                    walk(value)
+                elif isinstance(value, int) and not isinstance(value, bool):
+                    by_field.setdefault(key, set()).add(abs(value))
+        elif isinstance(item, list):
+            for value in item:
+                walk(value)
+
+    walk(source)
+    return {
+        label: set().union(*(by_field.get(field, set()) for field in fields))
+        for label, fields in _LABEL_FIELDS.items()
+    }
+
+
+def find_mislabelled_amount(text: Optional[str], labels: dict[str, set[int]]) -> Optional[str]:
+    """Return a phrase that gives an amount the wrong name, such as the money
+    left over called "expenses". Labels the server has no figure for are skipped.
+    """
+    if not text:
+        return None
+
+    def named(amount: Amount, *names: str) -> bool:
+        values = set().union(*(labels.get(name, set()) for name in names))
+        return not values or any(abs(Decimal(value) / 100 - amount.value) < amount.step for value in values)
+
+    for amount in find_amounts(text):
+        if amount.is_year or amount.unit in ("minor", "other"):
+            continue
+        if amount.unit is None and amount.value < MIN_MONETARY_GUARD:
+            continue
+        before = re.split(r"[.!?;\n](?=\s|$)", text[max(0, amount.start - 120) : amount.start])[-1]
+        after = text[amount.end : amount.end + 60]
+        if _SUPPOSED_RE.search(before) or _denies_amount(before, after):
+            continue
+        for label, pattern in _LABELS_BEFORE:
+            match = pattern.search(before)
+            if match is None:
+                continue
+            lead = before[: match.start()]
+            if _PAIR_BEFORE_RE.search(lead) or _SHARE_BEFORE_RE.search(lead):
+                break
+            names = [label]
+            if label == "free" and _IN_BUDGETS_RE.search(before):
+                names.append("budget_left")
+            remainder = _REMAINDER_BEFORE_RE.search(lead) if label in ("expenses", "spent") else None
+            if remainder:
+                # "Left after expenses: X" names what is left, "minus expenses of X" the expenses.
+                if re.search(_COLON, match.group(0)):
+                    names = ["left"]
+                elif remainder.group("word").lower() in ("after", "после") and not re.search(r"\bof\s*[*_]*$", match.group(0)):
+                    names = [label, "left"]
+            if not named(amount, *names):
+                return (match.group(0) + amount.token).strip()
+            break
+        for label, pattern in _LABELS_AFTER:
+            match = pattern.search(after)
+            if match is None or (label == "income" and _PARTITIVE_RE.search(before)):
+                continue
+            if not named(amount, label):
+                return (amount.token + match.group(0)).strip()
     return None
 
 
