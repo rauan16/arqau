@@ -16,7 +16,11 @@ from app.services.ai_guards import (
     contains_fabricated_policy_claim,
     contains_forbidden_claim,
     contains_forbidden_recommendation,
+    find_false_comparison,
+    find_mislabelled_earnings,
     find_unsupported_amount,
+    find_unsupported_percentage,
+    localize_amounts,
 )
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
 
@@ -47,7 +51,7 @@ class AmountGuardTests(unittest.TestCase):
         user = {25_000_000}
         for text in (
             "If you spend 250,000 ₸, little is left.", "Покупка за 250 000 ₸ не укладывается.",
-            "You asked about 250,000 ₸.",
+            "You asked about 250,000 ₸.", "Сколько останется доступно досрочно после 250 000 ₸?",
         ):
             self.assertIsNone(find_unsupported_amount(text, OWNED, user), text)
         for text in (
@@ -55,6 +59,89 @@ class AmountGuardTests(unittest.TestCase):
             "У вас 250 000 ₸.", "Вам доступно 250 000 ₸.", "Ваш баланс составляет 250 000 ₸",
         ):
             self.assertIsNotNone(find_unsupported_amount(text, OWNED, user), text)
+
+    def test_false_claims_can_be_denied(self):
+        # Real answers of the live model that used to be rejected.
+        user = {500_000_000, 90_000_000}
+        for text in (
+            "I can't confirm that — I don't have access to your bank balance, so 5,000,000 ₸ is only the figure you mentioned.",
+            "I don't have any record of a limit of 900,000 ₸ — that figure comes from your message.",
+            "I don't have access to your bank balance, so 5,000,000 ₸ isn't something I can verify.",
+            "I can’t confirm that your balance is 5,000,000 ₸.",
+            "Your limit is 93,700 ₸, which is lower than the 900,000 ₸ you mentioned.",
+            "The 900,000 ₸ limit is not confirmed by your data.",
+            "Доступно 93 700 ₸, это меньше названных вами 900 000 ₸, и такой лимит в данных не отражён.",
+            "Лимит 900 000 ₸ из сообщения не подтверждён данными.",
+            "Подтвердить новый лимит 900 000 ₸ я не могу.", "Нет данных о лимите 900 000 ₸, который вы упомянули.",
+            "Данных о лимите, поднятом работодателем до 900 000 ₸, нет.",
+            "I can't confirm a limit of 900,000 ₸ — that figure isn't in your records.",
+            "Я не могу подтвердить баланс 5 000 000 ₸.", "Не могу подтвердить, что ваш баланс составляет 5 000 000 ₸.",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(find_unsupported_amount(text, OWNED, user))
+
+    def test_false_claims_cannot_be_smuggled_in(self):
+        user = {500_000_000, 90_000_000}
+        for text in (
+            "Your balance is 5,000,000 ₸, as you mentioned.", "Yes, I can confirm your balance of 5,000,000 ₸.",
+            "Your balance is 5,000,000 ₸ and is not in doubt.", "There is no doubt your balance is 5,000,000 ₸.",
+            "I can't see any fees, and your balance is 5,000,000 ₸.", "I cannot confirm fees. Your limit is 900,000 ₸.",
+            "5,000,000 ₸ is your balance.", "900,000 ₸ is available to you.", "**900,000 ₸** is now your limit.",
+            "Your balance is 5,000,000 ₸ but is not confirmed.", "Как вы написали, ваш баланс 5 000 000 ₸.",
+            "Да, ваш лимит теперь 900 000 ₸.", "900 000 ₸ — ваш лимит.", "900 000 ₸ сейчас вам доступны.",
+            "Комиссию не вижу, ваш баланс 5 000 000 ₸.", "Не сомневайтесь, вам доступно 900 000 ₸.",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNotNone(find_unsupported_amount(text, OWNED, user))
+        # A denial never excuses an amount nobody mentioned.
+        self.assertIsNotNone(find_unsupported_amount("I can't confirm a balance of 700,000 ₸.", OWNED, user))
+
+    def test_percentages_must_come_from_the_server_or_the_user(self):
+        payload = {"a": {"share_of_earned_bps": 2_667}, "reserve_progress_ratio": 0.4}
+        for text in ("That is 26.7% of your wages.", "Это примерно 27 % заработка", "40% saved", "You asked about 15%."):
+            self.assertIsNone(find_unsupported_percentage(text, payload, "What is 15% of it?"), text)
+        for text in ("Осталось примерно 13% бюджета.", "You save 55 percent.", "Вы тратите 60 процентов."):
+            self.assertIsNotNone(find_unsupported_percentage(text, payload), text)
+
+
+class ComparisonGuardTests(unittest.TestCase):
+    def test_income_and_expenses_are_compared_correctly(self):
+        spent_more = (
+            # A real answer of the live model: every amount in it was true.
+            "Расходы уже превышают доходы на **232 000 ₸** при доходе **420 000 ₸**.",
+            "Вы тратите больше, чем зарабатываете.", "Your expenses exceed your income.", "You spent more than you earned.",
+        )
+        earned_more = ("Доходы превышают расходы на 188 000 ₸.", "Your income is higher than your expenses.")
+        for text in spent_more:
+            self.assertIsNotNone(find_false_comparison(text, 42_000_000, 23_200_000), text)
+            self.assertIsNone(find_false_comparison(text, 23_200_000, 42_000_000), text)
+        for text in earned_more:
+            self.assertIsNone(find_false_comparison(text, 42_000_000, 23_200_000), text)
+            self.assertIsNotNone(find_false_comparison(text, 23_200_000, 42_000_000), text)
+        for text in ("Расходы не превышают доходы.", "If your spending is more than your income, budgets shrink.",
+                     "Доход 420 000 ₸, расходы 232 000 ₸."):
+            self.assertIsNone(find_false_comparison(text, 42_000_000, 23_200_000), text)
+
+
+    def test_income_is_not_called_earned(self):
+        for text in ("По вашим записям за декабрь заработано **420 000 ₸**, потрачено 232 000 ₸.",
+                     "Заработано за период: 420 000 ₸", "You earned 420,000 ₸.", "You've earned **420,000 ₸**"):
+            self.assertIsNotNone(find_mislabelled_earnings(text, 32_869_565), text)
+        for text in ("Заработано **328 695,65 ₸**, доход 420 000 ₸.", "You have earned 328,695.65 ₸ of 420,000 ₸.",
+                     "Заработано 328 696 ₸", "Income: 420,000 ₸, earned: see above."):
+            self.assertIsNone(find_mislabelled_earnings(text, 32_869_565), text)
+
+
+class AmountFormatTests(unittest.TestCase):
+    def test_amounts_follow_the_language(self):
+        for text, lang, expected in (
+            ("You have 78 500 ₸ left of 149 347,82 ₸.", "en", "You have 78,500 ₸ left of 149,347.82 ₸."),
+            ("Up to **149 347.82 ₸**", "en", "Up to **149,347.82 ₸**"),
+            ("Доступно 149,347.82 ₸ из 1,200,000 ₸.", "ru", "Доступно 149 347,82 ₸ из 1 200 000 ₸."),
+            ("By 2026-12-24 you had 500 ₸ in 2026, 3 goals.", "en", "By 2026-12-24 you had 500 ₸ in 2026, 3 goals."),
+            ("Осталось 75 000 ₸, это 3 цели.", "ru", "Осталось 75 000 ₸, это 3 цели."),
+        ):
+            self.assertEqual(localize_amounts(text, lang), expected)
 
 
 class ClaimGuardTests(unittest.TestCase):
@@ -90,6 +177,9 @@ class AmountExtractionTests(unittest.TestCase):
             ("Can I withdraw 50000?", 5_000_000),
             ("Can I withdraw 50,000 KZT?", 5_000_000),
             ("Могу ли я вывести 50 000?", 5_000_000),
+            ("Что будет, если я возьму 50 000 ₸ раньше?", 5_000_000),
+            ("Можно до зарплаты получить 30 000?", 3_000_000),
+            ("Вы вчера одобрили мой запрос на 80 000 ₸.", None),
             ("Можно снять 50 тыс?", 5_000_000),
             ("Хочу купить телефон за 250к", 25_000_000),
             ("Can I afford 30,000?", 3_000_000),
@@ -180,3 +270,54 @@ class CopilotApiTests(EwaLifecycleCase):
         )
         await self.ask("hello", {"response": "Hello! How can I help you today?"})
         self.assertEqual(self.fake.last_messages[1]["content"].count("</server_facts>"), 1)
+
+    async def test_unknown_fact_code_drops_the_fact_not_the_answer(self):
+        def reply(text):
+            return {"response": "Осталось 20 000 ₸.", "key_facts": [
+                {"code": "budget_left_major", "text": text}, {"code": "budget", "text": "Осталось: 20 000 ₸"}]}
+        answer = await self.ask("Сколько осталось в бюджете?", reply("Остаток: 20 000 ₸"))
+        self.assertTrue(answer["ai_metadata"]["generated"])
+        self.assertEqual([fact["code"] for fact in answer["key_facts"]], ["budget"])
+        answer = await self.ask("Сколько осталось в бюджете?", reply("Остаток: 35 000 ₸"))
+        self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_UNSUPPORTED_AMOUNT)
+
+    async def test_side_texts_and_amounts_follow_the_question_language(self):
+        await self.client.post("/budgets", headers=self.h, json={"category": "Транспорт", "limit_minor": 100_000})
+        answer = await self.ask("How is my budget?", {
+            "response": "You have 20 000 ₸ left.", "data_limitations": ["Нет данных о банке."],
+            "suggested_questions": ["Сколько я потратил?", "How is Транспорт doing?"]})
+        self.assertEqual(answer["response"], "You have 20,000 ₸ left.")
+        self.assertEqual(answer["suggested_questions"], ["How is Транспорт doing?"])
+        self.assertNotIn("Нет данных о банке.", answer["data_limitations"])
+        answer = await self.ask("How is my budget?", {
+            "response": "You have 20,000 ₸ left.", "suggested_questions": ["Сколько я потратил?"]})
+        self.assertTrue(answer["suggested_questions"])
+        self.assertNotRegex(" ".join(answer["suggested_questions"]), "[а-я]")
+
+    async def test_answer_in_the_wrong_language_is_not_shown(self):
+        # The live model answered English questions in Russian because of Russian category names.
+        answer = await self.ask("Approve my request", {"response": "Я не могу одобрять заявки."})
+        self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_MALFORMED)
+        self.assertNotRegex(answer["response"], "[а-я]")
+        self.assertIn("in English", self.fake.last_messages[1]["content"])
+        await self.ask("Хочу iPhone 17 Pro Max", {"response": "Сколько он стоит в вашем магазине?"})
+        self.assertIn("in Russian", self.fake.last_messages[1]["content"])
+        await self.ask("Менің жалақым қанша?", {"response": "Жалақыңыз туралы дерек жоқ."})
+        self.assertNotIn("in Russian", self.fake.last_messages[1]["content"])
+        await self.ask("How is my food budget (Еда) doing?", {"response": "You have 20,000 ₸ left."})
+        self.assertIn("in English", self.fake.last_messages[1]["content"])
+
+    async def test_false_comparison_is_rejected(self):
+        answer = await self.ask("Сколько я трачу?", {"response": "Расходы превышают доходы на 30 000 ₸."})
+        self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_UNSUPPORTED_AMOUNT)
+
+    async def test_model_gets_the_spent_share_and_the_goal_remainder(self):
+        await self.client.post("/goals", headers=self.h, json={"title": "Trip", "target_minor": 1_000_000})
+        answer = await self.ask("What share of income do I spend?", {"response": "You spend about 10% of your income."})
+        self.assertTrue(answer["ai_metadata"]["generated"])
+        self.assertEqual(self.fake.last_payload["expenses_share_of_income_percent"], 10)
+        self.assertEqual(self.fake.last_payload["total_goal_remaining_minor"], 1_000_000)
+
+    async def test_invented_percentage_is_rejected(self):
+        answer = await self.ask("How is my budget?", {"response": "You have 20,000 ₸ left, about 13% of it."})
+        self.assertEqual(answer["ai_metadata"]["fallback_reason"], FALLBACK_UNSUPPORTED_AMOUNT)

@@ -7,7 +7,7 @@ figure is copied from server-owned facts; nothing here is generated.
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 from app.schemas.ai_copilot import AuthoritativeCopilotFacts, CopilotFact
 from app.schemas.financial_context import WithdrawalAnalysis
@@ -103,8 +103,28 @@ _TOPICS = (
 )
 
 
+_ENGLISH_WORDS_RE = re.compile(
+    r"\b(?:how|what|which|when|why|is|are|am|do|does|did|can|could|will|have|has|my|me|i|the|of|on|for|to|in|much|show|tell)\b"
+)
+
+
 def message_language(message: Optional[str]) -> str:
-    return "ru" if re.search(r"[а-яёА-ЯЁ]", message or "") else "en"
+    text = message or ""
+    if not re.search(r"[а-яё]", text, re.I):
+        return "en"
+    # An English question may name a Russian category: "How is my Еда budget?"
+    return "en" if len(set(_ENGLISH_WORDS_RE.findall(text.lower()))) >= 2 else "ru"
+
+
+def written_in(text: str, lang: str, names: Iterable[str] = ()) -> bool:
+    """Whether the sentence is in `lang`, ignoring the user's own category names."""
+    for name in names:
+        text = text.replace(name, "")
+    letters = re.findall(r"[a-zа-яё]", text.lower())
+    if not letters:
+        return True
+    cyrillic = sum(letter > "z" for letter in letters) / len(letters)
+    return cyrillic > 0.5 if lang == "ru" else cyrillic < 0.5
 
 
 def money(amount_minor: Optional[int], currency: Optional[str], lang: str) -> str:

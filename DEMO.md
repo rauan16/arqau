@@ -28,7 +28,9 @@ Check the real AI. This costs a few cents and takes one to three minutes:
 .venv\Scripts\python -m scripts.check_ai
 ```
 
-Continue only if it reports `Failed checks: 0` and answers `written by AI`.
+Continue only if it reports `Failed checks: 0` and most answers are written by AI.
+Many `provider_http_error` answers usually mean the OpenRouter account is out of credit
+(error 402). Add credit at openrouter.ai, then run the check again.
 
 ## Before each demonstration
 
@@ -106,6 +108,7 @@ answer and shows its own calculation."
 |---|---|
 | The AI is slow or the internet fails | Keep going. After about 25 seconds at most, a calculated answer appears, labelled "without AI". The rest works offline. |
 | The answer says "without AI" | It is still correct. Say that this is the fallback, then ask again. |
+| Every answer says "without AI" | Usually the OpenRouter credit has run out or the key is wrong. `backend/demo-api.log` shows 402 or 401. |
 | "Too many attempts" at sign-in | Stop with Ctrl+C and start again **without** `--reset`. |
 | Data is in a mess | Ctrl+C, then start with `--reset`. The password changes. |
 | "Port is in use" | Close the other program or the earlier demo window. |

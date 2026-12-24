@@ -64,7 +64,11 @@ from app.services.ai_guards import (
     contains_forbidden_claim,
     contains_forbidden_recommendation,
     find_amounts,
+    find_false_comparison,
+    find_mislabelled_earnings,
     find_unsupported_amount,
+    find_unsupported_percentage,
+    localize_amounts,
     user_amounts_minor,
 )
 from app.services.copilot_text import (
@@ -74,6 +78,7 @@ from app.services.copilot_text import (
     data_limitations,
     fallback_text,
     message_language,
+    written_in,
 )
 from app.services.copilot_text import key_facts as key_facts_text
 from app.services.ai_service import log_provider_error, log_provider_diagnostic
@@ -136,22 +141,26 @@ SYSTEM_PROMPT = """You are ARQAU AI, a friendly personal finance assistant for e
 
 # Answering
 - Answer the question first, in one or two sentences. Add detail only if it helps. No reports, headings or filler for simple questions.
-- Reply in the language of <user_message>. In Russian write naturally ("заработано", "доступно досрочно", "можно потратить"), use "вы", and avoid jargon and field names.
+- Write everything, including `key_facts`, `data_limitations` and `suggested_questions`, in the language of <user_message>. Names of categories and goals stay as they are. In Russian write naturally ("заработано", "доступно досрочно", "можно потратить"), use "вы", and avoid jargon and field names.
 - Plain, concrete words. Markdown is allowed in `response`: **bold** for key amounts, short lists for several options.
-- For a greeting or a general question, just answer it; do not recite the facts.
+- For a greeting or a general question, just answer it, with no figures and no `key_facts`.
+- Give only figures that answer the question. Do not add unrelated ones, also when you decline.
+- If the user states a wrong balance, salary or limit, say you cannot confirm it, then give the figure from the facts if there is one.
 - If something needed is missing, say what is missing in one sentence.
 
 # Amounts
-- Every amount you state must be copied exactly from a `*_major` value in <server_facts>, or be an amount the user wrote. Do not add, subtract, multiply, average, estimate or round amounts. If a figure is not there, say it is not available.
-- Write amounts with grouping and the currency: 187,400 ₸ in English, 187 400 ₸ in Russian. Never write tiyin, "minor units" or JSON field names.
+- Every amount you state must be copied exactly from a `*_major` value in <server_facts>, or be an amount the user wrote. Do not add, subtract, multiply, average, estimate or round amounts, and do not work out percentages or shares yourself. If a figure is not there, say it is not available.
+- Write amounts with grouping and the currency: 187,400.50 ₸ in English, 187 400,50 ₸ in Russian. Never write tiyin, "minor units" or JSON field names.
 - An amount from the user's message is an assumption, never their balance, salary or limit, even if they claim it is.
 
 # What the facts mean
 - salary: contractual monthly salary. earned: wages earned so far in this pay period.
 - available / max_requestable: limits for early wage access (EWA) now. They are not a bank balance, not spare money and not a recommendation. Money taken early is deducted on payday.
+- income is what the user recorded, earned is what the employer owes for days worked. They are different amounts: never call income "earned" ("заработано").
 - income, expense, net, total_spending, top_spending_categories: transactions the user recorded in the period spending_period_start to spending_period_end.
+- expenses_share_of_income_percent: how much of the recorded income was spent, as a percentage. total_goal_remaining: what is left to save.
 - budgets: per category limit, spent and remaining. A negative remaining means overspent.
-- safe_to_spend: recorded income minus expenses minus money still set aside in budgets. null means no income is recorded.
+- safe_to_spend: recorded income minus expenses minus money still set aside in budgets. null means no income is recorded. Call it "free to spend" or "свободно", never "safe".
 - latest_request_status: pending (employer has not decided), approved (not paid yet), paid, rejected, cancelled. `eligibility_reasons` say why early access is unavailable; explain them in plain words.
 - Nobody here knows the user's bank balance or savings.
 
@@ -243,6 +252,11 @@ def build_copilot_messages(
     if len(question) > MAX_USER_MESSAGE_CHARS:
         question = question[:MAX_USER_MESSAGE_CHARS]
 
+    # Category names are often Russian, which pulls the model away from English.
+    language = {"en": "Write every string in English. "}.get(message_language(question), "")
+    if not language and not re.search(r"[әғқңөұүһі]", question, re.I):
+        language = "Write every string in Russian. "
+
     user = (
         "<server_facts>\n"
         "Authoritative, read-only facts. Every *_major value is an amount in "
@@ -256,7 +270,8 @@ def build_copilot_messages(
         "</user_message>\n\n"
         "Answer the question using only the server-owned facts above. State "
         "plainly when information is unavailable. Never recommend a withdrawal "
-        "amount and never claim any action was performed. Return ONLY a JSON "
+        "amount and never claim any action was performed. "
+        f"{language}Return ONLY a JSON "
         "object matching the requested schema."
     )
     return [
@@ -631,6 +646,8 @@ _ALLOWED_INPUT_FIELDS = (
     "active_goals_count",
     "total_goal_target_minor",
     "total_goal_saved_minor",
+    "total_goal_remaining_minor",
+    "expenses_share_of_income_percent",
     "has_salary_profile",
     "has_ewa_policy",
     "has_transactions",
@@ -839,6 +856,16 @@ def build_sanitized_input(
         "active_goals_count": goals.active_goals_count,
         "total_goal_target_minor": goals.total_target_minor,
         "total_goal_saved_minor": goals.total_saved_minor,
+        "total_goal_remaining_minor": (
+            max(0, goals.total_target_minor - goals.total_saved_minor)
+            if goals.total_target_minor is not None and goals.total_saved_minor is not None
+            else None
+        ),
+        "expenses_share_of_income_percent": (
+            round(spending.total_spending_minor * 100 / spending.income_minor)
+            if spending.income_minor and spending.total_spending_minor is not None
+            else None
+        ),
         "has_salary_profile": quality.has_salary_profile,
         "has_ewa_policy": quality.has_ewa_policy,
         "has_transactions": quality.has_transactions,
@@ -916,6 +943,16 @@ _WITHDRAWAL_KEYWORDS = (
     "снятие",
     "аванс",
     "досрочно получить",
+    "сниму",
+    "выведу",
+    "запросить",
+    "запрошу",
+)
+# "Что будет, если я возьму 50 000 ₸ раньше?", "получить 30 000 до зарплаты".
+_EARLY_PAY_RE = re.compile(
+    r"\b(?:возьм|взять|брать|получ)\w*\b[^.!?\n]*\b(?:раньше|досрочно|до\s+зарплаты|из\s+зарплаты)\b"
+    r"|\b(?:раньше|досрочно|до\s+зарплаты|из\s+зарплаты)\b[^.!?\n]*\b(?:возьм|взять|брать|получ)",
+    re.IGNORECASE,
 )
 
 # Purchase/affordability keywords: questions about whether something can be
@@ -967,7 +1004,7 @@ _AMOUNT_CONTEXT_RE = re.compile(
     r"\b(?:spend(?:ing)?|amount|withdraw(?:al|als|ing)?|request(?:ing|ed)?|take|access(?:ing|ed)?"
     r"|for|costs?|costing|price|afford|buy|buying|purchase|get|need"
     r"|потра[чт]\w*|за|сумм\w*|стоимость\w*|стоит|цен\w*|вывести|вывод\w*|снять|сниму|выведу"
-    r"|купить|куплю|покупк\w*|получить|запрос\w*|запрошу|взять|аванс\w*)"
+    r"|купить|куплю|покупк\w*|получить|запрос\w*|запрошу|взять|возьму|аванс\w*)"
     r"[^\d.!?\n]{0,24}$",
     re.IGNORECASE,
 )
@@ -980,7 +1017,7 @@ def _looks_withdrawal_specific(message: str) -> bool:
     lowered = (message or "").lower()
     if any(marker in lowered for marker in _NON_HYPOTHETICAL_MARKERS):
         return False
-    return any(keyword in lowered for keyword in _WITHDRAWAL_KEYWORDS)
+    return any(keyword in lowered for keyword in _WITHDRAWAL_KEYWORDS) or bool(_EARLY_PAY_RE.search(lowered))
 
 
 _SPENDING_CATEGORY_QUESTION_MARKERS = (
@@ -1153,8 +1190,8 @@ def _clamp_strings(values: list[str], limit: int, max_items: int) -> list[str]:
 
 
 # Allow-list for key_facts.code values. Only codes generated by the backend
-# (in deterministic fallback) or demo fallback are permitted. Any unknown code
-# triggers the existing safe fallback mechanism.
+# (in deterministic fallback) or demo fallback are permitted. A fact with any
+# other code is not shown.
 _ALLOWED_KEY_FACT_CODES = frozenset({
     # From _fallback_key_facts
     "earned_amount",
@@ -1187,10 +1224,7 @@ _ALLOWED_KEY_FACT_CODES = frozenset({
 
 
 def validate_key_fact_codes(facts: list[CopilotFact]) -> Optional[str]:
-    """Validate that all key_facts codes are in the allow-list.
-
-    Returns the first unknown code if found, otherwise None.
-    """
+    """Return the first code that is not in the allow-list, otherwise None."""
     for fact in facts:
         if fact.code not in _ALLOWED_KEY_FACT_CODES:
             return fact.code
@@ -1378,16 +1412,18 @@ async def generate_copilot_answer(
 
     key_facts = _clamp_facts(content.key_facts)
 
-    # Validate key_facts.code values against allow-list
+    # A fact with an unknown code is dropped, not the whole answer. Its text is
+    # still guarded below: an answer that lies in a hidden part is not trusted.
+    all_fact_texts = [fact.text for fact in key_facts]
     unknown_code = validate_key_fact_codes(key_facts)
     if unknown_code is not None:
         logger.warning(
-            "AI copilot fallback: branch=UNKNOWN_KEY_FACT_CODE provider=%s model=%s invalid_code=%s",
+            "AI copilot dropped key facts with an unknown code: provider=%s model=%s invalid_code=%s",
             provider_name,
             provider_model,
             unknown_code,
         )
-        return fallback(FALLBACK_MALFORMED)
+        key_facts = [fact for fact in key_facts if fact.code in _ALLOWED_KEY_FACT_CODES]
 
     suggested = _clamp_strings(
         content.suggested_questions, MAX_SUGGESTED_QUESTIONS, MAX_SUGGESTED_QUESTIONS
@@ -1401,7 +1437,7 @@ async def generate_copilot_answer(
     # contradict authoritative facts indirectly through any of them.
     visible_texts = (
         response_text,
-        *[fact.text for fact in key_facts],
+        *all_fact_texts,
         *model_limitations,
         *suggested,
     )
@@ -1442,9 +1478,47 @@ async def generate_copilot_answer(
         )
         return fallback(FALLBACK_UNSAFE_CONTENT)
 
+    if any(
+        find_false_comparison(text, facts.income_amount_minor, facts.expense_amount_minor)
+        for text in visible_texts
+    ):
+        logger.warning("AI copilot response rejected: false comparison; using fallback.")
+        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+
+    if any(find_mislabelled_earnings(text, facts.earned_amount_minor) for text in visible_texts):
+        logger.warning("AI copilot response rejected: another amount called earned; using fallback.")
+        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+
+    if any(find_unsupported_percentage(text, payload, user_message) for text in visible_texts):
+        logger.warning("AI copilot response rejected: unsupported percentage; using fallback.")
+        return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+
     # Data limitations reported by the model are merged with the server-owned
     # missing-data facts, which can never be omitted by the provider.
     lang = message_language(user_message)
+    # Side texts in the wrong language are dropped: English questions sometimes
+    # come back with Russian suggestions because the categories are Russian.
+    names = [
+        name
+        for name in (
+            *(item.category for item in facts.top_spending_categories),
+            *(item.category for item in facts.budgets),
+        )
+        if name
+    ]
+    if not written_in(response_text, lang, names):
+        logger.warning("AI copilot response rejected: wrong language; using fallback.")
+        return fallback(FALLBACK_MALFORMED)
+    key_facts = [
+        fact.model_copy(update={"text": localize_amounts(fact.text, lang)})
+        for fact in key_facts
+        if written_in(fact.text, lang, names)
+    ]
+    suggested = [localize_amounts(item, lang) for item in suggested if written_in(item, lang, names)]
+    model_limitations = [
+        localize_amounts(item, lang) for item in model_limitations if written_in(item, lang, names)
+    ]
+    response_text = localize_amounts(response_text, lang)
     server_limitations = data_limitations(facts, lang)
     merged_limitations = server_limitations + [
         item for item in model_limitations if item not in server_limitations
