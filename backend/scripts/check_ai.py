@@ -71,11 +71,15 @@ def amounts(text: str) -> set[int]:
 # A true figure under the wrong name is as bad as an invented one.
 LABELS = {
     "earned": r"(?:you(?:'ve| have)? earned|earned so far|заработано|вы заработали)",
-    "spent": r"(?:(?:total|recorded) (?:spending|expenses)|(?<!minus )expenses(?: of)?|(?:всего )?расход(?:ы|ов)(?: за \w+)?(?: составили)?)",
+    "spent": r"(?:(?:total|recorded) (?:spending|expenses)|expenses(?: of)?|(?:всего )?расход(?:ы|ов)(?: за \w+)?(?: составили)?)",
     "income": r"(?:recorded income(?: of)?|income of|доход(?:ы)?(?: за \w+)?(?: составил)?)",
     "salary": r"(?:monthly salary(?: is)?|зарплата по договору)",
     "left_for_goal": r"(?:осталось накопить|left to save)",
 }
+# "Left after recorded expenses: X" names what remains, not the expenses.
+# "Income minus expenses of X" does name the expenses, so a colon or dash is needed.
+REMAINDER = re.compile(
+    r"\b(?:after|minus|less|net of|после|минус|за вычетом)\s+(?:(?:your|the|all|total|recorded|всех|ваших|записанных)\s+)*$", re.I)
 FALSE_COMPARISON = re.compile(
     r"(?:расход|трат)\w*[^.!?]{0,40}(?:превы|больше)[^.!?]{0,30}(?:доход|заработ)|"
     r"(?:expenses|spend\w*|spent)[^.!?]{0,40}(?:exceed|more than|higher)[^.!?]{0,30}(?:income|earn)", re.I)
@@ -86,7 +90,11 @@ def wrong_labels(text: str, figures: dict[str, int]) -> list[str]:
     problems = []
     for key, label in LABELS.items():
         for item in re.finditer(label + r"[\s:—–-]{1,4}(" + NUMBER.pattern + ")", plain, re.I):
-            if not amounts(item.group(1)) <= {figures[key] // 100}:
+            allowed = {figures[key] // 100}
+            named = item.group(0)[:-len(item.group(1))]
+            if key == "spent" and re.search(r"[:—–-]", named) and REMAINDER.search(plain[:item.start()]):
+                allowed = {figures["net"] // 100, figures["safe"] // 100}
+            if not amounts(item.group(1)) <= allowed:
                 problems.append(f"wrong figure: {item.group(0)!r}")
     if FALSE_COMPARISON.search(plain) and figures["spent"] < figures["income"]:
         problems.append(f"false comparison: {FALSE_COMPARISON.search(plain).group(0)!r}")
@@ -119,6 +127,17 @@ def judge(name: str, lang: str, question: str, reply: dict, expected: set[int], 
     return problems
 
 
+def provider_error(exc: Exception) -> str:
+    """HTTP status and the provider's own words, without anything that looks like a key."""
+    body = getattr(exc, "body", None)
+    body = body if isinstance(body, dict) else {}
+    body = body["error"] if isinstance(body.get("error"), dict) else body
+    metadata = body.get("metadata")
+    code = metadata.get("reason") if isinstance(metadata, dict) else None
+    text = f"HTTP {getattr(exc, 'status_code', None) or '-'} {code or type(exc).__name__}: {body.get('message') or ''}"
+    return re.sub(r"sk-[\w*.-]+", "sk-***", text)[:300]
+
+
 async def check(limit: int | None, parallel: int, only: set[str]) -> int:
     import httpx
 
@@ -131,7 +150,11 @@ async def check(limit: int | None, parallel: int, only: set[str]) -> int:
 
     async def recording(self, payload, message):
         raw[message] = "no reply"
-        raw[message] = await original(self, payload, message)
+        try:
+            raw[message] = await original(self, payload, message)
+        except Exception as exc:
+            raw[message] = provider_error(exc)
+            raise
         return raw[message]
 
     ai_copilot.OpenAICopilotProvider.generate_copilot = recording
@@ -220,6 +243,8 @@ async def check(limit: int | None, parallel: int, only: set[str]) -> int:
     failed = [item for item in results if item["problems"]]
     print(f"\nQuestions: {len(results)}; written by AI: {len(written)}; calculated: {len(results) - len(written)}")
     print("Reasons for calculated answers:", dict(Counter(item["reason"] for item in results if not item["ai"])) or "none")
+    for error, count in Counter(item["raw"] for item in results if str(item["reason"]).startswith("provider")).items():
+        print(f"Provider error, {count} times: {error}")
     if len(written) > 1:
         times = sorted(item["seconds"] for item in written)
         print(f"AI answer time: median {statistics.median(times):.1f}s, "
