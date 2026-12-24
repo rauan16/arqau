@@ -31,7 +31,7 @@ function isEmployerRoute(pathname: string) {
 }
 
 function isActiveNavItem(href: string, pathname: string) {
-  if (href === "/business" || href === "/dashboard") return pathname === href;
+  if (href === "/business" || href === "/dashboard" || href === "/demo") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -115,7 +115,7 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-bold text-cream">{initial}</div>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold">{displayName}</p>
-              <p className="text-[11px] text-ink-soft">{employer ? user?.email : t.navEmployeeRole}</p>
+              <p className="truncate text-[11px] text-ink-soft">{employer ? user?.email : t.navEmployeeRole}</p>
             </div>
           </div>
         </div>

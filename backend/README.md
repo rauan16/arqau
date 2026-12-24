@@ -58,3 +58,14 @@ The initial revision has two safe paths:
 - Complete legacy SQLite database: add only the Alembic version record. It does not create, drop, rename, or rewrite application tables or data.
 
 A database containing only some application tables is rejected instead of being treated as a baseline. Do not run `alembic downgrade base` against the legacy SQLite database; restore a backup for rollback. Disposable databases can be deleted after validation.
+
+## Sample company for a demonstration
+
+With a migrated **local** database, run from `backend/`:
+
+```
+python -m scripts.seed_demo
+```
+
+It creates an employer and an employee with salary, spending, budgets and one
+pending early-access request, and prints their login. It refuses remote databases.

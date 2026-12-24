@@ -1,8 +1,11 @@
 """The two journeys the MVP must support, driven through the public API."""
 
+import unittest
+
 from app.main import app
 from app.services.ai_copilot import FakeCopilotProvider, get_copilot_provider
 from app.services.copilot_text import money
+from scripts.seed_demo import is_local
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
 
 
@@ -89,4 +92,19 @@ class MvpJourneys(EwaLifecycleCase):
         self.assertEqual((budget["spent_minor"], budget["remaining_minor"]), (2_500_000, 3_500_000))
         answer = await self.ask(user, "Сколько осталось в бюджете на еду?")
         self.assertIn("35 000 ₸", answer)
-        self.assertNotIn("60 000 ₸ осталось", answer)
+        for question in ("Сколько я могу потратить в этом месяце?", "How much can I spend this month?"):
+            answer = await self.ask(user, question)
+            # 400,000 income − 25,000 spent − 35,000 still set aside for food.
+            self.assertRegex(answer.split(".")[0], r"340[ ,]000 ₸")
+
+
+class SampleCompanyGuard(unittest.TestCase):
+    def test_only_local_databases_are_accepted(self) -> None:
+        self.assertTrue(is_local("sqlite+aiosqlite:///./arqau.db", "development"))
+        self.assertTrue(is_local("postgresql+asyncpg://u@127.0.0.1:5432/x", "development"))
+        for url, environment in (
+            ("postgresql+asyncpg://u:p@db.example.com/x", "development"),
+            ("postgresql+asyncpg://u:p@localhost/x?host=db.example.com", "development"),
+            ("postgresql+asyncpg://u@localhost/x", "production"),
+        ):
+            self.assertFalse(is_local(url, environment), url)

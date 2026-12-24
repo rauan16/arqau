@@ -347,8 +347,11 @@ def fallback_text(
     if "requests" in topics:
         parts.append(_request_text(facts, lang))
     if "spending" in topics:
-        parts.append(_spending_text(facts, lang))
-        parts.append(_safe_to_spend_text(facts, lang))
+        spending = [_spending_text(facts, lang), _safe_to_spend_text(facts, lang)]
+        # "How much can I spend?" is answered first with the amount.
+        if re.search(r"\bcan i\b.*spend|safe to spend|могу.*(?:по)?тратить|можно.*(?:по)?тратить", message or "", re.I):
+            spending.reverse()
+        parts.extend(spending)
     if "ewa" in topics and facts.has_salary_profile:
         parts.append(_ewa_text(facts, lang))
 

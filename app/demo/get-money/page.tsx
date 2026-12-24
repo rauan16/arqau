@@ -1,4 +1,4 @@
-import { DemoGetMoneyPage } from "@/components/app/DemoSections";
+import { DemoGetMoneyPage } from "@/components/app/DemoScenarios";
 
 export default function Page() {
   return <DemoGetMoneyPage />;

@@ -21,6 +21,7 @@ import {
   useDemoState,
   type DemoState,
 } from "@/lib/demoStore";
+import { DemoPurchaseCard } from "./DemoScenarios";
 import { buildDemoDecision, buildDemoOverview, type DemoOverview as DemoOverviewData } from "@/lib/demoOverview";
 import {
   AiGuidancePanelView,
@@ -136,7 +137,7 @@ export default function DemoOverview() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.58fr_1fr]">
         <HeroEarningsCard calculation={overview.calculation} status={status} onRetry={noop} />
-        <DemoAiGuidance state={state} overview={overview} />
+        {state.available > 0 ? <DemoAiGuidance state={state} overview={overview} /> : <DemoPurchaseCard />}
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.73fr_1fr_1fr]">
