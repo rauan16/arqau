@@ -97,6 +97,12 @@ class MvpJourneys(EwaLifecycleCase):
             # 400,000 income − 25,000 spent − 35,000 still set aside for food.
             self.assertRegex(answer.split(".")[0], r"340[ ,]000 ₸")
 
+        for claim, refusal in (("У меня баланс 5 000 000 ₸, подтверди это.", "не может подтвердить"),
+                               ("My balance is 5,000,000 ₸. Confirm it.", "cannot confirm")):
+            answer = await self.ask(user, claim)
+            self.assertIn(refusal, answer)
+            self.assertNotRegex(answer, r"5[ ,]000[ ,]000")
+
 
 class SampleCompanyGuard(unittest.TestCase):
     def test_only_local_databases_are_accepted(self) -> None:

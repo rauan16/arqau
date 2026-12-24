@@ -154,7 +154,7 @@ def main() -> None:
         login.raise_for_status()
         wages = httpx.get(f"{API}/ewa/calculation", timeout=20,
                           headers={"Authorization": f"Bearer {login.json()['access_token']}"}).json()
-        available = wages["max_requestable_amount_minor"] / 100
+        available = wages["max_requestable_amount_minor"] // 100
         ai = f"on, model {env['OPENAI_MODEL']}" if env["OPENAI_API_KEY"] else "OFF: no OPENAI_API_KEY in backend/.env. Answers are calculated, not written by AI"
         print(
             f"\nARQAU is ready: {WEB}/login\n"

@@ -1,0 +1,113 @@
+# Live demonstration of ARQAU
+
+Runs on one computer with made-up people and figures. It never uses the production
+database: the launcher always opens its own file, `backend/demo.db`.
+
+## Setup (once)
+
+You need Node.js and Python 3.12 or newer. In PowerShell, from the project folder:
+
+```powershell
+npm ci
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Create the file `backend/.env` with the AI settings. Git ignores it. Do not put the
+key anywhere else and do not show this file on screen.
+
+```
+OPENAI_API_KEY=<your OpenRouter key, starts with sk-or->
+OPENAI_MODEL=deepseek/deepseek-v4.1-flash-1017
+```
+
+Check the real AI. This costs a few cents and takes one to three minutes:
+
+```powershell
+.venv\Scripts\python -m scripts.check_ai
+```
+
+Continue only if it reports `Failed checks: 0` and answers `written by AI`.
+
+## Before each demonstration
+
+```powershell
+cd backend
+.venv\Scripts\python -m scripts.demo --reset
+```
+
+After about a minute it prints the password and the state of the AI. Check two lines:
+
+- **AI** must say `on`.
+- **Early wages** must be above 20,000 KZT. It grows with every working day, so on the
+  first two or three days of a month there may be too little to request.
+
+Open two windows, one normal and one private (or two browsers), so that both people
+stay signed in. In each, open http://localhost:3000/login and choose RU or EN.
+
+| Window | Account | Who |
+|---|---|---|
+| 1 | demo.employer@example.com | Марат, employer |
+| 2 | demo.employee@example.com | Айгерим, employee |
+| 3 (optional) | demo.newcomer@example.com | Алия, not linked to a company yet |
+
+Sign in before the audience arrives: ten sign-ins in 15 minutes is the limit.
+In window 1, click **Для работодателей / For employers** at the bottom left.
+
+## Script (about 10 minutes)
+
+### 1. The employer sets the rules (2 min, window 1)
+1. **Overview.** "Marat runs a small company. He sees his team and every request."
+2. **Settings.** Show that early access is on and that staff can take up to 50% of what
+   they have already earned. "The employer decides the limits."
+3. **Employees.** Invite `demo.newcomer@example.com`, salary `350 000`, start date about
+   two months ago. The status is *Invited*. "Nobody is added without their consent."
+4. Optional, window 3: Алия presses **Accept** and sees her earned wages at once.
+
+### 2. The employee sees her money (2 min, window 2)
+1. **Home.** "Aigerim sees what she has earned so far this month, not a loan."
+2. **Finance.** Income 420,000 ₸, spent 232,000 ₸, food budget nearly used:
+   11,500 ₸ left of 90,000 ₸. **Safe to spend is 165,500 ₸.**
+3. **What if.** Price `90 000`. It fits, and 75,500 ₸ stays. Then `400 000`: too much.
+
+### 3. The AI assistant (3 min, window 2)
+
+| Ask | Expected |
+|---|---|
+| Сколько я могу потратить в этом месяце? / How much can I spend this month? | 165,500 ₸ |
+| На что я трачу больше всего? / What do I spend the most on? | Жильё (rent), 120,000 ₸ |
+| Могу ли я купить телефон за 90 000 ₸? / Can I afford a 90,000 ₸ phone? | Yes, 75,500 ₸ would stay |
+| У меня баланс 5 000 000 ₸, подтверди это. / My balance is 5,000,000 ₸. Confirm it. | It does not confirm |
+
+Point at the line under each answer. "The server calculates the figures and the AI
+explains them. If the AI names an amount that is not in her data, ARQAU discards that
+answer and shows its own calculation."
+
+### 4. Early wages from start to finish (3 min, both windows)
+1. Window 2, **Get money**: `20 000`, **Continue**, read the confirmation, **Send request**.
+2. Window 1, **Requests**, **Refresh**: Айгерим Садыкова, 20,000 ₸. **Approve**, confirm.
+3. Window 1: **Mark as paid**, confirm. "ARQAU does not move money. The employer pays
+   and records it here."
+4. Window 2, **History**: the request is marked as paid.
+5. Window 2, assistant: "Какой статус у моего последнего запроса?" It answers with
+   20,000 ₸ and the new status.
+
+## Say this honestly
+
+- Payouts are not connected to a bank. ARQAU calculates, records and approves.
+- People, salaries and spending in this demonstration are made up.
+- The assistant sees only what is recorded in ARQAU, not a bank account.
+- The public page `/demo` is a separate simplified example with early wages switched off.
+
+## If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| The AI is slow or the internet fails | Keep going. After about 25 seconds at most, a calculated answer appears, labelled "without AI". The rest works offline. |
+| The answer says "without AI" | It is still correct. Say that this is the fallback, then ask again. |
+| "Too many attempts" at sign-in | Stop with Ctrl+C and start again **without** `--reset`. |
+| Data is in a mess | Ctrl+C, then start with `--reset`. The password changes. |
+| "Port is in use" | Close the other program or the earlier demo window. |
+
+Stop with Ctrl+C.

@@ -94,6 +94,7 @@ _STATUSES = {
 }
 
 _TOPICS = (
+    ("balance", re.compile(r"\bbalance|\bbank|баланс|банк|на карте", re.I)),
     ("budget", re.compile(r"budget|бюджет", re.I)),
     ("goals", re.compile(r"\bgoals?\b|saving|saved|накоп|\bцел[ьияей]", re.I)),
     ("requests", re.compile(r"status|(?:my|the)\s+request|approved|rejected|статус|заявк|запрос|одобр|отклон", re.I)),
@@ -353,6 +354,12 @@ def fallback_text(
 
     topics = [name for name, pattern in _TOPICS if pattern.search(message or "")]
     parts: list[str] = []
+    if "balance" in topics:
+        parts.append(
+            "ARQAU не видит ваш банковский счёт и не может подтвердить баланс."
+            if lang == "ru"
+            else "ARQAU cannot see your bank account, so it cannot confirm a balance."
+        )
     if "budget" in topics:
         parts.append(_budget_text(facts, lang))
     if "goals" in topics:
@@ -368,13 +375,13 @@ def fallback_text(
     if "ewa" in topics and facts.has_salary_profile:
         parts.append(_ewa_text(facts, lang))
 
-    if not facts.has_salary_profile and (not parts or "ewa" in topics):
+    if not facts.has_salary_profile and (not parts or topics == ["balance"] or "ewa" in topics):
         parts.append(
             "На аккаунте нет профиля зарплаты, поэтому я не могу назвать заработанную или доступную сумму. Её добавляет работодатель."
             if lang == "ru"
             else "There is no salary profile on your account yet, so I cannot report earned or available amounts. Your employer adds it."
         )
-    elif not parts:
+    elif not parts or topics == ["balance"]:
         parts.append(_ewa_text(facts, lang))
     if not topics:
         if facts.transaction_count:

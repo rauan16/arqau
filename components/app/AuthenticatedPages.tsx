@@ -230,7 +230,7 @@ function PurchaseScenario() {
             {budgets.map((item) => <option key={item.id} value={item.category}>{item.category}</option>)}
           </select>
         </label>
-        <button className={`${smallPrimary} py-3`} disabled={loading}>{loading ? tx("Checking…", "Считаю…") : tx("Check", "Проверить")}</button>
+        <button className={`${smallPrimary} justify-center py-3`} disabled={loading}>{loading ? tx("Checking…", "Считаю…") : tx("Check", "Проверить")}</button>
       </form>
       <div className="mt-4"><ErrorNote text={error} /></div>
       {result && (
@@ -296,7 +296,7 @@ function WagesScenario() {
         <label className={`${labelText} min-w-[200px] flex-1`}>{tx("Amount, ₸", "Сумма, ₸")}
           <input className={field} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="30 000" required />
         </label>
-        <button className={`${smallPrimary} py-3`} disabled={loading}>{loading ? tx("Checking…", "Считаю…") : tx("Check", "Проверить")}</button>
+        <button className={`${smallPrimary} justify-center py-3`} disabled={loading}>{loading ? tx("Checking…", "Считаю…") : tx("Check", "Проверить")}</button>
       </form>
       <div className="mt-4"><ErrorNote text={error} /></div>
       {result && (
