@@ -21,13 +21,11 @@ from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
-    Budget,
     Employee,
     Employer,
     Employment,
     Goal,
     SalaryProfile,
-    Transaction,
     User,
     WageAccessRequest,
 )
@@ -38,9 +36,15 @@ from app.services.ewa_engine import (
     _get_ewa_policy,
     calculate_ewa,
 )
+from app.services.money_overview import (
+    MoneyOverview,
+    analyze_purchase,
+    load_money_overview,
+)
 from app.schemas.financial_context import (
     BudgetContext,
     BudgetImpact,
+    BudgetItemContext,
     CategoryBreakdown,
     CurrentState,
     DataQualityAnalysis,
@@ -52,6 +56,7 @@ from app.schemas.financial_context import (
     GoalsContext,
     Impact,
     IncomeContext,
+    PurchaseAnalysis,
     RecentWithdrawal,
     Requestability,
     SpendingContext,
@@ -73,7 +78,7 @@ async def build_financial_context(
     All EWA values are delegated to calculate_ewa() (Phase 2 engine).
     """
     if calculation_date is None:
-        calculation_date = date.today()
+        calculation_date = datetime.utcnow().date()
 
     employee = (
         await db.execute(select(Employee).where(Employee.user_id == user.id))
@@ -94,13 +99,14 @@ async def build_financial_context(
 
     ewa = _build_ewa_context(calc)
     withdrawal_history = await _build_withdrawal_history(db, user.id)
-    spending = await _build_spending_context(db, user.id)
-    budget = await _build_budget_context(db, user.id)
+    overview = await load_money_overview(db, user.id, calculation_date)
+    spending = _build_spending_context(overview)
+    budget = _build_budget_context(overview)
     goals = await _build_goals_context(db, user.id)
     data_quality = _build_data_quality(
         has_salary_profile=salary_profile is not None,
         has_ewa_policy=await _has_ewa_policy(db, employment),
-        has_transactions=True,
+        has_transactions=overview.has_transactions,
         has_budget=budget.available,
         has_goals=goals.available,
         missing_data=_build_missing_data(
@@ -252,56 +258,52 @@ async def _build_withdrawal_history(
     )
 
 
-async def _build_spending_context(db: AsyncSession, user_id: str) -> SpendingContext:
-    rows = (
-        await db.execute(
-            select(
-                Transaction.category,
-                func.sum(Transaction.amount_minor).label("amount_minor"),
-                func.count(Transaction.id).label("transaction_count"),
-            )
-            .where(Transaction.user_id == user_id, Transaction.type == "expense")
-            .group_by(Transaction.category)
-        )
-    ).all()
-
-    total_spending = sum(r.amount_minor for r in rows)
-    transaction_count = sum(r.transaction_count for r in rows)
-    category_breakdown = [
-        CategoryBreakdown(
-            category=r.category or "",
-            amount_minor=r.amount_minor,
-            transaction_count=r.transaction_count,
-        )
-        for r in rows
-    ]
-
+def _build_spending_context(overview: MoneyOverview) -> SpendingContext:
     return SpendingContext(
         available=True,
-        total_spending_minor=total_spending,
-        transaction_count=transaction_count,
+        period_start=overview.period_start,
+        period_end=overview.period_end,
+        income_minor=overview.income_minor,
+        net_minor=overview.net_minor,
+        budgets_set_aside_minor=overview.set_aside_minor,
+        safe_to_spend_minor=overview.safe_to_spend_minor,
+        safe_to_spend_per_day_minor=overview.safe_to_spend_per_day_minor,
+        total_spending_minor=overview.expense_minor,
+        transaction_count=overview.expense_count,
         essential_spending_minor=None,
         discretionary_spending_minor=None,
-        category_breakdown=category_breakdown,
+        category_breakdown=[
+            CategoryBreakdown(
+                category=item.category,
+                amount_minor=item.amount_minor,
+                transaction_count=item.transaction_count,
+            )
+            for item in overview.categories
+        ],
     )
 
 
-async def _build_budget_context(db: AsyncSession, user_id: str) -> BudgetContext:
-    rows = (
-        await db.execute(select(Budget).where(Budget.user_id == user_id))
-    ).scalars().all()
-
-    if not rows:
+def _build_budget_context(overview: MoneyOverview) -> BudgetContext:
+    if not overview.budgets:
         return BudgetContext(available=False)
 
-    total_budget = sum(r.limit_minor for r in rows)
-    spent = sum(r.spent_minor for r in rows)
-
+    total_budget = sum(item.limit_minor for item in overview.budgets)
+    spent = sum(item.spent_minor for item in overview.budgets)
     return BudgetContext(
         available=True,
         total_budget_minor=total_budget,
         spent_minor=spent,
         remaining_minor=total_budget - spent,
+        items=[
+            BudgetItemContext(
+                category=item.category,
+                period=item.period,
+                limit_minor=item.limit_minor,
+                spent_minor=item.spent_minor,
+                remaining_minor=item.remaining_minor,
+            )
+            for item in overview.budgets
+        ],
     )
 
 
@@ -570,3 +572,11 @@ async def analyze_withdrawal(
     """
     ctx = await build_financial_context(db, user, calculation_date)
     return analyze_withdrawal_from_context(ctx, amount_minor)
+
+
+async def analyze_purchase_for_user(
+    db: AsyncSession, user: User, amount_minor: int, category: Optional[str] = None
+) -> PurchaseAnalysis:
+    """Read-only: what a purchase would do to this month's money."""
+    overview = await load_money_overview(db, user.id, datetime.utcnow().date())
+    return PurchaseAnalysis(**analyze_purchase(overview, amount_minor, category))

@@ -11,9 +11,11 @@ No LLM logic lives here. This module is pure data/domain schema.
 from __future__ import annotations
 
 from datetime import date
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, Field, StrictInt
+from pydantic import BaseModel, Field
+
+from app.schemas.types import PositiveAmountMinor
 
 
 # ---------------------------------------------------------------------------
@@ -108,6 +110,17 @@ class CategoryBreakdown(BaseModel):
 class SpendingContext(BaseModel):
     available: bool
 
+    # Calendar month containing the calculation date. All amounts below are for
+    # this period only.
+    period_start: Optional[date] = None
+    period_end: Optional[date] = None
+    income_minor: Optional[int] = None
+    net_minor: Optional[int] = None
+    budgets_set_aside_minor: Optional[int] = None
+    # None when no income is recorded this month: unknown, not zero.
+    safe_to_spend_minor: Optional[int] = None
+    safe_to_spend_per_day_minor: Optional[int] = None
+
     total_spending_minor: Optional[int] = None
     transaction_count: int = 0
 
@@ -122,8 +135,17 @@ class SpendingContext(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class BudgetItemContext(BaseModel):
+    category: str
+    period: str
+    limit_minor: int
+    spent_minor: int
+    remaining_minor: int
+
+
 class BudgetContext(BaseModel):
     available: bool
+    items: list[BudgetItemContext] = Field(default_factory=list)
 
     total_budget_minor: Optional[int] = None
     spent_minor: Optional[int] = None
@@ -211,7 +233,34 @@ class WithdrawalAnalysisRequest(BaseModel):
     user/employee/employer selectors are accepted.
     """
 
-    amount_minor: Annotated[StrictInt, Field(gt=0)]
+    amount_minor: PositiveAmountMinor
+
+
+class PurchaseAnalysisRequest(BaseModel):
+    """A hypothetical purchase, optionally in one of the budgeted categories."""
+
+    amount_minor: PositiveAmountMinor
+    category: Optional[Annotated[str, Field(max_length=80)]] = None
+
+
+class PurchaseAnalysis(BaseModel):
+    """Read-only result; see money_overview.analyze_purchase."""
+
+    outcome: Literal["fits", "uses_budgets", "exceeds_income", "no_income_recorded"]
+    purchase_amount_minor: int
+    category: Optional[str] = None
+    period_start: date
+    period_end: date
+    income_minor: int
+    expense_minor: int
+    net_before_minor: int
+    net_after_minor: int
+    set_aside_in_budgets_minor: int
+    safe_to_spend_before_minor: Optional[int] = None
+    safe_to_spend_after_minor: Optional[int] = None
+    shortfall_minor: Optional[int] = None
+    category_budget_remaining_before_minor: Optional[int] = None
+    category_budget_remaining_after_minor: Optional[int] = None
 
 
 class Requestability(BaseModel):

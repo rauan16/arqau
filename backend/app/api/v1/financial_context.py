@@ -7,7 +7,6 @@ user_id / employee_id / employer_id selectors are accepted.
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -18,10 +17,14 @@ from app.models import User
 from app.schemas.ai_decision import WithdrawalDecisionResponse
 from app.schemas.financial_context import (
     FinancialContext,
+    PurchaseAnalysis,
+    PurchaseAnalysisRequest,
     WithdrawalAnalysis,
     WithdrawalAnalysisRequest,
 )
+from app.schemas.types import CalculationDate
 from app.services.financial_context_service import (
+    analyze_purchase_for_user,
     analyze_withdrawal,
     build_financial_context,
 )
@@ -46,7 +49,7 @@ async def _require_ai_request(current_user: User = Depends(get_current_user)) ->
 async def get_financial_context(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-    calculation_date: Optional[date] = None,
+    calculation_date: Optional[CalculationDate] = None,
 ) -> FinancialContext:
     """Return the authenticated user's authoritative FinancialContext.
 
@@ -65,7 +68,7 @@ async def post_withdrawal_analysis(
     data: WithdrawalAnalysisRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-    calculation_date: Optional[date] = None,
+    calculation_date: Optional[CalculationDate] = None,
 ) -> WithdrawalAnalysis:
     """Deterministic, read-only analysis of a hypothetical withdrawal.
 
@@ -85,13 +88,25 @@ async def post_withdrawal_analysis(
     )
 
 
+@router.post("/purchase-analysis", response_model=PurchaseAnalysis)
+async def post_purchase_analysis(
+    data: PurchaseAnalysisRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> PurchaseAnalysis:
+    """What a hypothetical purchase would do to this month's money. Read-only."""
+    return await analyze_purchase_for_user(
+        db, current_user, data.amount_minor, data.category
+    )
+
+
 @router.post("/withdrawal-decision", response_model=WithdrawalDecisionResponse)
 async def withdrawal_decision(
     data: WithdrawalAnalysisRequest,
     current_user: User = Depends(_require_ai_request),
     db: AsyncSession = Depends(get_db),
     provider: DecisionAIProvider = Depends(get_decision_provider),
-    calculation_date: Optional[date] = None,
+    calculation_date: Optional[CalculationDate] = None,
 ) -> WithdrawalDecisionResponse:
     """Phase 3.3 Structured AI Decision endpoint (read-only).
 

@@ -1,49 +1,61 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.database import get_db
 from app.models import User, Transaction, Budget, Goal
 from app.schemas.finance import (
     TransactionCreate, TransactionResponse, FinanceSummary,
-    BudgetCreate, BudgetResponse, GoalCreate, GoalResponse
+    BudgetCreate, BudgetResponse, BudgetUpdate, GoalCreate, GoalResponse, GoalUpdate,
+    TransactionUpdate,
 )
+from app.schemas.types import MAX_AMOUNT_MINOR
+from app.services.money_overview import category_key, load_money_overview
 from app.api.v1.auth import get_current_user
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import datetime
 
 router = APIRouter(tags=["finance"])
 
 
 @router.get("/finance/summary", response_model=FinanceSummary)
 async def get_summary(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    income_result = await db.execute(
-        select(func.coalesce(func.sum(Transaction.amount_minor), 0)).where(
-            Transaction.user_id == current_user.id, Transaction.type == "income"
+    async def total(kind: str) -> int:
+        result = await db.execute(
+            select(func.coalesce(func.sum(Transaction.amount_minor), 0)).where(
+                Transaction.user_id == current_user.id, Transaction.type == kind
+            )
         )
-    )
-    expense_result = await db.execute(
-        select(func.coalesce(func.sum(Transaction.amount_minor), 0)).where(
-            Transaction.user_id == current_user.id, Transaction.type == "expense"
-        )
-    )
+        return result.scalar() or 0
+
     count_result = await db.execute(
         select(func.count(Transaction.id)).where(Transaction.user_id == current_user.id)
     )
-    total_income = income_result.scalar() or 0
-    total_expense = expense_result.scalar() or 0
-    transaction_count = count_result.scalar() or 0
+    total_income = await total("income")
+    total_expense = await total("expense")
+    month = await load_money_overview(db, current_user.id, datetime.utcnow().date())
     return FinanceSummary(
         total_income_minor=total_income,
         total_expense_minor=total_expense,
         net_balance_minor=total_income - total_expense,
-        transaction_count=transaction_count,
+        transaction_count=count_result.scalar() or 0,
+        month_start=month.period_start.isoformat(),
+        month_end=month.period_end.isoformat(),
+        month_income_minor=month.income_minor,
+        month_expense_minor=month.expense_minor,
+        month_net_minor=month.net_minor,
+        budgets_set_aside_minor=month.set_aside_minor,
+        safe_to_spend_minor=month.safe_to_spend_minor,
+        safe_to_spend_per_day_minor=month.safe_to_spend_per_day_minor,
+        days_left_in_month=month.days_left,
     )
 
 
 @router.get("/transactions", response_model=list[TransactionResponse])
-async def get_transactions(limit: int = 100, offset: int = 0, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def get_transactions(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0), current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(Transaction).where(Transaction.user_id == current_user.id).order_by(Transaction.created_at.desc()).limit(limit).offset(offset)
+        select(Transaction).where(Transaction.user_id == current_user.id).order_by(
+            Transaction.date.desc().nulls_last(), Transaction.created_at.desc()
+        ).limit(limit).offset(offset)
     )
     txs = result.scalars().all()
     return [
@@ -72,7 +84,7 @@ async def create_transaction(data: TransactionCreate, current_user: User = Depen
         category=data.category,
         merchant=data.merchant,
         description=data.description,
-        date=datetime.utcnow().isoformat(),
+        date=data.date or datetime.utcnow().isoformat(),
     )
     db.add(tx)
     await db.commit()
@@ -91,19 +103,12 @@ async def create_transaction(data: TransactionCreate, current_user: User = Depen
 
 
 @router.put("/transactions/{tx_id}", response_model=TransactionResponse)
-async def update_transaction(tx_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_transaction(tx_id: str, data: TransactionUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Transaction).where(Transaction.id == tx_id, Transaction.user_id == current_user.id))
     tx = result.scalar_one_or_none()
     if not tx:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transaction not found")
-    allowed = {"type", "amount_minor", "category", "merchant", "description", "date"}
-    for key, value in data.items():
-        if key not in allowed:
-            continue
-        if key == "amount_minor" and (not isinstance(value, int) or value <= 0):
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="amount_minor must be a positive integer")
-        if key == "type" and value not in ("income", "expense"):
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="type must be 'income' or 'expense'")
+    for key, value in data.model_dump(exclude_unset=True).items():
         setattr(tx, key, value)
     await db.commit()
     await db.refresh(tx)
@@ -131,68 +136,43 @@ async def delete_transaction(tx_id: str, current_user: User = Depends(get_curren
     return None
 
 
-def _budget_period_start(period: str) -> date | None:
-    """Return the start date for a supported budget window.
+async def _budget_responses(db: AsyncSession, user_id: str) -> list[BudgetResponse]:
+    overview = await load_money_overview(db, user_id, datetime.utcnow().date())
+    return [
+        BudgetResponse(
+            id=budget.id,
+            user_id=user_id,
+            category=budget.category,
+            limit_minor=budget.limit_minor,
+            spent_minor=budget.spent_minor,
+            period=budget.period,
+            remaining_minor=budget.remaining_minor,
+        )
+        for budget in overview.budgets
+    ]
 
-    Unknown periods are treated as all-time so a custom period never silently
-    produces an artificially low spend total.
-    """
-    today = datetime.utcnow().date()
-    if period == "weekly":
-        return today - timedelta(days=today.weekday())
-    if period == "monthly":
-        return today.replace(day=1)
-    return None
 
-
-async def _calculate_budget_spend(
-    db: AsyncSession, user_id: str, category: str, period: str
-) -> int:
-    query = select(Transaction).where(
-        Transaction.user_id == user_id,
-        Transaction.type == "expense",
-        Transaction.category == category,
+async def _forbid_duplicate_budget(db: AsyncSession, budget: Budget) -> None:
+    """Two budgets for one category would count the same expense twice."""
+    result = await db.execute(
+        select(Budget.category).where(Budget.user_id == budget.user_id, Budget.id != budget.id)
     )
-    result = await db.execute(query)
-    start = _budget_period_start(period)
-    total = 0
-    for tx in result.scalars().all():
-        tx_day = None
-        if tx.date:
-            try:
-                tx_day = date.fromisoformat(str(tx.date)[:10])
-            except ValueError:
-                tx_day = None
-        if tx_day is None and tx.created_at:
-            tx_day = tx.created_at.date()
-        if start is None or (tx_day is not None and tx_day >= start):
-            total += tx.amount_minor
-    return total
+    if category_key(budget.category) in {category_key(item) for item in result.scalars()}:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A budget for this category already exists",
+        )
+
+
+async def _save_budget(db: AsyncSession, budget: Budget) -> BudgetResponse:
+    budget_id, user_id = budget.id, budget.user_id
+    await db.commit()
+    return next(item for item in await _budget_responses(db, user_id) if item.id == budget_id)
 
 
 @router.get("/budgets", response_model=list[BudgetResponse])
 async def get_budgets(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(
-        select(Budget).where(Budget.user_id == current_user.id).order_by(Budget.category.asc())
-    )
-    budgets = result.scalars().all()
-    responses = []
-    for budget in budgets:
-        spent = await _calculate_budget_spend(
-            db, current_user.id, budget.category, budget.period
-        )
-        responses.append(
-            BudgetResponse(
-                id=budget.id,
-                user_id=budget.user_id,
-                category=budget.category,
-                limit_minor=budget.limit_minor,
-                spent_minor=spent,
-                period=budget.period,
-                remaining_minor=budget.limit_minor - spent,
-            )
-        )
-    return responses
+    return await _budget_responses(db, current_user.id)
 
 
 @router.post("/budgets", response_model=BudgetResponse)
@@ -204,40 +184,23 @@ async def create_budget(data: BudgetCreate, current_user: User = Depends(get_cur
         limit_minor=data.limit_minor,
         period=data.period or "monthly",
     )
+    await _forbid_duplicate_budget(db, budget)
     db.add(budget)
-    await db.commit()
-    await db.refresh(budget)
-    return BudgetResponse(
-        id=budget.id,
-        user_id=budget.user_id,
-        category=budget.category,
-        limit_minor=budget.limit_minor,
-        spent_minor=budget.spent_minor,
-        period=budget.period,
-        remaining_minor=budget.limit_minor - budget.spent_minor,
-    )
+    return await _save_budget(db, budget)
 
 
 @router.put("/budgets/{budget_id}", response_model=BudgetResponse)
-async def update_budget(budget_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_budget(budget_id: str, data: BudgetUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Budget).where(Budget.id == budget_id, Budget.user_id == current_user.id))
     budget = result.scalar_one_or_none()
     if not budget:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Budget not found")
-    for key, value in data.items():
-        if hasattr(budget, key):
-            setattr(budget, key, value)
-    await db.commit()
-    await db.refresh(budget)
-    return BudgetResponse(
-        id=budget.id,
-        user_id=budget.user_id,
-        category=budget.category,
-        limit_minor=budget.limit_minor,
-        spent_minor=budget.spent_minor,
-        period=budget.period,
-        remaining_minor=budget.limit_minor - budget.spent_minor,
-    )
+    changes = data.model_dump(exclude_unset=True)
+    for key, value in changes.items():
+        setattr(budget, key, value)
+    if "category" in changes:
+        await _forbid_duplicate_budget(db, budget)
+    return await _save_budget(db, budget)
 
 
 @router.delete("/budgets/{budget_id}")
@@ -249,6 +212,12 @@ async def delete_budget(budget_id: str, current_user: User = Depends(get_current
     await db.delete(budget)
     await db.commit()
     return None
+
+
+def _progress_pct(current_minor: int | None, target_minor: int) -> int:
+    if target_minor <= 0:
+        return 0
+    return min(100, (current_minor or 0) * 100 // target_minor)
 
 
 @router.get("/goals", response_model=list[GoalResponse])
@@ -272,9 +241,7 @@ async def get_goals(current_user: User = Depends(get_current_user), db: AsyncSes
 
 @router.post("/goals", response_model=GoalResponse)
 async def create_goal(data: GoalCreate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    progress_pct = 0
-    if data.target_minor > 0:
-        progress_pct = min(100, int((data.current_minor or 0) / data.target_minor * 100))
+    progress_pct = _progress_pct(data.current_minor, data.target_minor)
     goal = Goal(
         id=str(uuid.uuid4()),
         user_id=current_user.id,
@@ -301,17 +268,21 @@ async def create_goal(data: GoalCreate, current_user: User = Depends(get_current
 
 
 @router.put("/goals/{goal_id}", response_model=GoalResponse)
-async def update_goal(goal_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Goal).where(Goal.id == goal_id, Goal.user_id == current_user.id))
+async def update_goal(goal_id: str, data: GoalUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(Goal).where(Goal.id == goal_id, Goal.user_id == current_user.id).with_for_update()
+    )
     goal = result.scalar_one_or_none()
     if not goal:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
-    for key, value in data.items():
-        if not hasattr(goal, key):
-            continue
+    changes = data.model_dump(exclude_unset=True)
+    if "add_minor" in changes:
+        changes["current_minor"] = (goal.current_minor or 0) + changes.pop("add_minor")
+        if changes["current_minor"] > MAX_AMOUNT_MINOR:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Saved amount is too large")
+    for key, value in changes.items():
         setattr(goal, key, value)
-        if key in ("target_minor", "current_minor") and goal.target_minor > 0:
-            goal.progress_pct = min(100, int((goal.current_minor or 0) / goal.target_minor * 100))
+    goal.progress_pct = _progress_pct(goal.current_minor, goal.target_minor)
     await db.commit()
     await db.refresh(goal)
     return GoalResponse(

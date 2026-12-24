@@ -1,6 +1,6 @@
 """Shared schema field types."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Annotated
 
 from pydantic import AfterValidator, Field, StrictInt
@@ -17,6 +17,9 @@ def _to_naive_utc(value: datetime) -> datetime:
 
 
 NaiveUtcDatetime = Annotated[datetime, AfterValidator(_to_naive_utc)]
+
+# Bounded so that date arithmetic around it can never overflow.
+CalculationDate = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 12, 31))]
 
 # Integer tiyin only: no floats, strings or booleans.
 PositiveAmountMinor = Annotated[StrictInt, Field(gt=0, le=MAX_AMOUNT_MINOR)]

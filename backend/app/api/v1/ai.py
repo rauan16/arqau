@@ -19,7 +19,6 @@ any financial state. Both are read-only snapshots.
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -30,6 +29,7 @@ from app.database import get_db
 from app.models import User
 from app.schemas.ai import ChatRequest
 from app.schemas.ai_copilot import CopilotResponse
+from app.schemas.types import CalculationDate
 from app.schemas.ai_decision import WithdrawalDecisionResponse
 from app.services.ai_copilot import CopilotProvider, answer_copilot_query, get_copilot_provider
 from app.services.ai_decision import (
@@ -54,7 +54,7 @@ async def chat_endpoint(
     current_user: User = Depends(_require_ai_request),
     db: AsyncSession = Depends(get_db),
     provider: CopilotProvider = Depends(get_copilot_provider),
-    calculation_date: Optional[date] = None,
+    calculation_date: Optional[CalculationDate] = None,
 ) -> CopilotResponse:
     """Phase 3.4 Financial Copilot endpoint (read-only).
 
@@ -114,7 +114,7 @@ async def analyze_withdrawal_endpoint(
     current_user: User = Depends(_require_ai_request),
     db: AsyncSession = Depends(get_db),
     provider: DecisionAIProvider = Depends(get_decision_provider),
-    calculation_date: Optional[date] = None,
+    calculation_date: Optional[CalculationDate] = None,
 ) -> WithdrawalDecisionResponse:
     """Deprecated: use POST /financial/withdrawal-analysis or
     POST /financial/withdrawal-decision.

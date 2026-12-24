@@ -268,8 +268,9 @@ class Phase31FinancialContextTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(ctx.budget.available)
         self.assertEqual(ctx.budget.total_budget_minor, 50000)
-        self.assertEqual(ctx.budget.spent_minor, 20000)
-        self.assertEqual(ctx.budget.remaining_minor, 30000)
+        # Spent is summed from this month's Food expenses, not Budget.spent_minor.
+        self.assertEqual(ctx.budget.spent_minor, 30000)
+        self.assertEqual(ctx.budget.remaining_minor, 20000)
 
         self.assertTrue(ctx.goals.available)
         self.assertEqual(ctx.goals.active_goals_count, 1)
@@ -365,11 +366,11 @@ class Phase31FinancialContextTests(unittest.IsolatedAsyncioTestCase):
             )
             await db.commit()
 
-        resp_a = await self.client.get("/financial/context", headers=headers_a)
+        resp_a = await self.client.get("/financial/context?calculation_date=2026-02-15", headers=headers_a)
         self.assertEqual(resp_a.status_code, 200)
         ctx_a = FinancialContext.model_validate(resp_a.json())
 
-        resp_b = await self.client.get("/financial/context", headers=headers_b)
+        resp_b = await self.client.get("/financial/context?calculation_date=2026-02-15", headers=headers_b)
         self.assertEqual(resp_b.status_code, 200)
         ctx_b = FinancialContext.model_validate(resp_b.json())
 
@@ -533,7 +534,7 @@ class Phase31FinancialContextTests(unittest.IsolatedAsyncioTestCase):
         resp = await self.client.get("/financial/context", headers=headers)
         ctx = FinancialContext.model_validate(resp.json())
 
-        self.assertTrue(ctx.data_quality.has_transactions)
+        self.assertFalse(ctx.data_quality.has_transactions)
         self.assertTrue(ctx.spending.available)
         self.assertEqual(ctx.spending.total_spending_minor, 0)
         self.assertEqual(ctx.spending.transaction_count, 0)
@@ -864,10 +865,10 @@ class Phase31FinancialContextTests(unittest.IsolatedAsyncioTestCase):
             )
             await db.commit()
 
-        resp_a = await self.client.get("/financial/context", headers=headers_a)
+        resp_a = await self.client.get("/financial/context?calculation_date=2026-02-15", headers=headers_a)
         ctx_a = FinancialContext.model_validate(resp_a.json())
 
-        resp_b = await self.client.get("/financial/context", headers=headers_b)
+        resp_b = await self.client.get("/financial/context?calculation_date=2026-02-15", headers=headers_b)
         ctx_b = FinancialContext.model_validate(resp_b.json())
 
         self.assertEqual(ctx_a.employment.employer_id, "tenant-a")
