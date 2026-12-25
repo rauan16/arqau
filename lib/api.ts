@@ -1099,12 +1099,28 @@ function openDemo(role: DemoRole, language: string, reset: boolean, token: strin
 }
 
 export const api = {
+  waitlist: {
+    /** Resolves only when the server has saved the address. */
+    join: async (email: string, language: string) => {
+      const response = await fetch(`${BFF_BASE}/waitlist`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, language }),
+        credentials: "same-origin",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data?.status !== "received") {
+        throw new ApiError("The request was not saved", response.ok ? 502 : response.status, parseRetryAfter(response.headers?.get?.("Retry-After") ?? null));
+      }
+    },
+  },
+
   auth: {
-    register: async (email: string, password: string, name?: string) => {
+    register: async (email: string, password: string, name: string | undefined, invitation: string) => {
       const response = await fetch(`${BFF_BASE}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, name }),
+        body: JSON.stringify({ email, password, name, invitation }),
         credentials: "same-origin",
       });
       const data = await response.json().catch(() => ({}));

@@ -425,6 +425,17 @@ class EmailOutbox(Base):
     sent_at = Column(DateTime, nullable=True)
 
 
+class WaitlistEntry(Base):
+    """An address left on the Early Access page. No route reads this table."""
+
+    __tablename__ = "waitlist_entries"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    email = Column(String(320), nullable=False, unique=True)  # lower case
+    language = Column(String(2), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
 class SalaryProfile(Base):
     __tablename__ = "salary_profiles"
 

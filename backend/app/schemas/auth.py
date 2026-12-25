@@ -6,6 +6,8 @@ class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8)
     name: Optional[str] = None
+    # The token of the invitation link. Required while registration is closed.
+    invitation: Optional[str] = Field(default=None, max_length=200)
 
     @field_validator("password")
     @classmethod

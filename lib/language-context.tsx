@@ -19,7 +19,7 @@ const STORAGE_KEY = "arqau-locale";
 export const SYNCED_KEY = "arqau-locale-synced";
 
 /** First-time visitors see these pages in Russian and all others in English. */
-const RUSSIAN_FIRST = ["/login", "/signup", "/invite", "/onboarding"];
+const RUSSIAN_FIRST = ["/login", "/signup", "/invite", "/invite/register", "/onboarding"];
 
 /** People who used ARQAU without touching the switch have no saved choice, only the language that was synced. */
 function savedLocale(): Locale | null {

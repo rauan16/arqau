@@ -1,23 +1,26 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { wakeServer, type DemoRole } from "@/lib/api";
 import { demoError } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
-import { DEMO_HOME, DEMO_ROLES, demoRoleText } from "@/lib/demo";
+import { DEMO_HOME, demoRoleText } from "@/lib/demo";
 import { useText, useTranslation } from "@/lib/language-context";
+import KeepLanguageLink from "../KeepLanguageLink";
 import { Confirm } from "../company/shared";
 import { ErrorNote } from "../ui";
 import AuthFrame, { heading, lead } from "./AuthFrame";
+
+/** The manager is one step further, in the bar inside the demo. */
+const ENTRIES: ("employee" | "owner")[] = ["employee", "owner"];
 
 /** The way into the public demo: choose a role, no registration. */
 export default function DemoStart() {
   const tx = useText();
   const { locale, setLocale } = useTranslation();
-  const { state, user, enterDemo, logout } = useAuth();
+  const { state, user, enterDemo } = useAuth();
   const router = useRouter();
   const [opening, setOpening] = useState<DemoRole | null>(null);
   const [asking, setAsking] = useState<DemoRole | null>(null);
@@ -52,9 +55,8 @@ export default function DemoStart() {
     }
   }
 
-  const about: Record<DemoRole, string> = {
+  const about = {
     employee: tx("Aigerim: what is safe to spend, What if, the assistant and pay before payday", "Айгерим: сколько можно тратить, «Что, если», ассистент и зарплата раньше срока"),
-    manager: tx("Daniyar: people and requests of one department, without salaries", "Данияр: люди и запросы одного отдела, без зарплат"),
     owner: tx("Marat: the whole company, its payroll, rules and payments", "Марат: вся компания, фонд зарплаты, правила и выплаты"),
   };
   const steps = [
@@ -90,14 +92,14 @@ export default function DemoStart() {
         <ErrorNote text={error} />
       </div>
       <div className="mt-6 divide-y divide-border border-y border-border">
-        {DEMO_ROLES.map((role) => (
+        {ENTRIES.map((role) => (
           <div key={role}>
             <button
               type="button" disabled={!!opening || state === "loading"} onClick={() => (elsewhere ? setAsking(role) : void open(role))}
               className="group flex w-full items-center gap-4 py-4 text-left disabled:opacity-60"
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-lead font-bold group-hover:text-orange-dark">{opening === role ? tx("Opening the demo…", "Открываю демо…") : demoRoleText(role, tx)}</span>
+                <span className="block text-lead font-bold group-hover:text-orange-dark">{opening === role ? tx("Opening the demo…", "Открываю демо…") : role === "owner" ? tx("Company owner", "Владелец компании") : demoRoleText(role, tx)}</span>
                 <span className="mt-0.5 block text-body text-ink-soft">{about[role]}</span>
               </span>
               <ArrowRight size={18} className="shrink-0 text-orange-dark" />
@@ -116,6 +118,7 @@ export default function DemoStart() {
           </div>
         ))}
       </div>
+      <p className="mt-3 text-label text-ink-soft">{tx("The department manager's view is inside: change the role in the bar at the top.", "Кабинет менеджера отдела внутри: смените роль на панели вверху.")}</p>
       <p role="status" className="mt-3 text-label text-ink-soft empty:hidden">{slow && tx("The server is waking up. This can take a minute.", "Сервер просыпается. Это может занять минуту.")}</p>
       <h2 className="mt-8 text-body font-bold">{tx("What to know", "Что важно знать")}</h2>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-body text-ink-soft marker:text-ink-muted">
@@ -125,12 +128,8 @@ export default function DemoStart() {
         <li>{tx("No emails are sent, so inviting people is switched off.", "Письма не отправляются, поэтому приглашать людей нельзя.")}</li>
       </ul>
       <p className="mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t border-border pt-1.5 text-body">
-        <span className="text-ink-soft">{tx("For your own records", "Для своих записей")}</span>
-        <Link className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/signup" onClick={(event) => {
-          if (!user?.demo) return;
-          event.preventDefault(); // the registration page would send a demo account back
-          void logout().then(() => router.push("/signup"));
-        }}>{tx("Create an account", "Создать аккаунт")}</Link>
+        <span className="text-ink-soft">{tx("Want your own account?", "Нужен свой аккаунт?")}</span>
+        <KeepLanguageLink className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/signup">{tx("Get early access", "Получить ранний доступ")}</KeepLanguageLink>
       </p>
     </AuthFrame>
   );

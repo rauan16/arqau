@@ -1,5 +1,6 @@
 "use client";
 
+import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import LanguageSwitcher from "@/components/app/LanguageSwitcher";
@@ -55,15 +56,15 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-4 lg:flex">
           <LanguageSwitcher />
-          <a
+          <KeepLanguageLink
             href="/login"
             className="rounded-full border-[1.5px] border-border-strong px-6 py-[11px] text-[15px] font-bold text-ink transition-colors hover:border-ink focus-ring"
           >
             {labels.login}
-          </a>
-          <a href="/signup" onClick={() => setOpen(false)} className="btn-nav">
+          </KeepLanguageLink>
+          <KeepLanguageLink href="/signup" onClick={() => setOpen(false)} className="btn-nav">
             {labels.cta} <span className="btn-arrow">→</span>
-          </a>
+          </KeepLanguageLink>
         </div>
 
         <button
@@ -91,16 +92,16 @@ export default function Navbar() {
             ))}
           </nav>
           <div className="mt-6 flex flex-col gap-3">
-            <a
+            <KeepLanguageLink
               href="/login"
               onClick={() => setOpen(false)}
               className="btn-outline w-full"
             >
               {labels.login}
-            </a>
-            <a href="/signup" onClick={() => setOpen(false)} className="btn-primary w-full">
+            </KeepLanguageLink>
+            <KeepLanguageLink href="/signup" onClick={() => setOpen(false)} className="btn-primary w-full">
               {labels.cta} <span className="btn-arrow">→</span>
-            </a>
+            </KeepLanguageLink>
           </div>
           <div className="mt-5">
             <LanguageSwitcher />

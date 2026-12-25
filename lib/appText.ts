@@ -210,6 +210,7 @@ export function demoError(error: unknown, locale: Locale): string {
   }
   if (error.status === 404) return pick(["The demo is switched off.", "Демо отключено."], locale);
   if (error.message.startsWith("The demo is busy")) return pick(["Too many demos are open right now. Try again later.", "Сейчас открыто слишком много демо. Повторите позже."], locale);
+  if (error.status === 500 || error.status === 502) return pick(["The demo did not open because of an error on our side. Try again later.", "Демо не открылось из-за ошибки на нашей стороне. Повторите позже."], locale);
   if (error.status >= 500) return pick(["The server did not answer in time. It may still be waking up: try again.", "Сервер не успел ответить. Возможно, он ещё просыпается: повторите."], locale);
   return errorText(error, locale);
 }

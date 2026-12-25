@@ -22,14 +22,14 @@ export async function POST(request: NextRequest) {
     return createCsrfErrorResponse(csrf.error || "Invalid origin");
   }
 
-  let body: { email: string; password: string; name?: string };
+  let body: { email: string; password: string; name?: string; invitation?: string };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { email, password, name } = body;
+  const { email, password, name, invitation } = body;
   if (!email || !password) {
     return NextResponse.json({ error: "Email and password required" }, { status: 400 });
   }
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     const response = await fetch(`${BACKEND_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...visitorHeaders(request) },
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify({ email, password, name, invitation }),
     });
 
     const data = await response.json().catch(() => ({}));

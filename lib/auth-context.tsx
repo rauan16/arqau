@@ -13,7 +13,8 @@ interface AuthContextValue {
   /** Why nobody is signed in. null: there was no session. */
   ended: "expired" | "signed_out" | "left_demo" | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name?: string) => Promise<void>;
+  /** Only with the token of an invitation. */
+  register: (email: string, password: string, name: string | undefined, invitation: string) => Promise<void>;
   /** Opens the demo, or changes the role inside it. The caller then goes to the first page. */
   enterDemo: (role: DemoRole, language: string, reset?: boolean) => Promise<void>;
   logout: () => Promise<void>;
@@ -78,10 +79,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshUser();
   };
 
-  const register = async (email: string, password: string, name?: string) => {
+  const register = async (email: string, password: string, name: string | undefined, invitation: string) => {
     // The registration API already issues the first access/refresh token pair.
     // Reuse that session instead of immediately creating a second login session.
-    await api.auth.register(email, password, name);
+    await api.auth.register(email, password, name, invitation);
     await refreshUser();
   };
 

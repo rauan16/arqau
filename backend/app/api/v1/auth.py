@@ -44,7 +44,7 @@ from app.core.auth_rate_limit import (
     enforce_refresh_rate_limit,
 )
 from app.config import get_settings
-from app.services import demo_service
+from app.services import demo_service, invitation_service
 from app.services.user_service import find_user_by_email
 
 settings = get_settings()
@@ -118,6 +118,11 @@ async def register(
     db: AsyncSession = Depends(get_db),
     _rate_limit: None = Depends(enforce_register_rate_limit),
 ):
+    """Public registration is closed: an account needs an open invitation sent to the same address."""
+    if not get_settings().registration_open and not (
+        data.invitation and await invitation_service.may_register(db, data.invitation, data.email)
+    ):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Registration is by invitation only")
     existing = await find_user_by_email(db, data.email)
     if existing:
         await record_audit_event(

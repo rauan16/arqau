@@ -67,7 +67,7 @@ afterEach(() => { unmount(); host.remove(); localStorage.clear(); vi.unstubAllGl
 describe("start page", () => {
   it("opens the chosen role without an account", async () => {
     await show(<DemoStart />);
-    await press("Owner");
+    await press("Company owner");
     expect(opened).toEqual([[{ role: "owner", language: "en", reset: false }, undefined]]);
     expect(router.push).toHaveBeenCalledExactlyOnceWith("/business");
     expect(localStorage.getItem("arqau_token")).toBe("demo-token");
@@ -97,16 +97,16 @@ describe("start page", () => {
     vi.mocked(fetch).mockImplementation(async (url) => (url === "/api/auth/demo" ? new Promise<Response>((done) => { finish = done; }) : json({})));
     await show(<DemoStart />);
     vi.useFakeTimers();
-    await press("Manager");
+    await press("Company owner");
     expect(button("Employee").disabled).toBe(true);
     await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
     expect(text()).toContain("The server is waking up");
     await act(async () => finish(json({ error: "x" }, 503)));
     expect(text()).toContain("did not answer in time");
-    expect(button("Manager").disabled).toBe(false);
+    expect(button("Company owner").disabled).toBe(false);
   });
 
-  it.each([[429, {}, { "Retry-After": "600" }, "in 10 min"], [404, {}, {}, "switched off"], [503, { error: "The demo is busy. Try again later." }, {}, "Too many demos"]])("explains a refusal %s", async (status, body, headers, shown) => {
+  it.each([[429, {}, { "Retry-After": "600" }, "in 10 min"], [404, {}, {}, "switched off"], [500, { error: "x" }, {}, "error on our side"], [503, { error: "The demo is busy. Try again later." }, {}, "Too many demos"]])("explains a refusal %s", async (status, body, headers, shown) => {
     answer = () => json(body, status, headers);
     await show(<DemoStart />);
     await press("Employee");

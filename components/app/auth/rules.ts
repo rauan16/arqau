@@ -19,16 +19,29 @@ export function newPasswordProblem(value: string, tx: Say): string {
   );
 }
 
+function waitText(error: ApiError, tx: Say): string {
+  const minutes = Math.ceil((error.retryAfter ?? 0) / 60);
+  return minutes
+    ? tx(`Too many attempts. Try again in ${minutes} min.`, `Слишком много попыток. Повторите через ${minutes} мин.`)
+    : tx("Too many attempts. Try again later.", "Слишком много попыток. Повторите позже.");
+}
+
+/** Why an address is not on the Early Access list. */
+export function waitlistError(error: unknown, tx: Say, locale: Locale): string {
+  if (!(error instanceof ApiError)) return errorText(error, locale);
+  if (error.status === 429) return waitText(error, tx);
+  if (error.status === 422) return tx("This email is not accepted. Check the address.", "Этот адрес не принят. Проверьте его.");
+  return tx("Your request was not saved. Try again in a moment.", "Заявка не сохранилась. Повторите чуть позже.");
+}
+
 /** Why signing in or up failed, without saying which addresses have an account. */
 export function authError(error: unknown, signingUp: boolean, tx: Say, locale: Locale): { text: string; at?: "email" | "password" } {
   if (!(error instanceof ApiError)) return { text: errorText(error, locale) };
-  if (error.status === 429) {
-    const minutes = Math.ceil((error.retryAfter ?? 0) / 60);
-    return { text: minutes
-      ? tx(`Too many attempts. Try again in ${minutes} min.`, `Слишком много попыток. Повторите через ${minutes} мин.`)
-      : tx("Too many attempts. Try again later.", "Слишком много попыток. Повторите позже.") };
-  }
+  if (error.status === 429) return { text: waitText(error, tx) };
   if (error.status === 422) return { text: tx("This email is not accepted. Check the address.", "Этот адрес не принят. Проверьте его."), at: "email" };
+  if (signingUp && error.status === 403) {
+    return { text: tx("Use the email the invitation was sent to. If it is the right one, open the link from the latest email again.", "Используйте адрес, на который пришло приглашение. Если он верный, откройте ссылку из последнего письма ещё раз."), at: "email" };
+  }
   if (signingUp && error.status === 400) {
     return { text: tx("Could not create an account with this email. If you already have one, sign in.", "Не удалось создать аккаунт с этим адресом. Если он у вас уже есть, войдите."), at: "email" };
   }

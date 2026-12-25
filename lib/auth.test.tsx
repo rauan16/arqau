@@ -6,7 +6,9 @@ import { POST as signOut } from "@/app/api/auth/logout/route";
 import { POST as signIn } from "@/app/api/auth/login/route";
 import { POST as renew } from "@/app/api/auth/refresh/route";
 import { POST as signUp } from "@/app/api/auth/register/route";
+import { POST as joinWaitlist } from "@/app/api/waitlist/route";
 import { AuthPage } from "@/components/app/auth/AuthPage";
+import WaitlistPage from "@/components/app/auth/WaitlistPage";
 import Onboarding from "@/components/app/auth/Onboarding";
 import LanguageSync from "@/components/app/LanguageSync";
 import RequireAuth from "@/components/app/RequireAuth";
@@ -19,6 +21,7 @@ import { safeNext } from "@/lib/nextPath";
 const m = vi.hoisted(() => ({
   auth: { login: vi.fn(), register: vi.fn(), logout: vi.fn(), me: vi.fn(), savePreferences: vi.fn() },
   finance: { getSummary: vi.fn(), createTransaction: vi.fn() },
+  waitlist: { join: vi.fn() },
   replace: vi.fn(),
 }));
 const router = vi.hoisted(() => ({ current: {} as object }));
@@ -26,7 +29,7 @@ router.current = { replace: m.replace, push: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router.current, usePathname: () => window.location.pathname }));
 vi.mock("@/lib/api", async (original) => {
   const real = await original<typeof import("@/lib/api")>();
-  return { ...real, api: { ...real.api, auth: m.auth, finance: m.finance } };
+  return { ...real, api: { ...real.api, auth: m.auth, finance: m.finance, waitlist: m.waitlist } };
 });
 
 const PERSON = { id: "u1", email: "a@example.com", name: "Aida" };
@@ -64,7 +67,7 @@ const otherTab = (token: string | null) => act(async () => {
 
 beforeAll(() => { (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true; window.scrollTo = () => {}; });
 beforeEach(() => {
-  [...Object.values(m.auth), ...Object.values(m.finance), m.replace].forEach((mock) => mock.mockReset());
+  [...Object.values(m.auth), ...Object.values(m.finance), m.waitlist.join, m.replace].forEach((mock) => mock.mockReset());
   const start = async () => { signedIn(); return { access_token: "token" }; };
   m.auth.login.mockImplementation(start);
   m.auth.register.mockImplementation(start);
@@ -174,16 +177,33 @@ describe("signing in", () => {
 });
 
 describe("registration", () => {
-  it.each([["/signup", "/onboarding"], ["/signup?next=/dashboard/finance", "/onboarding"], ["/signup?next=/business/register", "/business/register"], ["/signup?next=/invite", "/invite"]])("%s leads to %s", async (url, target) => {
-    await show(<AuthPage mode="signup" />, url);
+  beforeEach(() => sessionStorage.setItem("arqau-invitation", "token-from-the-link"));
+
+  it("is closed without an invitation", async () => {
+    sessionStorage.clear();
+    await show(<AuthPage mode="signup" />, "/invite/register");
+    expect(m.replace).toHaveBeenCalledExactlyOnceWith("/signup");
+    expect(host.querySelector("form")).toBeNull();
+  });
+
+  it("sends the invitation and returns to it", async () => {
+    await show(<AuthPage mode="signup" />, "/invite/register");
     await fill(" a@example.com ");
     await submit();
-    expect(m.auth.register).toHaveBeenCalledExactlyOnceWith("a@example.com", "long-enough", undefined);
-    expect(m.replace).toHaveBeenCalledExactlyOnceWith(target);
+    expect(m.auth.register).toHaveBeenCalledExactlyOnceWith("a@example.com", "long-enough", undefined, "token-from-the-link");
+    expect(m.replace).toHaveBeenCalledExactlyOnceWith("/invite");
+  });
+
+  it("explains that the address must be the invited one", async () => {
+    m.auth.register.mockRejectedValue(new ApiError("Registration is by invitation only", 403));
+    await show(<AuthPage mode="signup" />, "/invite/register");
+    await fill();
+    await submit();
+    expect(text()).toContain("Use the email the invitation was sent to");
   });
 
   it("checks the password like the server and never cuts it", async () => {
-    await show(<AuthPage mode="signup" />, "/signup");
+    await show(<AuthPage mode="signup" />, "/invite/register");
     expect(text()).toContain("At least 8 characters");
     expect(input("password").maxLength).toBe(-1);
     for (const [password, words] of [["short", "At least 8 characters are needed"], ["п".repeat(37), "too long"], ["x".repeat(73), "too long"]]) {
@@ -195,16 +215,82 @@ describe("registration", () => {
     expect(m.auth.register).not.toHaveBeenCalled();
     await type("password", "п".repeat(36));
     await submit();
-    expect(m.auth.register).toHaveBeenCalledExactlyOnceWith("a@example.com", "п".repeat(36), undefined);
+    expect(m.auth.register).toHaveBeenCalledExactlyOnceWith("a@example.com", "п".repeat(36), undefined, "token-from-the-link");
   });
 
   it("does not confirm that an address has an account", async () => {
     m.auth.register.mockRejectedValue(new ApiError("Could not create an account with this email", 400));
-    await show(<AuthPage mode="signup" />, "/signup");
+    await show(<AuthPage mode="signup" />, "/invite/register");
     await fill();
     await submit();
     expect(text()).toContain("Could not create an account with this email");
     expect(m.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("early access", () => {
+  const THANKS = /We received your request|Мы получили вашу заявку/;
+
+  it.each([["en", "ARQAU is coming soon", "Join the waitlist", "Explore the product demo"], ["ru", "ARQAU скоро откроется", "Оставить заявку", "Посмотреть демо продукта"]] as const)("collects an email in %s", async (locale, title, action, demo) => {
+    await show(<WaitlistPage />, "/signup", locale);
+    for (const part of [title, action, demo]) expect(text()).toContain(part);
+    expect(host.querySelector("input[type=password]")).toBeNull();
+    await type("email", " a@example.com ");
+    await submit();
+    expect(m.waitlist.join).toHaveBeenCalledExactlyOnceWith("a@example.com", locale);
+    expect(text()).toMatch(THANKS);
+    expect(host.querySelector("form")).toBeNull();
+    expect(host.querySelector('a[href="/demo"]')).not.toBeNull();
+  });
+
+  it("asks for a valid address before sending", async () => {
+    await show(<WaitlistPage />, "/signup");
+    for (const [value, words] of [["", "Enter your email"], ["a@example", "Check the address"]]) {
+      await type("email", value);
+      await submit();
+      expect(text()).toContain(words);
+    }
+    expect(document.activeElement).toBe(input("email"));
+    expect(m.waitlist.join).not.toHaveBeenCalled();
+  });
+
+  it("never thanks for a request that was not saved, and can be repeated", async () => {
+    await show(<WaitlistPage />, "/signup");
+    await type("email", "a@example.com");
+    for (const [error, words] of [
+      [new ApiError("x", 503), "was not saved"], [new ApiError("x", 422), "not accepted"], [new ApiError("x", 429, 600), "in 10 min"], [new TypeError("Failed to fetch"), "Could not reach the server"],
+    ] as const) {
+      m.waitlist.join.mockRejectedValueOnce(error);
+      await submit();
+      expect(host.querySelector("[role=alert]")!.textContent).toContain(words);
+      expect(text()).not.toMatch(THANKS);
+      expect(input("email").value).toBe("a@example.com");
+    }
+    await submit();
+    expect(text()).toMatch(THANKS);
+  });
+
+  it("the route confirms only what the server confirmed", async () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://arqau.example");
+    resetCsrfConfig();
+    const ask = (origin = "https://arqau.example", body: unknown = { email: "a@example.com" }) => joinWaitlist(new NextRequest("https://arqau.example/api/waitlist", { method: "POST", body: JSON.stringify(body), headers: { origin } }));
+    const server = vi.fn();
+    vi.stubGlobal("fetch", server);
+    try {
+      expect((await ask("https://evil.example")).status).toBe(403);
+      expect((await ask(undefined, { email: 5 })).status).toBe(400);
+      expect(server).not.toHaveBeenCalled();
+      for (const [answer, status] of [
+        [Response.json({ status: "received" }), 200], [new Response("<html>"), 502], [Response.json({ detail: "secret table" }, { status: 503 }), 503], [Response.json({}, { status: 429, headers: { "Retry-After": "60" } }), 429],
+      ] as const) {
+        server.mockResolvedValueOnce(answer);
+        const response = await ask();
+        expect(response.status).toBe(status);
+        expect(await response.text()).not.toContain("secret");
+      }
+      server.mockRejectedValueOnce(new TypeError("down"));
+      expect((await ask()).status).toBe(503);
+    } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); resetCsrfConfig(); }
   });
 });
 
@@ -369,7 +455,7 @@ describe("the first language", () => {
   const Language = () => <i>{useLocale()}</i>;
 
   it("is Russian on the pages around signing in, and English elsewhere", async () => {
-    for (const [url, locale] of [["/login", "ru"], ["/signup", "ru"], ["/invite", "ru"], ["/onboarding", "ru"], ["/", "en"], ["/demo", "en"]]) {
+    for (const [url, locale] of [["/login", "ru"], ["/signup", "ru"], ["/invite", "ru"], ["/invite/register", "ru"], ["/onboarding", "ru"], ["/", "en"], ["/demo", "en"]]) {
       await show(<Language />, url, null);
       expect(text(), url).toBe(locale);
       expect(document.documentElement.lang).toBe(locale);

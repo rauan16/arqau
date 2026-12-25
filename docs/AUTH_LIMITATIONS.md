@@ -4,7 +4,7 @@
 
 Sign-in, registration and session renewal reach the backend through the website's server. Set the same long random value as `PROXY_SHARED_SECRET` on Vercel and on Render, then deploy both. The backend then counts attempts per visitor.
 
-- Until it is set on both sides, visitors share the limits: 10 sign-ins and 30 renewals per 15 minutes, 5 registrations and 30 new demos per hour.
+- Until it is set on both sides, visitors share the limits: 10 sign-ins and 30 renewals per 15 minutes, 5 registrations, 20 waitlist requests and 30 new demos per hour.
 - Never give it a `NEXT_PUBLIC_` prefix. Such values are visible in the browser.
 - Counters live in the memory of one backend process and start again when it restarts.
 
@@ -17,6 +17,14 @@ Each visitor of `/demo` gets a private sample company with ordinary accounts and
 - 30 new copies per visitor and hour, 120 role changes per copy and hour.
 - Model answers: the accounts of a copy share the hourly budget of one person, and all demos together get 200 calls an hour. After that, answers are calculated.
 - A person signed in to a real account must sign out to open the demo. Demo addresses end in `@demo.invalid`, have no password and cannot be invited.
+
+## Early access: registration by invitation only
+
+`/signup` collects an email for the waitlist (`waitlist_entries`). An account can be created only at `/invite/register`, with a valid open invitation and its own email. The backend checks this; `REGISTRATION_OPEN=true` lifts it.
+
+- The API can only add an address. Nothing reads the list, so look at the table in the database.
+- A repeated address gets the same answer as a new one and adds no row.
+- No email is sent, neither to the visitor nor to the team.
 
 ## Registration can still show that an address has an account
 

@@ -18,17 +18,22 @@ Copy `.env` and set:
 - `OPENAI_API_KEY` — your OpenAI key
 - `OPENAI_MODEL` — default `gpt-4o-mini`
 - `SECRET_KEY` — change in production
-- `DATABASE_URL` — default SQLite
+- `DATABASE_URL` — default SQLite, `backend/dev.db`
 
 ## Run
 
 ```bash
-uvicorn app.main:app --reload --port 8000
+python -m alembic upgrade head
+python -m uvicorn app.main:app --reload --port 8000
 ```
+
+The first command creates or updates the tables. Without them the server refuses to start.
+`start.bat` in the project folder does both and starts the website too.
 
 ## Endpoints
 
-- `POST /auth/register`
+- `POST /auth/register` (needs an open invitation unless `REGISTRATION_OPEN=true`)
+- `POST /waitlist`
 - `POST /auth/login`
 - `GET /auth/me`
 - `GET/PUT /auth/onboarding`

@@ -1,5 +1,6 @@
 "use client";
 
+import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { motion } from "framer-motion";
 import { ArrowRight, BarChart3, Check } from "lucide-react";
 import { useTranslation } from "@/lib/language-context";
@@ -30,7 +31,7 @@ export default function PricingSection() {
         l.pricingBusinessFeature4,
       ],
       cta: l.pricingBusinessCta,
-      href: "/business/register",
+      href: "/signup",
       dark: true,
     },
   ];
@@ -98,7 +99,7 @@ export default function PricingSection() {
                   ))}
                 </ul>
 
-                <a
+                <KeepLanguageLink
                   href={p.href}
                   className={`mt-7 flex w-full items-center justify-center gap-2 rounded-full py-3 text-[14px] font-bold transition-colors ${
                     p.dark
@@ -107,7 +108,7 @@ export default function PricingSection() {
                   }`}
                 >
                   {p.cta} <ArrowRight size={16} />
-                </a>
+                </KeepLanguageLink>
               </motion.div>
             ))}
           </div>

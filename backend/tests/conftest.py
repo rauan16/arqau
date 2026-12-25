@@ -7,6 +7,8 @@ import pytest
 # Whatever the developer has configured, tests never reach an email provider.
 os.environ["EMAIL_PROVIDER"] = "log"
 os.environ.pop("RESEND_API_KEY", None)
+# Most tests create their people by registering. test_registration_closed.py covers the default.
+os.environ["REGISTRATION_OPEN"] = "true"
 
 
 @pytest.fixture(autouse=True)

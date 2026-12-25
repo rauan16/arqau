@@ -7,12 +7,12 @@ only the middleware and support modules required by the deployed MVP.
 import asyncio
 from contextlib import asynccontextmanager
 import logging
-from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect
 
-from app import database
+from app.core import database
 from app.api.v1 import api_router
 from app.config import get_settings
 from app.core.body_limit import BodyLimitMiddleware
@@ -40,22 +40,24 @@ logging.basicConfig(
 logger = logging.getLogger("arqau.api")
 
 
+async def require_schema() -> None:
+    """Without tables the server would start, look healthy and fail on every request."""
+    async with database.engine.connect() as conn:
+        present = await conn.run_sync(lambda sync: set(inspect(sync).get_table_names()))
+    if missing := sorted(set(Base.metadata.tables) - present):
+        raise RuntimeError(
+            f"The database has no table {', '.join(missing)}. "
+            "In the backend folder run: python -m alembic upgrade head"
+        )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     worker, stop = None, asyncio.Event()
     try:
-        # Production schema changes are managed by Alembic before Uvicorn starts.
-        # For local development, create missing tables unless this is the legacy
-        # database file that must remain untouched.
-        engine_url = database.engine.url
-        is_legacy_db = (
-            engine_url.drivername == "sqlite+aiosqlite"
-            and engine_url.database is not None
-            and Path(engine_url.database).resolve() == Path("./arqau.db").resolve()
-        )
-        if settings.environment != "production" and not is_legacy_db:
-            async with database.engine.begin() as conn:
-                await conn.run_sync(Base.metadata.create_all)
+        # Alembic alone manages the schema. In production it runs before Uvicorn.
+        if settings.environment != "production":
+            await require_schema()
 
         if not settings.openai_api_key:
             logger.warning("OPENAI_API_KEY is not set; AI endpoints will use their configured fallback.")

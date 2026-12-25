@@ -8,6 +8,7 @@ Limiters:
 - Register: 5 attempts per hour per IP
 - Refresh: 30 requests per 15 minutes per IP
 - Demo: 30 new sample companies per hour per IP
+- Waitlist: 20 addresses per hour per IP
 
 Concurrency: the lock is held only during brief counter bookkeeping
 and is released before any external call. Lazy cleanup of expired buckets
@@ -153,6 +154,10 @@ DEMO_MAX_STARTS = 30
 DEMO_WINDOW_SECONDS = 60 * 60  # 1 hour
 DEMO_MAX_SWITCHES = 120  # per demo in the same time
 
+# Generous for the same reason.
+WAITLIST_MAX_REQUESTS = 20
+WAITLIST_WINDOW_SECONDS = 60 * 60  # 1 hour
+
 _CLEANUP_THRESHOLD = 1000  # sweep expired buckets when dict grows this large
 
 
@@ -162,6 +167,7 @@ _REGISTER_LIMITER = RateLimiter(REGISTER_MAX_ATTEMPTS, REGISTER_WINDOW_SECONDS)
 _REFRESH_LIMITER = RateLimiter(REFRESH_MAX_ATTEMPTS, REFRESH_WINDOW_SECONDS)
 _DEMO_LIMITER = RateLimiter(DEMO_MAX_STARTS, DEMO_WINDOW_SECONDS)
 _DEMO_SWITCH_LIMITER = RateLimiter(DEMO_MAX_SWITCHES, DEMO_WINDOW_SECONDS)
+_WAITLIST_LIMITER = RateLimiter(WAITLIST_MAX_REQUESTS, WAITLIST_WINDOW_SECONDS)
 
 
 def get_login_limiter() -> RateLimiter:
@@ -332,6 +338,17 @@ async def enforce_refresh_rate_limit(request: Request) -> None:
         )
 
 
+async def enforce_waitlist_rate_limit(request: Request) -> None:
+    """Enforce the limit on Early Access requests: 20 per hour per IP."""
+    key = await _auth_limit_key(request)
+    if not await _WAITLIST_LIMITER.try_acquire(key):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please try again later.",
+            headers={"Retry-After": str(int(_WAITLIST_LIMITER.retry_after_seconds(key)) + 1)},
+        )
+
+
 async def _enforce_demo(limiter: RateLimiter, key: str) -> None:
     if not await limiter.try_acquire(key):
         raise HTTPException(
@@ -359,3 +376,4 @@ def _reset_all_limiters() -> None:
     _REFRESH_LIMITER.reset()
     _DEMO_LIMITER.reset()
     _DEMO_SWITCH_LIMITER.reset()
+    _WAITLIST_LIMITER.reset()

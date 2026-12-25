@@ -105,7 +105,9 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `auth/AuthFrame` | Pages outside the application: sign-in, registration, first steps, invitation | Logo, language switch, one column of 420px. An `aside` stands beside it from 1024px; on phones only where the step is about it. No panel around the form |
 | `auth/fields` | `TextField` and `PasswordField` | The hint, or what is wrong, stands right below the field. Problems appear after the first attempt. A password can always be shown and is never cut |
 | `auth/SafeToSpendLedger` | How safe to spend is counted | In words for a visitor, with the server's figures afterwards. Never with an example amount |
-| `auth/DemoStart` | The way into the public demo | One row per role, then what is not real in plain words, the early-pay steps in the aside |
+| `auth/WaitlistPage` | `/signup` while registration is closed | One email field, one orange action, the demo as the second. Success is shown only after the server has saved the address |
+| `KeepLanguageLink` | Links from the landing page to pages that open in Russian first | Keeps the language being read |
+| `auth/DemoStart` | The way into the public demo | Two rows, employee and company owner, and one line on the manager view inside. Then what is not real in plain words, the early-pay steps in the aside |
 | `ProblemPage` | A wrong address (`app/not-found.tsx`) or a page that failed (`app/error.tsx`) | In `AuthFrame`, in both languages, always with a way on |
 | `DemoBar` | Above every page of a demo account, never of a real one | Quiet: grey, no orange. Role, start over, leave, and on early-pay pages one sentence with the next role. Paying is always called a record, not a transfer |
 | `Facts` | Label and value pairs of one record | |

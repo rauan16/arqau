@@ -257,6 +257,15 @@ async def preview(db: AsyncSession, token: str, user: Optional[User]) -> Invitat
     )
 
 
+async def may_register(db: AsyncSession, token: str, email: str) -> bool:
+    """Whether this link still invites this address. Accepting it stays a separate step."""
+    invitation = (await db.execute(
+        select(Invitation).where(Invitation.token_hash == token_hash(token))
+    )).scalar_one_or_none()
+    return (invitation is not None and current_status(invitation) == INVITATION_PENDING
+            and invitation.email == email.lower())
+
+
 async def list_for_person(db: AsyncSession, user: User) -> list[InvitationTerms]:
     """Only for a confirmed address: anyone can register with someone else's."""
     if not user.is_verified:

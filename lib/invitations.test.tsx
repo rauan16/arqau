@@ -94,7 +94,7 @@ describe("the page behind an invitation link", () => {
     expect(text()).toContain("Valid until 1 Jan 2027"); // the day in Kazakhstan, as in the email
     expect(text()).not.toContain("₸");
     expect(button("Accept the invitation")).toBeUndefined();
-    expect(hrefs()).toEqual(expect.arrayContaining(["/signup?next=%2Finvite", "/login?next=%2Finvite"]));
+    expect(hrefs()).toEqual(expect.arrayContaining(["/invite/register", "/login?next=%2Finvite"]));
     expect(hrefs().join()).not.toContain(TOKEN);
     unmount();
     // Back from sign-in: no token in the address any more.
@@ -203,7 +203,7 @@ describe("signing in from an invitation", () => {
   it.each(["login", "signup"] as const)("%s says which address to use and returns to it", async (mode) => {
     await open(invitation());
     unmount();
-    window.history.replaceState(null, "", `/${mode}?next=/invite`);
+    window.history.replaceState(null, "", mode === "login" ? "/login?next=/invite" : "/invite/register");
     await show(<AuthPage mode={mode} />);
     expect(text()).toContain("invitation from Alpha");
     expect(text()).toContain("a***@example.com");
@@ -212,6 +212,7 @@ describe("signing in from an invitation", () => {
     await type("Password", "long-enough");
     await act(async () => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
     expect(m.other.replace).toHaveBeenCalledExactlyOnceWith("/invite");
+    if (mode === "signup") expect(m.auth.register).toHaveBeenCalledExactlyOnceWith("a@example.com", "long-enough", undefined, TOKEN);
   });
 });
 

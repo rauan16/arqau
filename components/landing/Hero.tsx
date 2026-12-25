@@ -1,5 +1,6 @@
 "use client";
 
+import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, ChartColumnIncreasing, Sparkles, Target } from "lucide-react";
 import HeroInsightCard from "./HeroInsightCard";
@@ -73,11 +74,11 @@ export default function Hero() {
               className="reveal-up mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
               style={{ animationDelay: "0.33s" }}
             >
-              <a href="/demo" className="btn-primary focus-ring">
+              <KeepLanguageLink href="/demo" className="btn-primary focus-ring">
                 {h.ctaPrimary} <ArrowRight size={17} className="btn-arrow" aria-hidden="true" />
-              </a>
-              <a
-                href="/business/register"
+              </KeepLanguageLink>
+              <KeepLanguageLink
+                href="/signup"
                 className="group inline-flex items-center gap-2 text-[15.5px] font-bold text-ink underline decoration-orange decoration-2 underline-offset-[6px] transition-colors hover:text-orange-dark focus-ring"
               >
                 {h.ctaSecondary}
@@ -86,7 +87,7 @@ export default function Hero() {
                   className="text-orange transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
-              </a>
+              </KeepLanguageLink>
             </div>
 
             <p

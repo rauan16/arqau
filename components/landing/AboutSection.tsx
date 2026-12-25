@@ -1,5 +1,6 @@
 "use client";
 
+import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Briefcase, Compass, Wallet } from "lucide-react";
 import { fadeUp } from "@/lib/animations";
@@ -72,8 +73,8 @@ export default function AboutSection() {
         </ul>
 
         <motion.div {...rise(0.56)} className="mt-12 flex justify-center sm:mt-14">
-          <a
-            href="/business/register"
+          <KeepLanguageLink
+            href="/signup"
             className="group inline-flex items-center gap-2 text-[15.5px] font-bold text-ink underline decoration-orange decoration-2 underline-offset-[6px] transition-colors hover:text-orange-dark focus-ring"
           >
             {l.aboutCta}
@@ -82,7 +83,7 @@ export default function AboutSection() {
               className="text-orange transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
-          </a>
+          </KeepLanguageLink>
         </motion.div>
       </div>
     </section>

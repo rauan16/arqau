@@ -23,6 +23,7 @@ from app.main import app
 from app.services.email_service import deliver_one
 from app.services.invitation_service import invitation_token
 from tests.test_company_roles import CompanyCase
+from tests.test_early_access import WaitlistCases
 from tests.test_email_notifications import FakeProvider
 
 URL = os.environ.get("TEST_POSTGRES_URL", "")
@@ -210,3 +211,7 @@ class PostgresInvitationTests(PostgresCase):
         keys = [key for _, key in provider.calls]
         self.assertEqual(len(keys), len(set(keys)))
         self.assertEqual(await self.rows("SELECT 1 FROM email_outbox WHERE status NOT IN ('sent', 'cancelled')"), [])
+
+
+class PostgresWaitlistTests(WaitlistCases, PostgresCase):
+    pass

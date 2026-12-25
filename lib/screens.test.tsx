@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import Home from "@/app/page";
 import { GetMoneyPage, WhatIfPage } from "@/components/app/AuthenticatedPages";
 import { AuthPage } from "@/components/app/auth/AuthPage";
+import WaitlistPage from "@/components/app/auth/WaitlistPage";
 import { LanguageProvider } from "@/lib/language-context";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
@@ -60,13 +61,20 @@ afterEach(() => { unmount(); host.remove(); localStorage.clear(); });
 
 describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("never show an unfilled placeholder", async () => {
-    for (const element of [<Home key="home" />, <AuthPage key="signup" mode="signup" />]) {
+    for (const element of [<Home key="home" />, <WaitlistPage key="signup" />, <AuthPage key="login" mode="login" />]) {
       await show(element, locale);
       expect(host.textContent!.length).toBeGreaterThan(100);
       expect(host.textContent).not.toMatch(/\{\w+\}/);
       unmount();
     }
     unmount = () => {};
+  });
+
+  it("landing leads visitors to early access, never to an account form", async () => {
+    await show(<Home />, locale);
+    const targets = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((href) => !href.startsWith("#"));
+    expect(new Set(targets)).toEqual(new Set(["/signup", "/login", "/demo"]));
+    expect(host.textContent).not.toMatch(/create (an )?account|register a company|new account|создать аккаунт|создайте аккаунт|новый аккаунт|зарегистрировать/i);
   });
 
   it("landing links to the demo and makes no unsupported promise", async () => {

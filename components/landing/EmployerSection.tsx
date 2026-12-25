@@ -1,5 +1,6 @@
 "use client";
 
+import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { motion } from "framer-motion";
 import { ArrowRight, Award, Handshake, Plug, UserRoundCheck, Users } from "lucide-react";
 import { useTranslation } from "@/lib/language-context";
@@ -64,9 +65,9 @@ export default function EmployerSection() {
             {...fadeUp(0.26)}
             className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4"
           >
-            <a href="/business/register" className="btn-primary w-full sm:w-auto">
+            <KeepLanguageLink href="/signup" className="btn-primary w-full sm:w-auto">
               {l.employerCta} <ArrowRight size={17} className="btn-arrow" />
-            </a>
+            </KeepLanguageLink>
             <a href="#product" className="btn-outline w-full sm:w-auto">
               {l.employerCtaSecondary} <ArrowRight size={16} className="btn-arrow" />
             </a>

@@ -4,15 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { readSentTo, type SentTo } from "@/lib/invitationLink";
+import { readSentTo, takeToken, type SentTo } from "@/lib/invitationLink";
 import { useText, useTranslation } from "@/lib/language-context";
 import { safeNext } from "@/lib/nextPath";
+import KeepLanguageLink from "../KeepLanguageLink";
 import { ErrorNote, Skeleton } from "../ui";
 import AuthFrame, { heading } from "./AuthFrame";
 import { PasswordField, TextField } from "./fields";
 import { authError, emailProblem, newPasswordProblem } from "./rules";
 import SafeToSpendLedger from "./SafeToSpendLedger";
 
+const rowLink = "inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline";
+
+/** "signup" is for invited people only: it needs the invitation of this tab. */
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const signingUp = mode === "signup";
   const tx = useText();
@@ -29,24 +33,25 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  // Kept across the login/sign-up switch so the visitor lands where they started.
   const [from, setFrom] = useState<{ next: string | null; ended: boolean; sentTo: SentTo | null }>({ next: null, ended: false, sentTo: null });
 
   useEffect(() => {
     void Promise.resolve().then(() => {
       const query = new URLSearchParams(window.location.search);
-      setFrom({ next: safeNext(query.get("next")), ended: query.has("ended"), sentTo: readSentTo() });
+      if (signingUp && !takeToken()) return router.replace("/signup");
+      setFrom({ next: signingUp ? "/invite" : safeNext(query.get("next")), ended: query.has("ended"), sentTo: readSentTo() });
     });
+    // Once: reading the link takes it out of the address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { next } = from;
   const invited = !!next?.startsWith("/invite");
-  const withNext = (path: string) => (next ? `${path}?next=${encodeURIComponent(next)}` : path);
 
   // Somebody already signed in, perhaps in another tab, has nothing to do here.
   const here = state === "authenticated" && !busy;
   useEffect(() => {
-    if (here) router.replace(safeNext(new URLSearchParams(window.location.search).get("next")) ?? "/dashboard");
-  }, [here, router]);
+    if (here) router.replace(signingUp ? "/invite" : safeNext(new URLSearchParams(window.location.search).get("next")) ?? "/dashboard");
+  }, [here, router, signingUp]);
 
   const problems = {
     email: emailProblem(email, tx),
@@ -63,12 +68,10 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
     sending.current = true;
     setBusy(true);
     try {
-      await (signingUp ? register(email.trim(), password, name.trim() || undefined) : login(email.trim(), password));
+      await (signingUp ? register(email.trim(), password, name.trim() || undefined, takeToken()) : login(email.trim(), password));
       // The pages after this one would otherwise go back to their own default.
       if (!localStorage.getItem("arqau-locale")) setLocale(locale);
-      // Employers and invited people do not start with their personal finances.
-      const elsewhere = next && !next.startsWith("/dashboard");
-      router.replace(signingUp && !elsewhere ? "/onboarding" : next ?? "/dashboard");
+      router.replace(signingUp ? "/invite" : next ?? "/dashboard");
     } catch (failure) {
       setError(failure);
       sending.current = false;
@@ -77,7 +80,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
     }
   }
 
-  if (here) return <AuthFrame><Skeleton /></AuthFrame>;
+  if (here || (signingUp && !next)) return <AuthFrame><Skeleton /></AuthFrame>;
   const show = (problem: string) => (checked ? problem : "");
   return (
     <AuthFrame aside={<SafeToSpendLedger />}>
@@ -122,25 +125,16 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
       <div className="mt-8 divide-y divide-border border-y border-border text-body">
         <p className="flex flex-wrap items-center justify-between gap-x-4 py-1.5">
           <span className="text-ink-soft">{signingUp ? tx("Already have an account?", "Уже есть аккаунт?") : tx("New to ARQAU?", "Впервые в ARQAU?")}</span>
-          <Link className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href={withNext(signingUp ? "/login" : "/signup")}>
-            {signingUp ? tx("Sign in", "Войти") : tx("Create an account", "Создать аккаунт")}
-          </Link>
+          {signingUp
+            ? <Link className={rowLink} href="/login?next=%2Finvite">{tx("Sign in", "Войти")}</Link>
+            : invited
+              ? <Link className={rowLink} href="/invite/register">{tx("Create an account", "Создать аккаунт")}</Link>
+              : <KeepLanguageLink className={rowLink} href="/signup">{tx("Get early access", "Получить ранний доступ")}</KeepLanguageLink>}
         </p>
-        {(!next || next.startsWith("/dashboard")) && (
-          <p className="flex flex-wrap items-center justify-between gap-x-4 py-1.5">
-            <span className="text-ink-soft">{tx("Do you pay salaries?", "Вы платите зарплату?")}</span>
-            <Link className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/signup?next=/business/register" onClick={() => setFrom({ ...from, next: "/business/register" })}>
-              {tx("Set up a company", "Подключить компанию")}
-            </Link>
-          </p>
-        )}
         {!invited && (
           <p className="flex flex-wrap items-center justify-between gap-x-4 py-1.5">
             <span className="text-ink-soft">{tx("Just looking around?", "Хотите просто посмотреть?")}</span>
-            {/* The demo opens in English by default; whoever comes from here keeps the language. */}
-            <Link className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/demo" onClick={() => setLocale(locale)}>
-              {tx("Open the demo", "Открыть демо")}
-            </Link>
+            <KeepLanguageLink className={rowLink} href="/demo">{tx("Open the demo", "Открыть демо")}</KeepLanguageLink>
           </p>
         )}
       </div>

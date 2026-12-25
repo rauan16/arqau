@@ -212,7 +212,7 @@ export default function InvitePage() {
             </p>
             <div className="mt-4 empty:hidden"><ErrorNote text={error} /></div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Link href={`/signup?next=${NEXT}`} className="btn-primary justify-center">{tx("Create an account", "Создать аккаунт")}</Link>
+              <Link href="/invite/register" className="btn-primary justify-center">{tx("Create an account", "Создать аккаунт")}</Link>
               <Link href={`/login?next=${NEXT}`} className="btn-secondary justify-center">{tx("I have an account", "У меня есть аккаунт")}</Link>
             </div>
           </>

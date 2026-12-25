@@ -75,7 +75,7 @@ In window 1, click **Для работодателей / For employers** at the 
    with a note that the email was not sent from this computer. "Nobody is added without their consent."
 4. Open the captured emails in window 4 and show the invitation: who invites, until when, no salary.
 5. Optional: press the button in it, sign in as Алия, check the terms and press **Accept the
-   invitation**. She sees her earned wages at once. Without an account she would register first.
+   invitation**. She sees her earned wages at once. Without an account she would create one from the invitation first.
 
 ### 2. The employee sees her money (2 min, window 2)
 1. **Home.** "Aigerim sees what she has earned so far this month, not a loan."

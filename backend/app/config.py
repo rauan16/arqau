@@ -125,7 +125,7 @@ class Settings(BaseModel):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 14
-    database_url: str = "sqlite+aiosqlite:///./arqau.db"
+    database_url: str = "sqlite+aiosqlite:///./dev.db"
     cors_origins: str = "http://localhost:3000"
     jwt_issuer: str = "arqau"
     jwt_audience: str = "arqau-api"
@@ -148,6 +148,8 @@ class Settings(BaseModel):
     email_preview: bool = False
     # The public demo with a sample company for every visitor (services/demo_service.py).
     demo_enabled: bool = False
+    # False: only people with an open invitation from a company can create an account.
+    registration_open: bool = False
 
     @model_validator(mode="after")
     def validate_email_settings(self):
@@ -242,7 +244,7 @@ def get_settings() -> Settings:
         access_token_expire_minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")),
         refresh_token_expire_days=int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "14")),
         database_url=(os.getenv("DATABASE_URL") or "").strip()
-        or ("" if environment == "production" else "sqlite+aiosqlite:///./arqau.db"),
+        or ("" if environment == "production" else "sqlite+aiosqlite:///./dev.db"),
         cors_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000"),
         jwt_issuer=os.getenv("JWT_ISSUER", "arqau"),
         jwt_audience=os.getenv("JWT_AUDIENCE", "arqau-api"),
@@ -254,6 +256,7 @@ def get_settings() -> Settings:
         app_public_url=(os.getenv("APP_PUBLIC_URL") or "http://localhost:3000").strip().rstrip("/"),
         email_preview=os.getenv("EMAIL_PREVIEW", "").strip().lower() in ("1", "true", "yes", "on"),
         demo_enabled=(os.getenv("DEMO_ENABLED") or str(environment != "production")).strip().lower() in ("1", "true", "yes", "on"),
+        registration_open=os.getenv("REGISTRATION_OPEN", "").strip().lower() in ("1", "true", "yes", "on"),
         openai_max_tokens=int(os.getenv("OPENAI_MAX_TOKENS", "900")),
         ai_calls_per_hour=int(os.getenv("AI_CALLS_PER_HOUR", "20")),
     )
