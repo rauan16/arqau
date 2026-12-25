@@ -60,8 +60,6 @@ logger = logging.getLogger("arqau.demo")
 
 LIFETIME = timedelta(hours=24)
 MAX_COPIES = 300
-# When the limit is reached, the oldest copy makes room, unless it may still be in use.
-IN_USE = timedelta(hours=2)
 PURGE_AT_ONCE = 5
 # Reserved by RFC 2606. Registration, sign-in and invitations refuse it.
 DOMAIN = "demo.invalid"
@@ -295,20 +293,10 @@ async def delete_copy(db: AsyncSession, copy_id: str) -> None:
 
 
 async def make_room(db: AsyncSession) -> None:
-    """Delete demos that are over, a few at a time. Refuses only when all places are in use."""
+    """Delete demos that are over, a few at a time. One that still runs is never ended for a newcomer."""
     now = datetime.utcnow()
     oldest = select(DemoSandbox.id).order_by(DemoSandbox.created_at).with_for_update(skip_locked=True)
     ids = list((await db.execute(oldest.where(DemoSandbox.expires_at <= now).limit(PURGE_AT_ONCE))).scalars())
-    live = (await db.execute(
-        select(func.count()).select_from(DemoSandbox).where(DemoSandbox.expires_at > now)
-    )).scalar_one()
-    if live >= MAX_COPIES:
-        idle = (await db.execute(oldest.where(
-            DemoSandbox.expires_at > now, DemoSandbox.created_at <= now - IN_USE,
-        ).limit(1))).scalar_one_or_none()
-        if idle is None:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The demo is busy. Try again later.")
-        ids.append(idle)
     for copy_id in ids:
         try:
             await delete_copy(db, copy_id)
@@ -316,3 +304,8 @@ async def make_room(db: AsyncSession) -> None:
         except SQLAlchemyError as exc:  # tried again with the next visitor
             logger.warning("a demo that is over was not removed: %s", type(exc).__name__)
             await db.rollback()
+    live = (await db.execute(
+        select(func.count()).select_from(DemoSandbox).where(DemoSandbox.expires_at > now)
+    )).scalar_one()
+    if live >= MAX_COPIES:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The demo is busy. Try again later.")

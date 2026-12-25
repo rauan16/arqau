@@ -13,7 +13,7 @@ Sign-in, registration and session renewal reach the backend through the website'
 Each visitor of `/demo` gets a private sample company with ordinary accounts and ordinary rights (`backend/app/services/demo_service.py`). It is switched on by `DEMO_ENABLED`, which is off in production unless set; `render.yaml` sets it.
 
 - A copy lasts 24 hours and is deleted when a later visitor opens a demo. There is no global reset.
-- At most 300 copies exist. After that, the oldest one that is more than two hours old makes room; if there is none, the visitor is asked to come back later.
+- At most 300 copies run at a time. A running copy is never ended to make room: when all places are taken, a new visitor is asked to come back later. Without `PROXY_SHARED_SECRET` a single caller may be able to take every place for a day, so set it before the demo is public.
 - 30 new copies per visitor and hour, 120 role changes per copy and hour.
 - Model answers: the accounts of a copy share the hourly budget of one person, and all demos together get 200 calls an hour. After that, answers are calculated.
 - A person signed in to a real account must sign out to open the demo. Demo addresses end in `@demo.invalid`, have no password and cannot be invited.

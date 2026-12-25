@@ -152,16 +152,22 @@ class AccessTests(DemoCase):
         self.assertEqual(response.status_code, 429)
         self.assertIn("Retry-After", response.headers)
 
-    async def test_when_all_places_are_taken_only_an_old_demo_makes_room(self):
+    async def test_when_all_places_are_taken_a_running_demo_is_kept_to_its_end(self):
         old = await self.enter()
         with patch.object(demo_service, "MAX_COPIES", 1):
-            self.assertEqual((await self.start()).status_code, 503)
-            await self.get(old, "/auth/me")
             async with self.sessions() as db:
                 copy = (await db.execute(select(DemoSandbox))).scalar_one()
-                copy.created_at = datetime.utcnow() - timedelta(hours=3)
+                self.assertEqual(copy.expires_at - copy.created_at, timedelta(hours=24))
+                copy.created_at -= timedelta(hours=23, minutes=50)
+                copy.expires_at -= timedelta(hours=23, minutes=50)
                 await db.commit()
+            self.assertEqual((await self.start()).status_code, 503)
+            await self.get(old, "/auth/me")
+            await self.enter("manager", old)
+            await self.expire()
             await self.enter()
+            async with self.sessions() as db:
+                self.assertEqual((await db.execute(select(func.count()).select_from(DemoSandbox))).scalar_one(), 1)
         await self.get(old, "/auth/me", 401)
 
     async def test_switched_off(self):
