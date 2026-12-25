@@ -107,7 +107,7 @@ async def register(
             metadata={"reason": "email_already_registered", "email": data.email},
         )
         await db.commit()  # raising rolls back, which would lose the event
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Could not create an account with this email")
     user = User(
         id=str(uuid.uuid4()),
         email=data.email.lower(),

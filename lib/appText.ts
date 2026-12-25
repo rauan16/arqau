@@ -137,7 +137,7 @@ export function activityDetail({ subject_name, details }: CompanyActivity, local
 }
 
 const SERVER_ERRORS: Record<string, string> = {
-  "Email already registered": "Этот email уже зарегистрирован",
+  "Could not create an account with this email": "Не удалось создать аккаунт с этим email",
   "Invalid credentials": "Неверный email или пароль",
   "Inactive account": "Аккаунт отключён",
   "A budget for this category already exists": "Бюджет для этой категории уже есть",

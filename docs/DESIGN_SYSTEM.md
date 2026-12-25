@@ -6,7 +6,7 @@ Tokens and component classes live in `app/globals.css`. React helpers live in `c
 
 ## Scope
 
-The system applies inside `data-ui="app"`: signed-in screens, sign-in, onboarding, `/invite` and `/demo`. Older names such as `--cream`, `--ink` and `rounded-xl` get new values there, so existing classes keep working. The landing page is outside the scope and keeps its own values. A component used in both places (`LanguageSwitcher`) takes the application look with the `in-data-[ui=app]:` variant.
+The system applies inside `data-ui="app"`: signed-in screens, sign-in, onboarding, `/invite` and `/demo`. Older names such as `--cream`, `--ink` and `rounded-xl` get new values there, so existing classes keep working. The landing page is outside the scope and keeps its own values. A component used in both places (`LanguageSwitcher`) takes the application look with the `in-data-[ui=app]:` variant. Its buttons are 44px on touch screens there. Without a saved choice, sign-in, registration, the first steps and `/invite` open in Russian and every other page in English.
 
 A new full-page layout outside `AppShell` must set `data-ui="app"` on its root element.
 

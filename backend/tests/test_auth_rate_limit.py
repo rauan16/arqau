@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import httpx
 
@@ -22,10 +23,11 @@ from app.core.auth_rate_limit import (
     get_refresh_limiter,
     _reset_all_limiters,
     get_client_ip,
+    _auth_limit_key,
     _Bucket,
 )
 from app.core.database import Base, configure_database, create_database
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.database import get_db
 from app.main import app
 from app.models import User
@@ -266,6 +268,75 @@ class AuthRateLimiterIntegrationTests(unittest.IsolatedAsyncioTestCase):
         # Should have cleaned up expired buckets
         # The exact count depends on timing, but should not exceed threshold significantly
         self.assertLessEqual(len(limiter._buckets), 1050)
+
+
+class VisitorAddressTests(AuthRateLimiterIntegrationTests):
+    """PROXY_SHARED_SECRET: the website's server passes on the visitor's address.
+
+    Also repeats every test above with the setting in place.
+    """
+
+    SECRET = "shared-by-both-servers"
+
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        settings = get_settings().model_copy(update={"proxy_shared_secret": self.SECRET})
+        patcher = patch("app.core.auth_rate_limit.get_settings", return_value=settings)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    async def _attempt(self, address=None, secret=None, path="/auth/login", **headers) -> int:
+        headers = {name.replace("_", "-"): value for name, value in headers.items()}
+        if address is not None:
+            headers["X-Arqau-Visitor-Address"] = address
+        if secret is not None:
+            headers["X-Arqau-Proxy-Secret"] = secret
+        body = {"refresh_token": "made-up"} if path.endswith("refresh") else {"email": "nobody@example.com", "password": "wrong-password"}
+        return (await self.client.post(path, json=body, headers=headers)).status_code
+
+    async def test_visitors_do_not_share_a_limit(self) -> None:
+        for path, limit in (("/auth/login", 10), ("/auth/refresh", 30)):
+            for _ in range(limit):
+                self.assertEqual(await self._attempt("203.0.113.1", self.SECRET, path), 401)
+            self.assertEqual(await self._attempt("203.0.113.1", self.SECRET, path), 429)
+            self.assertEqual(await self._attempt("203.0.113.2", self.SECRET, path), 401)
+            self.assertEqual(await self._attempt("2001:db8::1", self.SECRET, path), 401)
+
+    async def test_registration_counts_by_visitor(self) -> None:
+        async def register(n: int, address: str) -> int:
+            return (await self.client.post(
+                "/auth/register", json={"email": f"v{n}@example.com", "password": "password123"},
+                headers={"X-Arqau-Visitor-Address": address, "X-Arqau-Proxy-Secret": self.SECRET},
+            )).status_code
+        self.assertEqual([await register(n, "203.0.113.1") for n in range(6)], [200] * 5 + [429])
+        self.assertEqual(await register(6, "203.0.113.2"), 200)
+
+    async def test_a_caller_without_the_secret_cannot_choose_an_address(self) -> None:
+        for n in range(10):
+            secret = (None, "", "guess", "sécret")[n % 4]
+            headers = {"X_Forwarded_For": f"198.51.100.{n}"}
+            status = await self._attempt(f"203.0.113.{n}", secret and secret.encode(), **headers)
+            self.assertEqual(status, 401)
+        self.assertEqual(await self._attempt("203.0.113.99", "guess", X_Forwarded_For="198.51.100.99"), 429)
+        # The visitors of the website are not affected.
+        self.assertEqual(await self._attempt("203.0.113.99", self.SECRET), 401)
+
+    async def test_an_invalid_address_shares_one_limit(self) -> None:
+        for n in range(10):
+            self.assertEqual(await self._attempt(f"not-an-address-{n}", self.SECRET), 401)
+        self.assertEqual(await self._attempt("203.0.113.1, 203.0.113.2", self.SECRET), 429)
+
+
+class VisitorAddressOffTests(unittest.IsolatedAsyncioTestCase):
+    async def test_without_the_setting_the_headers_are_ignored(self) -> None:
+        request = MagicMock()
+        request.client.host = "10.0.0.1"
+        request.headers = {"X-Arqau-Visitor-Address": "203.0.113.1", "X-Arqau-Proxy-Secret": ""}
+        with patch("app.core.auth_rate_limit.get_settings", return_value=Settings()):
+            self.assertEqual(await _auth_limit_key(request), "10.0.0.1")
+
+    def test_the_secret_is_not_printed(self) -> None:
+        self.assertNotIn("hidden-value", repr(Settings(proxy_shared_secret="hidden-value")))
 
 
 class ClientIpExtractionTests(unittest.IsolatedAsyncioTestCase):

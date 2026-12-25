@@ -132,6 +132,8 @@ class Settings(BaseModel):
     # Number of trusted proxy hops. 0 = disabled (default).
     # When > 0, X-Forwarded-For is parsed and the IP at position [-trusted_proxy_count] is used.
     trusted_proxy_count: int = 0
+    # Shared with the website's server, which passes on the visitor's address (core/auth_rate_limit.py).
+    proxy_shared_secret: str = Field(default="", repr=False)
     openai_max_tokens: int = 900
     # Model calls per user per hour; later questions get the calculated answer.
     ai_calls_per_hour: int = Field(default=20, gt=0)
@@ -243,6 +245,7 @@ def get_settings() -> Settings:
         jwt_issuer=os.getenv("JWT_ISSUER", "arqau"),
         jwt_audience=os.getenv("JWT_AUDIENCE", "arqau-api"),
         trusted_proxy_count=int(os.getenv("TRUSTED_PROXY_COUNT", "0")),
+        proxy_shared_secret=os.getenv("PROXY_SHARED_SECRET", "").strip(),
         email_provider=os.getenv("EMAIL_PROVIDER", "log").strip().lower() or "log",
         resend_api_key=os.getenv("RESEND_API_KEY", "").strip(),
         email_from=os.getenv("EMAIL_FROM", "").strip(),

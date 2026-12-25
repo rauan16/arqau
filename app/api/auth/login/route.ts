@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateCsrfOrigin, createCsrfErrorResponse } from "@/lib/csrf";
+import { visitorHeaders } from "@/lib/visitorAddress";
 
 const BACKEND_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const COOKIE_NAME = "arqau_refresh";
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
   try {
     const response = await fetch(`${BACKEND_URL}/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...visitorHeaders(request) },
       body: JSON.stringify({ email, password, name: name ?? undefined }),
     });
 

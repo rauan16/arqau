@@ -4,23 +4,26 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as signOut } from "@/app/api/auth/logout/route";
 import { POST as signIn } from "@/app/api/auth/login/route";
+import { POST as renew } from "@/app/api/auth/refresh/route";
+import { POST as signUp } from "@/app/api/auth/register/route";
 import { AuthPage } from "@/components/app/auth/AuthPage";
 import Onboarding from "@/components/app/auth/Onboarding";
+import LanguageSync from "@/components/app/LanguageSync";
 import RequireAuth from "@/components/app/RequireAuth";
 import { ApiError, type FinanceSummary } from "@/lib/api";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { resetCsrfConfig } from "@/lib/csrf";
-import { LanguageProvider } from "@/lib/language-context";
+import { LanguageProvider, useLocale } from "@/lib/language-context";
 import { safeNext } from "@/lib/nextPath";
 
 const m = vi.hoisted(() => ({
-  auth: { login: vi.fn(), register: vi.fn(), logout: vi.fn(), me: vi.fn() },
+  auth: { login: vi.fn(), register: vi.fn(), logout: vi.fn(), me: vi.fn(), savePreferences: vi.fn() },
   finance: { getSummary: vi.fn(), createTransaction: vi.fn() },
   replace: vi.fn(),
 }));
 const router = vi.hoisted(() => ({ current: {} as object }));
 router.current = { replace: m.replace, push: vi.fn() };
-vi.mock("next/navigation", () => ({ useRouter: () => router.current }));
+vi.mock("next/navigation", () => ({ useRouter: () => router.current, usePathname: () => window.location.pathname }));
 vi.mock("@/lib/api", async (original) => {
   const real = await original<typeof import("@/lib/api")>();
   return { ...real, api: { ...real.api, auth: m.auth, finance: m.finance } };
@@ -36,12 +39,12 @@ const SAVED = { ...SUMMARY, transaction_count: 1, month_income_minor: 30_000_000
 
 let host: HTMLDivElement;
 let unmount = () => {};
-async function show(element: ReactElement, url = "/login", locale: "en" | "ru" = "en") {
+async function show(element: ReactElement, url = "/login", locale: "en" | "ru" | null = "en") {
   window.history.replaceState(null, "", url);
-  localStorage.setItem("arqau-locale", locale);
+  if (locale) localStorage.setItem("arqau-locale", locale);
   const root = createRoot(host);
   unmount = () => { act(() => root.unmount()); unmount = () => {}; };
-  await act(async () => root.render(<AuthProvider><LanguageProvider>{element}</LanguageProvider></AuthProvider>));
+  await act(async () => root.render(<AuthProvider><LanguageProvider><LanguageSync />{element}</LanguageProvider></AuthProvider>));
   await act(async () => {});
 }
 const text = () => host.textContent!.replace(/\s/g, " ");
@@ -66,6 +69,7 @@ beforeEach(() => {
   m.auth.login.mockImplementation(start);
   m.auth.register.mockImplementation(start);
   m.auth.logout.mockImplementation(async () => localStorage.removeItem("arqau_token"));
+  m.auth.savePreferences.mockResolvedValue({});
   m.finance.getSummary.mockResolvedValue(SUMMARY);
   host = document.body.appendChild(document.createElement("div"));
 });
@@ -195,12 +199,11 @@ describe("registration", () => {
   });
 
   it("does not confirm that an address has an account", async () => {
-    m.auth.register.mockRejectedValue(new ApiError("Email already registered", 400));
+    m.auth.register.mockRejectedValue(new ApiError("Could not create an account with this email", 400));
     await show(<AuthPage mode="signup" />, "/signup");
     await fill();
     await submit();
     expect(text()).toContain("Could not create an account with this email");
-    expect(text()).not.toContain("already registered");
     expect(m.replace).not.toHaveBeenCalled();
   });
 });
@@ -359,4 +362,76 @@ describe("the session routes", () => {
 it("only pages of this app are a destination", () => {
   for (const bad of [null, "", "//evil.example", "/\\evil.example", "https://evil.example", "/dashboardevil", "javascript:alert(1)", "/login"]) expect(safeNext(bad)).toBeNull();
   for (const good of ["/dashboard", "/dashboard/ai?q=1", "/business/register", "/invite", "/onboarding"]) expect(safeNext(good)).toBe(good);
+});
+
+describe("the first language", () => {
+  const saved = () => localStorage.getItem("arqau-locale");
+  const Language = () => <i>{useLocale()}</i>;
+
+  it("is Russian on the pages around signing in, and English elsewhere", async () => {
+    for (const [url, locale] of [["/login", "ru"], ["/signup", "ru"], ["/invite", "ru"], ["/onboarding", "ru"], ["/", "en"], ["/demo", "en"]]) {
+      await show(<Language />, url, null);
+      expect(text(), url).toBe(locale);
+      expect(document.documentElement.lang).toBe(locale);
+      expect(saved(), "a visit is not a choice").toBeNull();
+      unmount();
+    }
+  });
+
+  it("gives way to the visitor's choice", async () => {
+    await show(<Language />, "/login", "en");
+    expect(text()).toBe("en");
+    unmount();
+    await show(<Language />, "/", "ru");
+    expect(text()).toBe("ru");
+  });
+
+  it("stays English for someone who has used ARQAU in English without choosing", async () => {
+    localStorage.setItem("arqau-locale-synced", "u1:en");
+    await show(<Language />, "/login", null);
+    expect(text()).toBe("en");
+  });
+
+  it("is kept after signing in, also for emails", async () => {
+    await show(<AuthPage mode="login" />, "/login", null);
+    expect(text()).toContain("Вход");
+    await fill();
+    m.auth.login.mockRejectedValueOnce(new ApiError("Invalid credentials", 401));
+    await submit();
+    expect(saved()).toBeNull();
+    await submit();
+    expect(saved()).toBe("ru");
+    expect(m.auth.savePreferences).toHaveBeenCalledExactlyOnceWith({ language: "ru" });
+  });
+});
+
+describe("the visitor's address", () => {
+  const sent = async (route: typeof signIn) => {
+    const backend = vi.fn(async () => Response.json({ access_token: "a" }));
+    vi.stubGlobal("fetch", backend);
+    await route(new NextRequest("https://arqau.example/api/auth/x", {
+      method: "POST", body: JSON.stringify({ email: "a@example.com", password: "long-enough" }),
+      headers: { origin: "https://arqau.example", cookie: "arqau_refresh=r", "x-forwarded-for": "198.51.100.7", "x-vercel-forwarded-for": "203.0.113.1", "X-Arqau-Visitor-Address": "198.51.100.8" },
+    }));
+    return (backend.mock.calls as unknown as [string, RequestInit][])[0][1].headers;
+  };
+  beforeEach(() => { vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://arqau.example"); resetCsrfConfig(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); resetCsrfConfig(); });
+
+  it("goes to the backend with the shared secret, as Vercel reports it", async () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("PROXY_SHARED_SECRET", "s3cret");
+    for (const route of [signIn, signUp, renew]) {
+      expect(await sent(route)).toEqual({ "Content-Type": "application/json", "X-Arqau-Visitor-Address": "203.0.113.1", "X-Arqau-Proxy-Secret": "s3cret" });
+    }
+  });
+
+  it("is not sent without the secret, or where a visitor could have written the header", async () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("PROXY_SHARED_SECRET", "");
+    expect(await sent(signIn)).toEqual({ "Content-Type": "application/json" });
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("PROXY_SHARED_SECRET", "s3cret");
+    expect(await sent(signIn)).toEqual({ "Content-Type": "application/json" });
+  });
 });

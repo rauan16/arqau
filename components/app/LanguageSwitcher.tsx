@@ -14,7 +14,7 @@ export default function LanguageSwitcher() {
           type="button"
           aria-pressed={locale === code}
           onClick={() => setLocale(code)}
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors in-data-[ui=app]:min-h-8 in-data-[ui=app]:min-w-9 in-data-[ui=app]:rounded-[6px] in-data-[ui=app]:px-2 in-data-[ui=app]:text-caption in-data-[ui=app]:font-semibold ${
+          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors in-data-[ui=app]:min-h-8 in-data-[ui=app]:min-w-9 in-data-[ui=app]:pointer-coarse:min-h-11 in-data-[ui=app]:pointer-coarse:min-w-11 in-data-[ui=app]:rounded-[6px] in-data-[ui=app]:px-2 in-data-[ui=app]:text-caption in-data-[ui=app]:font-semibold ${
             locale === code ? "bg-orange text-ink in-data-[ui=app]:bg-ink in-data-[ui=app]:text-cream" : "text-ink-soft hover:text-ink"
           }`}
         >

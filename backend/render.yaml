@@ -28,6 +28,11 @@ services:
       # connection string; app/config.py rejects SQLite in production.
       - key: DATABASE_URL
         sync: false
+      # Secret: set manually in the Render Dashboard, with the same value as
+      # PROXY_SHARED_SECRET on Vercel. Without it all visitors share the sign-in
+      # and registration limits.
+      - key: PROXY_SHARED_SECRET
+        sync: false
       # Production origins only. app/config.py rejects wildcard, non-HTTPS and
       # localhost/loopback origins when APP_ENV=production.
       - key: CORS_ORIGINS

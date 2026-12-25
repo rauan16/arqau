@@ -29,6 +29,14 @@ which corresponds to the client IP before the trusted proxy chain.
 This is only safe when the immediate peer (request.client.host) is a verified
 trusted proxy that the application operator controls.
 
+SIGN-IN, REGISTRATION AND REFRESH come through the website's server, so the peer
+is never the visitor. With PROXY_SHARED_SECRET set on both servers, the website
+passes on the visitor's address and _auth_limit_key() counts by it.
+
+NOTE: request.client.host is only as good as uvicorn's FORWARDED_ALLOW_IPS.
+Render sets it to "*", and uvicorn then takes the first X-Forwarded-For entry,
+which a direct caller may be able to choose.
+
 LIMITATION: All requests from the same proxy/load balancer will share
 the same rate limit counter when TRUSTED_PROXY_COUNT is 0.
 For true per-client-IP limiting in a multi-instance deployment,
@@ -38,6 +46,7 @@ a Redis-backed distributed limiter is required.
 from __future__ import annotations
 
 import asyncio
+import hmac
 import time
 from dataclasses import dataclass, field
 from typing import Optional
@@ -222,6 +231,24 @@ async def get_client_ip(request: Request) -> str:
     return immediate_peer
 
 
+async def _auth_limit_key(request: Request) -> str:
+    """Whom a sign-in, registration or refresh request is counted against.
+
+    Without PROXY_SHARED_SECRET this is get_client_ip(). With it, the address in
+    X-Arqau-Visitor-Address counts only when the request proves that it comes from
+    the website's server. Everything else shares one bucket, so a direct caller
+    cannot get a fresh one by inventing addresses.
+    """
+    secret = get_settings().proxy_shared_secret
+    if not secret:
+        return await get_client_ip(request)
+    given = request.headers.get("X-Arqau-Proxy-Secret") or ""
+    address = (request.headers.get("X-Arqau-Visitor-Address") or "").strip()
+    if hmac.compare_digest(given.encode(), secret.encode()) and _is_valid_ip(address):
+        return address
+    return "unidentified"
+
+
 def _is_valid_ip(ip: str) -> bool:
     """Basic IP address validation (IPv4 and IPv6)."""
     # Reject empty or obviously invalid
@@ -256,7 +283,7 @@ async def enforce_login_rate_limit(request: Request) -> None:
     """Enforce login rate limit: 10 attempts per 15 minutes per IP."""
     from fastapi import HTTPException, status
 
-    client_ip = await get_client_ip(request)
+    client_ip = await _auth_limit_key(request)
     limiter = get_login_limiter()
     if not await limiter.try_acquire(client_ip):
         retry_after = limiter.retry_after_seconds(client_ip)
@@ -271,7 +298,7 @@ async def enforce_register_rate_limit(request: Request) -> None:
     """Enforce register rate limit: 5 attempts per hour per IP."""
     from fastapi import HTTPException, status
 
-    client_ip = await get_client_ip(request)
+    client_ip = await _auth_limit_key(request)
     limiter = get_register_limiter()
     if not await limiter.try_acquire(client_ip):
         retry_after = limiter.retry_after_seconds(client_ip)
@@ -286,7 +313,7 @@ async def enforce_refresh_rate_limit(request: Request) -> None:
     """Enforce refresh rate limit: 30 requests per 15 minutes per IP."""
     from fastapi import HTTPException, status
 
-    client_ip = await get_client_ip(request)
+    client_ip = await _auth_limit_key(request)
     limiter = get_refresh_limiter()
     if not await limiter.try_acquire(client_ip):
         retry_after = limiter.retry_after_seconds(client_ip)

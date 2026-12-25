@@ -108,6 +108,12 @@ class Phase13AuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(answers[0], answers[1])
         self.assertEqual(answers[0][0], 401)
 
+    async def test_register_does_not_say_that_an_address_has_an_account(self) -> None:
+        await self._register("taken@example.com")
+        response = await self.client.post("/auth/register", json={"email": "Taken@example.com", "password": "password123"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), {"detail": "Could not create an account with this email"})
+
     async def test_login_with_a_very_long_password_is_refused_not_an_error(self) -> None:
         await self._register("long@example.com")
         for email in ("long@example.com", "nobody@example.com"):

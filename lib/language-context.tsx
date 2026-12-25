@@ -1,10 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { locales, Locale } from "@/lib/i18n";
 
 type LanguageContextValue = {
   locale: Locale;
+  /** The visitor's own choice; null while the page's default is shown. */
+  chosen: Locale | null;
   setLocale: (locale: Locale) => void;
   t: typeof locales.en;
 };
@@ -12,17 +15,27 @@ type LanguageContextValue = {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const STORAGE_KEY = "arqau-locale";
+/** Written by LanguageSync as `<user id>:<locale>`. */
+export const SYNCED_KEY = "arqau-locale-synced";
+
+/** First-time visitors see these pages in Russian and all others in English. */
+const RUSSIAN_FIRST = ["/login", "/signup", "/invite", "/onboarding"];
+
+/** People who used ARQAU without touching the switch have no saved choice, only the language that was synced. */
+function savedLocale(): Locale | null {
+  const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(SYNCED_KEY)?.split(":").pop();
+  return saved === "en" || saved === "ru" ? saved : null;
+}
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const pathname = usePathname();
+  const [chosen, setChosen] = useState<Locale | null>(null);
+  const locale = chosen ?? (RUSSIAN_FIRST.includes(pathname ?? "") ? "ru" : "en");
 
   // This client-only initialization avoids hydration mismatch while preserving the saved locale.
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "ru") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocaleState(stored);
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setChosen(savedLocale());
   }, []);
 
   useEffect(() => {
@@ -30,14 +43,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [locale]);
 
   function setLocale(value: Locale) {
-    setLocaleState(value);
+    setChosen(value);
     if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY, value);
     }
   }
 
   return (
-    <LanguageContext.Provider value={{ locale, setLocale, t: locales[locale] as typeof locales.en }}>
+    <LanguageContext.Provider value={{ locale, chosen, setLocale, t: locales[locale] as typeof locales.en }}>
       {children}
     </LanguageContext.Provider>
   );

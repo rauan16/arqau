@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { readSentTo, type SentTo } from "@/lib/invitationLink";
-import { useLocale, useText } from "@/lib/language-context";
+import { useText, useTranslation } from "@/lib/language-context";
 import { safeNext } from "@/lib/nextPath";
 import { ErrorNote, Skeleton } from "../ui";
 import AuthFrame, { heading } from "./AuthFrame";
@@ -16,7 +16,7 @@ import SafeToSpendLedger from "./SafeToSpendLedger";
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const signingUp = mode === "signup";
   const tx = useText();
-  const locale = useLocale();
+  const { locale, setLocale } = useTranslation();
   const { state, login, register } = useAuth();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
@@ -64,6 +64,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
     setBusy(true);
     try {
       await (signingUp ? register(email.trim(), password, name.trim() || undefined) : login(email.trim(), password));
+      // The pages after this one would otherwise go back to their own default.
+      if (!localStorage.getItem("arqau-locale")) setLocale(locale);
       // Employers and invited people do not start with their personal finances.
       const elsewhere = next && !next.startsWith("/dashboard");
       router.replace(signingUp && !elsewhere ? "/onboarding" : next ?? "/dashboard");
