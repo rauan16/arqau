@@ -4,11 +4,19 @@
 
 Sign-in, registration and session renewal reach the backend through the website's server. Set the same long random value as `PROXY_SHARED_SECRET` on Vercel and on Render, then deploy both. The backend then counts attempts per visitor.
 
-- Until it is set on both sides, visitors share the limits: 10 sign-ins and 30 renewals per 15 minutes, 5 registrations per hour.
+- Until it is set on both sides, visitors share the limits: 10 sign-ins and 30 renewals per 15 minutes, 5 registrations and 30 new demos per hour.
 - Never give it a `NEXT_PUBLIC_` prefix. Such values are visible in the browser.
 - Counters live in the memory of one backend process and start again when it restarts.
 
-The public demo assistant's limit does not use this setting. On Render its visitor address comes from `X-Forwarded-For`, which a direct caller may be able to choose.
+## The public demo
+
+Each visitor of `/demo` gets a private sample company with ordinary accounts and ordinary rights (`backend/app/services/demo_service.py`). It is switched on by `DEMO_ENABLED`, which is off in production unless set; `render.yaml` sets it.
+
+- A copy lasts 24 hours and is deleted when a later visitor opens a demo. There is no global reset.
+- At most 300 copies exist. After that, the oldest one that is more than two hours old makes room; if there is none, the visitor is asked to come back later.
+- 30 new copies per visitor and hour, 120 role changes per copy and hour.
+- Model answers: the accounts of a copy share the hourly budget of one person, and all demos together get 200 calls an hour. After that, answers are calculated.
+- A person signed in to a real account must sign out to open the demo. Demo addresses end in `@demo.invalid`, have no password and cannot be invited.
 
 ## Registration can still show that an address has an account
 

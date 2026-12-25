@@ -105,6 +105,8 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `auth/AuthFrame` | Pages outside the application: sign-in, registration, first steps, invitation | Logo, language switch, one column of 420px. An `aside` stands beside it from 1024px; on phones only where the step is about it. No panel around the form |
 | `auth/fields` | `TextField` and `PasswordField` | The hint, or what is wrong, stands right below the field. Problems appear after the first attempt. A password can always be shown and is never cut |
 | `auth/SafeToSpendLedger` | How safe to spend is counted | In words for a visitor, with the server's figures afterwards. Never with an example amount |
+| `auth/DemoStart` | The way into the public demo | One row per role, then what is not real in plain words, the early-pay steps in the aside |
+| `DemoBar` | Above every page of a demo account, never of a real one | Quiet: grey, no orange. Role, start over, leave, and on early-pay pages one sentence with the next role. Paying is always called a record, not a transfer |
 | `Facts` | Label and value pairs of one record | |
 | `ui-segments` | One choice out of two to four | Buttons with `aria-pressed` in a labelled `role="group"` |
 

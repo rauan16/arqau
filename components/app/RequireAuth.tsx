@@ -14,7 +14,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     // Whoever signs in after a sign-out starts at their own first page.
-    if (state === "unauthenticated") router.replace(ended === "signed_out" ? "/login" : loginHref(ended === "expired"));
+    if (state === "unauthenticated") router.replace(ended === "left_demo" ? "/demo" : ended === "signed_out" ? "/login" : loginHref(ended === "expired"));
   }, [state, ended, router]);
 
   if (state === "authenticated") return <Fragment key={user?.id}>{children}</Fragment>; // Another account starts with fresh screens.

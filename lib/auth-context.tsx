@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from "react";
 import { clearConversation } from "./assistant";
-import { api, ApiError, User, setToken, clearToken, getToken } from "./api";
+import { api, ApiError, type DemoRole, User, setToken, clearToken, getToken } from "./api";
 
 /** "unavailable": the session may be fine, but the server could not be reached. */
 type AuthState = "loading" | "authenticated" | "unauthenticated" | "unavailable";
@@ -11,9 +11,11 @@ interface AuthContextValue {
   state: AuthState;
   user: User | null;
   /** Why nobody is signed in. null: there was no session. */
-  ended: "expired" | "signed_out" | null;
+  ended: "expired" | "signed_out" | "left_demo" | null;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name?: string) => Promise<void>;
+  /** Opens the demo, or changes the role inside it. The caller then goes to the first page. */
+  enterDemo: (role: DemoRole, language: string, reset?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -83,14 +85,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshUser();
   };
 
+  const enterDemo = async (role: DemoRole, language: string, reset = false) => {
+    await api.auth.demo(role, language, { reset, inside: !!user?.demo });
+    clearConversation();
+    // Nothing of the previous account stays on screen while the new one loads.
+    setState("loading");
+    void refreshUser();
+  };
+
   const logout = async () => {
     clearConversation();
     await api.auth.logout();
-    leave("signed_out");
+    leave(user?.demo ? "left_demo" : "signed_out");
   };
 
   return (
-    <AuthContext.Provider value={{ state, user, ended, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ state, user, ended, login, register, enterDemo, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

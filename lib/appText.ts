@@ -1,4 +1,4 @@
-import { ApiError, type CompanyActivity, type CompanyInvitation, type CompanyRole, type InvitationStatus } from "./api";
+import { ApiError, DEMO_REFUSAL, type CompanyActivity, type CompanyInvitation, type CompanyRole, type InvitationStatus } from "./api";
 import type { Locale } from "./i18n";
 import { formatMinorAsTenge, isTooLarge, MAX_AMOUNT_MINOR } from "./money";
 
@@ -186,6 +186,9 @@ export function errorText(error: unknown, locale: Locale): string {
   if (error.status === 429) {
     return pick(["Too many attempts. Wait a minute and try again.", "Слишком много попыток. Подождите минуту и повторите."], locale);
   }
+  if (error.message === DEMO_REFUSAL) {
+    return pick(["This is switched off in the demo.", "В демо это отключено."], locale);
+  }
   if (error.status === 403) {
     return pick(["You do not have permission to do this.", "У вас нет прав на это действие."], locale);
   }
@@ -196,6 +199,19 @@ export function errorText(error: unknown, locale: Locale): string {
     return SERVER_ERRORS[error.message] ?? `Не удалось выполнить действие: ${error.message}`;
   }
   return error.message;
+}
+
+/** Why the demo did not open. */
+export function demoError(error: unknown, locale: Locale): string {
+  if (!(error instanceof ApiError)) return errorText(error, locale);
+  if (error.status === 429) {
+    const minutes = Math.ceil((error.retryAfter ?? 0) / 60) || 60;
+    return pick([`The demo was opened too often. Try again in ${minutes} min.`, `Демо открывали слишком часто. Повторите через ${minutes} мин.`], locale);
+  }
+  if (error.status === 404) return pick(["The demo is switched off.", "Демо отключено."], locale);
+  if (error.message.startsWith("The demo is busy")) return pick(["Too many demos are open right now. Try again later.", "Сейчас открыто слишком много демо. Повторите позже."], locale);
+  if (error.status >= 500) return pick(["The server did not answer in time. It may still be waking up: try again.", "Сервер не успел ответить. Возможно, он ещё просыпается: повторите."], locale);
+  return errorText(error, locale);
 }
 
 /** Why an amount typed by a person was not accepted. */

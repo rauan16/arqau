@@ -54,7 +54,7 @@ PHASE12_TABLES = ("employers", "employees", "employments", "salary_profiles")
 PHASE13_TABLES = ("refresh_tokens", "employer_admins")
 PHASE14_TABLES = ("audit_logs",)
 PHASE22_TABLES = ("ewa_policies",)
-CURRENT_HEAD = "a7e4d2b95c13"
+CURRENT_HEAD = "b3f8c6d1a742"
 
 
 class Phase12MigrationTests(unittest.TestCase):

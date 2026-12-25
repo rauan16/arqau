@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.auth import get_current_user, oauth2_scheme
+from app.api.v1.auth import get_current_user, get_optional_user, get_real_user
 from app.database import get_db
 from app.models import Invitation, User
 from app.schemas.employment import EmploymentRead
@@ -25,13 +25,6 @@ company_router = APIRouter(prefix="/employers", tags=["invitations"])
 router = APIRouter(prefix="/invitations", tags=["invitations"])
 
 
-async def get_optional_user(
-    token: Optional[str] = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
-) -> Optional[User]:
-    """None without a session. A broken session is still a 401, so the page can renew it."""
-    return await get_current_user(token, db) if token else None
-
-
 async def _read(db: AsyncSession, user: User, invitation: Invitation) -> InvitationRead:
     [shown] = await service.list_for_company(db, user, invitation.employer_id, only=invitation.id)
     return shown
@@ -41,7 +34,7 @@ async def _read(db: AsyncSession, user: User, invitation: Invitation) -> Invitat
 async def create_invitation(
     employer_id: str,
     data: InvitationCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_real_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Invite an address. The answer never tells whether it has an ARQAU account."""
@@ -59,7 +52,7 @@ async def list_invitations(
 async def resend_invitation(
     employer_id: str,
     invitation_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_real_user),
     db: AsyncSession = Depends(get_db),
 ):
     return await _read(db, current_user, await service.resend(db, current_user, employer_id, invitation_id))
@@ -92,7 +85,7 @@ async def preview_invitation(
 
 @router.post("/accept", response_model=InvitationAccepted)
 async def accept_invitation(
-    data: InvitationAnswer, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+    data: InvitationAnswer, current_user: User = Depends(get_real_user), db: AsyncSession = Depends(get_db)
 ):
     try:
         employment, employer = await service.accept(db, current_user, data)

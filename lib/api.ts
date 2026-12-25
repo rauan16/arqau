@@ -1,8 +1,17 @@
 import { toReadableError } from "./errorMessages";
+import { markDemo } from "./demo";
 import { loginHref } from "./nextPath";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const BFF_BASE = "/api";
+
+export type DemoRole = "employee" | "manager" | "owner";
+
+/** On accounts of the public demo only. */
+export interface UserDemo {
+  role: DemoRole | null;
+  expires_at: string;
+}
 
 export interface User {
   id: string;
@@ -11,6 +20,7 @@ export interface User {
   is_verified: boolean;
   is_active: boolean;
   created_at: string;
+  demo?: UserDemo | null;
 }
 
 export interface EmployerCreate {
@@ -1022,6 +1032,8 @@ async function request<T>(
         }
 
         if (response.status === 403) {
+          const refusal = await response.json().catch(() => null);
+          if (refusal?.detail === DEMO_REFUSAL) throw new ApiError(DEMO_REFUSAL, 403);
           throw new ApiError("Permission denied. You do not have access to this resource.", 403);
         }
 
@@ -1069,6 +1081,23 @@ async function request<T>(
   throw lastError || new Error("Request failed");
 }
 
+/** What the server says when an action would reach people outside the demo. */
+export const DEMO_REFUSAL = "Not available in the demo";
+
+/** The free backend sleeps when nobody uses it. Asking early shortens the wait. */
+export function wakeServer() {
+  void fetch(`${API_BASE}/health`).catch(() => {});
+}
+
+function openDemo(role: DemoRole, language: string, reset: boolean, token: string | null) {
+  return fetch(`${BFF_BASE}/auth/demo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ role, language, reset }),
+    credentials: "same-origin",
+  });
+}
+
 export const api = {
   auth: {
     register: async (email: string, password: string, name?: string) => {
@@ -1083,6 +1112,7 @@ export const api = {
         const detail = toReadableError(data?.error ?? data?.detail ?? data?.message, "Registration failed");
         throw new ApiError(detail, response.status, parseRetryAfter(response.headers?.get?.("Retry-After") ?? null));
       }
+      markDemo(false);
       if (data.access_token) setToken(data.access_token);
       return data;
     },
@@ -1098,7 +1128,26 @@ export const api = {
         const detail = toReadableError(data?.error ?? data?.detail ?? data?.message, "Login failed");
         throw new ApiError(detail, response.status, parseRetryAfter(response.headers?.get?.("Retry-After") ?? null));
       }
+      markDemo(false);
       if (data.access_token) setToken(data.access_token);
+      return data;
+    },
+    /** `inside`: called from a demo account, so the role changes in the same copy. */
+    demo: async (role: DemoRole, language: string, { reset = false, inside = false } = {}) => {
+      let response = await openDemo(role, language, reset && inside, inside ? getToken() : null);
+      if (response.status === 401 && inside) {
+        // The access token is short-lived. If the demo itself is over, a new one opens.
+        const renewed = await refreshOnce();
+        if (!renewed && !refreshRejected) throw new ApiError("Service temporarily unavailable. Please try again later.", 503);
+        response = await openDemo(role, language, reset && renewed, renewed ? getToken() : null);
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail = toReadableError(data?.error, "The demo did not open");
+        throw new ApiError(detail, response.status, parseRetryAfter(response.headers?.get?.("Retry-After") ?? null));
+      }
+      markDemo(true);
+      setToken(data.access_token);
       return data;
     },
     logout: async () => {
@@ -1110,6 +1159,7 @@ export const api = {
       } catch {
         // Ignore network errors; logout is best-effort
       } finally {
+        markDemo(false);
         clearToken();
         setSessionVersion(0);
         broadcastLogout();
@@ -1409,13 +1459,6 @@ export const api = {
         body: JSON.stringify({ message, previous_questions }),
         signal,
       }),
-    demo: {
-      chat: (message: string, conversation_id?: string) =>
-        request<CopilotResponse>("/demo/ai/chat", {
-          method: "POST",
-          body: JSON.stringify({ message, conversation_id }),
-        }),
-    },
   },
 };
 

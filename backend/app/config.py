@@ -146,6 +146,8 @@ class Settings(BaseModel):
     app_public_url: str = "http://localhost:3000"
     # Local demonstrations only: shows captured emails, with working links, at /dev/emails.
     email_preview: bool = False
+    # The public demo with a sample company for every visitor (services/demo_service.py).
+    demo_enabled: bool = False
 
     @model_validator(mode="after")
     def validate_email_settings(self):
@@ -251,6 +253,7 @@ def get_settings() -> Settings:
         email_from=os.getenv("EMAIL_FROM", "").strip(),
         app_public_url=(os.getenv("APP_PUBLIC_URL") or "http://localhost:3000").strip().rstrip("/"),
         email_preview=os.getenv("EMAIL_PREVIEW", "").strip().lower() in ("1", "true", "yes", "on"),
+        demo_enabled=(os.getenv("DEMO_ENABLED") or str(environment != "production")).strip().lower() in ("1", "true", "yes", "on"),
         openai_max_tokens=int(os.getenv("OPENAI_MAX_TOKENS", "900")),
         ai_calls_per_hour=int(os.getenv("AI_CALLS_PER_HOUR", "20")),
     )

@@ -18,6 +18,7 @@ deterministic fallback is used so financial analysis remains available.
 
 from __future__ import annotations
 
+import asyncio
 import httpx2 as httpx
 import json
 import logging
@@ -58,12 +59,14 @@ from app.services.ai_guards import (
 )
 from app.services.ai_service import log_provider_error
 from app.services.copilot_text import money
-from app.core.rate_limit import get_provider_limiter
+from app.core.rate_limit import acquire_provider_call
 
 logger = logging.getLogger("arqau.ai_decision")
 
 # Decision is less latency-sensitive but still bounded.
 # connect=5s, read=20s, write=10s, pool=5s. No retries.
+# A visitor of the demo gets the calculated explanation sooner.
+DEMO_TOTAL_SECONDS = 12.0
 DECISION_TIMEOUT = httpx.Timeout(connect=5.0, read=20.0, write=10.0, pool=5.0)
 
 DEFAULT_DISCLAIMER = (
@@ -566,6 +569,7 @@ async def generate_decision(
     payload: dict[str, Any],
     analysis: Any,
     user_id: str,
+    demo_id: Optional[str] = None,
 ) -> StructuredDecision:
     """Run the provider and validate its output; fall back deterministically.
 
@@ -585,11 +589,13 @@ async def generate_decision(
         return build_fallback_decision(analysis, provider_name, provider_model)
 
     # Provider-call budget (Tier 1): only consumed when actually about to call the provider
-    if not await get_provider_limiter().try_acquire(user_id):
+    if not await acquire_provider_call(user_id, demo_id):
         return build_fallback_decision(analysis, provider_name, provider_model)
 
     try:
-        raw = await provider.generate_decision(payload)
+        raw = await asyncio.wait_for(
+            provider.generate_decision(payload), DEMO_TOTAL_SECONDS if demo_id else None
+        )
     except APITimeoutError as exc:
         log_provider_error(
             "ai_decision", exc, provider=provider_name, model=provider_model,
@@ -661,7 +667,7 @@ async def make_withdrawal_decision(
     ctx = await build_financial_context(db, user, calculation_date)
     analysis = analyze_withdrawal_from_context(ctx, amount_minor)
     payload = build_sanitized_input(analysis, ctx)
-    decision = await generate_decision(provider, payload, analysis, str(user.id))
+    decision = await generate_decision(provider, payload, analysis, str(user.id), getattr(user, "demo_sandbox_id", None))
 
     return WithdrawalDecisionResponse(
         requested_amount_minor=analysis.requested_amount_minor,

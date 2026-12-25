@@ -3,10 +3,11 @@
 Single-instance MVP: no Redis, no distributed state, no background workers.
 The limiter is per-process and resets on restart.
 
-Three limiters:
+Limiters:
 - Login: 10 attempts per 15 minutes per IP
 - Register: 5 attempts per hour per IP
 - Refresh: 30 requests per 15 minutes per IP
+- Demo: 30 new sample companies per hour per IP
 
 Concurrency: the lock is held only during brief counter bookkeeping
 and is released before any external call. Lazy cleanup of expired buckets
@@ -147,6 +148,11 @@ REGISTER_WINDOW_SECONDS = 60 * 60  # 1 hour
 REFRESH_MAX_ATTEMPTS = 30
 REFRESH_WINDOW_SECONDS = 15 * 60  # 15 minutes
 
+# Generous: the visitors of one event may share an address.
+DEMO_MAX_STARTS = 30
+DEMO_WINDOW_SECONDS = 60 * 60  # 1 hour
+DEMO_MAX_SWITCHES = 120  # per demo in the same time
+
 _CLEANUP_THRESHOLD = 1000  # sweep expired buckets when dict grows this large
 
 
@@ -154,6 +160,8 @@ _CLEANUP_THRESHOLD = 1000  # sweep expired buckets when dict grows this large
 _LOGIN_LIMITER = RateLimiter(LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_SECONDS)
 _REGISTER_LIMITER = RateLimiter(REGISTER_MAX_ATTEMPTS, REGISTER_WINDOW_SECONDS)
 _REFRESH_LIMITER = RateLimiter(REFRESH_MAX_ATTEMPTS, REFRESH_WINDOW_SECONDS)
+_DEMO_LIMITER = RateLimiter(DEMO_MAX_STARTS, DEMO_WINDOW_SECONDS)
+_DEMO_SWITCH_LIMITER = RateLimiter(DEMO_MAX_SWITCHES, DEMO_WINDOW_SECONDS)
 
 
 def get_login_limiter() -> RateLimiter:
@@ -324,9 +332,30 @@ async def enforce_refresh_rate_limit(request: Request) -> None:
         )
 
 
+async def _enforce_demo(limiter: RateLimiter, key: str) -> None:
+    if not await limiter.try_acquire(key):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="The demo was started too often. Please try again later.",
+            headers={"Retry-After": str(int(limiter.retry_after_seconds(key)) + 1)},
+        )
+
+
+async def enforce_demo_rate_limit(request: Request) -> None:
+    """Enforce the limit on new sample companies: 30 per hour per IP."""
+    await _enforce_demo(_DEMO_LIMITER, await _auth_limit_key(request))
+
+
+async def enforce_demo_switch_limit(demo_id: str) -> None:
+    """Enforce the limit on changing roles: 120 per hour per demo."""
+    await _enforce_demo(_DEMO_SWITCH_LIMITER, demo_id)
+
+
 # Test helper: reset all limiters
 def _reset_all_limiters() -> None:
     """Reset all rate limiters. Test helper only."""
     _LOGIN_LIMITER.reset()
     _REGISTER_LIMITER.reset()
     _REFRESH_LIMITER.reset()
+    _DEMO_LIMITER.reset()
+    _DEMO_SWITCH_LIMITER.reset()

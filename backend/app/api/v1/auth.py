@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from datetime import timedelta
+from typing import Optional
 from app.database import get_db
 from app.models import User, Onboarding, RefreshToken
 from app.schemas.auth import (
@@ -12,6 +13,7 @@ from app.schemas.auth import (
     PreferencesUpdate,
     RefreshRequest,
     TokenResponse,
+    UserDemo,
     UserLogin,
     UserRegister,
     UserResponse,
@@ -42,6 +44,7 @@ from app.core.auth_rate_limit import (
     enforce_refresh_rate_limit,
 )
 from app.config import get_settings
+from app.services import demo_service
 from app.services.user_service import find_user_by_email
 
 settings = get_settings()
@@ -69,7 +72,23 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Inactive account")
+    if user.demo_sandbox_id and not await demo_service.copy_of(db, user):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The demo is over")
     return user
+
+
+async def get_optional_user(
+    token: Optional[str] = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
+) -> Optional[User]:
+    """None without a session. A broken session is still a 401, so the page can renew it."""
+    return await get_current_user(token, db) if token else None
+
+
+async def get_real_user(current_user: User = Depends(get_current_user)) -> User:
+    """For actions that reach people or companies outside a demo."""
+    if current_user.demo_sandbox_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not available in the demo")
+    return current_user
 
 
 async def _issue_tokens(db: AsyncSession, user: User) -> TokenResponse:
@@ -187,6 +206,8 @@ async def refresh_token(
     user = await db.get(User, row.user_id)
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    if user.demo_sandbox_id and not await demo_service.copy_of(db, user):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The demo is over")
 
     # Rotate: revoke old token, issue new one in the same family.
     row.revoked_at = _utcnow()
@@ -289,7 +310,8 @@ def _utcnow():
 
 
 @router.get("/me", response_model=UserResponse)
-async def me(current_user: User = Depends(get_current_user)):
+async def me(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    demo = await demo_service.copy_of(db, current_user)
     return UserResponse(
         id=current_user.id,
         email=current_user.email,
@@ -297,6 +319,9 @@ async def me(current_user: User = Depends(get_current_user)):
         is_verified=current_user.is_verified,
         is_active=current_user.is_active,
         created_at=current_user.created_at.isoformat() if current_user.created_at else "",
+        demo=UserDemo(
+            role=demo_service.role_of(demo, current_user), expires_at=demo.expires_at.isoformat() + "Z",
+        ) if demo else None,
     )
 
 

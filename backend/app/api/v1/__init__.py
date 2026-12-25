@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.api.v1 import auth, company, finance, ewa, ai, demo_ai, employers, employees, employments, invitations, salary, rbac, financial_context
+from app.api.v1 import auth, company, finance, ewa, ai, demo, employers, employees, employments, invitations, salary, rbac, financial_context
 from app.config import get_settings
 
 api_router = APIRouter()
@@ -7,7 +7,7 @@ api_router.include_router(auth.router)
 api_router.include_router(finance.router)
 api_router.include_router(ewa.router)
 api_router.include_router(ai.router)
-api_router.include_router(demo_ai.router)
+api_router.include_router(demo.router)
 # Before employers: /employers/memberships must not be read as a company id.
 api_router.include_router(company.router)
 api_router.include_router(employers.router)

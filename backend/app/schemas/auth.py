@@ -20,6 +20,11 @@ class UserLogin(BaseModel):
     password: str
 
 
+class UserDemo(BaseModel):
+    role: Optional[Literal["employee", "manager", "owner"]] = None
+    expires_at: str
+
+
 class UserResponse(BaseModel):
     id: str
     email: str
@@ -27,6 +32,8 @@ class UserResponse(BaseModel):
     is_verified: bool
     is_active: bool
     created_at: str
+    # Only for accounts of the public demo.
+    demo: Optional[UserDemo] = None
 
     model_config = {"from_attributes": True}
 

@@ -39,7 +39,7 @@ from app.services.audit_service import (
 from app.services import notification_service as notify
 from app.services.company_service import get_department, is_last_owner
 from app.services.employment_service import create_employment as create_employment_service
-from app.api.v1.auth import get_current_user
+from app.api.v1.auth import get_current_user, get_real_user
 from app.core.authorization import (
     EMPLOYEES_EDIT,
     EMPLOYEES_MANAGE,
@@ -59,7 +59,7 @@ router = APIRouter(prefix="/employments", tags=["employment"])
 @router.post("/", response_model=EmploymentRead)
 async def create_employment(
     data: EmploymentCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_real_user),
     db: AsyncSession = Depends(get_db),
 ):
     if not is_super_admin(current_user):  # for them an unknown company is a 400 below

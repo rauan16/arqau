@@ -4,6 +4,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { api, type CompanyInvitation, type CompanyMembership } from "@/lib/api";
 import { employmentStatusText, formatDay, roleText } from "@/lib/appText";
+import { useAuth } from "@/lib/auth-context";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
@@ -26,6 +27,7 @@ const NONE: CompanyInvitation[] = [];
 type Open = { kind: "invite" } | { kind: "person" | "withdraw"; id: string } | null;
 
 export function CompanyEmployeesPage() {
+  const demo = !!useAuth().user?.demo;
   const tx = useText();
   const locale = useLocale();
   const { membership, company, can, data, loading, error: loadError, load } = useCompany(read);
@@ -62,10 +64,10 @@ export function CompanyEmployeesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader title={tx("Employees", "Сотрудники")} text={manages
-        ? tx("Invite people by email. They join after they accept.", "Приглашайте по email. Сотрудник присоединится, когда примет приглашение.")
+        ? demo ? tx("Inviting is switched off in the demo, because no emails are sent.", "В демо приглашать нельзя: письма не отправляются.") : tx("Invite people by email. They join after they accept.", "Приглашайте по email. Сотрудник присоединится, когда примет приглашение.")
         : tx("Salaries are visible to company owners only.", "Зарплаты видят только владельцы компании.")}>
         <div className="flex flex-wrap gap-2">
-          {manages && data && <button type="button" onClick={() => open({ kind: "invite" })} className={smallPrimary}><Plus size={15} /> {tx("Invite an employee", "Пригласить сотрудника")}</button>}
+          {manages && data && !demo && <button type="button" onClick={() => open({ kind: "invite" })} className={smallPrimary}><Plus size={15} /> {tx("Invite an employee", "Пригласить сотрудника")}</button>}
           <RefreshButton onClick={() => void load()} />
         </div>
       </PageHeader>

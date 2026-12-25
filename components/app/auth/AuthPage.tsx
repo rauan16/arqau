@@ -134,6 +134,15 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             </Link>
           </p>
         )}
+        {!invited && (
+          <p className="flex flex-wrap items-center justify-between gap-x-4 py-1.5">
+            <span className="text-ink-soft">{tx("Just looking around?", "Хотите просто посмотреть?")}</span>
+            {/* The demo opens in English by default; whoever comes from here keeps the language. */}
+            <Link className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/demo" onClick={() => setLocale(locale)}>
+              {tx("Open the demo", "Открыть демо")}
+            </Link>
+          </p>
+        )}
       </div>
     </AuthFrame>
   );

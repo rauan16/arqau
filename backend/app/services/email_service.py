@@ -139,6 +139,8 @@ async def enqueue(
     to: Optional[User] = None, email: Optional[str] = None, language: Optional[str] = None,
 ) -> None:
     """Save an email in the caller's transaction. The same `key` is saved once."""
+    if to is not None and to.demo_sandbox_id:  # nobody reads the mail of a demo account
+        return
     insert = postgresql_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
     now = datetime.utcnow()
     await db.execute(

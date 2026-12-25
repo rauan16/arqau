@@ -24,10 +24,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional
 
-from fastapi import HTTPException, Request, status
-
 from app.config import get_settings
-from app.core.auth_rate_limit import get_client_ip
 
 # Configuration — editable via env/config later if needed
 PROVIDER_CALLS_PER_WINDOW = get_settings().ai_calls_per_hour  # default 20
@@ -35,6 +32,9 @@ PROVIDER_WINDOW_SECONDS = 60 * 60  # 60 minutes
 
 TOTAL_REQUESTS_PER_WINDOW = 120
 TOTAL_WINDOW_SECONDS = 60  # 60 seconds
+
+# Model calls per hour of all public demos together. After that, demo answers are calculated.
+DEMO_PROVIDER_CALLS_PER_WINDOW = 200
 
 _CLEANUP_THRESHOLD = 1000  # sweep expired buckets when dict grows this large
 
@@ -123,6 +123,7 @@ class RateLimiter:
 # Module-level singletons — configured once per process
 _PROVIDER_LIMITER = RateLimiter(PROVIDER_CALLS_PER_WINDOW, PROVIDER_WINDOW_SECONDS)
 _TOTAL_LIMITER = RateLimiter(TOTAL_REQUESTS_PER_WINDOW, TOTAL_WINDOW_SECONDS)
+_DEMO_PROVIDER_LIMITER = RateLimiter(DEMO_PROVIDER_CALLS_PER_WINDOW, PROVIDER_WINDOW_SECONDS)
 
 
 def get_provider_limiter() -> RateLimiter:
@@ -133,6 +134,21 @@ def get_provider_limiter() -> RateLimiter:
 def get_total_limiter() -> RateLimiter:
     """Tier 2: total AI request ceiling (120/60s)."""
     return _TOTAL_LIMITER
+
+
+def get_demo_provider_limiter() -> RateLimiter:
+    """All public demos together (200/60min)."""
+    return _DEMO_PROVIDER_LIMITER
+
+
+async def acquire_provider_call(user_id: str, demo_id: Optional[str] = None) -> bool:
+    """Take one model call. The accounts of one demo share a budget, and all demos share a ceiling."""
+    if demo_id is None:
+        return await get_provider_limiter().try_acquire(user_id)
+    return (
+        await get_provider_limiter().try_acquire(f"demo:{demo_id}")
+        and await get_demo_provider_limiter().try_acquire("all")
+    )
 
 
 class RateLimitExceeded(Exception):
@@ -156,57 +172,3 @@ async def enforce_total_ceiling(user_id: str) -> None:
             detail="Too many requests",
             headers={"Retry-After": str(int(retry_after) + 1)},
         )
-
-
-# ---------------------------------------------------------------------------
-# Demo AI public endpoint rate limiting (Phase 3.5.2C).
-#
-# Public POST /demo/ai/chat has no authenticated user, so it is keyed by client
-# IP instead of user identity. This is a single-instance, in-process limiter:
-# counters reset on restart and are not shared across workers/instances. When
-# TRUSTED_PROXY_COUNT is 0 (the safe default), every client behind the same
-# reverse proxy shares one bucket — the IP cannot be spoofed, but per-client
-# granularity is lost in multi-proxy deployments. A Redis-backed distributed
-# limiter is required for true per-client-IP limiting at scale.
-#
-# IP extraction reuses the safe logic from app.core.auth_rate_limit:
-#   - TRUSTED_PROXY_COUNT == 0: request.client.host (immediate peer, not
-#     spoofable by the client).
-#   - TRUSTED_PROXY_COUNT > 0: X-Forwarded-For at the trusted boundary, only
-#     when the immediate peer is a verified trusted proxy operated by us.
-# Never trust X-Forwarded-For from untrusted clients.
-# ---------------------------------------------------------------------------
-
-DEMO_AI_MAX_REQUESTS = 30
-DEMO_AI_WINDOW_SECONDS = 60  # 1 minute
-
-_DEMO_AI_LIMITER = RateLimiter(DEMO_AI_MAX_REQUESTS, DEMO_AI_WINDOW_SECONDS)
-
-
-def get_demo_ai_limiter() -> RateLimiter:
-    """IP-based rate limiter for public /demo/ai/chat (30 requests/min per IP)."""
-    return _DEMO_AI_LIMITER
-
-
-def reset_demo_ai_limiter() -> None:
-    """Reset the demo AI rate limiter. Test helper only."""
-    _DEMO_AI_LIMITER.reset()
-
-
-async def enforce_demo_ai_rate_limit(request: Request) -> str:
-    """Enforce the public demo AI request limit and return its client key.
-
-    The returned key is also used for the provider-call budget, so anonymous
-    visitors do not all consume one shared global demo-user allowance.
-    Raises HTTP 429 with Retry-After before any provider call when exceeded.
-    """
-    client_ip = await get_client_ip(request)
-    limiter = get_demo_ai_limiter()
-    if not await limiter.try_acquire(client_ip):
-        retry_after = limiter.retry_after_seconds(client_ip)
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many demo AI requests. Please try again later.",
-            headers={"Retry-After": str(int(retry_after) + 1)},
-        )
-    return client_ip

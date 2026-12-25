@@ -9,6 +9,7 @@ import { roleText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { useCompanies } from "@/lib/company-context";
 import { useLocale, useText, useTranslation } from "@/lib/language-context";
+import DemoBar from "@/components/app/DemoBar";
 import LanguageSwitcher from "@/components/app/LanguageSwitcher";
 import BrandLogo from "@/components/ui/BrandLogo";
 
@@ -38,30 +39,13 @@ function isEmployerRoute(pathname: string) {
 }
 
 function isActiveNavItem(href: string, pathname: string) {
-  if (href === "/business" || href === "/dashboard" || href === "/demo") return pathname === href;
+  if (href === "/business" || href === "/dashboard") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/**
- * The demo is a public surface, so its destinations stay inside `/demo` instead
- * of sending an anonymous visitor into the authenticated application.
- */
-function demoNavHref(href: string) {
-  if (href === "/dashboard") return "/demo";
-  return `/demo${href.slice("/dashboard".length)}`;
-}
-
-export interface AppShellProps {
-  children: React.ReactNode;
-  /** Optional demo user for demo mode (bypasses auth) */
-  demoUser?: { name: string; email: string } | null;
-  /** Whether to run in demo mode without authentication */
-  isDemo?: boolean;
-}
-
-export default function AppShell({ children, demoUser, isDemo = false }: AppShellProps) {
+export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user: authUser } = useAuth();
+  const { user } = useAuth();
   const { t } = useTranslation();
   const tx = useText();
   const [open, setOpen] = useState(false);
@@ -86,7 +70,6 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
     };
   }, [open]);
 
-  const user = isDemo && demoUser ? demoUser : authUser;
   const displayName = user?.name || user?.email?.split("@")[0] || t.navGuest;
   const initial = displayName.slice(0, 1).toUpperCase();
   const employer = isEmployerRoute(pathname);
@@ -118,16 +101,12 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
           <p className="mb-4 truncate text-[12px] font-semibold text-ink-soft">{current ? current.employer.display_name || current.employer.legal_name : tx("Company", "Компания")}</p>
         )}
         <nav className="space-y-1">
-          {nav
-            .filter(({ href }) => !(isDemo && !employer && href === "/dashboard/settings"))
-            .map(({ labelKey, href, icon: Icon }) => {
-            // Demo mode keeps every destination inside the public demo tree.
-            const target = isDemo && !employer ? demoNavHref(href) : href;
-            const active = isActiveNavItem(target, pathname);
+          {nav.map(({ labelKey, href, icon: Icon }) => {
+            const active = isActiveNavItem(href, pathname);
             return (
               <Link
                 key={href}
-                href={target}
+                href={href}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-3 min-h-11 rounded-control px-3 py-2 text-body transition-colors ${active ? "bg-cream-soft font-semibold text-ink" : "font-medium text-ink-soft hover:bg-cream hover:text-ink"}`}
@@ -143,15 +122,10 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
             <Link href="/dashboard" className="flex items-center justify-between rounded-control border border-border-strong p-3 text-label font-semibold text-ink transition-colors hover:border-ink">
               {tx("My personal account", "Мой личный кабинет")} <ChevronRight size={16} />
             </Link>
-          ) : !isDemo ? (
+          ) : user?.demo?.role !== "employee" && (
             <Link href="/business" className="flex items-center justify-between rounded-control border border-border-strong p-3 text-label font-semibold text-ink transition-colors hover:border-ink">
               {tx("For employers", "Для работодателей")} <ChevronRight size={16} />
             </Link>
-          ) : (
-            <div className="rounded-control bg-cream p-4">
-              <p className="text-[12px] font-bold text-ink">{t.navDemoNoticeTitle}</p>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-soft">{t.navDemoNoticeBody}</p>
-            </div>
           )}
           <div className="mt-5 flex items-center gap-3 border-t border-ink/[0.08] pt-5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-bold text-cream">{initial}</div>
@@ -174,6 +148,7 @@ export default function AppShell({ children, demoUser, isDemo = false }: AppShel
             <LanguageSwitcher />
           </div>
         </header>
+        {user?.demo && <DemoBar demo={user.demo} />}
         <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">{children}</div>
       </main>
     </div>

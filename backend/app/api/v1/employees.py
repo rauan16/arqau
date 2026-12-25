@@ -7,7 +7,7 @@ from app.models import CLOSED_OFFERS, Employee, Employment, User
 from app.schemas.employee import EmployeeCreate, EmployeeRead
 from app.services.audit_service import EMPLOYEE_CREATED, record_audit_event
 from app.services.employee_service import create_employee as create_employee_service
-from app.api.v1.auth import get_current_user
+from app.api.v1.auth import get_current_user, get_real_user
 from app.core.authorization import (
     EMPLOYEES_MANAGE,
     EMPLOYEES_VIEW,
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/employees", tags=["employee"])
 @router.post("/", response_model=EmployeeRead)
 async def create_employee(
     data: EmployeeCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_real_user),
     db: AsyncSession = Depends(get_db),
 ):
     target_user_id = data.user_id
@@ -38,7 +38,8 @@ async def create_employee(
     elif target_user_id:
         # Preserve the established API contract: unknown user IDs return a
         # controlled 400 before the authorization check.
-        if not await db.get(User, target_user_id):
+        target = await db.get(User, target_user_id)
+        if not target or target.demo_sandbox_id:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User not found")
 
     if not target_user_id:

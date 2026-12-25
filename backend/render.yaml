@@ -41,5 +41,9 @@ services:
       # (HTTP 200, CopilotContent schema validated).
       - key: OPENAI_MODEL
         value: deepseek/deepseek-v4.1-flash-1017
+      # The public demo: every visitor gets a sample company for 24 hours.
+      # Remove this or set "false" to turn it off.
+      - key: DEMO_ENABLED
+        value: "true"
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"

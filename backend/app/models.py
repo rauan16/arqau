@@ -32,6 +32,20 @@ COMPANY_OWNER = "owner"
 COMPANY_MANAGER = "manager"
 
 
+class DemoSandbox(Base):
+    """One visitor's private copy of the sample company. See services/demo_service.py."""
+
+    __tablename__ = "demo_sandboxes"
+
+    id = Column(String, primary_key=True)
+    created_at = Column(DateTime, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    # The three accounts a visitor can use. Set last, so without a foreign key.
+    owner_id = Column(String, nullable=True)
+    manager_id = Column(String, nullable=True)
+    employee_id = Column(String, nullable=True)
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -49,6 +63,8 @@ class User(Base):
     email_new_requests = Column(Boolean, nullable=False, default=True, server_default=true())
     email_company_updates = Column(Boolean, nullable=False, default=True, server_default=true())
     created_at = Column(DateTime, default=datetime.utcnow)
+    # Set only for accounts of the public demo. NULL: a real person.
+    demo_sandbox_id = Column(String, ForeignKey("demo_sandboxes.id", name="fk_users_demo_sandbox"), nullable=True, index=True)
 
     onboarding = relationship("Onboarding", back_populates="user", uselist=False)
     transactions = relationship("Transaction", back_populates="user")
@@ -232,6 +248,8 @@ class Employer(Base):
     status = Column(String, default="active")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # Set only for companies of the public demo. NULL: a real company.
+    demo_sandbox_id = Column(String, ForeignKey("demo_sandboxes.id", name="fk_employers_demo_sandbox"), nullable=True, index=True)
 
     __table_args__ = (
         Index("ix_employers_status", "status"),

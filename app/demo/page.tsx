@@ -1,5 +1,8 @@
-import DemoOverview from "@/components/app/DemoOverview";
+import type { Metadata } from "next";
+import DemoStart from "@/components/app/auth/DemoStart";
 
-export default function DemoPage() {
-  return <DemoOverview />;
+export const metadata: Metadata = { title: "Demo · ARQAU" };
+
+export default function Page() {
+  return <DemoStart />;
 }

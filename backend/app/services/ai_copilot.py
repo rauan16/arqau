@@ -92,7 +92,7 @@ from app.services.copilot_text import (
 from app.services.copilot_text import key_facts as key_facts_text
 from app.services.copilot_details import load_details, provider_view
 from app.services.ai_service import log_provider_error, log_provider_diagnostic
-from app.core.rate_limit import get_provider_limiter
+from app.core.rate_limit import acquire_provider_call
 from app.services.money_overview import (
     MoneyOverview,
     analyze_purchase,
@@ -111,6 +111,8 @@ logger = logging.getLogger("arqau.ai_copilot")
 # The read limit applies between two pieces of data, and OpenRouter keeps a slow
 # connection alive with blanks, so the whole call has its own limit.
 COPILOT_TOTAL_SECONDS = 25.0
+# A visitor of the demo gets the calculated answer sooner.
+DEMO_TOTAL_SECONDS = 12.0
 COPILOT_TIMEOUT = httpx.Timeout(connect=5.0, read=20.0, write=10.0, pool=5.0)
 
 DEFAULT_DISCLAIMER = DISCLAIMERS["en"]
@@ -1420,6 +1422,7 @@ async def generate_copilot_answer(
     purchase_analysis: Optional[dict[str, Any]] = None,
     saving_analysis: Optional[dict[str, Any]] = None,
     previous_questions: Sequence[str] = (),
+    demo_id: Optional[str] = None,
 ) -> CopilotAnswer:
     """Run the provider, validate its output, and fall back deterministically.
 
@@ -1446,21 +1449,22 @@ async def generate_copilot_answer(
         return fallback(FALLBACK_NOT_CONFIGURED)
 
     # Provider-call budget (Tier 1): only consumed when actually about to call the provider
-    if not await get_provider_limiter().try_acquire(user_id):
+    if not await acquire_provider_call(user_id, demo_id):
         return fallback(FALLBACK_LOCAL_RATE_LIMIT)
 
+    total_seconds = COPILOT_TOTAL_SECONDS if demo_id is None else DEMO_TOTAL_SECONDS
     try:
         raw = await asyncio.wait_for(
             # Passed only when there are some, so simpler providers stay valid.
             provider.generate_copilot(
                 payload, user_message, **({"previous_questions": previous_questions} if previous_questions else {})
             ),
-            COPILOT_TOTAL_SECONDS,
+            total_seconds,
         )
     except asyncio.TimeoutError as exc:
         log_provider_error(
             "copilot", exc, provider=provider_name, model=provider_model,
-            extra={"timeout": f"total {COPILOT_TOTAL_SECONDS}s"},
+            extra={"timeout": f"total {total_seconds}s"},
         )
         return fallback(FALLBACK_TIMEOUT)
     except APITimeoutError as exc:
@@ -1762,7 +1766,8 @@ async def answer_copilot_query(
     facts = build_authoritative_facts(ctx, analysis, details)
     payload = build_sanitized_input(ctx, analysis, product_search_results, purchase, saving, details)
     answer = await generate_copilot_answer(
-        provider, payload, facts, message, str(user.id), analysis, purchase, saving, previous_questions
+        provider, payload, facts, message, str(user.id), analysis, purchase, saving, previous_questions,
+        demo_id=getattr(user, "demo_sandbox_id", None),
     )
 
     return CopilotResponse(

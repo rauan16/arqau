@@ -10,7 +10,6 @@ from app.models import Budget, FinancialSettings, Goal, PlannedBill
 from app.schemas.types import MAX_AMOUNT_MINOR
 from app.services.ai_copilot import FakeCopilotProvider, get_copilot_provider
 from app.main import app
-from app.services.demo_financial_context import evaluate_demo_purchase_affordability
 from app.services.money_overview import Entry, analyze_purchase, next_month_due, summarize
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
 
@@ -238,24 +237,6 @@ class PurchaseRuleTests(unittest.TestCase):
                 if safer:
                     self.assertIn(analyze_purchase(overview, safer, category)["verdict"], ("covered", "over_budget"))
                     self.assertGreater(analyze_purchase(overview, safer + 1, category)["shortfall_minor"], 0)
-
-
-class PublicDemoTests(unittest.TestCase):
-    def test_public_demo_follows_the_same_rule(self):
-        demo = evaluate_demo_purchase_affordability()
-        overview = month(
-            demo.period_surplus_minor, bills=[bill(demo.upcoming_bills_unpaid_minor)],
-            own=settings(demo.reserve_target_minor),
-        )
-        safer = analyze_purchase(overview, 1)["safer_amount_minor"]
-        self.assertEqual(demo.purchase_headroom_minor, safer)
-        for amount in (max(1, safer), safer + 1, safer + 2_000_000):
-            result = analyze_purchase(overview, amount)
-            checked = evaluate_demo_purchase_affordability(amount)
-            self.assertEqual(checked.fits_period_buffer, result["outcome"] == "fits")
-            # The demo reports only the purchase's own part of a shortage.
-            earlier = max(0, -overview.free_minor)
-            self.assertEqual(checked.shortfall_minor, result["shortfall_minor"] - earlier)
 
 
 class LocalDayTests(unittest.TestCase):

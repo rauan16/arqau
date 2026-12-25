@@ -39,7 +39,7 @@ from app.services.audit_service import (
 )
 from app.services.company_service import assert_not_own_salary, employee_name, get_department
 from app.services.employer_service import create_employer as create_employer_service
-from app.api.v1.auth import get_current_user
+from app.api.v1.auth import get_current_user, get_real_user
 from app.core.authorization import (
     COMPANY_EDIT,
     COMPANY_VIEW,
@@ -57,7 +57,7 @@ router = APIRouter(prefix="/employers", tags=["employer"])
 @router.post("/", response_model=EmployerRead)
 async def create_employer(
     data: EmployerCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_real_user),
     db: AsyncSession = Depends(get_db),
 ):
     try:

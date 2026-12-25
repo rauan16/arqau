@@ -73,8 +73,9 @@ class ApiCompatibilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(me.status_code, 200)
         self.assertEqual(
             set(me.json()),
-            {"id", "email", "name", "is_verified", "is_active", "created_at"},
+            {"id", "email", "name", "is_verified", "is_active", "created_at", "demo"},
         )
+        self.assertIsNone(me.json()["demo"])
 
         onboarding = await self.client.put(
             "/auth/onboarding",
