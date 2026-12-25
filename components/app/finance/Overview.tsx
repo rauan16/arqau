@@ -4,6 +4,7 @@ import { AlertCircle, Pencil } from "lucide-react";
 import { type FinanceSummary, type FinancialSettings } from "@/lib/api";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
+import { monthFigures } from "@/lib/month";
 import { iconButton, panel, smallButton } from "../ui";
 import type { Task } from "./forms";
 
@@ -14,13 +15,9 @@ export default function FinanceOverview({ summary, settings, overdue, open, onSh
   const tx = useText();
   const locale = useLocale();
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
-  const left = summary.month_net_minor + summary.carried_over_minor;
-  const aside = summary.bills_unpaid_minor + summary.budgets_set_aside_minor + summary.goals_set_aside_minor + (summary.reserve_minor ?? 0);
+  const { left, aside, short, ...month } = monthFigures(summary);
   const safe = summary.safe_to_spend_minor;
-  // "About" needs no tiyn.
-  const perDay = fmt(Math.floor((summary.safe_to_spend_per_day_minor ?? 0) / 100) * 100);
-  // The server reports zero when the month is short; the same sum says by how much.
-  const short = safe === 0 ? Math.max(0, aside - left) : 0;
+  const perDay = fmt(month.perDay);
 
   return (
     <section aria-label={tx("This month", "Этот месяц")} className={`${panel} grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10`}>

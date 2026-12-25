@@ -1,37 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
-import { api, type CompanyMembership, type CompanyOverview, type RequestTotals } from "@/lib/api";
-import { requestStatusText, roleText, todayInput } from "@/lib/appText";
+import { useEffect, useState } from "react";
+import { api, type CompanyMembership, type CompanyOverview, type RequestTotals, type WageAccessRequestRead } from "@/lib/api";
+import { employmentStatusText, errorText, formatDeadline, requestStatusText, roleText, todayInKazakhstan } from "@/lib/appText";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
-import { EmptyNote, ErrorNote, field, PageHeader, panel, RefreshButton, Stat, StatusBadge } from "../ui";
+import { capitalized, monthLabel } from "@/lib/month";
+import { Heading } from "../dashboard/Lists";
+import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, StatusBadge } from "../ui";
 import { companyName, orNull, useCompanyGate } from "./shared";
 
-/** This month and the eleven before it, as YYYY-MM. */
+const OPEN = 5;
+
+/** This month in Kazakhstan and the eleven before it, as YYYY-MM. */
 function lastMonths(): string[] {
-  const [year, month] = todayInput().split("-").map(Number);
-  return Array.from({ length: 12 }, (_, back) => {
-    const day = new Date(year, month - 1 - back, 1);
-    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}`;
-  });
+  const [year, month] = todayInKazakhstan().split("-").map(Number);
+  return Array.from({ length: 12 }, (_, back) => new Date(Date.UTC(year, month - 1 - back, 1)).toISOString().slice(0, 7));
 }
+
+const read = async ({ employer, permissions }: CompanyMembership) => {
+  const [overview, policy, requests] = await Promise.all([
+    api.company.overview(employer.id, ""),
+    permissions.includes("company.edit") ? orNull(api.employers.getPolicy(employer.id)) : null,
+    api.employers.listRequests(employer.id),
+  ]);
+  return { overview, policy, requests };
+};
 
 export function CompanyOverviewPage() {
   const tx = useText();
   const locale = useLocale();
-  // "" means the current month, as the server counts it.
-  const [month, setMonth] = useState("");
-  const read = useCallback(async ({ employer, permissions }: CompanyMembership) => {
-    const [overview, policy, requests] = await Promise.all([
-      api.company.overview(employer.id, month),
-      permissions.includes("company.edit") ? orNull(api.employers.getPolicy(employer.id)) : null,
-      api.employers.listRequests(employer.id),
-    ]);
-    return { overview, policy, requests: requests.slice(0, 5) };
-  }, [month]);
   const { membership, data, can, loading, error, load } = useCompany(read);
   const gate = useCompanyGate({ loading, error, company: membership, onRetry: () => void load() });
   if (gate || !membership) return gate;
@@ -39,17 +39,13 @@ export function CompanyOverviewPage() {
 
   const { overview, policy, requests } = data;
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
-  const monthName = (value: string) => {
-    const [year, index] = value.split("-").map(Number);
-    return new Date(year, index - 1, 1).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", { month: "long", year: "numeric" });
-  };
   const steps = [
     can("company.edit") && !policy?.enabled && { href: "/business/settings", text: tx("Turn on early access and set its limits", "Включите досрочный доступ и задайте лимиты") },
     can("employees.manage") && !overview.active_employees && !overview.invited_employees && { href: "/business/employees", text: tx("Invite your first employee", "Пригласите первого сотрудника") },
   ].filter((step) => !!step);
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader title={companyName(membership)} text={`${roleText(membership.role, membership.department_name, locale)}. ${membership.department_id
         ? tx("You see your department only.", "Вы видите только свой отдел.")
         : tx("The whole team and its early-access requests.", "Вся команда и её запросы на досрочную выплату.")}`}>
@@ -57,108 +53,186 @@ export function CompanyOverviewPage() {
       </PageHeader>
       <ErrorNote text={error} onRetry={() => void load()} />
       {steps.length > 0 && (
-        <section className="rounded-panel border border-orange/30 bg-orange-soft p-5">
-          <h2 className="text-[17px] font-extrabold">{tx("Finish the setup", "Завершите настройку")}</h2>
-          <ul className="mt-3 space-y-2 text-[14px]">
-            {steps.map((step) => <li key={step.href}><Link href={step.href} className="font-bold text-orange-dark underline">{step.text}</Link></li>)}
+        <section className="rounded-panel border border-border-strong bg-orange-soft p-5">
+          <h2 className="text-title font-bold">{tx("Finish the setup", "Завершите настройку")}</h2>
+          <ul className="mt-1 text-body">
+            {steps.map((step) => <li key={step.href}><Link href={step.href} className="inline-flex min-h-11 items-center font-semibold text-orange-dark underline">{step.text}</Link></li>)}
           </ul>
         </section>
       )}
-      <section className={`grid gap-3 sm:grid-cols-2 ${overview.payroll ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-        <Stat label={tx("Active employees", "Активные сотрудники")} value={String(overview.active_employees)} note={overview.invited_employees ? tx(`${overview.invited_employees} invited, no reply yet`, `Приглашены, ждём ответа: ${overview.invited_employees}`) : undefined} />
-        <Stat label={tx("Waiting for a decision", "Ждут решения")} value={String(overview.pending.count)} note={fmt(overview.pending.amount_minor)} />
-        <Stat label={tx("Approved, still to be paid", "Одобрены, нужно выплатить")} value={String(overview.approved_unpaid.count)} note={fmt(overview.approved_unpaid.amount_minor)} />
-        {overview.payroll && (
-          <Stat label={tx("Monthly salaries", "Зарплаты в месяц")} value={fmt(overview.payroll.amount_minor)} note={overview.payroll.not_counted
-            ? tx(`Not counted, no salary in tenge: ${overview.payroll.not_counted}`, `Не учтены, нет зарплаты в тенге: ${overview.payroll.not_counted}`)
-            : tx("Active employees now", "Активные сотрудники сейчас")} />
-        )}
-      </section>
-      <MonthSection
-        overview={overview} fmt={fmt}
-        picker={
-          <label className="text-[12px] font-semibold text-ink-soft">{tx("Month", "Месяц")}
-            <select className={field} value={overview.month} onChange={(event) => setMonth(event.target.value)}>
-              {[...new Set([overview.month, ...lastMonths()])].sort().reverse().map((value) => <option key={value} value={value}>{monthName(value)}</option>)}
-            </select>
-          </label>
-        }
-      />
-      <section className={panel}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[18px] font-extrabold">{tx("Recent requests", "Последние запросы")}</h2>
-          <Link href="/business/requests" className="text-[13px] font-bold text-orange-dark">{tx("Review all", "Все запросы")}</Link>
-        </div>
-        {requests.length === 0 && <EmptyNote>{tx("No requests yet.", "Запросов пока нет.")}</EmptyNote>}
-        <ul className="mt-2 divide-y divide-ink/[0.07]">
-          {requests.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[14px]">
-              <span className="font-bold">{item.employee_name || tx("Employee", "Сотрудник")}</span>
-              <span className="flex items-center gap-3">
-                <StatusBadge status={item.status} text={requestStatusText(item.status, locale)} />
-                <b className="numbers">{fmt(item.amount_minor)}</b>
-              </span>
-            </li>
-          ))}
+
+      <section aria-label={tx("Now", "Сейчас")} className="ui-panel !p-0">
+        <ul className="divide-y divide-border sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <Now href="/business/requests" label={tx("To decide", "Ждут решения")} value={overview.pending.count} note={fmt(overview.pending.amount_minor)} waiting />
+          <Now href="/business/requests" label={tx("Approved, to pay", "Одобрены, к выплате")} value={overview.approved_unpaid.count} note={overview.approved_unpaid.count
+            ? tx(`${fmt(overview.approved_unpaid.amount_minor)}, you pay it yourself`, `${fmt(overview.approved_unpaid.amount_minor)}, выплачиваете вы`) : fmt(0)} />
+          <Now href="/business/employees" label={tx("Active employees", "Активные сотрудники")} value={overview.active_employees} note={overview.invited_employees
+            ? tx(`${overview.invited_employees} invited, no reply yet`, `Приглашены, ждём ответа: ${overview.invited_employees}`) : ""} />
         </ul>
       </section>
+
+      <OpenRequests requests={requests} scoped={!!membership.department_id} />
+      <MonthSection key={membership.employer.id} employerId={membership.employer.id} current={overview} scoped={!!membership.department_id} departmentsLink={can("departments.edit")} />
     </div>
   );
 }
 
-function MonthSection({ overview, fmt, picker }: { overview: CompanyOverview; fmt: (minor: number) => string; picker: React.ReactNode }) {
+function Now({ href, label, value, note, waiting = false }: { href: string; label: string; value: number; note: string; waiting?: boolean }) {
+  return (
+    <li>
+      <Link href={href} className="grid h-full grid-cols-[1fr_auto] items-center gap-x-4 px-5 py-4 hover:bg-cream sm:block sm:p-6">
+        <span className="block text-label font-medium text-ink-soft">{label}</span>
+        <span className="row-span-2 block text-figure font-bold numbers sm:mt-2 sm:text-page">
+          {waiting && value > 0 ? <span className="inline-block rounded-control bg-orange px-2.5">{value}</span> : value}
+        </span>
+        <span className="block text-label text-ink-soft numbers sm:mt-1">{note}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Work that is left: decisions first, the longest wait on top, then what is approved but not paid. */
+function OpenRequests({ requests, scoped }: { requests: WageAccessRequestRead[]; scoped: boolean }) {
   const tx = useText();
   const locale = useLocale();
-  const totals = Object.values(overview.requests_by_status).reduce(
-    (sum, item) => ({ count: sum.count + item.count, amount_minor: sum.amount_minor + item.amount_minor }), { count: 0, amount_minor: 0 },
-  );
-  const cell = (label: string, value: string) => (
-    <td className="flex justify-between gap-3 py-0.5 sm:table-cell sm:py-3 sm:pl-4 sm:text-right"><span className="text-ink-soft sm:hidden">{label}</span><span className="numbers">{value}</span></td>
-  );
-  const both = ({ count, amount_minor }: RequestTotals) => (count ? `${count} · ${fmt(amount_minor)}` : "—");
-  const heads = [tx("Department", "Отдел"), tx("Employees now", "Сотрудники сейчас"), tx("Requests", "Запросы"), tx("Paid", "Выплачено"), ...(overview.payroll ? [tx("Monthly salaries", "Зарплаты в месяц")] : [])];
+  const waiting = (status: string) => requests.filter((item) => item.status === status).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const open = [...waiting("pending"), ...waiting("approved")];
   return (
     <section className={panel}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-[18px] font-extrabold">{tx("Early access by month", "Досрочный доступ по месяцам")}</h2>
-        {picker}
-      </div>
-      <p className="mt-3 text-[14px] leading-relaxed">
-        {overview.employed_in_month > 0
-          ? tx(
-              `${overview.requested_in_month} of ${overview.employed_in_month} people employed that month asked for early pay.`,
-              `Из ${overview.employed_in_month} работавших в этом месяце досрочную выплату запросили ${overview.requested_in_month}.`,
-            )
-          : tx("Nobody was employed that month.", "В этом месяце никто не работал.")}{" "}
-        <span className="text-ink-soft">
-          {tx("Requests", "Запросов")}: <b className="text-ink numbers">{both(totals)}</b>. {tx("Paid", "Выплачено")}: <b className="text-ink numbers">{both(overview.paid_in_month)}</b>.
-        </span>
-      </p>
-      <p className="mt-2 flex flex-wrap gap-2">
-        {Object.entries(overview.requests_by_status).map(([status, item]) => (
-          <StatusBadge key={status} status={status} text={`${requestStatusText(status, locale)}: ${item.count}`} />
-        ))}
-      </p>
-      {overview.departments.length > 0 && (
-        <table className="mt-4 w-full text-[14px]">
-          <thead className="hidden sm:table-header-group">
-            <tr className="border-b border-ink/[0.12] text-[12px] text-ink-soft">
-              {heads.map((head, index) => <th key={head} scope="col" className={`pb-2 font-semibold ${index ? "pl-4 text-right" : "text-left"}`}>{head}</th>)}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-ink/[0.07]">
-            {overview.departments.map((item) => (
-              <tr key={item.department_id ?? "none"} className="block py-3 sm:table-row sm:py-0">
-                <th scope="row" className="block pb-1 text-left font-bold sm:table-cell sm:py-3">{item.name ?? tx("No department", "Без отдела")}</th>
-                {cell(heads[1], String(item.active_employees))}
-                {cell(heads[2], both(item.requests))}
-                {cell(heads[3], both(item.paid))}
-                {overview.payroll && item.payroll && cell(heads[4], fmt(item.payroll.amount_minor))}
+      <Heading title={tx("Open requests", "Открытые запросы")} link={tx("All requests", "Все запросы")} href="/business/requests" />
+      {open.length === 0 ? (
+        <EmptyNote>{requests.length ? tx("Nothing is waiting: every request is closed.", "Ничего не ждёт: все запросы завершены.") : tx("No requests yet.", "Запросов пока нет.")}</EmptyNote>
+      ) : (
+        <table className="ui-records mt-2">
+          <thead><tr>
+            <th scope="col">{tx("Employee", "Сотрудник")}</th>
+            {!scoped && <th scope="col">{tx("Department", "Отдел")}</th>}
+            <th scope="col">{tx("Requested", "Дата запроса")}</th><th scope="col">{tx("Status", "Статус")}</th>
+            <th scope="col"><span className="block text-right">{tx("Amount", "Сумма")}</span></th>
+          </tr></thead>
+          <tbody>
+            {open.slice(0, OPEN).map((item) => (
+              <tr key={item.id}>
+                <td className="[overflow-wrap:anywhere]">
+                  <span className="font-semibold">{item.employee_name || tx("Employee", "Сотрудник")}</span>
+                  {(item.is_own_request || item.employment_status === "ended") && <span className="block text-caption text-ink-soft">{item.is_own_request
+                    ? tx("Your own request, somebody else decides", "Ваш запрос, решает другой администратор") : employmentStatusText("ended", locale)}</span>}
+                </td>
+                {!scoped && <td className={`max-md:hidden ${item.department_name ? "" : "text-ink-soft"}`}>{item.department_name || "—"}</td>}
+                <td className="text-ink-soft numbers max-md:col-start-1 max-md:text-caption md:whitespace-nowrap">{!scoped && item.department_name && <span className="md:hidden">{item.department_name}, </span>}{formatDeadline(item.created_at, locale)}</td>
+                <td className="max-md:col-span-2"><StatusBadge status={item.status} text={requestStatusText(item.status, locale)} /></td>
+                <td className="whitespace-nowrap font-bold numbers max-md:col-start-2 max-md:row-start-1"><span className="block text-right">{formatMinorAsTenge(item.amount_minor, locale)}</span></td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      {open.length > OPEN && <p className="border-t border-border pt-3 text-label text-ink-soft">{tx(`${open.length - OPEN} more open requests`, `Ещё открытых запросов: ${open.length - OPEN}`)}</p>}
     </section>
+  );
+}
+
+function MonthSection({ employerId, current, scoped, departmentsLink }: { employerId: string; current: CompanyOverview; scoped: boolean; departmentsLink: boolean }) {
+  const tx = useText();
+  const locale = useLocale();
+  // "" means the current month, as the server counts it.
+  const [month, setMonth] = useState("");
+  const [other, setOther] = useState<CompanyOverview | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
+  const past = month !== "" && month !== current.month;
+
+  // Asks again when the page is refreshed, so figures and rights stay as fresh as the rest.
+  useEffect(() => {
+    if (!past) return;
+    let stale = false;
+    api.company.overview(employerId, month).then(
+      (value) => { if (!stale) { setOther(value); setFailure(null); } },
+      (error: unknown) => { if (!stale) { setOther(null); setFailure(error); } },
+    );
+    return () => { stale = true; };
+  }, [employerId, month, past, current, attempt]);
+
+  const overview = !past ? current : other?.month === month ? other : null;
+  const choose = (value: string) => { setMonth(value); setFailure(null); };
+  return (
+    <section className={panel}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-title font-bold">{tx("Early access by month", "Досрочный доступ по месяцам")}</h2>
+        <label className={labelText}>{tx("Month", "Месяц")}
+          <select className={field} value={month || current.month} onChange={(event) => choose(event.target.value)}>
+            {[...new Set([current.month, ...lastMonths()])].sort().reverse().map((value) => <option key={value} value={value}>{capitalized(monthLabel(value, locale))}</option>)}
+          </select>
+        </label>
+      </div>
+      {overview ? <MonthFigures overview={overview} scoped={scoped} />
+        : failure ? <div className="mt-4"><ErrorNote text={errorText(failure, locale)} onRetry={() => { setFailure(null); setAttempt(attempt + 1); }} /></div>
+          : <div aria-busy="true" className="mt-4 h-32 animate-pulse rounded-control bg-cream-soft" />}
+      {departmentsLink && (
+        <p className="mt-2 border-t border-border pt-1"><Link href="/business/departments" className="inline-flex min-h-11 items-center text-label font-semibold text-orange-dark hover:underline">{tx("Manage departments", "Управлять отделами")}</Link></p>
+      )}
+    </section>
+  );
+}
+
+function MonthFigures({ overview, scoped }: { overview: CompanyOverview; scoped: boolean }) {
+  const tx = useText();
+  const locale = useLocale();
+  const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
+  const requested = Object.values(overview.requests_by_status).reduce(
+    (sum, item) => ({ count: sum.count + item.count, amount_minor: sum.amount_minor + item.amount_minor }), { count: 0, amount_minor: 0 },
+  );
+  const both = ({ count, amount_minor }: RequestTotals) => (count ? `${fmt(amount_minor)} (${count})` : "—");
+  const { payroll } = overview;
+  const facts = [
+    [tx("Asked for early pay", "Просили досрочную выплату"), overview.employed_in_month
+      ? tx(`${overview.requested_in_month} of ${overview.employed_in_month} people`, `${overview.requested_in_month} из ${overview.employed_in_month} чел.`)
+      : tx("Nobody was employed", "Никто не работал")],
+    [tx("Requested", "Запрошено"), both(requested)],
+    [tx("Marked as paid", "Отмечено как выплаченное"), both(overview.paid_in_month)],
+  ];
+  const heads = [tx("Department", "Отдел"), tx("Employees now", "Сотрудники сейчас"), tx("Requested", "Запрошено"), tx("Marked as paid", "Отмечено как выплаченное"), ...(payroll ? [tx("Salaries now, per month", "Зарплаты сейчас, в месяц")] : [])];
+  const row = (key: string, name: string, values: string[], strong = false) => (
+    <tr key={key} className={strong ? "font-bold" : ""}>
+      <th scope="row" className={`max-md:col-span-2 [overflow-wrap:anywhere] ${strong ? "font-bold" : "font-semibold"}`}>{name}</th>
+      {values.map((value, index) => (
+        <td key={heads[index + 1]} className={`numbers max-md:col-span-2 max-md:justify-between max-md:gap-3 md:!text-right ${value === "—" ? "max-md:hidden" : "max-md:flex"}`}><span className="font-normal text-ink-soft md:hidden">{heads[index + 1]}</span>{value}</td>
+      ))}
+    </tr>
+  );
+  return (
+    <>
+      <dl className="mt-4 grid gap-x-6 gap-y-2 text-body sm:grid-cols-3">
+        {facts.map(([label, value]) => (
+          <div key={label} className="flex items-baseline justify-between gap-3 sm:block">
+            <dt className="text-label text-ink-soft">{label}</dt><dd className="font-semibold numbers sm:mt-1">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {requested.count > 0 && (
+        <p className="mt-4 flex flex-wrap gap-2">
+          {Object.entries(overview.requests_by_status).map(([status, item]) => <StatusBadge key={status} status={status} text={`${requestStatusText(status, locale)}: ${item.count}`} />)}
+        </p>
+      )}
+      {!scoped && overview.departments.length > 0 && (
+        <table className="ui-records mt-4">
+          <thead><tr>{heads.map((head, index) => <th key={head} scope="col" className={index ? "md:!text-right" : ""}>{head}</th>)}</tr></thead>
+          <tbody>
+            {overview.departments.map((item) => row(item.department_id ?? "none", item.name ?? tx("No department", "Без отдела"), [
+              String(item.active_employees), both(item.requests), both(item.paid), ...(payroll ? [item.payroll ? fmt(item.payroll.amount_minor) : "—"] : []),
+            ]))}
+            {overview.departments.length > 1 && row("total", tx("Total", "Всего"), [
+              String(overview.active_employees), both(requested), both(overview.paid_in_month), ...(payroll ? [fmt(payroll.amount_minor)] : []),
+            ], true)}
+          </tbody>
+        </table>
+      )}
+      {payroll && (
+        <p className="mt-2 text-caption text-ink-soft">
+          {tx("Salaries are the terms you entered. ARQAU does not pay them.", "Зарплаты указаны по введённым вами условиям. ARQAU их не выплачивает.")}
+          {payroll.not_counted > 0 && ` ${tx(`Not counted, no salary in tenge: ${payroll.not_counted}.`, `Не учтены, нет зарплаты в тенге: ${payroll.not_counted}.`)}`}
+        </p>
+      )}
+    </>
   );
 }

@@ -4,7 +4,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import Home from "@/app/page";
 import { WhatIfPage } from "@/components/app/AuthenticatedPages";
 import SmartOnboarding from "@/components/app/SmartOnboarding";
-import { keptAsideText } from "@/lib/appText";
 import { LanguageProvider } from "@/lib/language-context";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
@@ -154,14 +153,5 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     expect(await check(base, "30 000 000")).toContain(T("The largest amount ARQAU accepts is 21 474 836 ₸", "Наибольшая сумма, которую принимает ARQAU: 21 474 836 ₸"));
     expect(await check(base, "0")).toContain(T("greater than zero", "больше нуля"));
     expect(analyzePurchase).not.toHaveBeenCalled();
-  });
-});
-
-describe("safe to spend note", () => {
-  const plain = (minor: number) => String(minor);
-  const summary = { bills_unpaid_minor: 5, budgets_set_aside_minor: 0, goals_set_aside_minor: 7, reserve_minor: null };
-  it("names what is kept aside", () => {
-    expect(keptAsideText(summary, (en) => en, plain)).toBe("Kept aside: bills 5, goals 7");
-    expect(keptAsideText({ ...summary, bills_unpaid_minor: 0, goals_set_aside_minor: 0 }, (en) => en, plain)).toMatch(/not set/);
   });
 });

@@ -338,6 +338,48 @@ describe("requests", () => {
   });
 });
 
+describe("the company dashboard", () => {
+  const wait = (id: string, over = {}) => ({ id, user_id: "u", amount_minor: 100_000, status: "pending", employee_name: id, department_name: "Sales", created_at: "2026-12-10T00:00:00", ...over });
+
+  it("lists open requests only, the longest wait first", async () => {
+    signIn(company("alpha", "owner"));
+    server.listRequests.mockResolvedValue([wait("Done", { status: "paid" }), wait("New", { created_at: "2026-12-24T20:00:00" }), wait("Approved", { status: "approved", created_at: "2026-12-01T00:00:00" }), wait("Old")]);
+    await show(<CompanyOverviewPage />);
+    const table = host.querySelector("main table")!;
+    expect([...table.querySelectorAll("tbody tr td:first-child")].map((td) => td.textContent)).toEqual(["Old", "New", "Approved"]);
+    expect(table.textContent).toContain("25 Dec 2026"); // the day in Kazakhstan
+    expect(table.querySelector("button")).toBeNull();
+  });
+
+  it("asks only for the month that was chosen, and says when it cannot be read", async () => {
+    signIn(company("alpha", "owner"));
+    await show(<CompanyOverviewPage />);
+    for (const name of ["overview", "memberships", "listRequests", "getPolicy"]) expect(server[name], name).toHaveBeenCalledOnce();
+    const month = host.querySelector("main select") as HTMLSelectElement;
+    server.overview.mockResolvedValue({ ...overview(true), month: month.options[1].value, requested_in_month: 5 });
+    await choose(month, month.options[1].value);
+    expect(server.overview).toHaveBeenLastCalledWith("alpha", month.options[1].value);
+    expect(main()).toContain("5 of 7 people");
+    for (const name of ["memberships", "listRequests", "getPolicy"]) expect(server[name], name).toHaveBeenCalledOnce();
+    server.overview.mockRejectedValue(new ApiError("x", 503));
+    await choose(month, month.options[2].value);
+    expect(host.querySelector("main [role=alert]")).not.toBeNull();
+    expect(main()).not.toContain("of 7 people");
+  });
+
+  it("gives a department manager no department table, link or salary", async () => {
+    signIn(company("alpha", "manager", "Sales"));
+    await show(<CompanyOverviewPage />);
+    expect(main()).toContain("2 of 7 people");
+    expect(host.querySelectorAll("main table")).toHaveLength(1);
+    expect(columns()).toEqual(["Employee", "Requested", "Status", "Amount"]);
+    expect(host.querySelector('main a[href="/business/departments"]')).toBeNull();
+    expect(main()).not.toMatch(/salar|999/i);
+    expect(server.getPolicy).not.toHaveBeenCalled();
+    expect(server.invitations).not.toHaveBeenCalled();
+  });
+});
+
 describe("departments", () => {
   beforeEach(() => signIn(company("alpha", "owner")));
   const icon = (name: string) => act(async () => (host.querySelector(`main button[aria-label="${name}"]`) as HTMLButtonElement).click());

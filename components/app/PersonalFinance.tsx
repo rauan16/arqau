@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type Budget, type FinanceSummary, type FinancialSettings, type Goal, type PlannedBill, type Transaction } from "@/lib/api";
 import { errorText, todayInKazakhstan } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
+import { capitalized, monthLabel } from "@/lib/month";
 import { BillTask, BudgetTask, GoalTask, PayTask, SavingTask, SettingTask, TransactionTask, type Task } from "./finance/forms";
 import FinanceHistory, { uniqueCategories } from "./finance/History";
 import FinanceOverview from "./finance/Overview";
@@ -129,8 +130,6 @@ export default function PersonalFinancePage() {
 
   const { summary, transactions, budgets, goals, bills, settings } = data;
   const month = (summary.month_start ?? todayInKazakhstan()).slice(0, 7);
-  const monthName = new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1)
-    .toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", { month: "long", year: "numeric" }).replace(/ г\.$/, "");
   const overdue = bills.filter((bill) => bill.status === "overdue").length;
   // Existing categories, so an expense lands in the budget it belongs to.
   const used = (type: Transaction["type"]) => transactions.filter((item) => item.type === type).map((item) => item.category);
@@ -143,7 +142,7 @@ export default function PersonalFinancePage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={tx("Finance", "Финансы")} text={monthName[0].toUpperCase() + monthName.slice(1)}>
+      <PageHeader title={tx("Finance", "Финансы")} text={capitalized(monthLabel(month, locale))}>
         <div className="flex flex-wrap gap-2">
           <HeaderButton style={smallPrimary} icon={<Plus size={15} />} text={tx("Add expense", "Добавить расход")} short={tx("Expense", "Расход")} onClick={() => open({ kind: "transaction", type: "expense" })} />
           <HeaderButton icon={<Plus size={15} />} text={tx("Add income", "Добавить доход")} short={tx("Income", "Доход")} onClick={() => open({ kind: "transaction", type: "income" })} />

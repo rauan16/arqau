@@ -5,8 +5,8 @@ import { type Budget, type FinanceSummary, type Goal, type PlannedBill } from "@
 import { formatDay } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
-import { BudgetBar } from "../DashboardHome";
 import { dangerIconButton, EmptyNote, iconButton, smallButton, StatusBadge } from "../ui";
+import BudgetBar from "./BudgetBar";
 import type { Task } from "./forms";
 
 type Open = (task: Task) => void;
@@ -27,14 +27,18 @@ export function owedPayments(bill: PlannedBill, month: string): number {
   return Math.max(1, at(month) - at(bill.due_date) + 1);
 }
 
+/** Overdue first, then by date, paid ones last. */
+export function sortBills(bills: PlannedBill[]): PlannedBill[] {
+  const order = { overdue: 0, due: 1, paid: 2 };
+  return [...bills].sort((a, b) => order[a.status] - order[b.status] || a.due_date.localeCompare(b.due_date));
+}
+
 export function Bills({ bills, summary, month, open }: {
   bills: PlannedBill[]; summary: FinanceSummary; month: string; open: Open;
 }) {
   const tx = useText();
   const locale = useLocale();
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
-  const order = { overdue: 0, due: 1, paid: 2 };
-  const sorted = [...bills].sort((a, b) => order[a.status] - order[b.status] || a.due_date.localeCompare(b.due_date));
   const status = (bill: PlannedBill) => (bill.status === "overdue" ? "overdue" : bill.status === "paid" || bill.due_date.slice(0, 7) > month && bill.paid_on?.slice(0, 7) === month ? "paid" : "");
 
   return (
@@ -46,7 +50,7 @@ export function Bills({ bills, summary, month, open }: {
         <p className="mt-1 text-label text-ink-soft">{tx("To pay by the end of the month", "Оплатить до конца месяца")}: <b className="text-ink numbers">{fmt(summary.bills_unpaid_minor)}</b></p>
       )}
       <ul className="mt-2 divide-y divide-border">
-        {sorted.map((bill) => {
+        {sortBills(bills).map((bill) => {
           const owed = owedPayments(bill, month);
           const state = status(bill);
           return (

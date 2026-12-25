@@ -1,4 +1,4 @@
-import { ApiError, type CompanyActivity, type CompanyInvitation, type CompanyRole, type FinanceSummary, type InvitationStatus } from "./api";
+import { ApiError, type CompanyActivity, type CompanyInvitation, type CompanyRole, type InvitationStatus } from "./api";
 import type { Locale } from "./i18n";
 import { formatMinorAsTenge, isTooLarge, MAX_AMOUNT_MINOR } from "./money";
 
@@ -231,21 +231,4 @@ export function todayInput(): string {
 /** Today in Kazakhstan as YYYY-MM-DD: the day the server counts by. */
 export function todayInKazakhstan(): string {
   return new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
-}
-
-/** Names what "safe to spend" keeps aside, so the figure is never shown without its meaning. */
-export function keptAsideText(
-  summary: Pick<FinanceSummary, "bills_unpaid_minor" | "budgets_set_aside_minor" | "goals_set_aside_minor" | "reserve_minor">,
-  tx: (en: string, ru: string) => string,
-  fmt: (minor: number) => string,
-): string {
-  const kept: [number, string][] = [
-    [summary.bills_unpaid_minor, tx("bills", "счета")],
-    [summary.budgets_set_aside_minor, tx("budgets", "бюджеты")],
-    [summary.goals_set_aside_minor, tx("goals", "цели")],
-    [summary.reserve_minor ?? 0, tx("reserve", "резерв")],
-  ];
-  const used = kept.filter(([minor]) => minor > 0);
-  if (!used.length) return tx("Bills, budgets and a reserve are not set", "Счета, бюджеты и резерв не указаны");
-  return `${tx("Kept aside", "Отложено")}: ${used.map(([minor, name]) => `${name} ${fmt(minor)}`).join(", ")}`;
 }

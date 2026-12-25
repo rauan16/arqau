@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { type Transaction } from "@/lib/api";
 import { formatDay, formatDeadline } from "@/lib/appText";
+import type { Locale } from "@/lib/i18n";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import { EmptyNote, field, iconButton, labelText, smallButton } from "../ui";
@@ -18,6 +19,11 @@ export function uniqueCategories(names: (string | null | undefined)[]): string[]
   for (const name of names) if (name?.trim() && !byKey.has(categoryKey(name))) byKey.set(categoryKey(name), name.trim());
   return [...byKey.values()];
 }
+/** Records without a date count on the day they were made, in Kazakhstan. */
+export const transactionDay = (item: Transaction, locale: Locale) =>
+  (item.date ? formatDay(item.date, locale) : item.created_at ? formatDeadline(item.created_at, locale) : "—");
+export const transactionName = (item: Transaction, tx: (en: string, ru: string) => string) =>
+  item.category || item.merchant || (item.type === "income" ? tx("Income", "Доход") : tx("Expense", "Расход"));
 const monthBefore = (month: string) => {
   const [year, index] = month.split("-").map(Number);
   return index === 1 ? `${year - 1}-12` : `${year}-${String(index - 1).padStart(2, "0")}`;
@@ -43,12 +49,11 @@ export default function FinanceHistory({ items, total, month, loadingMore, onMor
   const [shown, setShown] = useState(SHOWN);
   const first = <T,>(set: (value: T) => void) => (value: T) => { set(value); setShown(SHOWN); };
 
-  // Records without a date count on the day they were made, in Kazakhstan.
-  const day = (item: Transaction) => (item.date ? formatDay(item.date, locale) : item.created_at ? formatDeadline(item.created_at, locale) : "—");
+  const day = (item: Transaction) => transactionDay(item, locale);
   const monthOf = (item: Transaction) => (item.date
     ? item.date.slice(0, 7)
     : item.created_at ? new Date(Date.parse(`${item.created_at.slice(0, 19)}Z`) + 5 * 3_600_000).toISOString().slice(0, 7) : "");
-  const name = (item: Transaction) => item.category || item.merchant || (item.type === "income" ? tx("Income", "Доход") : tx("Expense", "Расход"));
+  const name = (item: Transaction) => transactionName(item, tx);
 
   const wanted = query.trim().toLowerCase();
   const wantedMonth = period === "this" ? month : period === "last" ? monthBefore(month) : "";

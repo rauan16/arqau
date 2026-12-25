@@ -118,6 +118,7 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 
 - **Dropdown menu.** For three or more row actions. `rounded-control`, `border`, `shadow-overlay`, rows of 40px, destructive item last in `danger`. Works with arrow keys and Escape.
 - **Sortable table.** `ui-records` or `ui-table` with heads as buttons.
+- **Division bar.** One sum split into its parts, as on the dashboard: 16px high, neutral steps, orange only for the part that is free to use. Every part is listed below with its amount, and the amounts add up to the title. The bar itself is `aria-hidden`.
 - **Chart.** One orange series on a grey grid, axis labels at 12px, exact values available as text.
 
 ## Do not
