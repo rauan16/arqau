@@ -17,7 +17,8 @@ import { LanguageProvider } from "@/lib/language-context";
 
 const server = vi.hoisted(() => Object.fromEntries([
   "memberships", "overview", "departments", "members", "activity", "addMember", "list", "listRequests", "getPolicy",
-  "end", "withdraw", "edit", "create", "update", "invitations", "preferences",
+  "end", "withdraw", "edit", "create", "update", "invitations", "preferences", "approveRequest", "rejectRequest", "recordExternalPayout",
+  "createDepartment", "renameDepartment", "removeDepartment", "updateAmount",
 ].map((name) => [name, vi.fn()]))) as Record<string, ReturnType<typeof vi.fn>>;
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/business" }));
@@ -31,7 +32,8 @@ vi.mock("@/lib/api", async (original) => {
       auth: { ...real.api.auth, preferences: server.preferences },
       company: { ...real.api.company, ...server },
       employees: { ...real.api.employees, list: server.list },
-      employers: { ...real.api.employers, listRequests: server.listRequests, getPolicy: server.getPolicy, create: server.create },
+      employers: { ...real.api.employers, listRequests: server.listRequests, getPolicy: server.getPolicy, create: server.create, approveRequest: server.approveRequest, rejectRequest: server.rejectRequest, recordExternalPayout: server.recordExternalPayout },
+      salary: { ...real.api.salary, updateAmount: server.updateAmount },
       employments: { ...real.api.employments, end: server.end, withdraw: server.withdraw, edit: server.edit },
     },
   };
@@ -73,6 +75,8 @@ function choose(control: HTMLInputElement | HTMLSelectElement, value: string) {
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(control), "value")!.set!.call(control, value);
   return act(async () => { control.dispatchEvent(new Event(control instanceof HTMLSelectElement ? "change" : "input", { bubbles: true })); });
 }
+const dialog = () => host.querySelector("dialog[open]");
+const columns = () => [...host.querySelectorAll("main thead th")].map((th) => th.textContent);
 const labelled = (text: string) =>
   [...host.querySelectorAll("main label")].find((l) => l.textContent!.startsWith(text))!.querySelector("input,select") as HTMLInputElement;
 
@@ -83,7 +87,11 @@ function signIn(...companies: CompanyMembership[]) {
   server.list.mockResolvedValue([sees ? person() : person({ salary_profile_id: null, monthly_salary_amount_minor: null })]);
 }
 
-beforeAll(() => { (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true; });
+beforeAll(() => {
+  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
 beforeEach(() => {
   Object.values(server).forEach((mock) => mock.mockReset().mockResolvedValue([]));
   server.getPolicy.mockResolvedValue({ enabled: true, max_access_percentage: 50 });
@@ -106,8 +114,12 @@ describe("a manager", () => {
     unmount();
     await show(<CompanyEmployeesPage />);
     expect(main()).toContain("Ann");
-    expect(main()).not.toMatch(/₸|Edit salary|Invite an employee|End employment/);
-    expect(button("Edit details")).toBeDefined();
+    expect(columns()).toEqual(["Employee", "Department", "Since", "Status", "Details"]);
+    expect(main()).not.toMatch(/₸|Invite an employee|Invitations/);
+    expect(server.invitations).not.toHaveBeenCalled();
+    await press("Ann");
+    expect([...dialog()!.querySelectorAll("li button")].map((b) => b.textContent)).toEqual(["Edit details"]);
+    expect(main()).not.toMatch(/₸|Edit salary|End employment|Monthly salary/);
     await press("Edit details");
     // Moving people between departments is not a manager's decision.
     expect([...host.querySelectorAll("main form select")]).toEqual([]);
@@ -149,6 +161,8 @@ describe("an owner", () => {
   it("ends employment only after confirming, and is told what is left to pay", async () => {
     server.end.mockResolvedValue({ status: "ended", last_day: "2026-12-24", cancelled_requests: 1, unpaid_requests: 1, unpaid_amount_minor: 70_000, access_removed: false });
     await show(<CompanyEmployeesPage />);
+    expect(columns()).toContain("Salary");
+    await press("Ann");
     await press("End employment");
     expect(server.end).not.toHaveBeenCalled();
     expect(main()).toContain("cannot be undone");
@@ -161,13 +175,23 @@ describe("an owner", () => {
   it("is not offered a change of their own salary", async () => {
     server.list.mockResolvedValue([person({ is_you: true })]);
     await show(<CompanyEmployeesPage />);
+    await press("Ann (you)");
     expect(button("Edit salary")).toBeUndefined();
     expect(button("Edit details")).toBeDefined();
     expect(main()).toContain("Only another owner can change your salary");
     unmount();
     server.list.mockResolvedValue([person()]);
     await show(<CompanyEmployeesPage />);
-    expect(button("Edit salary")).toBeDefined();
+    await press("Ann");
+    await press("Edit salary");
+    await choose(labelled("New monthly salary"), "nothing");
+    await press("Save");
+    expect(server.updateAmount).not.toHaveBeenCalled();
+    expect(dialog()!.querySelector("[role=alert]")).not.toBeNull();
+    await choose(labelled("New monthly salary"), "500 000");
+    await press("Save");
+    expect(server.updateAmount).toHaveBeenCalledExactlyOnceWith("s1", 50_000_000);
+    expect(dialog()).toBeNull();
   });
 
   it("sees the first salary in the activity log", async () => {
@@ -191,6 +215,7 @@ describe("an owner", () => {
   it("never stores the invited email as a name", async () => {
     server.list.mockResolvedValue([person({ display_name: "x@example.com", employment_status: "invited" })]);
     await show(<CompanyEmployeesPage />);
+    await press("x@example.com");
     expect(button("Withdraw invitation")).toBeDefined();
     expect(button("End employment")).toBeUndefined();
     await press("Edit details");
@@ -198,20 +223,141 @@ describe("an owner", () => {
     expect(server.edit).toHaveBeenCalledWith("e1", { external_employee_id: "", department_id: "d1" });
   });
 
+  it("reads the refusal even when the person is gone from the list", async () => {
+    await show(<CompanyEmployeesPage />);
+    await press("Ann");
+    await press("Edit details");
+    server.edit.mockRejectedValue(new ApiError("Employment not found", 404));
+    server.list.mockResolvedValue([]);
+    await press("Save");
+    expect(dialog()).toBeNull();
+    expect(host.querySelector("main [role=alert]")).not.toBeNull();
+  });
+
   it("finds people by name, department and status", async () => {
     server.list.mockResolvedValue([person(), person({ employment_id: "e2", display_name: "Bob", department_id: null, department_name: null }), person({ employment_id: "e3", display_name: "Old", employment_status: "ended", end_date: "2026-02-01T00:00:00" })]);
     await show(<CompanyEmployeesPage />);
-    const names = () => [...host.querySelectorAll("main li p:first-child")].map((p) => p.textContent);
+    const names = () => [...host.querySelectorAll(".ui-record-name")].map((p) => p.textContent);
     expect(names()).toEqual(["Ann", "Bob"]);
-    const [department, status] = [...host.querySelectorAll("main section:last-of-type select")] as HTMLSelectElement[];
+    const [department, status] = [...host.querySelectorAll("main section select")] as HTMLSelectElement[];
     await choose(status, "ended");
     expect(names()).toEqual(["Old"]);
-    expect(button("End employment")).toBeUndefined();
+    await press("Old");
+    expect(dialog()!.textContent).toContain("1 Feb 2026");
+    expect(dialog()!.querySelectorAll("li button")).toHaveLength(0);
+    await act(async () => { dialog()!.dispatchEvent(new Event("cancel", { cancelable: true })); });
     await choose(status, "all");
     await choose(department, "none");
     expect(names()).toEqual(["Bob"]);
     await choose(labelled("Name or number"), "zzz");
     expect(main()).toContain("Nobody matches");
+  });
+});
+
+describe("requests", () => {
+  const request = (over = {}) => ({
+    id: "r1", user_id: "u", amount_minor: 100_000, status: "pending", employee_name: "Ann", department_name: "Sales",
+    // Already the 25th in Kazakhstan.
+    created_at: "2026-12-24T19:49:00", ...over,
+  });
+  const rows = (group: string) => [...[...host.querySelectorAll("main tbody")].find((b) => b.querySelector("th")!.textContent!.startsWith(group))?.querySelectorAll(".ui-record-name") ?? []].map((b) => b.textContent);
+  beforeEach(() => signIn(company("alpha", "manager", "Sales")));
+
+  it("are grouped by what is left to do, with counts and sums", async () => {
+    server.listRequests.mockResolvedValue([
+      request(), request({ id: "r2", employee_name: "Bob", amount_minor: 250_000 }), request({ id: "r3", employee_name: "Cid", status: "approved" }),
+      request({ id: "r4", employee_name: "Dan", status: "paid", department_name: null }), request({ id: "r5", employee_name: "Eve", status: "rejected", rejection_reason: "Too late" }),
+    ]);
+    await show(<CompanyRequestsPage />);
+    expect([rows("To decide"), rows("Approved, to pay"), rows("Closed")]).toEqual([["Ann", "Bob"], ["Cid"], ["Dan", "Eve"]]);
+    expect(main()).toContain("To decide23,500 ₸");
+    expect(main()).toContain("25 Dec 2026");
+    expect(main()).toContain("Too late");
+    await choose(labelled("Department"), "none");
+    expect([rows("To decide"), rows("Closed")]).toEqual([[], ["Dan"]]);
+    expect(main()).not.toContain("To decide");
+    await choose(labelled("Department"), "");
+    await choose(labelled("Status"), "approved");
+    expect(rows("Approved, to pay")).toEqual(["Cid"]);
+    await choose(labelled("Employee"), "zzz");
+    expect(main()).toContain("Nothing matches");
+  });
+
+  it.each([
+    ["pending", "Approve", "Yes, approve", "approveRequest", ["alpha", "r1"], "Pay the employee"],
+    ["pending", "Reject", "Yes, reject", "rejectRequest", ["alpha", "r1", undefined], "Request rejected"],
+    ["approved", "Mark as paid", "Yes, mark as paid", "recordExternalPayout", ["alpha", "r1"], "ARQAU did not transfer any money"],
+  ])("%s: %s is sent once, and only after confirming", async (status, action, yes, call, sent, result) => {
+    server.listRequests.mockResolvedValue([request({ status })]);
+    await show(<CompanyRequestsPage />);
+    await press(action);
+    expect(server[call]).not.toHaveBeenCalled();
+    expect(dialog()!.textContent).toContain("1,000 ₸Ann");
+    await act(async () => { const confirm = button(yes)!; confirm.click(); confirm.click(); });
+    expect(server[call]).toHaveBeenCalledExactlyOnceWith(...sent);
+    expect(dialog()).toBeNull();
+    expect(host.querySelector("main [role=status]:last-child")!.textContent).toContain(result);
+  });
+
+  it("of one's own are left to somebody else", async () => {
+    server.listRequests.mockResolvedValue([request({ is_own_request: true }), request({ id: "r2", employee_name: "Me", status: "approved", is_own_request: true })]);
+    await show(<CompanyRequestsPage />);
+    for (const name of ["Ann", "Me"]) {
+      await press(name);
+      expect(dialog()!.textContent).toContain("Another administrator must handle it");
+      for (const action of ["Approve", "Reject", "Mark as paid"]) expect(button(action)).toBeUndefined();
+      await act(async () => { dialog()!.dispatchEvent(new Event("cancel", { cancelable: true })); });
+    }
+  });
+
+  it("have no buttons without the right to decide or pay", async () => {
+    signIn({ ...company("alpha", "manager"), permissions: ["company.view", "requests.view"] });
+    server.listRequests.mockResolvedValue([request(), request({ id: "r2", employee_name: "Bob", status: "approved" })]);
+    await show(<CompanyRequestsPage />);
+    await press("Ann");
+    for (const action of ["Approve", "Reject", "Mark as paid"]) expect(button(action)).toBeUndefined();
+  });
+
+  it("show the refusal and the new state when somebody else was faster", async () => {
+    server.listRequests.mockResolvedValue([request()]);
+    await show(<CompanyRequestsPage />);
+    await press("Approve");
+    server.approveRequest.mockRejectedValue(new ApiError("Request is not pending", 409));
+    server.listRequests.mockResolvedValue([request({ status: "rejected", rejected_at: "2026-12-25T06:00:00" })]);
+    await press("Yes, approve");
+    expect(dialog()!.querySelector("[role=alert]")).not.toBeNull();
+    expect(dialog()!.textContent).toContain("Rejected");
+    expect(button("Yes, approve")).toBeUndefined();
+  });
+
+  it("tell the history of one request", async () => {
+    server.listRequests.mockResolvedValue([request({ status: "paid", approved_at: "2026-12-25T06:00:00", paid_at: "2026-12-26T06:00:00" })]);
+    await show(<CompanyRequestsPage />);
+    await press("Ann");
+    expect([...dialog()!.querySelectorAll("ol li")].map((li) => li.textContent)).toEqual(["Requested25 Dec 2026", "Approved25 Dec 2026", "Marked as paid26 Dec 2026"]);
+  });
+});
+
+describe("departments", () => {
+  beforeEach(() => signIn(company("alpha", "owner")));
+  const icon = (name: string) => act(async () => (host.querySelector(`main button[aria-label="${name}"]`) as HTMLButtonElement).click());
+
+  it("are added, renamed and removed in a dialog, which keeps the refusal in view", async () => {
+    await show(<CompanyDepartmentsPage />);
+    await press("Add department");
+    await choose(labelled("Name"), " Support ");
+    await act(async () => (dialog()!.querySelector("[type=submit]") as HTMLButtonElement).click());
+    expect(server.createDepartment).toHaveBeenCalledExactlyOnceWith("alpha", "Support");
+    await icon("Rename Sales");
+    await choose(labelled("Name"), "Trade");
+    await press("Save");
+    expect(server.renameDepartment).toHaveBeenCalledExactlyOnceWith("alpha", "d1", "Trade");
+    server.removeDepartment.mockRejectedValue(new ApiError("Move the employees of this department first", 409));
+    await icon("Remove Sales");
+    expect(server.removeDepartment).not.toHaveBeenCalled();
+    await press("Yes, remove");
+    expect(server.removeDepartment).toHaveBeenCalledExactlyOnceWith("alpha", "d1");
+    expect(dialog()!.querySelector("[role=alert]")).not.toBeNull();
   });
 });
 

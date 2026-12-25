@@ -71,7 +71,11 @@ function type(label: string, value: string) {
 }
 const signIn = (email = "a@example.com") => Object.assign(m.auth, { state: "authenticated", user: { id: "u1", email } });
 
-beforeAll(() => { (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true; });
+beforeAll(() => {
+  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
 beforeEach(() => {
   [m.links, m.company, m.other].forEach((group) => Object.values(group).forEach((mock) => mock.mockReset().mockResolvedValue([])));
   Object.assign(m.auth, { state: "unauthenticated", user: null });
@@ -232,10 +236,13 @@ describe("an owner", () => {
     signIn("owner@example.com");
     m.company.memberships.mockResolvedValue(membership(["employees.view", "employees.manage", "salary.view"]));
   });
+  const tab = (name: string) => [...host.querySelectorAll(".ui-segments button")].find((b) => b.textContent!.startsWith(name)) as HTMLButtonElement;
+  const invitations = (name = "Invitations") => act(async () => tab(name).click());
   const submit = () => act(async () => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
 
   it("invites by email in a chosen language", async () => {
     await show(<CompanyEmployeesPage />);
+    await press("Invite an employee");
     await type("Email", "new@example.com");
     await type("Monthly salary", "350 000");
     await type("Language of the email", "ru");
@@ -243,10 +250,12 @@ describe("an owner", () => {
     expect(m.company.invite).toHaveBeenCalledExactlyOnceWith("c1", expect.objectContaining({ email: "new@example.com", monthly_salary_amount_minor: 35_000_000, language: "ru" }));
     expect(m.other.onboardEmployee).not.toHaveBeenCalled();
     expect(text()).toContain("Invitation created");
+    expect(tab("Invitations").getAttribute("aria-pressed")).toBe("true");
   });
 
   it("is added at once with their own address", async () => {
     await show(<CompanyEmployeesPage />);
+    await press("Invite an employee");
     await type("Email", "Owner@Example.com");
     await type("Monthly salary", "1");
     await submit();
@@ -257,6 +266,9 @@ describe("an owner", () => {
   it.each([["failed", "not delivered"], ["not_sent", "was not sent"], ["queued", "on its way"], ["sent", "Email sent"]])("sees that the email is %s", async (email_status, words) => {
     m.company.invitations.mockResolvedValue([sent({ email_status })]);
     await show(<CompanyEmployeesPage />);
+    // Only an email that did not arrive needs attention before the list is opened.
+    expect(tab("Invitations").textContent).toBe(`Invitations 1${email_status === "failed" || email_status === "not_sent" ? "emails not delivered: 1" : ""}`);
+    await invitations();
     expect(text()).toContain(words);
   });
 
@@ -265,6 +277,7 @@ describe("an owner", () => {
     try {
       m.company.invitations.mockImplementation(async () => [sent({ email_status: "queued" })]);
       await show(<CompanyEmployeesPage />);
+      await invitations();
       const first = m.company.invitations.mock.calls.length;
       for (let i = 0; i < 20; i++) await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
       expect(m.company.invitations).toHaveBeenCalledTimes(first + 4);
@@ -280,6 +293,7 @@ describe("an owner", () => {
   it("can send again and withdraw, and reads the limit correctly", async () => {
     m.company.invitations.mockResolvedValue([sent()]);
     await show(<CompanyEmployeesPage />, "ru");
+    await invitations("Приглашения");
     m.company.resendInvitation.mockRejectedValue(new ApiError("Rate limited", 429));
     await press("Отправить ещё раз");
     expect(text()).toContain("Слишком много приглашений");
@@ -293,6 +307,7 @@ describe("an owner", () => {
   it("sees a refusal without buttons the server would reject", async () => {
     m.company.invitations.mockResolvedValue([sent({ status: "declined" }), sent({ id: "i2", status: "expired" })]);
     await show(<CompanyEmployeesPage />);
+    await invitations();
     const named = (name: string) => [...host.querySelectorAll("button")].filter((b) => b.textContent === name);
     expect(text()).toContain("Declined");
     expect([named("Send again").length, named("Withdraw").length]).toEqual([1, 1]);

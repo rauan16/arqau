@@ -91,13 +91,17 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `btn-primary`, `btn-secondary` | Larger, stand-alone links and submits | Shared with the landing page |
 | `field`, `labelText` | Inputs and selects | The `label` wraps the field |
 | `ui-table` | Comparing figures | First column left, the rest right |
+| `ui-records` | A register of people, requests or other records | Below 768px each row becomes a block, and cells place themselves with `max-md:` classes. The button `ui-record-name` opens the record; `openRow` lets a mouse click anywhere in the row |
 | `Stat` | One labelled figure | |
 | `StatusBadge` | State of a record | Add new states to `TONES` |
 | `ErrorNote`, `SuccessNote` | Result of an action | Announced to screen readers |
+| `Toast` | Result of an action started from a list or a dialog | Stays until it is closed or the next action. One per page |
 | `EmptyNote` | A list with nothing in it | Say what to do next |
 | `Skeleton` | First load | |
 | `Confirm` | Asks once more, in place | `danger` for ending, removing or refusing |
 | `Dialog` → `ui-dialog` | A form or a decision that must be finished or left before going on; otherwise `Confirm` | Native `<dialog>`, 480px, a sheet from the bottom on phones. Escape closes it and focus returns. Buttons go in `ui-dialog-actions`; mark the first field with `data-first` |
+| `TaskDialog` | One form or one last question about a record | A `Dialog` with its error, busy state and buttons. A refusal stays in it. Repeat the name and the amount |
+| `Facts` | Label and value pairs of one record | |
 | `ui-segments` | One choice out of two to four | Buttons with `aria-pressed` in a labelled `role="group"` |
 
 ### States
@@ -113,7 +117,7 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 ## Rules for components that do not exist yet
 
 - **Dropdown menu.** For three or more row actions. `rounded-control`, `border`, `shadow-overlay`, rows of 40px, destructive item last in `danger`. Works with arrow keys and Escape.
-- **Data table.** `ui-table` with sortable heads as buttons. Below 640px each row becomes a labelled block, as in the overview's department table.
+- **Sortable table.** `ui-records` or `ui-table` with heads as buttons.
 - **Chart.** One orange series on a grey grid, axis labels at 12px, exact values available as text.
 
 ## Do not

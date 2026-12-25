@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Building2 } from "lucide-react";
 import { ApiError, type CompanyDepartment, type CompanyMembership } from "@/lib/api";
 import { errorText } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
+import Dialog from "../Dialog";
 import { dangerButton, ErrorNote, field, labelText, panel, Skeleton, smallButton, smallPrimary } from "../ui";
 
 export const PAGE = 50;
@@ -28,23 +29,40 @@ export function useAction(load: () => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  // State changes too late to stop a second quick press.
+  const running = useRef(false);
+  const moved = useRef(false);
+  const list = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // The button that started it may be gone together with its row.
+    if (!busy && moved.current && document.activeElement === document.body) list.current?.focus({ preventScroll: true });
+    moved.current = busy;
+  }, [busy]);
 
   async function run<T>(action: () => Promise<T>, done: string | ((result: T) => string), after?: () => void) {
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     setError("");
     setMessage("");
     try {
       const result = await action();
+      // First the new list, then the result: the old state must not stand next to it.
+      await load();
       setMessage(typeof done === "string" ? done : done(result));
       after?.();
     } catch (e) {
+      await load();
       setError(errorText(e, locale));
     } finally {
-      await load();
+      running.current = false;
       setBusy(false);
     }
   }
-  return { busy, error, setError, message, run };
+  /** Forgets the last result, before something new is opened. */
+  const clear = () => { setError(""); setMessage(""); };
+  return { busy, error, setError, message, clear, run, list };
 }
 
 export function NoCompany() {
@@ -92,6 +110,52 @@ export function DepartmentSelect({ label, none, value, departments, onChange }: 
       </select>
     </label>
   );
+}
+
+/** One task in front of the page: a form, or a last question before a change. */
+export function TaskDialog({ title, action, busy, error, danger = false, disabled = false, onSubmit, onClose, onBack, children }: {
+  title: string; action: string; busy: boolean; error: string; danger?: boolean; disabled?: boolean;
+  onSubmit: () => void; onClose: () => void;
+  /** Set when the task was opened from details, which it then returns to. */
+  onBack?: () => void;
+  children?: React.ReactNode;
+}) {
+  const tx = useText();
+  return (
+    <Dialog title={title} busy={busy} onClose={onClose}>
+      <form onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
+        <div className="grid gap-4 px-5 py-5 text-body sm:px-6">
+          {children}
+          <ErrorNote text={error} />
+        </div>
+        <div className="ui-dialog-actions">
+          <button type="button" disabled={busy} onClick={onBack ?? onClose} className={smallButton}>{onBack ? tx("Back", "Назад") : tx("Cancel", "Отмена")}</button>
+          <button type="submit" disabled={busy || disabled} className={danger ? dangerButton : smallPrimary}>{busy ? tx("Saving…", "Сохраняю…") : action}</button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Label and value pairs of one record. Empty ones are left out. */
+export function Facts({ items }: { items: [string, React.ReactNode][] }) {
+  return (
+    <dl className="divide-y divide-border text-body">
+      {items.filter(([, value]) => value).map(([label, value]) => (
+        <div key={label} className="flex items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0">
+          <dt className="shrink-0 text-ink-soft">{label}</dt><dd className="min-w-0 break-words text-right font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A mouse may open a record anywhere in its row. The keyboard uses the button with the name. */
+export function openRow(event: React.MouseEvent<HTMLTableRowElement>) {
+  if ((event.target as HTMLElement).closest("button") || window.getSelection()?.toString()) return;
+  const name = event.currentTarget.querySelector("button");
+  name?.focus();
+  name?.click();
 }
 
 /** Asks once more, in place, before something is changed. `danger` is for what ends, removes or refuses. */

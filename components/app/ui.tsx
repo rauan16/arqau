@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, RefreshCw } from "lucide-react";
+import { AlertCircle, CheckCircle2, RefreshCw, X } from "lucide-react";
 import { useText } from "@/lib/language-context";
 
 // Styles and states live in app/globals.css; the rules are in docs/DESIGN_SYSTEM.md.
@@ -48,6 +48,22 @@ export function SuccessNote({ text }: { text: string }) {
       <CheckCircle2 size={16} className="shrink-0" />
       {text}
     </p>
+  );
+}
+
+/** The result of an action, in view wherever the page is scrolled. Stays until it is closed. */
+export function Toast({ text, onClose }: { text: string; onClose: () => void }) {
+  const tx = useText();
+  return (
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
+      {text && (
+        <p className="pointer-events-auto flex max-w-xl items-center gap-2.5 rounded-control bg-ink py-1.5 pl-4 pr-1.5 text-body font-medium text-white shadow-overlay">
+          <CheckCircle2 size={17} className="shrink-0" />
+          <span className="min-w-0 py-1">{text}</span>
+          <button type="button" onClick={onClose} aria-label={tx("Close the message", "Закрыть сообщение")} className={`${iconButton} text-white`}><X size={16} /></button>
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -750,6 +750,85 @@ body {
     border-top: 1px solid var(--border);
   }
 
+  /* A register of records. Below 768px each row becomes a block: cells place themselves in two columns. */
+  .ui-records {
+    width: calc(100% + 24px);
+    margin-inline: -12px;
+    font-size: 14px;
+  }
+
+  .ui-records :is(th, td) {
+    padding: 12px;
+    text-align: left;
+  }
+
+  .ui-records thead th {
+    padding-block: 8px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .ui-records tbody tr {
+    border-top: 1px solid var(--border);
+  }
+
+  .ui-records tbody tr:has(.ui-record-name) {
+    cursor: pointer;
+  }
+
+  .ui-records tbody tr:has(.ui-record-name):hover {
+    background: var(--cream);
+  }
+
+  .ui-record-name {
+    max-width: 100%;
+    margin-block: -4px;
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+    text-align: left;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ui-record-name:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767.98px) {
+    .ui-records,
+    .ui-records tbody {
+      display: block;
+    }
+
+    .ui-records thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ui-records tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      padding: 12px;
+    }
+
+    .ui-records tbody:first-of-type tr:first-child {
+      border-top: 0;
+    }
+
+    .ui-records tbody :is(th, td) {
+      padding: 0;
+    }
+
+    .ui-records td:empty {
+      display: none;
+    }
+  }
+
   @media (min-width: 640px) {
     .ui-panel {
       padding: 24px;
