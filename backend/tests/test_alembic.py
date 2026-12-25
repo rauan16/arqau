@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import sqlite3
@@ -129,6 +130,12 @@ class AlembicTests(unittest.TestCase):
             return rows, schemas
         finally:
             connection.close()
+
+    def test_upgrade_keeps_application_loggers_working(self) -> None:
+        application_logger = logging.getLogger("arqau.email")
+        with tempfile.TemporaryDirectory() as directory:
+            command.upgrade(self._config(self._database_url(Path(directory) / "empty.db")), "head")
+        self.assertFalse(application_logger.disabled)
 
     def test_empty_database_upgrade_creates_schema(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

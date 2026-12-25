@@ -14,7 +14,9 @@ from app.core.database import Base, normalize_database_url
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Migrations may run inside another process, such as the test suite. By default
+    # fileConfig switches off every logger that process already has, for good.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 database_url = normalize_database_url(get_settings().database_url)
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
