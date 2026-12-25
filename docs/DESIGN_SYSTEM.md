@@ -102,6 +102,9 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `Dialog` → `ui-dialog` | A form or a decision that must be finished or left before going on; otherwise `Confirm` | Native `<dialog>`, 480px, a sheet from the bottom on phones. Escape closes it and focus returns. Buttons go in `ui-dialog-actions`; mark the first field with `data-first` |
 | `TaskDialog` | One form or one last question about a record | A `Dialog` with its error, busy state and buttons. A refusal stays in it. Repeat the name and the amount |
 | `assistant/*` | Questions and answers | No bubbles: the question is a `text-title` line, the answer is body text, turns are split by hairlines. Every answer ends with who wrote it: AI, or ARQAU without AI and why. Figures in tables and lists come from the server, never from the text |
+| `auth/AuthFrame` | Pages outside the application: sign-in, registration, first steps, invitation | Logo, language switch, one column of 420px. An `aside` stands beside it from 1024px; on phones only where the step is about it. No panel around the form |
+| `auth/fields` | `TextField` and `PasswordField` | The hint, or what is wrong, stands right below the field. Problems appear after the first attempt. A password can always be shown and is never cut |
+| `auth/SafeToSpendLedger` | How safe to spend is counted | In words for a visitor, with the server's figures afterwards. Never with an example amount |
 | `Facts` | Label and value pairs of one record | |
 | `ui-segments` | One choice out of two to four | Buttons with `aria-pressed` in a labelled `role="group"` |
 

@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { Fragment, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useText } from "@/lib/language-context";
+import { loginHref } from "@/lib/nextPath";
 import { ErrorNote } from "./ui";
 
 export default function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { state, refreshUser } = useAuth();
+  const { state, user, ended, refreshUser } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
   const tx = useText();
 
   useEffect(() => {
-    if (state === "unauthenticated") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [state, router, pathname]);
+    // Whoever signs in after a sign-out starts at their own first page.
+    if (state === "unauthenticated") router.replace(ended === "signed_out" ? "/login" : loginHref(ended === "expired"));
+  }, [state, ended, router]);
 
-  if (state === "authenticated") return <>{children}</>;
+  if (state === "authenticated") return <Fragment key={user?.id}>{children}</Fragment>; // Another account starts with fresh screens.
   return (
     <main data-ui="app" className="min-h-screen bg-canvas px-5 py-16">
       <div className="mx-auto max-w-4xl space-y-5">

@@ -5,32 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type InvitationPreview } from "@/lib/api";
 import { errorText, formatDay, formatDeadline } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
+import { forgetInvitation, rememberSentTo, takeToken } from "@/lib/invitationLink";
 import { useText, useTranslation } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
-import { ErrorNote, panel, Skeleton, smallButton } from "./ui";
+import AuthFrame, { heading, lead as body } from "./auth/AuthFrame";
+import { dangerButton, ErrorNote, Skeleton, smallButton } from "./ui";
 
-const STORED = "arqau-invitation";
 const NEXT = encodeURIComponent("/invite");
-
-/** The token from the email link. Kept for this tab only, so signing in or up does not lose it. */
-function takeToken(): string {
-  const fromLink = window.location.hash.slice(1);
-  try {
-    if (fromLink) sessionStorage.setItem(STORED, fromLink);
-    return fromLink || sessionStorage.getItem(STORED) || "";
-  } catch {
-    return fromLink; // Storage is blocked: the link still works until the page is left.
-  } finally {
-    // Out of the address bar and the browser history.
-    if (fromLink) window.history.replaceState(null, "", window.location.pathname);
-  }
-}
-
-function forgetToken() {
-  try {
-    sessionStorage.removeItem(STORED);
-  } catch {}
-}
 
 type View =
   | { kind: "loading" }
@@ -71,7 +52,9 @@ export default function InvitePage() {
     if (!token) return setView({ kind: "no-link" });
     setView({ kind: "loading" });
     try {
-      setView({ kind: "open", invitation: await api.invitations.preview(token) });
+      const invitation = await api.invitations.preview(token);
+      rememberSentTo({ company: invitation.employer_name, email: invitation.email_hint });
+      setView({ kind: "open", invitation });
     } catch (e) {
       const unknown = e instanceof ApiError && (e.status === 404 || e.status === 422);
       setView(unknown ? { kind: "bad-link" } : { kind: "error", error: e });
@@ -89,7 +72,7 @@ export default function InvitePage() {
     try {
       if (accept) await api.invitations.accept({ token });
       else await api.invitations.decline({ token });
-      forgetToken();
+      forgetInvitation();
       setView({ kind: accept ? "accepted" : "declined", company });
     } catch (e) {
       setError(errorText(e, locale));
@@ -104,9 +87,6 @@ export default function InvitePage() {
       setBusy(false);
     }
   }
-
-  const heading = "text-[28px] font-extrabold leading-tight tracking-[-0.03em] break-words";
-  const body = "mt-3 text-[15px] leading-relaxed text-ink-soft";
 
   function content() {
     if (state === "unavailable") {
@@ -168,17 +148,17 @@ export default function InvitePage() {
     }
 
     const decline = declining ? (
-      <div className="mt-5 rounded-control border border-danger-line bg-danger-soft p-4 text-[14px]">
-        <p className="font-bold">{tx(`Decline the invitation from ${company}?`, `Отклонить приглашение от «${company}»?`)}</p>
+      <div className="mt-5 rounded-control border border-danger-line bg-danger-soft p-4 text-body">
+        <p className="font-semibold">{tx(`Decline the invitation from ${company}?`, `Отклонить приглашение от «${company}»?`)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => void answer(false, company)} className={smallButton}>{tx("Yes, decline", "Да, отклонить")}</button>
+          <button type="button" disabled={busy} onClick={() => void answer(false, company)} className={dangerButton}>{tx("Yes, decline", "Да, отклонить")}</button>
           <button type="button" disabled={busy} onClick={() => setDeclining(false)} className={smallButton}>{tx("Back", "Назад")}</button>
         </div>
       </div>
     ) : (
       <button type="button" disabled={busy} onClick={() => setDeclining(true)} className={`${smallButton} mt-5`}>{tx("Decline", "Отклонить")}</button>
     );
-    const until = <p className="mt-6 text-[13px] text-ink-soft">{tx(`Valid until ${formatDeadline(invitation.expires_at, locale)}.`, `Действует до ${formatDeadline(invitation.expires_at, locale)}.`)}</p>;
+    const until = <p className="mt-6 text-label text-ink-soft">{tx(`Valid until ${formatDeadline(invitation.expires_at, locale)}.`, `Действует до ${formatDeadline(invitation.expires_at, locale)}`)}</p>;
 
     if (invitation.for_you === false) {
       return (
@@ -204,20 +184,20 @@ export default function InvitePage() {
         )}</p>
         {invitation.terms ? (
           <>
-            <dl className="mt-5 divide-y divide-ink/[0.07] border-y border-ink/[0.07] text-[14px]">
+            <dl className="mt-6 divide-y divide-border border-y border-border text-body">
               {([
                 [tx("Monthly salary", "Зарплата в месяц"), formatMinorAsTenge(invitation.terms.monthly_salary_amount_minor, locale)],
                 [tx("Department", "Отдел"), invitation.terms.department_name],
                 [tx("Start date", "Дата начала"), formatDay(invitation.terms.start_date, locale)],
               ] as const).filter(([, value]) => value).map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-3 py-2.5"><dt className="text-ink-soft">{label}</dt><dd className="min-w-0 break-words text-right font-semibold">{value}</dd></div>
+                <div key={label} className="flex justify-between gap-3 py-3"><dt className="text-ink-soft">{label}</dt><dd className="min-w-0 break-words text-right font-semibold numbers">{value}</dd></div>
               ))}
             </dl>
-            <p className="mt-4 text-[13px] leading-relaxed text-ink-soft">{tx(
+            <p className="mt-4 text-label text-ink-soft">{tx(
               "If you accept, this employer can see your early-access requests. Your transactions, budgets and chats stay private.",
               "После согласия работодатель будет видеть ваши запросы на досрочную выплату. Операции, бюджеты и переписка остаются личными.",
             )}</p>
-            <div className="mt-5"><ErrorNote text={error} /></div>
+            <div className="mt-5 empty:hidden"><ErrorNote text={error} /></div>
             {!declining && (
               <button type="button" disabled={busy} onClick={() => void answer(true, company)} className="btn-primary mt-5 w-full justify-center">
                 {busy ? tx("Saving…", "Сохраняю…") : tx("Accept the invitation", "Принять приглашение")}
@@ -226,11 +206,11 @@ export default function InvitePage() {
           </>
         ) : (
           <>
-            <p className="mt-5 text-[14px] leading-relaxed">
+            <p className="mt-5 text-body">
               {tx("To see the terms and accept, use the account with this email:", "Чтобы увидеть условия и принять приглашение, используйте аккаунт с этим адресом:")}{" "}
               <b>{invitation.email_hint}</b>
             </p>
-            <div className="mt-4"><ErrorNote text={error} /></div>
+            <div className="mt-4 empty:hidden"><ErrorNote text={error} /></div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <Link href={`/signup?next=${NEXT}`} className="btn-primary justify-center">{tx("Create an account", "Создать аккаунт")}</Link>
               <Link href={`/login?next=${NEXT}`} className="btn-secondary justify-center">{tx("I have an account", "У меня есть аккаунт")}</Link>
@@ -239,7 +219,7 @@ export default function InvitePage() {
         )}
         {decline}
         {until}
-        <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{tx(
+        <p className="mt-1 text-label text-ink-soft">{tx(
           "ARQAU has not verified this company. If you do not know it, decline or close this page.",
           "ARQAU не проверяет компании. Если вы её не знаете, отклоните приглашение или закройте страницу.",
         )}</p>
@@ -247,17 +227,5 @@ export default function InvitePage() {
     );
   }
 
-  return (
-    <main data-ui="app" className="min-h-screen bg-canvas px-5 py-8 text-ink sm:py-16">
-      <div className="mx-auto max-w-[520px]">
-        <div className="mb-6 flex items-center justify-between">
-          <Link href="/" className="text-[19px] font-extrabold tracking-[0.08em]">ARQAU</Link>
-          <button type="button" lang={locale === "ru" ? "en" : "ru"} onClick={() => setLocale(locale === "ru" ? "en" : "ru")} className={smallButton}>
-            {locale === "ru" ? "English" : "Русский"}
-          </button>
-        </div>
-        <section className={`${panel} p-6 sm:p-8`}>{content()}</section>
-      </div>
-    </main>
-  );
+  return <AuthFrame>{content()}</AuthFrame>;
 }

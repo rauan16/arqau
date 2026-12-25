@@ -10,11 +10,12 @@ type AuthState = "loading" | "authenticated" | "unauthenticated" | "unavailable"
 interface AuthContextValue {
   state: AuthState;
   user: User | null;
-  onboardingComplete: boolean;
-  login: (email: string, password: string) => Promise<{ redirectTo: string }>;
-  register: (email: string, password: string, name?: string) => Promise<{ redirectTo: string }>;
+  /** Why nobody is signed in. null: there was no session. */
+  ended: "expired" | "signed_out" | null;
+  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<boolean>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -22,88 +23,74 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>("loading");
   const [user, setUser] = useState<User | null>(null);
-  const [onboardingComplete, setOnboardingComplete] = useState(false);
-  const mountedRef = useRef(true);
+  const [ended, setEnded] = useState<AuthContextValue["ended"]>(null);
+  // Only the newest check counts: an older one may be about another account.
+  const latest = useRef(0);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
+  const leave = useCallback((why: AuthContextValue["ended"]) => {
+    latest.current++;
+    clearConversation();
+    setUser(null);
+    setEnded(why);
+    setState("unauthenticated");
   }, []);
 
-  const refreshUser = useCallback(async (): Promise<boolean> => {
-    if (!getToken()) {
-      if (mountedRef.current) {
-        setState("unauthenticated");
-        setUser(null);
-        setOnboardingComplete(false);
-      }
-      return false;
-    }
+  const refreshUser = useCallback(async () => {
+    if (!getToken()) return leave(null);
+    const turn = ++latest.current;
     try {
-      const u = await api.auth.me();
-      if (!mountedRef.current) return false;
-      setUser(u);
+      const found = await api.auth.me();
+      if (turn !== latest.current) return;
+      setUser(found);
+      setEnded(null);
       setState("authenticated");
-      // If the profile cannot be read, do not push a returning user back into
-      // onboarding.
-      let requiredComplete = true;
-      try {
-        const ob = await api.onboarding.get();
-        requiredComplete = !!ob.pay_frequency && !!ob.monthly_income_range && !!ob.payday_range;
-      } catch {}
-      if (mountedRef.current) setOnboardingComplete(requiredComplete);
-      return requiredComplete;
     } catch (error) {
-      if (!mountedRef.current) return false;
-      if (!(error instanceof ApiError) || error.status === 429 || error.status >= 500) {
-        setState("unavailable");
-        return false;
-      }
+      if (turn !== latest.current) return;
+      if (!(error instanceof ApiError) || error.status === 429 || error.status >= 500) return setState("unavailable");
       clearToken();
-      setUser(null);
-      setOnboardingComplete(false);
-      setState("unauthenticated");
-      return false;
+      leave("expired");
     }
-  }, []);
+  }, [leave]);
 
   useEffect(() => {
     let active = true;
     void Promise.resolve().then(() => {
       if (active) void refreshUser();
     });
+    // Another tab signed out, signed in or changed the account. Its events carry
+    // the storage; the ones api.ts sends within this tab do not.
+    const follow = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === "arqau_token" || event.key === null)) void refreshUser();
+    };
+    window.addEventListener("storage", follow);
     return () => {
       active = false;
+      latest.current++;
+      window.removeEventListener("storage", follow);
     };
   }, [refreshUser]);
 
   const login = async (email: string, password: string) => {
     const { access_token } = await api.auth.login(email, password);
     setToken(access_token);
-    const complete = await refreshUser();
-    return { redirectTo: complete ? "/dashboard" : "/onboarding" };
+    await refreshUser();
   };
 
   const register = async (email: string, password: string, name?: string) => {
     // The registration API already issues the first access/refresh token pair.
     // Reuse that session instead of immediately creating a second login session.
     await api.auth.register(email, password, name);
-    const complete = await refreshUser();
-    return { redirectTo: complete ? "/dashboard" : "/onboarding" };
+    await refreshUser();
   };
 
   const logout = async () => {
     clearConversation();
     await api.auth.logout();
-    setUser(null);
-    setOnboardingComplete(false);
-    setState("unauthenticated");
+    leave("signed_out");
   };
 
   return (
-    <AuthContext.Provider value={{ state, user, onboardingComplete, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ state, user, ended, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -26,6 +26,7 @@ from app.services.audit_service import (
 )
 from app.core.security import (
     get_password_hash,
+    no_account_hash,
     verify_password,
     create_access_token,
     decode_access_token,
@@ -134,7 +135,8 @@ async def login(
     _rate_limit: None = Depends(enforce_login_rate_limit),
 ):
     user = await find_user_by_email(db, data.email)
-    if not user or not verify_password(data.password, user.hashed_password):
+    matches = verify_password(data.password, user.hashed_password if user else no_account_hash())
+    if not user or not matches:
         await record_audit_event(
             db,
             action=LOGIN_FAILED,

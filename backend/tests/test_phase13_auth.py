@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from datetime import datetime, timezone, timedelta
 
 import httpx
@@ -11,6 +12,7 @@ import jwt as pyjwt
 from sqlalchemy import text
 
 from app.core.auth_rate_limit import _reset_all_limiters
+from app.core.security import verify_password
 from app.core.database import Base, configure_database, create_database
 from app.config import get_settings
 from app.database import get_db
@@ -93,6 +95,24 @@ class Phase13AuthTests(unittest.IsolatedAsyncioTestCase):
         await self._register("auth3@example.com", name="C")
         response = await self.client.post("/auth/login", json={"email": "auth3@example.com", "password": "wrong"})
         self.assertEqual(response.status_code, 401)
+
+    async def test_unknown_email_costs_and_says_the_same_as_a_wrong_password(self) -> None:
+        await self._register("known@example.com")
+        answers = []
+        for email in ("known@example.com", "nobody@example.com"):
+            with patch("app.api.v1.auth.verify_password", wraps=verify_password) as check:
+                response = await self.client.post("/auth/login", json={"email": email, "password": "wrong-password"})
+            check.assert_called_once()
+            self.assertTrue(check.call_args.args[1].startswith("$2"))
+            answers.append((response.status_code, response.json()))
+        self.assertEqual(answers[0], answers[1])
+        self.assertEqual(answers[0][0], 401)
+
+    async def test_login_with_a_very_long_password_is_refused_not_an_error(self) -> None:
+        await self._register("long@example.com")
+        for email in ("long@example.com", "nobody@example.com"):
+            response = await self.client.post("/auth/login", json={"email": email, "password": "п" * 60})
+            self.assertEqual(response.status_code, 401, response.text)
 
     async def test_register_rejects_password_shorter_than_eight_characters(self) -> None:
         response = await self.client.post(

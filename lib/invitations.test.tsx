@@ -2,7 +2,7 @@ import { act, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import EmailPreferences from "@/components/app/EmailPreferences";
-import { AuthPage } from "@/components/app/EntryFlows";
+import { AuthPage } from "@/components/app/auth/AuthPage";
 import Invitations from "@/components/app/Invitations";
 import InvitePage from "@/components/app/InvitePage";
 import LanguageSync from "@/components/app/LanguageSync";
@@ -17,11 +17,11 @@ const m = vi.hoisted(() => {
   return {
     links: mock(["mine", "preview", "accept", "decline"]),
     company: mock(["memberships", "departments", "invitations", "invite", "resendInvitation", "withdrawInvitation"]),
-    other: mock(["list", "onboardEmployee", "offers", "acceptOffer", "preferences", "savePreferences", "push"]),
+    other: mock(["list", "onboardEmployee", "offers", "acceptOffer", "preferences", "savePreferences", "replace"]),
     auth: { state: "unauthenticated", user: null as null | { id: string; email: string }, logout: vi.fn(), refreshUser: vi.fn(), login: vi.fn(), register: vi.fn() },
   };
 });
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: m.other.push, replace: vi.fn() }), usePathname: () => "/business" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: m.other.replace }), usePathname: () => "/business" }));
 vi.mock("@/lib/auth-context", () => ({ useAuth: () => m.auth }));
 vi.mock("@/lib/api", async (original) => {
   const real = await original<typeof import("@/lib/api")>();
@@ -65,7 +65,7 @@ const button = (name: string) => [...host.querySelectorAll("button")].find((b) =
 const press = (name: string) => act(async () => button(name).click());
 const hrefs = () => [...host.querySelectorAll("a")].map((a) => a.getAttribute("href"));
 function type(label: string, value: string) {
-  const input = [...host.querySelectorAll("label")].find((l) => l.textContent!.startsWith(label))!.querySelector("input,select") as HTMLInputElement;
+  const input = [...host.querySelectorAll("label")].find((l) => l.textContent!.startsWith(label))!.control as HTMLInputElement;
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!.call(input, value);
   return act(async () => { input.dispatchEvent(new Event(input.tagName === "SELECT" ? "change" : "input", { bubbles: true })); });
 }
@@ -191,7 +191,7 @@ describe("the page behind an invitation link", () => {
   it("opens in the language of the email, unless the visitor chose another", async () => {
     await open(invitation(), null);
     expect(text()).toContain("приглашает вас");
-    await press("English");
+    await press("EN");
     expect(text()).toContain("invites you");
     unmount();
     await open(invitation(), "en");
@@ -200,13 +200,18 @@ describe("the page behind an invitation link", () => {
 });
 
 describe("signing in from an invitation", () => {
-  it.each([["login", "/onboarding"], ["signup", "/onboarding"], ["login", "/dashboard"]] as const)("%s returns to it", async (mode, redirectTo) => {
+  it.each(["login", "signup"] as const)("%s says which address to use and returns to it", async (mode) => {
+    await open(invitation());
+    unmount();
     window.history.replaceState(null, "", `/${mode}?next=/invite`);
-    m.auth.login.mockResolvedValue({ redirectTo });
-    m.auth.register.mockResolvedValue({ redirectTo });
     await show(<AuthPage mode={mode} />);
+    expect(text()).toContain("invitation from Alpha");
+    expect(text()).toContain("a***@example.com");
+    expect(text()).not.toContain("Set up a company");
+    await type("Email", "a@example.com");
+    await type("Password", "long-enough");
     await act(async () => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
-    expect(m.other.push).toHaveBeenCalledExactlyOnceWith("/invite");
+    expect(m.other.replace).toHaveBeenCalledExactlyOnceWith("/invite");
   });
 });
 

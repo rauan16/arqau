@@ -1,4 +1,6 @@
+import secrets
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -19,6 +21,12 @@ def get_password_hash(password: str) -> str:
     if len(password.encode("utf-8")) > 72:
         raise ValueError("Password must not exceed 72 UTF-8 bytes")
     return pwd_context.hash(password)
+
+
+@lru_cache
+def no_account_hash() -> str:
+    """Nobody's password. Checked for an unknown email, so the time taken does not tell who has an account."""
+    return get_password_hash(secrets.token_urlsafe(32))
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:

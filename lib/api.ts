@@ -1,4 +1,5 @@
 import { toReadableError } from "./errorMessages";
+import { loginHref } from "./nextPath";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const BFF_BASE = "/api";
@@ -10,15 +11,6 @@ export interface User {
   is_verified: boolean;
   is_active: boolean;
   created_at: string;
-}
-
-export interface OnboardingData {
-  pay_frequency?: string;
-  monthly_income_range?: string;
-  payday_range?: string;
-  financial_pressure?: string;
-  early_access_use_case?: string;
-  ai_help_preference?: string;
 }
 
 export interface EmployerCreate {
@@ -1018,7 +1010,7 @@ async function request<T>(
           clearToken();
           // The session check runs on public pages too; it must not leave them.
           if (typeof window !== "undefined" && !path.startsWith("/auth/") && !window.location.pathname.startsWith("/login")) {
-            window.location.href = "/login";
+            window.location.href = loginHref(true);
           }
         }
 
@@ -1089,7 +1081,7 @@ export const api = {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = toReadableError(data?.error ?? data?.detail ?? data?.message, "Registration failed");
-        throw new ApiError(detail, response.status);
+        throw new ApiError(detail, response.status, parseRetryAfter(response.headers?.get?.("Retry-After") ?? null));
       }
       if (data.access_token) setToken(data.access_token);
       return data;
@@ -1104,7 +1096,7 @@ export const api = {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = toReadableError(data?.error ?? data?.detail ?? data?.message, "Login failed");
-        throw new ApiError(detail, response.status);
+        throw new ApiError(detail, response.status, parseRetryAfter(response.headers?.get?.("Retry-After") ?? null));
       }
       if (data.access_token) setToken(data.access_token);
       return data;
@@ -1313,16 +1305,6 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
-  },
-
-  onboarding: {
-    save: (data: OnboardingData) =>
-      request("/auth/onboarding", {
-        method: "PUT",
-        body: JSON.stringify(data),
-      }),
-    get: () => request<OnboardingData>("/auth/onboarding"),
-    isComplete: () => request<{ complete: boolean }>("/auth/onboarding"),
   },
 
   finance: {

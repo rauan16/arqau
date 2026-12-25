@@ -1,10 +1,8 @@
-import { Suspense } from "react";
-import { AuthPage } from "@/components/app/EntryFlows";
+import type { Metadata } from "next";
+import { AuthPage } from "@/components/app/auth/AuthPage";
+
+export const metadata: Metadata = { title: "Create an account · ARQAU" };
 
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <AuthPage mode="signup" />
-    </Suspense>
-  );
+  return <AuthPage mode="signup" />;
 }

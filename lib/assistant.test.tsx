@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api", async (original) => {
   const real = await original<typeof import("@/lib/api")>();
-  return { ...real, getToken: () => "token", api: { ...real.api, ai: { chat: m.chat }, finance: m.finance, auth: { me: m.me, logout: m.logout }, onboarding: { get: async () => ({}) } } };
+  return { ...real, getToken: () => "token", api: { ...real.api, ai: { chat: m.chat }, finance: m.finance, auth: { me: m.me, logout: m.logout } } };
 });
 
 const TODAY = "2026-12-25";

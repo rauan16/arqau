@@ -565,6 +565,10 @@ body {
     border-color: var(--orange-dark);
   }
 
+  .ui-field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
   .ui-field:disabled {
     border-color: var(--border);
     background: var(--cream);

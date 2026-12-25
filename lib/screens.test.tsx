@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { WhatIfPage } from "@/components/app/AuthenticatedPages";
-import SmartOnboarding from "@/components/app/SmartOnboarding";
+import { AuthPage } from "@/components/app/auth/AuthPage";
 import { LanguageProvider } from "@/lib/language-context";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
@@ -56,7 +56,7 @@ afterEach(() => { unmount(); host.remove(); localStorage.clear(); });
 
 describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("never show an unfilled placeholder", async () => {
-    for (const element of [<Home key="home" />, <SmartOnboarding key="onboarding" />]) {
+    for (const element of [<Home key="home" />, <AuthPage key="signup" mode="signup" />]) {
       await show(element, locale);
       expect(host.textContent!.length).toBeGreaterThan(100);
       expect(host.textContent).not.toMatch(/\{\w+\}/);

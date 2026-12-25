@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
 
   const res = NextResponse.json({ ok: true }, { status: 200 });
   res.cookies.delete({ name: COOKIE_NAME, path: COOKIE_PATH });
-  res.cookies.delete({ name: COOKIE_NAME, path: "/api/auth/refresh" });
+  // `cookies` holds one entry per name, so the path used by older versions needs its own header.
+  res.headers.append("Set-Cookie", `${COOKIE_NAME}=; Path=/api/auth/refresh; Expires=Thu, 01 Jan 1970 00:00:00 GMT`);
   res.headers.set("Cache-Control", "no-store, private");
   return res;
 }

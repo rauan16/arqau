@@ -44,7 +44,8 @@ export async function POST(request: NextRequest) {
 
     if (!response.ok) {
       const detail = data?.detail || data?.message || "Registration failed";
-      return NextResponse.json({ error: detail }, { status: response.status });
+      const wait = response.headers.get("Retry-After");
+      return NextResponse.json({ error: detail }, { status: response.status, headers: wait ? { "Retry-After": wait } : undefined });
     }
 
     const { access_token, refresh_token, ...rest } = data;
