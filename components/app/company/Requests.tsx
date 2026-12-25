@@ -49,8 +49,13 @@ export function CompanyRequestsPage() {
     return item.status === "approved" && can("requests.pay") ? ["paid"] : [];
   };
   const label = { approve: tx("Approve", "Одобрить"), reject: tx("Reject", "Отклонить"), paid: tx("Mark as paid", "Отметить выплату") };
-  const ownNote = (item: WageAccessRequestRead) => item.is_own_request && group(item) !== "closed"
-    && tx("Your own request. Another administrator must handle it.", "Ваш собственный запрос. Его должен обработать другой администратор.");
+  const pays = can("requests.pay");
+  /** Why the viewer has no buttons on a request that is still open. */
+  const note = (item: WageAccessRequestRead) => {
+    if (item.status === "approved" && !pays) return tx("The owner pays it and marks it as paid.", "Выплачивает и отмечает владелец.");
+    return item.is_own_request && group(item) !== "closed"
+      && tx("Your own request. Another administrator must handle it.", "Ваш собственный запрос. Его должен обработать другой администратор.");
+  };
 
   function send(item: WageAccessRequestRead, step: Decision) {
     const change = {
@@ -59,7 +64,9 @@ export function CompanyRequestsPage() {
       paid: () => api.employers.recordExternalPayout(company!.id, item.id),
     }[step];
     void run(change, {
-      approve: tx("Request approved. Pay the employee, then mark it as paid.", "Запрос одобрен. Выплатите деньги сотруднику и отметьте выплату."),
+      approve: pays
+        ? tx("Request approved. Pay the employee, then mark it as paid.", "Запрос одобрен. Выплатите деньги сотруднику и отметьте выплату.")
+        : tx("Request approved. The owner pays it.", "Запрос одобрен. Выплатит его владелец."),
       reject: tx("Request rejected.", "Запрос отклонён."),
       paid: tx("Marked as paid. ARQAU did not transfer any money.", "Отмечено как выплаченное. ARQAU деньги не переводил."),
     }[step], close);
@@ -77,7 +84,9 @@ export function CompanyRequestsPage() {
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title={tx("Early-access requests", "Запросы на досрочную выплату")}
-        text={tx("ARQAU does not transfer money: you pay approved requests yourself, then mark them as paid.", "ARQAU не переводит деньги: одобренные запросы вы выплачиваете сами и затем отмечаете.")}
+        text={pays
+          ? tx("ARQAU does not transfer money: you pay approved requests yourself, then mark them as paid.", "ARQAU не переводит деньги: одобренные запросы вы выплачиваете сами и затем отмечаете.")
+          : tx("You decide on requests. The owner pays approved ones and marks them as paid. ARQAU does not transfer money.", "Вы принимаете решение. Одобренные запросы выплачивает и отмечает владелец. ARQAU не переводит деньги.")}
       >
         <RefreshButton onClick={() => void load()} />
       </PageHeader>
@@ -140,7 +149,7 @@ export function CompanyRequestsPage() {
                         <td className="max-md:col-span-2 md:w-px"><span className="flex whitespace-nowrap md:justify-end"><StatusBadge status={item.status} text={requestStatusText(item.status, locale)} /></span></td>
                       ) : (
                         <td className="max-md:col-span-2 max-md:mt-2 md:w-px">
-                          {ownNote(item) ? <span className="block text-caption text-ink-soft md:w-44">{ownNote(item)}</span> : (
+                          {note(item) ? <span className="block text-caption text-ink-soft md:w-44">{note(item)}</span> : (
                             <span className="flex gap-2 max-md:*:flex-1 max-md:*:justify-center md:justify-end">
                               {choices(item).map((choice) => (
                                 <button key={choice} type="button" disabled={busy} onClick={() => open({ id: item.id, step: choice })} className={`${smallButton} whitespace-nowrap ${choice === "reject" ? "text-danger" : ""}`}>{label[choice]}</button>
@@ -171,7 +180,7 @@ export function CompanyRequestsPage() {
               [tx("Reason for rejection", "Причина отказа"), current.rejection_reason],
             ]} />
             <Trail item={current} />
-            {ownNote(current) && <p className="text-label text-ink-soft">{ownNote(current)}</p>}
+            {note(current) && <p className="text-label text-ink-soft">{note(current)}</p>}
             <ErrorNote text={error} />
           </div>
           {choices(current).length > 0 && (
@@ -202,7 +211,8 @@ export function CompanyRequestsPage() {
             </label>
           ) : (
             <p className="text-ink-soft">{step === "approve"
-              ? tx("ARQAU does not transfer money. After approving, pay the employee yourself and mark the request as paid.", "ARQAU не переводит деньги. После одобрения выплатите их сотруднику сами и отметьте выплату.")
+              ? (pays ? tx("ARQAU does not transfer money. After approving, pay the employee yourself and mark the request as paid.", "ARQAU не переводит деньги. После одобрения выплатите их сотруднику сами и отметьте выплату.")
+                : tx("ARQAU does not transfer money. After you approve, the owner pays the employee and marks the request as paid.", "ARQAU не переводит деньги. После одобрения владелец выплатит их сотруднику и отметит запрос."))
               : tx("ARQAU does not transfer money and cannot check the payment. It only records what you confirm here.", "ARQAU не переводит деньги и не может проверить выплату. Он только записывает то, что вы подтвердите.")}</p>
           )}
         </TaskDialog>

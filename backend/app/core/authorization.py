@@ -49,7 +49,7 @@ SALARY_VIEW = "salary.view"  # individual salaries and payroll totals
 SALARY_EDIT = "salary.edit"
 REQUESTS_VIEW = "requests.view"
 REQUESTS_DECIDE = "requests.decide"
-REQUESTS_PAY = "requests.pay"
+REQUESTS_PAY = "requests.pay"  # the owner only
 
 OWNER_PERMISSIONS = frozenset({
     COMPANY_VIEW, COMPANY_EDIT, DEPARTMENTS_EDIT, MEMBERS_MANAGE, ACTIVITY_VIEW,
@@ -58,8 +58,10 @@ OWNER_PERMISSIONS = frozenset({
 })
 MANAGER_PERMISSIONS = frozenset({
     COMPANY_VIEW, EMPLOYEES_VIEW, EMPLOYEES_EDIT,
-    REQUESTS_VIEW, REQUESTS_DECIDE, REQUESTS_PAY,
+    REQUESTS_VIEW, REQUESTS_DECIDE,
 })
+# Marking a payment says that the company has paid, so the platform cannot do it either.
+PLATFORM_PERMISSIONS = OWNER_PERMISSIONS - {REQUESTS_PAY}
 # The older platform-wide finance_manager flag only takes rights away.
 FINANCE_FLAG_LIMIT = frozenset({
     COMPANY_VIEW, ACTIVITY_VIEW, EMPLOYEES_VIEW, SALARY_VIEW, REQUESTS_VIEW, REQUESTS_PAY,
@@ -121,7 +123,7 @@ async def list_company_access(user: User, db: AsyncSession) -> list[CompanyAcces
 async def get_company_access(user: User, db: AsyncSession, employer_id: str) -> Optional[CompanyAccess]:
     if is_super_admin(user):
         employer = await db.get(Employer, employer_id)
-        return CompanyAccess(employer, "platform", None, OWNER_PERMISSIONS) if employer else None
+        return CompanyAccess(employer, "platform", None, PLATFORM_PERMISSIONS) if employer else None
     row = (await db.execute(
         select(EmployerAdmin, Employer)
         .join(Employer, Employer.id == EmployerAdmin.employer_id)

@@ -39,8 +39,8 @@ vi.mock("@/lib/api", async (original) => {
   };
 });
 
-const MANAGER: CompanyPermission[] = ["company.view", "employees.view", "employees.edit", "requests.view", "requests.decide", "requests.pay"];
-const OWNER: CompanyPermission[] = [...MANAGER, "company.edit", "departments.edit", "members.manage", "activity.view", "employees.manage", "salary.view", "salary.edit"];
+const MANAGER: CompanyPermission[] = ["company.view", "employees.view", "employees.edit", "requests.view", "requests.decide"];
+const OWNER: CompanyPermission[] = [...MANAGER, "requests.pay", "company.edit", "departments.edit", "members.manage", "activity.view", "employees.manage", "salary.view", "salary.edit"];
 const company = (id: string, role: "owner" | "manager", department: string | null = null): CompanyMembership => ({
   employer: { id, legal_name: `${id} LLP`, status: "active", created_at: "2026-01-01T00:00:00" },
   role, department_id: department && "d1", department_name: department, permissions: role === "owner" ? OWNER : MANAGER,
@@ -284,10 +284,12 @@ describe("requests", () => {
   });
 
   it.each([
-    ["pending", "Approve", "Yes, approve", "approveRequest", ["alpha", "r1"], "Pay the employee"],
-    ["pending", "Reject", "Yes, reject", "rejectRequest", ["alpha", "r1", undefined], "Request rejected"],
-    ["approved", "Mark as paid", "Yes, mark as paid", "recordExternalPayout", ["alpha", "r1"], "ARQAU did not transfer any money"],
-  ])("%s: %s is sent once, and only after confirming", async (status, action, yes, call, sent, result) => {
+    ["manager", "pending", "Approve", "Yes, approve", "approveRequest", ["alpha", "r1"], "The owner pays it"],
+    ["owner", "pending", "Approve", "Yes, approve", "approveRequest", ["alpha", "r1"], "Pay the employee"],
+    ["manager", "pending", "Reject", "Yes, reject", "rejectRequest", ["alpha", "r1", undefined], "Request rejected"],
+    ["owner", "approved", "Mark as paid", "Yes, mark as paid", "recordExternalPayout", ["alpha", "r1"], "ARQAU did not transfer any money"],
+  ] as const)("%s, %s: %s is sent once, and only after confirming", async (role, status, action, yes, call, sent, result) => {
+    signIn(company("alpha", role));
     server.listRequests.mockResolvedValue([request({ status })]);
     await show(<CompanyRequestsPage />);
     await press(action);
@@ -299,7 +301,19 @@ describe("requests", () => {
     expect(host.querySelector("main [role=status]:last-child")!.textContent).toContain(result);
   });
 
+  it("a manager sees who pays an approved request, and no button for it", async () => {
+    server.listRequests.mockResolvedValue([request({ status: "approved" })]);
+    await show(<CompanyRequestsPage />);
+    expect(main()).toContain("The owner pays it and marks it as paid.");
+    expect(main()).not.toContain("you pay approved requests yourself");
+    expect(button("Mark as paid")).toBeUndefined();
+    await press("Ann");
+    expect(dialog()!.textContent).toContain("The owner pays it");
+    expect(button("Mark as paid")).toBeUndefined();
+  });
+
   it("of one's own are left to somebody else", async () => {
+    signIn(company("alpha", "owner"));
     server.listRequests.mockResolvedValue([request({ is_own_request: true }), request({ id: "r2", employee_name: "Me", status: "approved", is_own_request: true })]);
     await show(<CompanyRequestsPage />);
     for (const name of ["Ann", "Me"]) {

@@ -65,7 +65,7 @@ export function CompanyOverviewPage() {
         <ul className="divide-y divide-border sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <Now href="/business/requests" label={tx("To decide", "Ждут решения")} value={overview.pending.count} note={fmt(overview.pending.amount_minor)} waiting />
           <Now href="/business/requests" label={tx("Approved, to pay", "Одобрены, к выплате")} value={overview.approved_unpaid.count} note={overview.approved_unpaid.count
-            ? tx(`${fmt(overview.approved_unpaid.amount_minor)}, you pay it yourself`, `${fmt(overview.approved_unpaid.amount_minor)}, выплачиваете вы`) : fmt(0)} />
+            ? `${fmt(overview.approved_unpaid.amount_minor)}, ${can("requests.pay") ? tx("you pay it yourself", "выплачиваете вы") : tx("the owner pays it", "выплачивает владелец")}` : fmt(0)} />
           <Now href="/business/employees" label={tx("Active employees", "Активные сотрудники")} value={overview.active_employees} note={overview.invited_employees
             ? tx(`${overview.invited_employees} invited, no reply yet`, `Приглашены, ждём ответа: ${overview.invited_employees}`) : ""} />
         </ul>

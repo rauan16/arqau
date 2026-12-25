@@ -203,6 +203,7 @@ class JourneyTests(DemoCase):
             self.assertEqual((await self.get(employee, "/ewa/calculation"))["max_requestable_amount_minor"], free - 2_000_000)
             self.assertIn(made["id"], [r["id"] for r in await self.get(manager, queue)])
             await self.post(manager, f"{queue}/{made['id']}/approve")
+            await self.post(manager, f"{queue}/{made['id']}/pay", 403)
             await self.post(owner, f"{queue}/{made['id']}/pay")
             mine = {r["id"]: r["status"] for r in await self.get(employee, "/ewa/requests")}
             self.assertEqual(mine[made["id"]], "paid")

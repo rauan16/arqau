@@ -60,11 +60,11 @@ export function CompanyAccessPage() {
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
             <dt className="font-bold">{tx("Owner", "Владелец")}</dt>
-            <dd className="mt-1 text-ink-soft">{tx("Does everything: employees, salaries, departments, rules, access and the activity log.", "Может всё: сотрудники, зарплаты, отделы, правила, доступ и журнал действий.")}</dd>
+            <dd className="mt-1 text-ink-soft">{tx("Does everything: employees, salaries, departments, rules, access and the activity log. Only an owner marks requests as paid.", "Может всё: сотрудники, зарплаты, отделы, правила, доступ и журнал действий. Только владелец отмечает выплаты.")}</dd>
           </div>
           <div>
             <dt className="font-bold">{tx("Manager", "Менеджер")}</dt>
-            <dd className="mt-1 text-ink-soft">{tx("Sees people and handles early-access requests in their department or the whole company. Does not see salaries.", "Видит людей и рассматривает запросы своего отдела или всей компании. Зарплаты не видит.")}</dd>
+            <dd className="mt-1 text-ink-soft">{tx("Sees people and approves or rejects early-access requests in their department or the whole company. Does not see salaries or mark payments.", "Видит людей, одобряет и отклоняет запросы своего отдела или всей компании. Не видит зарплаты и не отмечает выплаты.")}</dd>
           </div>
         </dl>
         <p className="mt-4 border-t border-ink/[0.07] pt-3 text-[13px] text-ink-soft">{tx("Nobody in the company can see an employee's personal expenses, budgets, goals or AI chats.", "Никто в компании не видит личные расходы, бюджеты, цели и переписку сотрудника с ИИ.")}</p>

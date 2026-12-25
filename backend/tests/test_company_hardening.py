@@ -36,12 +36,12 @@ class DepartmentHistoryTests(CompanyCase):
 
     async def test_neither_manager_can_act_for_the_other(self) -> None:
         w = await self.moved()
-        for action in ("approve", "reject", "pay"):
-            self.assertEqual((await self.act(w["stock_head"], w["c"], w["old"], action)).status_code, 404)
-            self.assertEqual((await self.act(w["head"], w["c"], w["new"], action)).status_code, 404)
+        for action, refusal in (("approve", 404), ("reject", 404), ("pay", 403)):
+            self.assertEqual((await self.act(w["stock_head"], w["c"], w["old"], action)).status_code, refusal)
+            self.assertEqual((await self.act(w["head"], w["c"], w["new"], action)).status_code, refusal)
         for manager, request in (("head", w["old"]), ("stock_head", w["new"])):
-            for action in ("approve", "pay"):
-                self.assertEqual((await self.act(w[manager], w["c"], request, action)).status_code, 200)
+            self.assertEqual((await self.act(w[manager], w["c"], request, "approve")).status_code, 200)
+            self.assertEqual((await self.act(w[manager], w["c"], request, "pay")).status_code, 403)
 
     async def test_overview_keeps_requests_with_the_department_that_had_them(self) -> None:
         w = await self.moved()
@@ -283,7 +283,7 @@ class TamperingTests(CompanyCase):
         self.assertEqual({row["employer_id"] for row in logs}, {mine})
 
     async def test_platform_admin_policy(self) -> None:
-        """Unrestricted over company data, as before; personal finances have no endpoint for them either."""
+        """Unrestricted over company data except marking payments; personal finances have no endpoint for them either."""
         w = await self.world()
         admin = await self.register("platform@example.com")
         await self.set_role(admin, "super_admin")

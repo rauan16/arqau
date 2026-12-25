@@ -122,12 +122,12 @@ OWNER_WRITES = [
      {"employment_id": "{worker}", "currency": "KZT", "monthly_salary_amount_minor": 9,
       "effective_from": "2026-01-01T00:00:00"}),
     ("POST", "/employments/", {"employee_id": "{worker_person}", "employer_id": "{c}"}),
+    ("POST", "/ewa/employers/{c}/requests/{worker_request}/pay", None),
 ]
 SHARED_WRITES = [
     ("PATCH", "/employments/{worker}", {"display_name": "X"}),
     ("POST", "/ewa/employers/{c}/requests/{worker_request}/approve", None),
     ("POST", "/ewa/employers/{c}/requests/{worker_request}/reject", None),
-    ("POST", "/ewa/employers/{c}/requests/{worker_request}/pay", None),
 ]
 
 
@@ -236,10 +236,9 @@ class ManagerBoundaryTests(CompanyCase):
         overview = await self.ok(head, "GET", f"/employers/{c}/overview")
         self.assertEqual([d["name"] for d in overview["departments"]], ["Sales"])
         self.assertEqual((overview["pending"]["count"], overview["active_employees"]), (1, 3))
-        for action in ("approve", "reject", "pay"):
-            self.assertEqual((await self.act(head, c, w["other_request"], action)).status_code, 404)
+        for action, refusal in (("approve", 404), ("reject", 404), ("pay", 403)):
+            self.assertEqual((await self.act(head, c, w["other_request"], action)).status_code, refusal)
         self.assertEqual((await self.act(head, c, w["worker_request"], "approve")).status_code, 200)
-        self.assertEqual((await self.act(head, c, w["worker_request"], "pay")).status_code, 200)
 
         await self.ok(head, "PATCH", f"/employments/{w['worker']['employment']}", {"display_name": "Ann"})
         self.assertEqual((await self.call(
@@ -257,9 +256,34 @@ class ManagerBoundaryTests(CompanyCase):
         w = await self.world()
         for name in ("manager", "head"):
             mine = (await self.request(w[name], 700)).json()["id"]
-            for action in ("approve", "reject", "pay"):
-                self.assertEqual((await self.act(w[name], w["c"], mine, action)).status_code, 409)
+            for action, refusal in (("approve", 409), ("reject", 409), ("pay", 403)):
+                self.assertEqual((await self.act(w[name], w["c"], mine, action)).status_code, refusal)
         self.assertEqual((await self.act(w["manager"], w["c"], mine, "approve")).status_code, 200)
+
+    async def test_only_an_owner_marks_an_approved_request_as_paid(self) -> None:
+        w = await self.world()
+        c, rid = w["c"], w["worker_request"]
+        admin = await self.register("platform@example.com")
+        await self.set_role(admin, "super_admin")
+        self.assertEqual((await self.act(w["head"], c, rid, "approve")).status_code, 200)
+        approved = await self.snapshot()
+        # Straight to the API, as nobody is stopped by a missing button.
+        for name, caller in (("head", w["head"]), ("manager", w["manager"]), ("worker", w["worker"]), ("platform", admin)):
+            with self.subTest(caller=name):
+                self.assertEqual((await self.act(caller, c, rid, "pay")).status_code, 403)
+        [membership] = await self.ok(w["manager"], "GET", "/employers/memberships")
+        self.assertIn("requests.decide", membership["permissions"])
+        self.assertNotIn("requests.pay", membership["permissions"])
+        # Neither the request, nor the log, nor the emails changed.
+        self.assertEqual(await self.snapshot(), approved)
+
+        self.assertEqual((await self.act(w["owner"], c, rid, "pay")).status_code, 200)
+        async with self.sessions() as session:
+            paid = (await session.execute(text(
+                "SELECT actor_user_id FROM audit_logs WHERE action = 'WITHDRAWAL_PAID' AND entity_id = :id"), {"id": rid})).scalars().all()
+        self.assertEqual(paid, [w["owner"]["id"]])
+        mine = await self.ok(w["worker"], "GET", "/ewa/requests")
+        self.assertEqual({r["id"]: r["status"] for r in mine}[rid], "paid")
 
     async def test_finance_flag_only_takes_rights_away(self) -> None:
         w = await self.world()
@@ -269,7 +293,7 @@ class ManagerBoundaryTests(CompanyCase):
         self.assertFalse(any("edit" in p or "manage" in p or "decide" in p for p in as_owner["permissions"]))
         self.assertIn("salary.view", as_owner["permissions"])
         [as_manager] = await self.ok(w["manager"], "GET", "/employers/memberships")
-        self.assertEqual(as_manager["permissions"], ["company.view", "employees.view", "requests.pay", "requests.view"])
+        self.assertEqual(as_manager["permissions"], ["company.view", "employees.view", "requests.view"])
         people = await self.ok(w["manager"], "GET", f"/employers/{w['c']}/employees")
         self.assertEqual({p["monthly_salary_amount_minor"] for p in people}, {None})
 

@@ -532,7 +532,7 @@ async def pay_request(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Mark an approved request as paid (owner, manager)."""
+    """Mark an approved request as paid (owner only)."""
     req = await _load_employer_request(current_user, db, employer_id, request_id, REQUESTS_PAY)
 
     if req.status not in ("approved",):
