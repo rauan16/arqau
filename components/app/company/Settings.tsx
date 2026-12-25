@@ -55,7 +55,7 @@ function ProfileForm({ company, editable, onSaved }: { company: EmployerRead; ed
   );
   return (
     <section className={panel}>
-      <h2 className="text-[18px] font-extrabold">{tx("Company", "Компания")}</h2>
+      <h2 className="text-title font-bold">{tx("Company", "Компания")}</h2>
       <form className="mt-4" onSubmit={(event) => {
         event.preventDefault();
         void run(() => api.company.update(company.id, values), tx("Company details saved.", "Данные компании сохранены."));
@@ -67,7 +67,7 @@ function ProfileForm({ company, editable, onSaved }: { company: EmployerRead; ed
           {editable && <button className={`${smallPrimary} justify-center self-end py-3`} disabled={busy || !values.legal_name.trim()}>{tx("Save details", "Сохранить данные")}</button>}
         </fieldset>
       </form>
-      <p className="mt-3 text-[12px] text-ink-soft">{editable
+      <p className="mt-3 text-caption text-ink-soft">{editable
         ? tx("ARQAU does not verify these details.", "ARQAU не проверяет эти данные.")
         : tx("Only an owner can change settings.", "Изменять настройки может только владелец.")}</p>
       <div className="mt-3 space-y-3"><ErrorNote text={error} /><SuccessNote text={message} /></div>
@@ -99,7 +99,7 @@ function CompanyForm({ onCreated }: { onCreated: (id: string) => Promise<void> }
 
   return (
     <section className={panel}>
-      <p className="text-[14px] leading-relaxed text-ink-soft">{tx("You become its owner. Next you set the early-access limits and invite employees.", "Вы станете её владельцем. Затем задайте лимиты досрочного доступа и пригласите сотрудников.")}</p>
+      <p className="text-body leading-relaxed text-ink-soft">{tx("You become its owner. Next you set the early-access limits and invite employees.", "Вы станете её владельцем. Затем задайте лимиты досрочного доступа и пригласите сотрудников.")}</p>
       <form onSubmit={create} className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className={labelText}>{tx("Legal name", "Юридическое название")}<input className={field} placeholder={tx("Example LLP", "ТОО «Пример»")} value={legalName} onChange={(e) => setLegalName(e.target.value)} required /></label>
         <label className={labelText}>{tx("Display name (optional)", "Короткое название (необязательно)")}<input className={field} value={displayName} onChange={(e) => setDisplayName(e.target.value)} /></label>
@@ -172,12 +172,12 @@ function PolicyForm({ company, policy, editable }: { company: EmployerRead; poli
   );
   return (
     <section className={panel}>
-      <h2 className="text-[18px] font-extrabold">{tx("Early-access rules", "Правила досрочного доступа")}</h2>
-      <p className="mt-1 text-[13px] text-ink-soft">{tx("They apply to every employee. Leave a field empty for no limit.", "Действуют для всех сотрудников. Пустое поле означает «без ограничения».")}</p>
+      <h2 className="text-title font-bold">{tx("Early-access rules", "Правила досрочного доступа")}</h2>
+      <p className="mt-1 text-label text-ink-soft">{tx("They apply to every employee. Leave a field empty for no limit.", "Действуют для всех сотрудников. Пустое поле означает «без ограничения».")}</p>
       <form onSubmit={save} className="mt-4">
         <fieldset disabled={!editable} className="space-y-4">
-        <label className="flex items-center gap-3 rounded-xl bg-cream p-3 text-[14px] font-semibold">
-          <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+        <label className="flex items-center gap-3 rounded-control bg-cream p-3 text-body font-semibold">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-orange-dark" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
           {tx("Employees can request early access", "Сотрудники могут запрашивать досрочную выплату")}
         </label>
         <div className="grid gap-3 sm:grid-cols-2">

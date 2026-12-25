@@ -2,11 +2,12 @@ import { act, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
-import { WhatIfPage } from "@/components/app/AuthenticatedPages";
+import { GetMoneyPage, WhatIfPage } from "@/components/app/AuthenticatedPages";
 import { AuthPage } from "@/components/app/auth/AuthPage";
 import { LanguageProvider } from "@/lib/language-context";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
+const ewa = vi.hoisted(() => ({ getCalculation: vi.fn(), getRequests: vi.fn(), cancelRequest: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -22,6 +23,9 @@ vi.mock("@/lib/api", async (original) => {
       ...real.api,
       finance: { ...real.api.finance, getBudgets: async () => [{ id: "b", category: "Food" }] },
       financial: { ...real.api.financial, analyzePurchase },
+      ewa: { ...real.api.ewa, ...ewa },
+      invitations: { ...real.api.invitations, mine: async () => [] },
+      employments: { ...real.api.employments, invitations: async () => [] },
     },
   };
 });
@@ -94,11 +98,42 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     return text();
   };
 
+  const wages = {
+    earned_amount_minor: 0, policy_limit_minor: 0, reserved_amount_minor: 0, paid_amount_minor: 0, available_amount_minor: 0,
+    max_requestable_amount_minor: 0, can_request_withdrawal: false, eligibility_reasons: [] as string[],
+  };
+
+  it("a request is cancelled only after a second question", async () => {
+    ewa.getCalculation.mockResolvedValue(wages);
+    ewa.getRequests.mockResolvedValue([{ id: "r", amount_minor: 2_000_000, status: "pending", created_at: "2026-09-01T00:00:00Z" }]);
+    ewa.cancelRequest.mockClear().mockResolvedValue({});
+    await show(<GetMoneyPage />, locale);
+    const press = (label: string) => act(async () => [...host.querySelectorAll("button")].find((b) => b.textContent === label)!.click());
+    await press(T("Cancel", "Отменить"));
+    expect(text()).toContain(T("Cancel the request for 20 000 ₸?", "Отменить запрос на 20 000 ₸?"));
+    await press(T("Back", "Назад"));
+    expect(ewa.cancelRequest).not.toHaveBeenCalled();
+    await press(T("Cancel", "Отменить"));
+    await press(T("Yes, cancel", "Да, отменить"));
+    expect(ewa.cancelRequest.mock.calls).toEqual([["r"]]);
+  });
+
+  it("without an employer early pay says what to do instead of showing zeros", async () => {
+    ewa.getCalculation.mockResolvedValue({ ...wages, eligibility_reasons: ["NO_EMPLOYMENT"] });
+    ewa.getRequests.mockResolvedValue([]);
+    await show(<GetMoneyPage />, locale);
+    expect(text()).toContain(T("Ask them to invite you", "Попросите его пригласить вас"));
+    expect(text()).not.toContain("0 ₸");
+  });
+
   it("purchase check answers every question on one screen", async () => {
     await show(<WhatIfPage />, locale);
     const shown = await check(base);
     expect(shown).toContain(T("Possible, but it uses 9 500 ₸ planned for your goals", "Можно, но придётся взять 9 500 ₸, запланированные на цели"));
     expect(shown).toMatch(/188 000 ₸ → 138 000 ₸/);
+    // The same figure as on the dashboard, before and after.
+    expect(shown).toContain(T("Safe to spend40 500 ₸ → 0 ₸", "Можно потратить40 500 ₸ → 0 ₸"));
+    expect(shown).toContain(T("Safer amount", "Безопаснее потратить до"));
     expect(shown).toContain(T("40 000 ₸ covered", "40 000 ₸ обеспечено"));
     expect(shown).toContain(T("9 500 ₸ short of 25 000 ₸", "не хватает 9 500 ₸ из 25 000 ₸"));
     // The calculation adds up to the same missing amount.

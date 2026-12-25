@@ -149,6 +149,17 @@ body {
   outline-offset: 2px;
 }
 
+/* A region that only receives focus from the page itself is not a control: no ring around it. */
+[tabindex="-1"]:not(a, button, input, select, textarea, summary):focus-visible {
+  outline: none;
+}
+
+/* Edge adds its own "show password" button next to ours. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 ::selection {
   background: var(--orange);
   color: var(--ink);

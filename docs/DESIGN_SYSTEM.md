@@ -106,6 +106,7 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `auth/fields` | `TextField` and `PasswordField` | The hint, or what is wrong, stands right below the field. Problems appear after the first attempt. A password can always be shown and is never cut |
 | `auth/SafeToSpendLedger` | How safe to spend is counted | In words for a visitor, with the server's figures afterwards. Never with an example amount |
 | `auth/DemoStart` | The way into the public demo | One row per role, then what is not real in plain words, the early-pay steps in the aside |
+| `ProblemPage` | A wrong address (`app/not-found.tsx`) or a page that failed (`app/error.tsx`) | In `AuthFrame`, in both languages, always with a way on |
 | `DemoBar` | Above every page of a demo account, never of a real one | Quiet: grey, no orange. Role, start over, leave, and on early-pay pages one sentence with the next role. Paying is always called a record, not a transfer |
 | `Facts` | Label and value pairs of one record | |
 | `ui-segments` | One choice out of two to four | Buttons with `aria-pressed` in a labelled `role="group"` |
@@ -115,7 +116,7 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | State | Rule |
 |---|---|
 | Hover | Darker edge on neutral buttons, `orange-2` on the main action. Nothing moves |
-| Focus | 2px `orange-dark` ring, 2px away. Never remove it |
+| Focus | 2px `orange-dark` ring, 2px away. Never remove it from a control. A region that only the page focuses (`tabIndex={-1}`) has none |
 | Disabled | 50% opacity; fields turn grey |
 | Busy | Disabled, and the text says so: "Saving…" |
 | Touch | At least 44px high on touch screens, 40px otherwise |

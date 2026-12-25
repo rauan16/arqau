@@ -136,25 +136,25 @@ function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (
   return (
     <div className="mt-2 space-y-5">
       <div>
-        <p className="text-[13px] text-ink-soft">{tx("Purchase", "Покупка")}: <b className="numbers text-ink">{fmt(result.purchase_amount_minor)}</b></p>
-        <p className={`mt-1 text-[18px] font-extrabold leading-snug ${good ? "text-green-700" : "text-orange-dark"}`}>{verdicts[result.verdict]}</p>
+        <p className="text-label text-ink-soft">{tx("Purchase", "Покупка")}: <b className="numbers text-ink">{fmt(result.purchase_amount_minor)}</b></p>
+        <p className={`mt-1 text-title font-bold leading-snug ${good ? "text-success" : "text-orange-dark"}`}>{verdicts[result.verdict]}</p>
         {budgetLeft !== null && budgetLeft >= 0 && result.verdict !== "unknown" && (
-          <p className="mt-1 text-[13px]">{tx(`${fmt(budgetLeft)} would stay in the ${result.category} budget.`, `В бюджете «${result.category}» останется ${fmt(budgetLeft)}.`)}</p>
+          <p className="mt-1 text-label">{tx(`${fmt(budgetLeft)} would stay in the ${result.category} budget.`, `В бюджете «${result.category}» останется ${fmt(budgetLeft)}.`)}</p>
         )}
         {budgetLeft !== null && budgetLeft < 0 && result.verdict !== "over_budget" && result.verdict !== "unknown" && (
-          <p className="mt-1 text-[13px]">{tx(`The ${result.category} budget would be ${fmt(-budgetLeft)} over its limit.`, `Бюджет «${result.category}» будет превышен на ${fmt(-budgetLeft)}.`)}</p>
+          <p className="mt-1 text-label">{tx(`The ${result.category} budget would be ${fmt(-budgetLeft)} over its limit.`, `Бюджет «${result.category}» будет превышен на ${fmt(-budgetLeft)}.`)}</p>
         )}
         {result.unbudgeted_category && (
-          <p className="mt-1 text-[13px]">{tx(`There is no “${result.unbudgeted_category}” budget, so none was used.`, `Бюджета «${result.unbudgeted_category}» нет, поэтому он не учтён.`)}</p>
+          <p className="mt-1 text-label">{tx(`There is no “${result.unbudgeted_category}” budget, so none was used.`, `Бюджета «${result.unbudgeted_category}» нет, поэтому он не учтён.`)}</p>
         )}
       </div>
 
       {safer !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-cream p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-cream p-4">
           <div>
-            <p className="text-[12px] font-semibold text-ink-soft">{tx("Safer amount", "Безопаснее потратить до")}</p>
-            <p className="text-[24px] font-extrabold leading-tight numbers">{fmt(safer)}</p>
-            <p className="mt-1 text-[12px] text-ink-soft">
+            <p className="text-caption font-semibold text-ink-soft">{good ? tx("You can spend up to", "Можно потратить до") : tx("Safer amount", "Безопаснее потратить до")}</p>
+            <p className="text-figure font-bold leading-tight numbers">{fmt(safer)}</p>
+            <p className="mt-1 text-caption text-ink-soft">
               {safer === 0
                 ? tx("Everything left this month already has a purpose.", "Все оставшиеся в этом месяце деньги уже распределены.")
                 : kept.length
@@ -169,7 +169,13 @@ function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (
       )}
 
       {rows.length > 0 && (
-        <dl className="divide-y divide-ink/[0.07] text-[14px]">
+        <dl className="divide-y divide-border text-body">
+          {result.safe_to_spend_before_minor !== null && result.safe_to_spend_after_minor !== null && (
+            <div className="flex flex-wrap justify-between gap-x-3 py-2.5">
+              <dt>{tx("Safe to spend", "Можно потратить")}</dt>
+              <dd className="numbers">{fmt(result.safe_to_spend_before_minor)} → <b>{fmt(result.safe_to_spend_after_minor)}</b></dd>
+            </div>
+          )}
           <div className="flex flex-wrap justify-between gap-x-3 py-2.5">
             <dt>{tx("Left this month", "Остаток за месяц")}</dt>
             <dd className="numbers">{fmt(result.net_before_minor)} → <b>{fmt(result.net_after_minor)}</b></dd>
@@ -177,20 +183,20 @@ function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (
           {rows.map((item) => (
             <div key={item.kind} className="flex flex-wrap justify-between gap-x-3 py-2.5">
               <dt>{names[item.kind].title}</dt>
-              <dd className={`numbers ${item.short_minor ? "font-bold text-red-700" : "text-ink-soft"}`}>{status(item.kind, item.needed_minor, item.short_minor)}</dd>
+              <dd className={`numbers ${item.short_minor ? "font-bold text-danger" : "text-ink-soft"}`}>{status(item.kind, item.needed_minor, item.short_minor)}</dd>
             </div>
           ))}
         </dl>
       )}
 
       {result.verdict !== "unknown" && (
-        <details className="text-[13px]">
+        <details className="text-label">
           <summary className="cursor-pointer font-semibold text-orange-dark">{tx("Why? See the calculation", "Почему? Показать расчёт")}</summary>
           <dl className="mt-2 space-y-1 text-ink-soft">
             {calculation.map(([label, value]) => (
               <div key={label} className="flex justify-between gap-3"><dt>{label}</dt><dd className="numbers">{value < 0 ? "−" : "+"}{fmt(Math.abs(value))}</dd></div>
             ))}
-            <div className="flex justify-between gap-3 border-t border-ink/[0.07] pt-1 font-bold text-ink">
+            <div className="flex justify-between gap-3 border-t border-border pt-1 font-bold text-ink">
               <dt>{balance < 0 ? tx("Missing", "Не хватает") : tx("Still free", "Останется свободно")}</dt><dd className="numbers">{fmt(Math.abs(balance))}</dd>
             </div>
           </dl>
@@ -198,7 +204,7 @@ function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (
         </details>
       )}
 
-      <p className="text-[12px] leading-relaxed text-ink-soft">
+      <p className="text-caption leading-relaxed text-ink-soft">
         {tx(
           "Based on what you recorded this month, not on your bank balance. Salary that has not arrived is not counted.",
           "Расчёт по вашим записям за этот месяц, а не по балансу банковского счёта. Ещё не полученная зарплата не учитывается.",
