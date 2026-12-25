@@ -76,6 +76,7 @@ async def chat_endpoint(
         request.conversation_id,
         calculation_date,
         provider,
+        previous_questions=request.previous_questions,
     )
 
 

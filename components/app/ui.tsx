@@ -119,32 +119,3 @@ export function StatusBadge({ status, text }: { status: string; text: string }) 
     </span>
   );
 }
-
-/** Minimal Markdown for assistant answers: paragraphs, "- " lists, **bold**. */
-export function AnswerText({ text }: { text: string }) {
-  const bold = (line: string) =>
-    line.split(/\*\*(.+?)\*\*/).map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part));
-  const blocks = text.split(/\n{2,}/).filter((block) => block.trim());
-  return (
-    <div className="space-y-3 text-body">
-      {blocks.map((block, index) => {
-        const lines = block.split("\n");
-        const isItem = (line: string) => /^\s*(?:[-*•]|\d+\.)\s+/.test(line);
-        return (
-          <div key={index}>
-            {lines.map((line, row) =>
-              isItem(line) ? (
-                <p key={row} className="flex gap-2 pl-1">
-                  <span aria-hidden="true">•</span>
-                  <span>{bold(line.replace(/^\s*(?:[-*•]|\d+\.)\s+/, ""))}</span>
-                </p>
-              ) : (
-                <p key={row}>{bold(line.replace(/^#+\s*/, ""))}</p>
-              ),
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}

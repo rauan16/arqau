@@ -95,6 +95,9 @@ class BillStatus:
     category: str
     amount_minor: int
     overdue: bool
+    # The oldest unpaid date, and how many payments are owed since then.
+    due_date: date
+    payments: int = 1
 
 
 @dataclass(frozen=True)
@@ -217,6 +220,8 @@ def _bill_status(bill: PlannedBill, as_of: date) -> Optional[BillStatus]:
         category=bill.category or bill.title,
         amount_minor=bill.amount_minor * payments,
         overdue=bill.due_date < as_of,
+        due_date=bill.due_date,
+        payments=payments,
     )
 
 

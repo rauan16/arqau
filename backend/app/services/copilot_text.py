@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable, Optional
 
-from app.schemas.ai_copilot import AuthoritativeCopilotFacts, CopilotFact
+from app.schemas.ai_copilot import AuthoritativeCopilotFacts, CopilotFact, GoalFact
 from app.schemas.financial_context import WithdrawalAnalysis
 
 MAX_KEY_FACTS = 8
@@ -40,6 +40,30 @@ SUGGESTED_QUESTIONS = {
         "На что я трачу больше всего?",
         "Сколько осталось в бюджете?",
     ],
+}
+
+# After a calculated answer: questions on the same topic that the server can answer too.
+_FOLLOW_UPS = {
+    "bills": {
+        "en": ["How much can I spend after my bills?", "What takes up my money this month?", "Am I on track with my savings goal?"],
+        "ru": ["Сколько можно потратить после счетов?", "На что уходят деньги в этом месяце?", "Успеваю ли я накопить на цель?"],
+    },
+    "goals": {
+        "en": ["What if I save another 10,000 ₸?", "How much can I spend this month?", "What do I spend the most on?"],
+        "ru": ["Что будет, если отложить ещё 10 000 ₸?", "Сколько можно потратить в этом месяце?", "На что я трачу больше всего?"],
+    },
+    "money": {
+        "en": ["Why can I spend only this much?", "Which bills should I pay first?", "What do I spend the most on?"],
+        "ru": ["Почему можно потратить только столько?", "Какие счета оплатить первыми?", "На что я трачу больше всего?"],
+    },
+    "purchase": {
+        "en": ["Why can I spend only this much?", "Which bills should I pay first?", "What is left in my budgets?"],
+        "ru": ["Почему можно потратить только столько?", "Какие счета оплатить первыми?", "Сколько осталось в бюджетах?"],
+    },
+    "ewa": {
+        "en": ["What is the status of my latest request?", "How much can I spend this month?", "Which bills should I pay first?"],
+        "ru": ["Какой статус у моего последнего запроса?", "Сколько можно потратить в этом месяце?", "Какие счета оплатить первыми?"],
+    },
 }
 
 _MISSING_DATA = {
@@ -94,11 +118,15 @@ _STATUSES = {
 }
 
 _TOPICS = (
+    ("bills", re.compile(r"\bbills?\b|\bсчет[аов]\w*|\bсч[её]т\b|плат[её]ж|\bоплатить", re.I)),
+    ("why", re.compile(r"\bwhy\b|takes?\s+up\s+my\s+money|почему|из-за\s+чего|уход[яи]т\s+деньги", re.I)),
+    ("last_month", re.compile(r"(?:last|previous)\s+month|compared?\b|прошл\w+\s+месяц|сравн", re.I)),
+    ("week", re.compile(r"\bweek|\bнедел|\bper\s+day|\ba\s+day\b|\bв\s+день", re.I)),
     ("balance", re.compile(r"\bbalance|\bbank|баланс|банк|на карте", re.I)),
     ("budget", re.compile(r"budget|бюджет", re.I)),
-    ("goals", re.compile(r"\bgoals?\b|saving|saved|накоп|\bцел[ьияей]", re.I)),
+    ("goals", re.compile(r"\bgoals?\b|\bsav(?:e|ing|ings|ed)\b|накоп|отлож|\bцел[ьияей]", re.I)),
     ("requests", re.compile(r"status|(?:my|the)\s+request|approved|rejected|статус|заявк|запрос|одобр|отклон", re.I)),
-    ("spending", re.compile(r"spend|spent|expens|transaction|трат|трач|расход|потрат", re.I)),
+    ("spending", re.compile(r"spend|spent|expens|transaction|трат|трач|расход|свободн\w+\s+ден", re.I)),
     ("ewa", re.compile(r"withdraw|access|ewa|available|earned|salary|wage|early|вывест|вывод|снять|досрочн|доступн|заработа|зарплат|аванс", re.I)),
 )
 
@@ -242,9 +270,174 @@ def _budget_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
     return " ".join(lines)
 
 
+def _day(iso: str) -> str:
+    year, month, day = iso.split("-")
+    return f"{day}.{month}.{year}"
+
+
+def _bills_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
+    ru = lang == "ru"
+    fmt = lambda value: money(value, facts.currency, lang)
+    if not facts.bills:
+        if facts.upcoming_bills_unpaid_minor is None:
+            return (
+                "Счета не добавлены, поэтому я не знаю, что нужно оплатить. Добавьте их в разделе «Финансы»."
+                if ru
+                else "No bills are listed, so I cannot tell what is due. You can add them in Finance."
+            )
+        return (
+            "До конца месяца неоплаченных счетов нет." if ru else "No unpaid bills are left until the end of the month."
+        )
+    overdue = [bill for bill in facts.bills if bill.overdue]
+    first, rest = facts.bills[0], facts.bills[1:]
+    if overdue:
+        parts = [
+            f"Сначала оплатите «{first.title}»: {fmt(first.amount_minor)}, счёт просрочен с {_day(first.due_date)}."
+            if ru
+            else f"Pay {first.title} first: {fmt(first.amount_minor)}, overdue since {_day(first.due_date)}."
+        ]
+    else:
+        parts = [
+            f"Просроченных счетов нет. Первым подходит срок у «{first.title}»: {fmt(first.amount_minor)} до {_day(first.due_date)}."
+            if ru
+            else f"Nothing is overdue. {first.title} is due first: {fmt(first.amount_minor)} by {_day(first.due_date)}."
+        ]
+    if rest:
+        names = "; ".join(
+            f"«{bill.title}» {fmt(bill.amount_minor)}, {'просрочен' if bill.overdue else 'до ' + _day(bill.due_date)}"
+            if ru
+            else f"{bill.title}, {fmt(bill.amount_minor)}, {'overdue' if bill.overdue else 'by ' + _day(bill.due_date)}"
+            for bill in rest
+        )
+        parts.append(f"Затем: {names}." if ru else f"Then: {names}.")
+    total = fmt(facts.upcoming_bills_unpaid_minor)
+    parts.append(
+        f"Всего до конца месяца: {total}. Эти деньги уже вычтены из суммы, которую можно потратить."
+        if ru
+        else f"In total until the end of the month: {total}. This money is already taken out of safe to spend."
+    )
+    return " ".join(parts)
+
+
+def _why_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
+    """What the free amount is made of. Only the server's own parts, never a guess."""
+    ru = lang == "ru"
+    fmt = lambda value: money(value, facts.currency, lang)
+    if facts.safe_to_spend_minor is None:
+        return _safe_to_spend_text(facts, lang)
+    income = fmt(facts.income_amount_minor)
+    if facts.carried_over_minor:
+        carried = fmt(facts.carried_over_minor)
+        income += f" и остаток с прошлого месяца {carried}" if ru else f" plus {carried} left from last month"
+    lines = [
+        f"- {name}: {fmt(value)}"
+        for name, value in (
+            ("уже потрачено" if ru else "already spent", facts.total_spending_minor),
+            ("неоплаченные счета" if ru else "unpaid bills", facts.upcoming_bills_unpaid_minor),
+            ("остаток бюджетов" if ru else "left in budgets", facts.budgets_set_aside_minor),
+            ("цели" if ru else "goals", facts.goals_set_aside_minor),
+            ("резерв" if ru else "reserve", facts.reserve_target_minor),
+        )
+        if value
+    ]
+    free = fmt(facts.safe_to_spend_minor)
+    if not facts.safe_to_spend_minor:
+        lines.append("\nВместе это не меньше того, что есть." if ru else "\nTogether this is no less than what you have.")
+    if ru:
+        return f"Можно потратить **{free}**. Доход за месяц: {income}. Из него вычитаются:\n" + "\n".join(lines)
+    return f"You can spend **{free}**. Income this month: {income}. Taken out of it:\n" + "\n".join(lines)
+
+
+def _last_month_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
+    ru = lang == "ru"
+    fmt = lambda value: money(value, facts.currency, lang)
+    if facts.last_month is None:
+        return (
+            "За прошлый месяц нет записей, поэтому сравнить не с чем."
+            if ru
+            else "Nothing is recorded for last month, so there is nothing to compare with."
+        )
+    income, spent = fmt(facts.last_month.last_month_income_minor), fmt(facts.last_month.last_month_expenses_minor)
+    if ru:
+        return (
+            f"За весь прошлый месяц: доход {income}, расходы {spent}. В этом месяце пока: доход "
+            f"{fmt(facts.income_amount_minor)}, расходы {fmt(facts.total_spending_minor)}. "
+            "Сколько можно было потратить в прошлом месяце, ARQAU не хранит."
+        )
+    return (
+        f"All of last month: income {income}, expenses {spent}. This month so far: income "
+        f"{fmt(facts.income_amount_minor)}, expenses {fmt(facts.total_spending_minor)}. "
+        "ARQAU does not keep what was safe to spend last month."
+    )
+
+
+def _one_goal_text(facts: AuthoritativeCopilotFacts, goal: GoalFact, lang: str) -> str:
+    ru = lang == "ru"
+    fmt = lambda value: money(value, facts.currency, lang)
+    saved, target = fmt(goal.saved_minor), fmt(goal.target_minor)
+    text = f"«{goal.title}»: накоплено {saved} из {target}." if ru else f"{goal.title}: {saved} of {target} saved."
+    if not goal.left_to_save_minor:
+        return text + (" Цель достигнута." if ru else " The goal is reached.")
+    if goal.monthly_plan_minor is None:
+        return text + (
+            " Плана на месяц нет, поэтому сказать, успеваете ли вы, нельзя."
+            if ru
+            else " It has no monthly plan, so I cannot tell whether you are on track."
+        )
+    plan, done = fmt(goal.monthly_plan_minor), fmt(goal.saved_this_month_minor)
+    if goal.plan_left_this_month_minor:
+        left = fmt(goal.plan_left_this_month_minor)
+        return text + (
+            f" План на этот месяц — {plan}, отложено {done}, осталось отложить {left}."
+            if ru
+            else f" This month's plan is {plan}; you put aside {done}, so {left} is left to save."
+        )
+    return text + (
+        f" План на этот месяц выполнен: отложено {done}."
+        if ru
+        else f" This month's plan is met: {done} put aside."
+    )
+
+
+def _saving_text(facts: AuthoritativeCopilotFacts, saving: dict[str, Any], lang: str) -> str:
+    """Putting money aside on top of everything planned."""
+    ru = lang == "ru"
+    cash = lambda value: money(value, facts.currency, lang)
+    amount = cash(saving["purchase_amount_minor"])
+    before, after = cash(saving["safe_to_spend_before_minor"]), cash(saving["safe_to_spend_after_minor"])
+    if saving["verdict"] == "unknown":
+        return (
+            f"Доход за этот месяц не записан, поэтому нельзя сказать, получится ли отложить {amount}."
+            if ru
+            else f"No income is recorded this month, so I cannot tell whether {amount} can be put aside."
+        )
+    if saving["verdict"] == "covered":
+        text = (
+            f"Если отложить ещё {amount}, до конца месяца можно будет потратить {after} вместо {before}."
+            if ru
+            else f"If you put aside another {amount}, you can spend {after} until the end of the month instead of {before}."
+        )
+    else:
+        text = (
+            f"Отложить ещё {amount} не получится, не трогая деньги на другие планы: свободно {before}."
+            if ru
+            else f"Another {amount} would need money you set aside for something else: {before} is free."
+        )
+    planned = facts.goals_set_aside_minor
+    if planned:
+        text += (
+            f" Это сверх {cash(planned)}, которые уже запланированы на цели в этом месяце."
+            if ru
+            else f" This is on top of the {cash(planned)} already planned for goals this month."
+        )
+    return text
+
+
 def _goals_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
     if not facts.goals_available or not facts.active_goals_count:
         return _MISSING_DATA["financial_goals"][lang]
+    if facts.goal_plans:
+        return " ".join(_one_goal_text(facts, goal, lang) for goal in facts.goal_plans[:3])
     saved = money(facts.total_goal_saved_minor, facts.currency, lang)
     target = money(facts.total_goal_target_minor, facts.currency, lang)
     if lang == "ru":
@@ -263,6 +456,54 @@ def _spending_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
     if lang == "ru":
         return f"В этом месяце вы потратили {fmt(facts.total_spending_minor)}. По категориям: {top}."
     return f"You have spent {fmt(facts.total_spending_minor)} this month. By category: {top}."
+
+
+# People ask in one language and name categories in the other.
+_CATEGORY_WORDS = (
+    ("food", "еда", "продукты"), ("transport", "транспорт"), ("housing", "rent", "жильё", "аренда"),
+    ("health", "здоровье"), ("subscriptions", "подписки"), ("clothes", "одежда"),
+)
+
+
+def _is_named(category: str, message: str) -> bool:
+    """Whether the question names the category, in any case form: "Еда" in "на еду"."""
+    name = category.casefold().replace("ё", "е")
+    names = {name}
+    for group in _CATEGORY_WORDS:
+        plain = {word.replace("ё", "е") for word in group}
+        if name in plain:
+            names |= plain
+    words = re.findall(r"[^\W\d_]+", message.casefold().replace("ё", "е"))
+    return any(
+        word == item or (len(item) >= 3 and " " not in item and word.startswith(item[:-1]) and len(word) <= len(item) + 2)
+        for item in names
+        for word in words
+    ) or (" " in name and name in message.casefold().replace("ё", "е"))
+
+
+def _category_text(facts: AuthoritativeCopilotFacts, message: str, lang: str) -> Optional[str]:
+    """The answer about one category, or None when the question names none of them."""
+    item = next((item for item in facts.top_spending_categories if item.category and _is_named(item.category, message)), None)
+    if item is None:
+        return None
+    ru = lang == "ru"
+    fmt = lambda value: money(value, facts.currency, lang)
+    parts = [
+        f"«{item.category}»: в этом месяце потрачено {fmt(item.amount_minor)}."
+        if ru
+        else f"{item.category}: {fmt(item.amount_minor)} spent this month."
+    ]
+    before = next(
+        (old for old in (facts.last_month.categories if facts.last_month else []) if old.category == item.category), None
+    )
+    if before:
+        value = fmt(before.last_month_spent_minor)
+        parts.append(f"За весь прошлый месяц — {value}." if ru else f"In all of last month: {value}.")
+    budget = next((entry for entry in facts.budgets if entry.category == item.category), None)
+    if budget:
+        parts.append(_budget_text(facts.model_copy(update={"budgets": [budget]}), lang).replace(
+            f"{item.category}", "Бюджет" if ru else "Budget", 1))
+    return " ".join(parts)
 
 
 # Works after "money for" and "деньги на".
@@ -442,21 +683,75 @@ def _purchase_text(facts: AuthoritativeCopilotFacts, purchase: dict[str, Any], l
     return " ".join(parts)
 
 
+def question_topics(message: Optional[str]) -> list[str]:
+    found = [name for name, pattern in _TOPICS if pattern.search(message or "")]
+    # "Банковский счёт" is an account, not a bill.
+    if "balance" in found and "bills" in found and not re.search(r"\bbills?\b|\bсчета\b|\bсчетов\b", message or "", re.I):
+        found.remove("bills")
+    return found
+
+
+def related_records(message: Optional[str], facts: AuthoritativeCopilotFacts, scenario: bool = False) -> list[str]:
+    """Which named records belong next to the answer."""
+    topics = [] if scenario else question_topics(message)
+    return [
+        kind
+        for kind, records in (("bills", facts.bills), ("goals", facts.goal_plans))
+        if kind in topics and records
+    ]
+
+
+def follow_up_questions(message: Optional[str], lang: str, scenario: Optional[str] = None) -> list[str]:
+    """Questions that continue this topic, or the general ones."""
+    topics = set(question_topics(message))
+    kind = {"withdrawal": "ewa", "saving": "goals"}.get(scenario or "", scenario)
+    if kind is None:
+        kind = next((name for name in ("bills", "goals", "ewa") if name in topics), None)
+    if kind is None and topics & {"spending", "why", "week", "last_month"}:
+        kind = "money"
+    asked = " ".join((message or "").split()).casefold()
+    options = _FOLLOW_UPS[kind][lang] if kind else SUGGESTED_QUESTIONS[lang]
+    if "why" in topics and kind == "money":
+        options = [*options[1:], "Сколько я могу потратить на этой неделе?" if lang == "ru" else "How much can I spend this week?"]
+    return [item for item in options if item.casefold() != asked]
+
+
 def fallback_text(
     facts: AuthoritativeCopilotFacts,
     lang: str,
     message: str = "",
     analysis: Optional[WithdrawalAnalysis] = None,
     purchase: Optional[dict[str, Any]] = None,
+    saving: Optional[dict[str, Any]] = None,
 ) -> str:
     """Answer the question from server facts alone."""
+    if saving is not None:
+        return _saving_text(facts, saving, lang)
     if purchase is not None and "outcome" in purchase:
         return _purchase_text(facts, purchase, lang)
     if analysis is not None:
         return _withdrawal_text(facts, analysis, lang)
 
-    topics = [name for name, pattern in _TOPICS if pattern.search(message or "")]
+    topics = question_topics(message)
     parts: list[str] = []
+    # "Why is my safe to spend lower?" is about the whole month, not about one topic.
+    whole_month = not {"budget", "goals", "requests", "ewa", "bills"} & set(topics)
+    if whole_month and "why" in topics:
+        return _why_text(facts, lang) + "\n\n" + _last_month_text(facts, lang)
+    if whole_month and "last_month" in topics:
+        return _last_month_text(facts, lang)
+    if whole_month and "week" in topics and facts.safe_to_spend_per_day_minor is not None:
+        day = money(facts.safe_to_spend_per_day_minor // 100 * 100, facts.currency, lang)
+        return _safe_to_spend_text(facts, lang) + (
+            f" Это около {day} в день до конца месяца. Отдельного лимита на неделю ARQAU не считает."
+            if lang == "ru"
+            else f" That is about {day} a day until the end of the month. ARQAU does not set a separate weekly limit."
+        )
+    can_spend = re.search(
+        r"\bcan i\b.*spend|safe to spend|могу.*(?:по)?тратить|можно.*(?:по)?тратить", message or "", re.I
+    )
+    if "bills" in topics and not can_spend:
+        parts.append(_bills_text(facts, lang))
     if "balance" in topics:
         parts.append(
             "ARQAU не видит ваш банковский счёт и не может подтвердить баланс."
@@ -469,12 +764,16 @@ def fallback_text(
         parts.append(_goals_text(facts, lang))
     if "requests" in topics:
         parts.append(_request_text(facts, lang))
-    if "spending" in topics:
-        spending = [_spending_text(facts, lang), _safe_to_spend_text(facts, lang)]
-        # "How much can I spend?" is answered first with the amount.
-        if re.search(r"\bcan i\b.*spend|safe to spend|могу.*(?:по)?тратить|можно.*(?:по)?тратить", message or "", re.I):
-            spending.reverse()
-        parts.extend(spending)
+    about_category = _category_text(facts, message, lang) if "spending" in topics and not can_spend else None
+    if about_category:
+        parts = [about_category]
+    elif "spending" in topics:
+        # "How much can I spend?" needs the amount, not every category.
+        parts.append(_safe_to_spend_text(facts, lang) if can_spend else _spending_text(facts, lang))
+        if can_spend and "bills" in topics:
+            parts.append(_bills_text(facts, lang))
+        elif not can_spend:
+            parts.append(_safe_to_spend_text(facts, lang))
     if "ewa" in topics and facts.has_salary_profile:
         parts.append(_ewa_text(facts, lang))
 

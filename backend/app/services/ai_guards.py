@@ -371,8 +371,9 @@ _LABEL_FIELDS = {
         "analyzed_remaining_max_requestable_minor",
     ),
     "budget_left": ("budget_remaining_minor", "remaining_minor", "set_aside_in_budgets_minor"),
-    "goal_saved": ("total_goal_saved_minor",),
-    "goal_left": ("total_goal_remaining_minor",),
+    "goal_saved": ("total_goal_saved_minor", "saved_minor", "saved_this_month_minor"),
+    "goal_left": ("total_goal_remaining_minor", "left_to_save_minor", "plan_left_this_month_minor"),
+    "last_month": ("last_month_income_minor", "last_month_expenses_minor", "last_month_spent_minor"),
 }
 
 _MONTHS = (
@@ -452,7 +453,47 @@ def labelled_amounts(source: Any) -> dict[str, set[int]]:
     }
 
 
-def find_mislabelled_amount(text: Optional[str], labels: dict[str, set[int]]) -> Optional[str]:
+_LAST_MONTH_RE = re.compile(
+    r"\b(?:last|previous|prior)\s+month|\bmonth\s+before|\b(?:прошл|предыдущ)\w+\s+месяц|\bмесяц\w*\s+(?:назад|ранее)|\bмесяцем\s+ранее",
+    re.I,
+)
+_MONTH_WORDS = (
+    "january|январ", "february|феврал", "march|март", "april|апрел", "may|ма[йяе]", "june|июн",
+    "july|июл", "august|август", "september|сентябр", "october|октябр", "november|ноябр", "december|декабр",
+)
+
+
+def _same_amount(amount: Amount, values: Iterable[int]) -> bool:
+    return any(abs(Decimal(value) / 100 - amount.value) < amount.step for value in values)
+
+
+def _names_last_month(text: str, amount: Amount, month: Optional[str]) -> bool:
+    """Whether the words around the amount say that it is last month's."""
+    # A heading such as "Last month:" may stand a few lines above its list.
+    around = text[max(0, amount.start - 200) : amount.start] + " " + re.split(r"[.!?\n](?=\s|$)", text[amount.end :])[0]
+    if _LAST_MONTH_RE.search(around):
+        return True
+    return bool(month) and re.search(rf"\b(?:{_MONTH_WORDS[int(month[5:7]) - 1]})", around, re.I) is not None
+
+
+def find_undated_last_month(
+    text: Optional[str], last_month: Iterable[int], current: Iterable[int], month: Optional[str] = None
+) -> Optional[str]:
+    """Return an amount that is only true for last month but is not said to be."""
+    if not text:
+        return None
+    old, now = set(last_month), set(current)
+    for amount in find_amounts(text):
+        if amount.is_year or amount.value <= 1 or (amount.unit is None and amount.value < MIN_MONETARY_GUARD):
+            continue
+        if _same_amount(amount, old) and not _same_amount(amount, now) and not _names_last_month(text, amount, month):
+            return amount.token
+    return None
+
+
+def find_mislabelled_amount(
+    text: Optional[str], labels: dict[str, set[int]], last_month: Optional[str] = None
+) -> Optional[str]:
     """Return a phrase that gives an amount the wrong name, such as the money
     left over called "expenses". Labels the server has no figure for are skipped.
     """
@@ -471,6 +512,8 @@ def find_mislabelled_amount(text: Optional[str], labels: dict[str, set[int]]) ->
         before = re.split(r"[.!?;\n](?=\s|$)", text[max(0, amount.start - 120) : amount.start])[-1]
         after = text[amount.end : amount.end + 60]
         if _SUPPOSED_RE.search(before) or _denies_amount(before, after):
+            continue
+        if _same_amount(amount, labels.get("last_month", ())) and _names_last_month(text, amount, last_month):
             continue
         for label, pattern in _LABELS_BEFORE:
             match = pattern.search(before)

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LogOut, Send, Sparkles } from "lucide-react";
-import { api, ApiError, type CopilotResponse, type EWAResultResponse, type Transaction, type WageAccessRequest, type WithdrawalAnalysis } from "@/lib/api";
+import { LogOut } from "lucide-react";
+import { api, ApiError, type EWAResultResponse, type Transaction, type WageAccessRequest, type WithdrawalAnalysis } from "@/lib/api";
 import { amountError, errorText, formatDay, reasonText, requestStatusText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
@@ -12,132 +12,7 @@ import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import EmailPreferences from "./EmailPreferences";
 import Invitations from "./Invitations";
 import PurchaseScenario from "./PurchaseScenario";
-import { AnswerText, EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
-
-interface Turn {
-  question: string;
-  reply?: CopilotResponse;
-  error?: string;
-}
-
-export function PersonalAIPage() {
-  const tx = useText();
-  const locale = useLocale();
-  const [question, setQuestion] = useState("");
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [loading, setLoading] = useState(false);
-  const busy = useRef(false);
-  const end = useRef<HTMLDivElement>(null);
-
-  const send = useCallback(async (text: string) => {
-    const prompt = text.trim();
-    if (!prompt || busy.current) return;
-    busy.current = true;
-    setLoading(true);
-    setQuestion("");
-    setTurns((current) => [...current, { question: prompt }]);
-    const finish = (result: Partial<Turn>) =>
-      setTurns((current) => current.map((turn, index) => (index === current.length - 1 ? { ...turn, ...result } : turn)));
-    try {
-      finish({ reply: await api.ai.chat(prompt) });
-    } catch (e) {
-      finish({ error: errorText(e, locale) });
-    } finally {
-      busy.current = false;
-      setLoading(false);
-    }
-  }, [locale]);
-
-  // A question passed from the dashboard (?q=...) is asked once, on arrival.
-  useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get("q");
-    if (!asked) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    void Promise.resolve().then(() => send(asked));
-  }, [send]);
-
-  useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [turns]);
-
-  const lastReply = turns.at(-1)?.reply;
-  const suggestions = lastReply?.suggested_questions.length
-    ? lastReply.suggested_questions.slice(0, 3)
-    : [
-        tx("How much can I spend this month?", "Сколько я могу потратить в этом месяце?"),
-        tx("Can I afford a 30,000 ₸ purchase?", "Могу ли я позволить себе покупку за 30 000 ₸?"),
-        tx("How much can I get before payday?", "Сколько я могу получить до зарплаты?"),
-      ];
-
-  return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader
-        title={tx("Ask ARQAU", "Спросите ARQAU")}
-        text={tx(
-          "Answers use your own records in ARQAU. It cannot see your bank account and cannot move money. Ask each question in full: earlier messages are not remembered.",
-          "Ответы основаны на ваших данных в ARQAU. Банковский счёт ассистент не видит и деньги не переводит. Задавайте вопрос полностью: предыдущие сообщения не запоминаются.",
-        )}
-      />
-      <div className="space-y-5" aria-live="polite">
-        {turns.map((turn, index) => (
-          <div key={index} className="space-y-3">
-            <p className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-panel rounded-br-md bg-ink px-4 py-3 text-[14px] text-cream">{turn.question}</p>
-            {turn.reply && <Answer reply={turn.reply} />}
-            {turn.error && <ErrorNote text={turn.error} onRetry={loading ? undefined : () => void send(turn.question)} />}
-            {!turn.reply && !turn.error && (
-              <p className="flex w-fit items-center gap-2 rounded-panel bg-cream px-4 py-3 text-[14px] text-ink-soft">
-                <Sparkles size={15} className="animate-pulse text-orange" /> {tx("Checking your figures…", "Проверяю ваши данные…")}
-              </p>
-            )}
-          </div>
-        ))}
-        <div ref={end} />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {suggestions.map((text) => (
-          <button key={text} type="button" disabled={loading} onClick={() => void send(text)} className={`${smallButton} text-left font-semibold`}>{text}</button>
-        ))}
-      </div>
-      <form onSubmit={(e) => { e.preventDefault(); void send(question); }} className="sticky bottom-4 flex items-center gap-2 rounded-panel border border-ink/[0.12] bg-white p-2 shadow-overlay">
-        <input
-          aria-label={tx("Your question", "Ваш вопрос")}
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[14px] outline-none"
-          maxLength={2000}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder={tx("Ask about your money", "Спросите о своих деньгах")}
-        />
-        <button className={smallPrimary} disabled={loading || !question.trim()} type="submit">
-          <Send size={15} /> {tx("Send", "Отправить")}
-        </button>
-      </form>
-    </div>
-  );
-}
-
-function Answer({ reply }: { reply: CopilotResponse }) {
-  const tx = useText();
-  return (
-    <div className="max-w-[92%] rounded-panel rounded-bl-md border border-ink/[0.08] bg-white/80 px-4 py-4">
-      <AnswerText text={reply.response} />
-      {reply.key_facts.length > 0 && (
-        <details className="mt-3 text-[13px]">
-          <summary className="cursor-pointer font-semibold text-orange-dark">{tx("Figures used", "Использованные данные")}</summary>
-          <ul className="mt-2 space-y-1 text-ink-soft">{reply.key_facts.map((fact, index) => <li key={index}>{fact.text}</li>)}</ul>
-        </details>
-      )}
-      {reply.data_limitations.length > 0 && (
-        <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">{tx("Note", "Учтите")}: {reply.data_limitations.join(" ")}</p>
-      )}
-      <p className="mt-3 border-t border-ink/[0.08] pt-2 text-[12px] leading-relaxed text-ink-soft">
-        {reply.ai_metadata.generated
-          ? tx("Written by AI, amounts checked against your data.", "Ответ написан ИИ, суммы сверены с вашими данными.")
-          : tx("Calculated by ARQAU from your data, without AI.", "Рассчитано ARQAU по вашим данным, без ИИ.")}{" "}
-        {reply.disclaimer}
-      </p>
-    </div>
-  );
-}
+import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
 
 export function WhatIfPage() {
   const tx = useText();
@@ -157,7 +32,7 @@ export function WhatIfPage() {
   );
 }
 
-function Rows({ rows }: { rows: [label: string, before: string, after: string][] }) {
+export function Rows({ rows }: { rows: [label: string, before: string, after: string][] }) {
   const tx = useText();
   return (
     <table className="ui-table">

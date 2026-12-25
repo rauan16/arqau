@@ -677,7 +677,29 @@ export interface SpendingCategoryFact {
   transaction_count: number;
 }
 
+/** An unpaid bill due by the end of the month, in the order to pay. */
+export interface CopilotBill {
+  title: string;
+  amount_minor: number;
+  due_date: string;
+  overdue: boolean;
+  payments: number;
+}
+
+export interface CopilotGoal {
+  title: string;
+  target_minor: number;
+  saved_minor: number;
+  left_to_save_minor: number;
+  progress_percent: number;
+  monthly_plan_minor: number | null;
+  saved_this_month_minor: number;
+  plan_left_this_month_minor: number | null;
+}
+
 export interface AuthoritativeCopilotFacts {
+  bills?: CopilotBill[];
+  goal_plans?: CopilotGoal[];
   calculation_date: string | null;
   pay_period_start: string | null;
   pay_period_end: string | null;
@@ -731,6 +753,10 @@ export interface CopilotResponse {
   authoritative_facts: AuthoritativeCopilotFacts;
   withdrawal_analysis: WithdrawalAnalysis | null;
   purchase_analysis?: PurchaseAnalysis | null;
+  /** Putting an amount aside on top of the plans: the same arithmetic as a purchase. */
+  saving_analysis?: PurchaseAnalysis | null;
+  /** Records the question is about, to list by name next to the answer. */
+  related_records?: ("bills" | "goals")[];
   product_search_results: ProductSearchResultItem[] | null;
   conversation_id: string | null;
   conversation_persisted: boolean;
@@ -1394,10 +1420,12 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ amount_minor: Math.round(amount_tenge * 100) }),
       }),
-    chat: (message: string, conversation_id?: string) =>
+    /** `previous_questions`: the person's own last questions, so a short follow-up is understood. */
+    chat: (message: string, previous_questions: string[] = [], signal?: AbortSignal) =>
       request<CopilotResponse>("/ai/chat", {
         method: "POST",
-        body: JSON.stringify({ message, conversation_id }),
+        body: JSON.stringify({ message, previous_questions }),
+        signal,
       }),
     demo: {
       chat: (message: string, conversation_id?: string) =>

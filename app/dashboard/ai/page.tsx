@@ -1,5 +1,5 @@
-import { PersonalAIPage } from "@/components/app/AuthenticatedPages";
+import AssistantPage from "@/components/app/assistant/AssistantPage";
 
 export default function AIPage() {
-  return <PersonalAIPage />;
+  return <AssistantPage />;
 }

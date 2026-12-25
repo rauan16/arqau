@@ -84,7 +84,7 @@ class ProviderFailures(EwaLifecycleCase):
             ("rate limit", 429, error, 0, "provider_rate_limited"),
             ("server error", 500, error, 0, "provider_http_error"),
             ("bad key", 401, error, 0, "provider_http_error"),
-            ("no credit", 402, error, 0, "provider_http_error"),
+            ("no credit", 402, error, 0, "provider_no_credit"),
             ("empty", 200, completion(""), 0, "malformed_response"),
             ("not json", 200, completion("Hello"), 0, "malformed_response"),
             ("wrong shape", 200, completion('{"answer": 1}'), 0, "schema_invalid"),
@@ -95,6 +95,12 @@ class ProviderFailures(EwaLifecycleCase):
             with self.subTest(name):
                 self.status, self.body, self.delay = status, body, delay
                 await self.assert_calculated(reason)
+
+    async def test_the_whole_call_has_a_limit(self) -> None:
+        """A provider that keeps the connection alive must not keep the person waiting."""
+        self.body, self.delay = completion(json.dumps(ANSWER)), 0.8
+        with mock.patch("app.services.ai_copilot.COPILOT_TOTAL_SECONDS", 0.2):
+            await self.assert_calculated("provider_timeout")
 
     async def test_no_connection(self) -> None:
         self.use("http://127.0.0.1:9/v1")

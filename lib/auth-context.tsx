@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from "react";
+import { clearConversation } from "./assistant";
 import { api, ApiError, User, setToken, clearToken, getToken } from "./api";
 
 /** "unavailable": the session may be fine, but the server could not be reached. */
@@ -94,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    clearConversation();
     await api.auth.logout();
     setUser(null);
     setOnboardingComplete(false);

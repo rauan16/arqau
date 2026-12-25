@@ -31,7 +31,7 @@ No LLM logic lives in this module. This is pure data/domain schema.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -103,6 +103,56 @@ class BudgetFact(BaseModel):
     limit_minor: int
     spent_minor: int
     remaining_minor: int
+
+
+class BillFact(BaseModel):
+    """One unpaid bill due by the end of the month. The name is for the person only."""
+
+    model_config = ConfigDict(extra="forbid")
+    title: str
+    amount_minor: int
+    due_date: str
+    overdue: bool
+    payments: int
+
+
+class GoalFact(BaseModel):
+    """One active goal. The name is for the person only."""
+
+    model_config = ConfigDict(extra="forbid")
+    title: str
+    target_minor: int
+    saved_minor: int
+    left_to_save_minor: int
+    progress_percent: int
+    monthly_plan_minor: Optional[int] = None
+    saved_this_month_minor: int
+    plan_left_this_month_minor: Optional[int] = None
+
+
+class LastMonthCategory(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: str
+    last_month_spent_minor: int
+
+
+class LastMonthFacts(BaseModel):
+    """Recorded totals of the previous month. Field names keep them apart from this month's."""
+
+    model_config = ConfigDict(extra="forbid")
+    month: str
+    last_month_income_minor: int
+    last_month_expenses_minor: int
+    categories: list[LastMonthCategory] = Field(default_factory=list)
+
+
+class CopilotDetails(BaseModel):
+    """Single records behind the totals."""
+
+    model_config = ConfigDict(extra="forbid")
+    bills: list[BillFact] = Field(default_factory=list)
+    goal_plans: list[GoalFact] = Field(default_factory=list)
+    last_month: Optional[LastMonthFacts] = None
 
 
 class AuthoritativeCopilotFacts(BaseModel):
@@ -182,6 +232,10 @@ class AuthoritativeCopilotFacts(BaseModel):
     budget_remaining_minor: Optional[int] = None
     budgets: list[BudgetFact] = Field(default_factory=list)
 
+    bills: list[BillFact] = Field(default_factory=list)
+    goal_plans: list[GoalFact] = Field(default_factory=list)
+    last_month: Optional[LastMonthFacts] = None
+
     goals_available: Optional[bool] = None
     active_goals_count: Optional[int] = None
     total_goal_target_minor: Optional[int] = None
@@ -216,6 +270,10 @@ class CopilotResponse(BaseModel):
 
     withdrawal_analysis: Optional[WithdrawalAnalysis] = None
     purchase_analysis: Optional[PurchaseAnalysis] = None
+    # Putting an amount aside on top of the plan: the same arithmetic as a purchase.
+    saving_analysis: Optional[PurchaseAnalysis] = None
+    # Records the question is about, to list by name next to the answer.
+    related_records: list[Literal["bills", "goals"]] = Field(default_factory=list)
 
     product_search_results: Optional[list["ProductSearchResultItem"]] = None
 
