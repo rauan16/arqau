@@ -650,6 +650,80 @@ body {
     pointer-events: none;
   }
 
+  /* A window on wide screens, a sheet from the bottom on phones. */
+  .ui-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    /* Spacing utilities of the parent must not move it. */
+    margin: auto 0 0 !important;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    background: var(--canvas);
+    color: var(--ink);
+    box-shadow: var(--overlay-shadow);
+  }
+
+  .ui-dialog::backdrop {
+    background: rgba(23, 23, 23, 0.45);
+  }
+
+  html:has(.ui-dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .ui-dialog-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--canvas);
+  }
+
+  /* One choice out of a few. Each button carries aria-pressed. */
+  .ui-segments {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--cream-soft);
+  }
+
+  .ui-segments > button {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .ui-segments > button:hover {
+    color: var(--ink);
+  }
+
+  .ui-segments > button[aria-pressed="true"] {
+    border-color: var(--field-border);
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
   .ui-table {
     width: 100%;
     font-size: 14px;
@@ -681,6 +755,16 @@ body {
       padding: 24px;
     }
 
+    .ui-dialog {
+      width: 480px;
+      margin: auto !important;
+      border-radius: 12px;
+    }
+
+    .ui-dialog-actions {
+      padding: 14px 24px;
+    }
+
     .ui-field {
       min-height: 40px;
       font-size: 14px;
@@ -692,7 +776,8 @@ body {
     .ui-button,
     .ui-button-primary,
     .ui-button-danger,
-    .ui-field {
+    .ui-field,
+    .ui-segments > button {
       min-height: 44px;
     }
 

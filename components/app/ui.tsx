@@ -92,6 +92,7 @@ const TONES: Record<string, string> = {
   paid: "border-success-line bg-success-soft text-success",
   completed: "border-success-line bg-success-soft text-success",
   declined: "border-danger-line bg-danger-soft text-danger",
+  overdue: "border-danger-line bg-danger-soft text-danger",
   rejected: "border-danger-line bg-danger-soft text-danger",
 };
 

@@ -97,6 +97,8 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `EmptyNote` | A list with nothing in it | Say what to do next |
 | `Skeleton` | First load | |
 | `Confirm` | Asks once more, in place | `danger` for ending, removing or refusing |
+| `Dialog` → `ui-dialog` | A form or a decision that must be finished or left before going on; otherwise `Confirm` | Native `<dialog>`, 480px, a sheet from the bottom on phones. Escape closes it and focus returns. Buttons go in `ui-dialog-actions`; mark the first field with `data-first` |
+| `ui-segments` | One choice out of two to four | Buttons with `aria-pressed` in a labelled `role="group"` |
 
 ### States
 
@@ -110,7 +112,6 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 
 ## Rules for components that do not exist yet
 
-- **Dialog.** Only when the page behind must wait; otherwise use `Confirm`. Use the native `<dialog>` element, `rounded-panel`, `shadow-overlay`, 480px at most, a full-width sheet on phones. Escape closes it and focus returns.
 - **Dropdown menu.** For three or more row actions. `rounded-control`, `border`, `shadow-overlay`, rows of 40px, destructive item last in `danger`. Works with arrow keys and Escape.
 - **Data table.** `ui-table` with sortable heads as buttons. Below 640px each row becomes a labelled block, as in the overview's department table.
 - **Chart.** One orange series on a grey grid, axis labels at 12px, exact values available as text.

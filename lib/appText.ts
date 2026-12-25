@@ -228,6 +228,11 @@ export function todayInput(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+/** Today in Kazakhstan as YYYY-MM-DD: the day the server counts by. */
+export function todayInKazakhstan(): string {
+  return new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
+}
+
 /** Names what "safe to spend" keeps aside, so the figure is never shown without its meaning. */
 export function keptAsideText(
   summary: Pick<FinanceSummary, "bills_unpaid_minor" | "budgets_set_aside_minor" | "goals_set_aside_minor" | "reserve_minor">,

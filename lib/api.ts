@@ -1335,6 +1335,8 @@ export const api = {
     /** Records that a bill was paid. No money is moved. */
     payBill: (id: string, data: { due_date: string; record_expense: boolean }) =>
       request<PlannedBill>(`/planned-bills/${id}/pay`, { method: "POST", body: JSON.stringify(data) }),
+    updateBill: (id: string, data: { title?: string; amount_minor?: number; due_date?: string; repeats_monthly?: boolean; category?: string | null }) =>
+      request<PlannedBill>(`/planned-bills/${id}`, { method: "PUT", body: JSON.stringify(data) }),
     deleteBill: (id: string) =>
       request<void>(`/planned-bills/${id}`, { method: "DELETE" }),
   },
