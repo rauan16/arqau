@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendPost } from "@/lib/backendPost";
 import { validateCsrfOrigin, createCsrfErrorResponse } from "@/lib/csrf";
 import { visitorHeaders } from "@/lib/visitorAddress";
 
@@ -19,17 +20,11 @@ export async function POST(request: NextRequest) {
 
   // Present only inside the demo: tells the backend which copy is meant.
   const authorization = request.headers.get("Authorization");
-  let response: Response;
-  try {
-    response = await fetch(`${BACKEND_URL}/demo/${body.reset === true ? "reset" : "session"}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(authorization ? { Authorization: authorization } : {}), ...visitorHeaders(request) },
-      body: JSON.stringify({ role: body.role, language: body.language === "ru" ? "ru" : "en" }),
-      signal: AbortSignal.timeout(55_000),
-    });
-  } catch {
-    return NextResponse.json({ error: "Demo service unavailable" }, { status: 503 });
-  }
+  const response = await backendPost(
+    `/demo/${body.reset === true ? "reset" : "session"}`,
+    { ...(authorization ? { Authorization: authorization } : {}), ...visitorHeaders(request) },
+    { role: body.role, language: body.language === "ru" ? "ru" : "en" },
+  );
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const wait = response.headers.get("Retry-After");

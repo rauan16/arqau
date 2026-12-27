@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight, ArrowUpRight, ChartNoAxesColumn, SlidersHorizontal, Target } from "lucide-react";
+import { wakeServer } from "@/lib/api";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import { SAMPLE_SAFE_TO_SPEND, SAMPLE_WAGES as W } from "@/lib/sampleMonth";
@@ -23,6 +24,8 @@ export default function Hero() {
   const whatIf = useRef<HTMLAnchorElement>(null);
   const earned = useRef<HTMLDivElement>(null);
   const safe = useRef<HTMLAnchorElement>(null);
+  // A sleeping server needs most of a minute, so it starts to wake up before anyone presses "Explore the demo".
+  useEffect(() => wakeServer(), []);
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale).replaceAll(" ", "\u00a0");
   const icon = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#fbdfc4] text-orange max-sm:hidden";
   const amount = "mt-1 whitespace-nowrap text-[clamp(20px,1.8vw,28px)] font-medium leading-tight tracking-[-0.03em] numbers";

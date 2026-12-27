@@ -120,12 +120,12 @@ describe("start page", () => {
     expect(button("Employee").disabled).toBe(true);
     await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
     expect(text()).toContain("The server is waking up");
-    await act(async () => finish(json({ error: "x" }, 503)));
+    await act(async () => finish(json({ error: "x" }, 504)));
     expect(text()).toContain("did not answer in time");
     expect(button("Company owner").disabled).toBe(false);
   });
 
-  it.each([[429, {}, { "Retry-After": "600" }, "in 10 min"], [404, {}, {}, "switched off"], [500, { error: "x" }, {}, "error on our side"], [503, { error: "The demo is busy. Try again later." }, {}, "Too many demos"]])("explains a refusal %s", async (status, body, headers, shown) => {
+  it.each([[429, {}, { "Retry-After": "600" }, "in 10 min"], [404, {}, {}, "switched off"], [500, { error: "x" }, {}, "error on our side"], [503, { error: "The demo is busy. Try again later." }, {}, "Too many demos"], [503, { error: "The backend is unavailable" }, {}, "not available right now"]])("explains a refusal %s", async (status, body, headers, shown) => {
     answer = () => json(body, status, headers);
     await show(<DemoStart />);
     await press("Employee");
@@ -217,7 +217,8 @@ describe("route", () => {
   it("keeps the previous session when the demo does not open", async () => {
     vi.mocked(fetch).mockRejectedValue(new Error("down"));
     const response = await call({ role: "owner" }, { cookie: "arqau_refresh=before" });
-    expect([response.status, response.headers.get("set-cookie"), vi.mocked(fetch).mock.calls.length]).toEqual([503, null, 1]);
+    // Tried once more, then given up.
+    expect([response.status, response.headers.get("set-cookie"), vi.mocked(fetch).mock.calls.length]).toEqual([503, null, 2]);
   });
 
   it("refuses other websites and unknown roles", async () => {

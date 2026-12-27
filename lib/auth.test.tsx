@@ -291,7 +291,7 @@ describe("early access", () => {
         expect(response.status).toBe(status);
         expect(await response.text()).not.toContain("secret");
       }
-      server.mockRejectedValueOnce(new TypeError("down"));
+      server.mockRejectedValue(new TypeError("down")); // also the second try
       expect((await ask()).status).toBe(503);
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); resetCsrfConfig(); }
   });
