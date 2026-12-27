@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarClock, ChevronRight, CircleDollarSign, History, Home, KeyRound, Menu, MessageCircle, Network, ScrollText, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
+import { BarChart3, CalendarClock, ChevronRight, CircleDollarSign, GraduationCap, History, Home, KeyRound, Menu, MessageCircle, Network, ScrollText, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CompanyPermission } from "@/lib/api";
 import { roleText } from "@/lib/appText";
@@ -19,6 +19,7 @@ const employeeNav = [
   { labelKey: "navFinance", href: "/dashboard/finance", icon: BarChart3 },
   { labelKey: "navAi", href: "/dashboard/ai", icon: MessageCircle },
   { labelKey: "navWhatIf", href: "/dashboard/what-if", icon: SlidersHorizontal },
+  { labelKey: "navLearn", href: "/dashboard/learn", icon: GraduationCap },
   { labelKey: "navGetMoney", href: "/dashboard/get-money", icon: Wallet },
   { labelKey: "navHistory", href: "/dashboard/history", icon: History },
   { labelKey: "navSettings", href: "/dashboard/settings", icon: Settings },

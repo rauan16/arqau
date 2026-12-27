@@ -28,6 +28,7 @@ A bank balance does not show what is really free: part of it already belongs to 
 | **Safe to Spend** | What is free this month after expenses, unpaid bills, budgets, goals and a reserve |
 | **Financial insights** | Where the month's money goes, by category and against the same days of last month |
 | **What if?** | Try a purchase or an early-pay request before deciding, and see which plans it would affect |
+| **Practice** | Work out what is free before ARQAU does, and see which idea a wrong answer missed. [Open to everyone](https://arqau.vercel.app/learn), no account needed |
 | **AI assistant** | Questions in English or Russian, answered from the person's own records |
 | **Earned pay requests** | Ask for part of the wages already earned, within the employer's limits, and follow the status |
 

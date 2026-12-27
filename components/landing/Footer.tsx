@@ -27,6 +27,7 @@ export default function Footer() {
           <p className={head}>{tx("Start", "Начать")}</p>
           <ul className="text-ink-soft">
             <li><KeepLanguageLink href="/demo" className={link}>{tx("Demo", "Демо")}</KeepLanguageLink></li>
+            <li><KeepLanguageLink href="/learn" className={link}>{tx("Practice", "Практика")}</KeepLanguageLink></li>
             <li><KeepLanguageLink href="/signup" className={link}>{tx("Early access", "Ранний доступ")}</KeepLanguageLink></li>
           </ul>
         </div>

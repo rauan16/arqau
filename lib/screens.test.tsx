@@ -82,7 +82,7 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("landing leads visitors to early access, never to an account form", async () => {
     await show(<Home />, locale);
     const targets = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((href) => !/^(#|https:|mailto:)/.test(href));
-    expect(new Set(targets)).toEqual(new Set(["/signup", "/demo", "/privacy"]));
+    expect(new Set(targets)).toEqual(new Set(["/signup", "/demo", "/learn", "/privacy"]));
     expect(host.textContent).not.toMatch(/create (an )?account|register a company|new account|создать аккаунт|создайте аккаунт|новый аккаунт|зарегистрировать/i);
   });
 
