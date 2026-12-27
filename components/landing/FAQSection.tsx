@@ -14,15 +14,11 @@ export default function FAQSection() {
     ],
     [
       tx("Does ARQAU transfer real money?", "Переводит ли ARQAU реальные деньги?"),
-      tx("No. The employer pays the employee itself, outside ARQAU. “Marked as paid” means that the company has recorded its own payment. ARQAU does not finance payments and has no bank or financial partner.", "Нет. Работодатель платит сотруднику сам, вне ARQAU. «Отмечен как выплаченный» значит, что компания записала свою выплату. ARQAU не финансирует выплаты, банка или финансового партнёра у нас нет."),
+      tx("No. The employer pays the employee itself, outside ARQAU. “Marked as paid” means that the company has recorded its own payment.", "Нет. Работодатель платит сотруднику сам, вне ARQAU. «Отмечен как выплаченный» значит, что компания записала свою выплату."),
     ],
     [
-      tx("Does it connect to banks or payroll systems?", "Подключается ли он к банкам и системам расчёта зарплаты?"),
-      tx("Not today. The employee enters income and expenses, the company enters people, pay and shifts. Overtime, night and holiday rates, bonuses, taxes and deductions are not calculated yet.", "Сейчас нет. Доходы и расходы вносит сотрудник, людей, оплату и смены вносит компания. Сверхурочные, ночные и праздничные ставки, бонусы, налоги и удержания пока не рассчитываются."),
-    ],
-    [
-      tx("Who can use it now?", "Кто может пользоваться сейчас?"),
-      tx("Anyone can open the demo. Accounts are not open to everyone yet: leave an email, and we will write. ARQAU is made first for shift-based teams, and a monthly salary works too.", "Демо может открыть каждый. Регистрация пока закрыта: оставьте email, и мы напишем. В первую очередь ARQAU создан для сменных команд, но работает и с месячным окладом."),
+      tx("How is Safe to Spend calculated?", "Как считается «Можно потратить»?"),
+      tx("ARQAU takes the income of the month and subtracts what is already spent, unpaid bills, money left in budgets, the plan for your goals and the reserve. If the result is below zero, it shows 0 and how much is missing.", "ARQAU берёт доход за месяц и вычитает уже потраченное, неоплаченные счета, остатки бюджетов, план по целям и резерв. Если получается меньше нуля, он показывает 0 и сколько не хватает."),
     ],
     [
       tx("What does the AI do?", "Что делает ИИ?"),
@@ -31,6 +27,10 @@ export default function FAQSection() {
     [
       tx("What does the employer see?", "Что видит работодатель?"),
       tx("Owners see salaries, employment details, shifts and early-pay requests. Department managers see the shifts and requests of their department, without salaries or rates. Nobody at work sees expenses, budgets, bills, goals or chats.", "Владельцы видят зарплаты, данные о работе, смены и запросы на досрочные выплаты. Менеджеры видят смены и запросы своего отдела, без зарплат и ставок. Расходы, бюджеты, счета, цели и переписку не видит никто на работе."),
+    ],
+    [
+      tx("Does it connect to banks or payroll systems?", "Подключается ли он к банкам и системам расчёта зарплаты?"),
+      tx("Not today. The employee enters income and expenses, the company enters people, pay and shifts. Overtime, night and holiday rates, bonuses, taxes and deductions are not calculated yet.", "Сейчас нет. Доходы и расходы вносит сотрудник, людей, оплату и смены вносит компания. Сверхурочные, ночные и праздничные ставки, бонусы, налоги и удержания пока не рассчитываются."),
     ],
     [
       tx("How does a company join?", "Как подключиться компании?"),

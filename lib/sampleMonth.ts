@@ -1,12 +1,14 @@
-import { Bus, HeartPulse, House, MonitorPlay, Utensils } from "lucide-react";
 import type { ProtectionKind, PurchaseAnalysis } from "./api";
 
+/** What is known about a month, in minor units. `needs` is money that already has a purpose. */
+export type Month = { income: number; expenses: number; needs: Record<ProtectionKind, number> };
+
 /**
- * The month of the sample employee, in minor units: the figures of backend/app/services/demo_data.py
- * from the 19th of a month on. The landing page has no account to ask the server with, so
- * `checkSamplePurchase` repeats `analyze_purchase` (backend/app/services/money_overview.py) for a price without a budget.
+ * The month of the sample employee: the figures of backend/app/services/demo_data.py from the 19th of a month on.
+ * The landing page has no account to ask the server with, so `checkPurchase` repeats `analyze_purchase`
+ * (backend/app/services/money_overview.py) for a price without a budget.
  */
-export const SAMPLE_MONTH = {
+export const SAMPLE_MONTH: Month = {
   income: 40_500_000,
   expenses: 22_300_000,
   needs: { goals: 2_500_000, reserve: 6_000_000, budgets: 2_250_000, bills: 4_000_000 },
@@ -15,42 +17,54 @@ export const SAMPLE_MONTH = {
 /** Missing money is taken from goals first and from bills last. */
 const ORDER: ProtectionKind[] = ["goals", "reserve", "budgets", "bills"];
 
-const left = SAMPLE_MONTH.income - SAMPLE_MONTH.expenses;
-export const SAMPLE_SAFE_TO_SPEND = left - ORDER.reduce((sum, kind) => sum + SAMPLE_MONTH.needs[kind], 0);
-export const SAMPLE_LEFT = left;
+export const moneyLeft = ({ income, expenses }: Month) => income - expenses;
+/** Below zero when the month does not cover its own plans. */
+export const freeMoney = (month: Month) => moneyLeft(month) - ORDER.reduce((sum, kind) => sum + month.needs[kind], 0);
+export const safeToSpend = (month: Month) => Math.max(0, freeMoney(month));
+export const SAMPLE_SAFE_TO_SPEND = safeToSpend(SAMPLE_MONTH);
 
-export function checkSamplePurchase(price: number): PurchaseAnalysis {
-  const freeAfter = SAMPLE_SAFE_TO_SPEND - price;
-  let shortage = Math.max(0, -freeAfter);
-  const protections = ORDER.map((kind) => {
-    const needed_minor = SAMPLE_MONTH.needs[kind];
-    const short_minor = Math.min(needed_minor, shortage);
-    shortage -= short_minor;
-    return { kind, needed_minor, covered_minor: needed_minor - short_minor, short_minor, short_before_minor: 0 };
-  });
-  const uses = protections.filter((item) => item.short_minor > 0).map((item) => `uses_${item.kind}` as const);
+/** What stays uncovered in each plan when `missing` is taken from them in order. */
+function shortfalls({ needs }: Month, missing: number): Record<ProtectionKind, number> {
+  const short = { goals: 0, reserve: 0, budgets: 0, bills: 0 } as Record<ProtectionKind, number>;
+  for (const kind of ORDER) {
+    short[kind] = Math.min(needs[kind], missing);
+    missing -= short[kind];
+  }
+  return short;
+}
+
+export function checkPurchase(month: Month, price: number): PurchaseAnalysis {
+  const left = moneyLeft(month);
+  const free = freeMoney(month);
+  const before = shortfalls(month, Math.max(0, -free));
+  const after = shortfalls(month, Math.max(0, price - free));
+  const broken = ORDER.filter((kind) => after[kind] > before[kind]).map((kind) => `uses_${kind}` as const);
   const tooMuch = price > left;
+  const short = price > free;
   return {
-    outcome: tooMuch ? "exceeds_income" : freeAfter < 0 ? "uses_budgets" : "fits",
-    verdict: tooMuch ? "exceeds_money_left" : (uses[0] ?? "covered"),
-    safer_amount_minor: SAMPLE_SAFE_TO_SPEND,
-    protections,
-    reasons: [...(tooMuch ? ["exceeds_money_left"] : []), ...uses],
+    outcome: tooMuch ? "exceeds_income" : short ? "uses_budgets" : "fits",
+    verdict: tooMuch ? "exceeds_money_left" : short ? (broken[0] ?? "already_short") : "covered",
+    safer_amount_minor: Math.max(0, free),
+    protections: ORDER.map((kind) => ({
+      kind, needed_minor: month.needs[kind], covered_minor: month.needs[kind] - after[kind],
+      short_minor: after[kind], short_before_minor: before[kind],
+    })),
+    reasons: [...(free < 0 ? ["already_short"] : []), ...(tooMuch ? ["exceeds_money_left"] : []), ...broken],
     missing_data: [],
     purchase_amount_minor: price,
     category: null,
     unbudgeted_category: null,
     period_start: "",
     period_end: "",
-    income_minor: SAMPLE_MONTH.income,
+    income_minor: month.income,
     carried_over_minor: 0,
-    expense_minor: SAMPLE_MONTH.expenses,
+    expense_minor: month.expenses,
     net_before_minor: left,
     net_after_minor: left - price,
-    set_aside_in_budgets_minor: SAMPLE_MONTH.needs.budgets,
-    safe_to_spend_before_minor: SAMPLE_SAFE_TO_SPEND,
-    safe_to_spend_after_minor: Math.max(0, freeAfter),
-    shortfall_minor: Math.max(0, -freeAfter),
+    set_aside_in_budgets_minor: month.needs.budgets,
+    safe_to_spend_before_minor: Math.max(0, free),
+    safe_to_spend_after_minor: Math.max(0, free - price),
+    shortfall_minor: Math.max(0, price - free),
     category_budget_remaining_before_minor: null,
     category_budget_remaining_after_minor: null,
   };
@@ -77,23 +91,3 @@ export const SAMPLE_WAGES = {
   available: (approved.length * perShift) / 2,
   request: 2_000_000,
 };
-
-/** Where the 223,000 of this month went, what is due and what is being saved: MONTHS, BILLS and GOAL of demo_data.py. */
-export const SAMPLE_CATEGORIES = [
-  { name: { en: "Housing", ru: "Жильё" }, amount: 12_000_000, Icon: House },
-  { name: { en: "Food", ru: "Еда" }, amount: 7_850_000, Icon: Utensils },
-  { name: { en: "Transport", ru: "Транспорт" }, amount: 1_400_000, Icon: Bus },
-  { name: { en: "Subscriptions", ru: "Подписки" }, amount: 690_000, Icon: MonitorPlay },
-  { name: { en: "Health", ru: "Здоровье" }, amount: 360_000, Icon: HeartPulse },
-];
-export const SAMPLE_BILLS = [
-  { name: { en: "Utilities", ru: "Коммунальные услуги" }, amount: 2_800_000, days: 4 },
-  { name: { en: "Internet", ru: "Интернет" }, amount: 1_200_000, days: 6 },
-];
-export const SAMPLE_GOAL = { target: 30_000_000, saved: 7_500_000, monthly: 2_500_000 };
-/** OPEN_REQUESTS of demo_data.py, the one to decide first, then one of CLOSED_REQUESTS. */
-export const SAMPLE_REQUESTS = [
-  { who: { en: "Employee 3", ru: "Сотрудник 3" }, department: { en: "Kitchen", ru: "Кухня" }, amount: 2_000_000, state: "pending" },
-  { who: { en: "Employee 2", ru: "Сотрудник 2" }, department: { en: "Dining room", ru: "Зал" }, amount: 3_000_000, state: "approved" },
-  { who: { en: "Employee 4", ru: "Сотрудник 4" }, department: { en: "Kitchen", ru: "Кухня" }, amount: 2_000_000, state: "paid" },
-] as const;

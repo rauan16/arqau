@@ -1,39 +1,31 @@
 "use client";
 
-import Image from "next/image";
-import { Handshake, ShieldCheck, Wallet } from "lucide-react";
 import { landingFacts } from "@/lib/landingFacts";
 import { useLocale, useText } from "@/lib/language-context";
 import { Badge, Title } from "./parts";
 
-/** 2nd.png: the photo on the left, the story and three reasons on the right. The words are the founder's own. */
+/** Why the project exists, in the founder's own words. No photo and no biography. */
 export default function AboutSection() {
   const tx = useText();
   const locale = useLocale();
-  const { name, role, why } = landingFacts.team[0];
-  if (!why) return null;
-  const reasons = [
-    { Icon: Wallet, title: tx("Clear money", "Ясность"), text: tx("An employee sees what is free this month.", "Сотрудник видит, что свободно в этом месяце.") },
-    { Icon: Handshake, title: tx("Fair terms", "Честные условия"), text: tx("The employer sets the limit and decides.", "Работодатель задаёт лимит и решает.") },
-    { Icon: ShieldCheck, title: tx("Privacy", "Приватность"), text: tx("Personal spending stays personal.", "Личные траты остаются личными.") },
-  ];
+  const { name, role, why } = landingFacts.founder;
   return (
-    <section id="about" className="land-section bg-cream">
-      <div className="land-wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)] lg:gap-16">
-        <Image src="/landing/corridor.webp" alt="" width={938} height={701} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[4/3] w-full rounded-[24px] object-cover lg:ml-[calc(var(--land-gutter)*-0.6)] lg:aspect-[938/760] lg:w-[calc(100%+var(--land-gutter)*0.6)] lg:max-w-none" />
+    <section id="about" className="land-section land-dark land-ember">
+      <div className="land-wrap grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <div>
           <Badge>{tx("Why ARQAU exists", "Зачем нужен ARQAU")}</Badge>
-          <Title className="lg:!text-[clamp(38px,3.7vw,58px)]" first={tx("Enough income can still come", "Дохода хватает, но он приходит")} second={tx("too late", "слишком поздно")} />
-          <blockquote className="land-lead mt-6 !max-w-[54ch]">{why[locale]}</blockquote>
-          <p className="mt-4 text-[16px]"><b className="font-semibold">{name[locale]}</b>, {role[locale].toLowerCase()}</p>
-          <ul className="mt-8 grid gap-x-8 gap-y-6 border-t border-border-strong pt-7 sm:grid-cols-3">
-            {reasons.map(({ Icon, title, text }) => (
-              <li key={title}>
-                <Icon size={34} strokeWidth={1.5} aria-hidden="true" className="text-orange" />
-                <h3 className="mt-3 text-[17px] font-semibold leading-snug">{title}</h3><p className="mt-1 text-[15px] leading-[1.5] text-ink-soft">{text}</p>
-              </li>
-            ))}
-          </ul>
+          <Title first={tx("Enough income can still come", "Дохода хватает, но он приходит")} second={tx("too late", "слишком поздно")} />
+        </div>
+        <div>
+          <blockquote className="text-[clamp(21px,1.95vw,29px)] font-medium leading-[1.45] tracking-[-0.02em] text-pretty">{why[locale]}</blockquote>
+          <p className="mt-6 text-[17px] text-white/75"><b className="font-semibold text-white">{name[locale]}</b>, {role[locale].toLowerCase()} {tx("of ARQAU", "ARQAU")}</p>
+          <div className="mt-10 border-t border-white/20 pt-7">
+            <h3 className="text-[16px] font-medium text-[#ff9058]">{tx("Our mission", "Наша миссия")}</h3>
+            <p className="mt-2 max-w-[52ch] text-[19px] leading-[1.5]">{tx(
+              "Help people reach payday with a clear picture of their money, and with access to what they have already earned.",
+              "Чтобы человек доходил до зарплаты с ясной картиной своих денег и с доступом к уже заработанному.",
+            )}</p>
+          </div>
         </div>
       </div>
     </section>

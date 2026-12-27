@@ -9,7 +9,7 @@ import PrivacyPage from "@/components/landing/PrivacyPage";
 import VideoSection, { embedAddress } from "@/components/landing/VideoSection";
 import { landingFacts } from "@/lib/landingFacts";
 import { LanguageProvider } from "@/lib/language-context";
-import { checkSamplePurchase, SAMPLE_WAGES } from "@/lib/sampleMonth";
+import { checkPurchase, safeToSpend, SAMPLE_MONTH, SAMPLE_WAGES } from "@/lib/sampleMonth";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
 const ewa = vi.hoisted(() => ({ getCalculation: vi.fn(), getRequests: vi.fn(), cancelRequest: vi.fn() }));
@@ -100,11 +100,36 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     // The other language never leaks in.
     if (locale === "en") expect(host.textContent).not.toMatch(/[а-яё]/i);
     // Unconfirmed: neither a claim nor the developer's note about it.
-    expect(landingFacts.hrInterviews).toBeNull();
-    expect(host.textContent).not.toMatch(/To confirm|20\+|more than 20|более 20|on the waitlist|в листе ожидания/i);
+    expect(landingFacts.restaurants).toBeNull();
+    expect(host.textContent).not.toMatch(/To confirm|on the waitlist|в листе ожидания|messages sent|обращений отправлено/i);
     // Every figure outside the survey belongs to the same sample month, its shifts included.
     const amounts = new Set(host.textContent!.match(/\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?= ?\s?₸)/g)!.map((item) => Number(item.replace(/\D/g, ""))));
-    expect([...amounts].filter((item) => ![34_500, 50_000, 150_000, 182_000, 132_000, 40_000, 22_500, 25_000, 9_500, 15_500, 60_000, 405_000, 223_000, 120_000, 78_500, 14_000, 6_900, 3_600, 390_000, 195_000, 30_000, 20_000, 2_500].includes(item))).toEqual([]);
+    expect([...amounts].filter((item) => ![34_500, 15_000, 50_000, 150_000, 182_000, 132_000, 40_000, 22_500, 25_000, 9_500, 15_500, 60_000, 405_000, 223_000, 120_000, 78_500, 14_000, 6_900, 3_600, 390_000, 195_000, 30_000, 20_000, 2_500].includes(item))).toEqual([]);
+  });
+
+  it("the research names roles only, counts interviews once and quotes nobody", async () => {
+    await show(<Home />, locale);
+    const research = host.querySelector("#research")!.textContent!;
+    expect(research).toMatch(locale === "en" ? /20\+interviews with HR and industry specialists/ : /20\+интервью с HR и специалистами отрасли/);
+    expect(research).toMatch(locale === "en" ? /conversations, not a survey/ : /разговоры, а не опрос/);
+    expect(research).not.toMatch(/%|[“”"]|Eurasian|EZ Solutions|Fiztex|KPMG|Pulatova|Кожалы|HR interviews|HR-интервью/i);
+  });
+
+  it("the sliders move the amount, the purchase and the answers together", async () => {
+    await show(<Home />, locale);
+    const plain = (selector: string) => host.querySelector(selector)!.textContent!.replace(/\s/g, " ").replace(/(\d)[, ](?=\d{3})/g, "$1 ");
+    const sliders = () => [...host.querySelectorAll<HTMLInputElement>('#safe-to-spend input[type="range"]')];
+    expect(sliders()).toHaveLength(4);
+    expect(plain("#safe-to-spend output")).toBe("34 500 ₸");
+    await type(sliders()[0], "45500000"); // 50,000 ₸ more income
+    expect(plain("#safe-to-spend output")).toBe("84 500 ₸");
+    expect(plain("#what-if")).toContain(locale === "en" ? "It fits." : "Укладывается.");
+    expect(plain("#assistant")).toContain("84 500 ₸");
+    await type(sliders()[1], "35000000"); // 350,000 ₸ spent: 105,000 left for 147,500 of plans
+    expect(plain("#safe-to-spend output")).toBe("0 ₸");
+    expect(plain("#safe-to-spend")).toContain(locale === "en" ? "42 500 ₸ short" : "не хватает 42 500 ₸");
+    await act(async () => [...host.querySelectorAll<HTMLButtonElement>("#safe-to-spend button")].at(-1)!.click());
+    expect(plain("#safe-to-spend output")).toBe("34 500 ₸");
   });
 
   it("a pilot inquiry is a draft with five questions in the reader's language", async () => {
@@ -135,9 +160,9 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("landing has every section, no invented price and no trace of a video that is not there", async () => {
     await show(<Home />, locale);
     const order = [...host.querySelectorAll("main > section")].map((section) => section.id);
-    expect(order).toEqual(["top", "problem", "solution", "experience", "how-it-works", "employers", "about", "pricing", "faq", "start"]);
+    expect(order).toEqual(["top", "problem", "research", "solution", "experience", "how-it-works", "employers", "about", "pricing", "faq", "start"]);
     expect(host.querySelector("#pricing")!.textContent).not.toMatch(/₸|\$|%/);
-    expect(landingFacts.projectVideo).toBeNull();
+    expect(landingFacts.solutionVideo).toBeNull();
     expect(host.querySelector("iframe, video")).toBeNull();
     expect(host.querySelector("main")!.textContent).not.toMatch(/video|видео/i);
   });
@@ -145,11 +170,10 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("landing shows the approved photos, never a whole mockup, and says which answers are without AI", async () => {
     await show(<Home />, locale);
     const photos = [...host.querySelectorAll<HTMLImageElement>("main img")].map((img) => decodeURIComponent(img.getAttribute("src")!).match(/\/([\w-]+)\.(?:webp|jpg|png)/)?.[1]);
-    expect(photos).toEqual(["hero-warm-workspace", "logo", "office-left", "office", "corridor", "almaty"]);
-    expect(host.querySelector("#problem image")!.getAttribute("href")).toBe("/landing/window.webp");
-    expect(host.querySelector("#experience")!.textContent).toMatch(locale === "en" ? /counted by ARQAU without AI/ : /рассчитаны ARQAU без ИИ/);
+    expect(photos).toEqual(["hero-warm-workspace", `dashboard-${locale}`, `what-if-${locale}`, `owner-${locale}`, "almaty"]);
+    expect(host.querySelector("#assistant")!.textContent).toMatch(locale === "en" ? /counted by ARQAU without AI/ : /рассчитаны ARQAU без ИИ/);
     // Who moves the money is said where early pay is explained, not only among the questions.
-    expect(host.querySelector("#how-it-works")!.textContent!.replace(/\s/g, " ")).toMatch(locale === "en" ? /The employer makes the payment, not ARQAU/ : /Деньги переводит работодатель, а не ARQAU/);
+    expect(host.querySelector("#how-it-works")!.textContent!.replace(/\s/g, " ")).toMatch(locale === "en" ? /ARQAU does not transfer money\. The employer pays the employee outside the platform/ : /ARQAU не переводит деньги\. Сотруднику платит работодатель, вне платформы/);
   });
 
   it("the video loads only after a click", async () => {
@@ -163,7 +187,7 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     await show(<Home />, locale);
     const section = host.querySelector("#what-if")!;
     expect(section.textContent!.replace(/\s/g, " ")).toMatch(locale === "en" ? /uses 15,500 ₸ planned for your goals/ : /придётся взять 15 500 ₸, запланированные на цели/);
-    await act(async () => [...section.querySelectorAll("button")].find((b) => /^34.500/.test(b.textContent!))!.click());
+    await act(async () => [...section.querySelectorAll("button")].find((b) => /^15.000/.test(b.textContent!))!.click());
     expect(section.textContent).toContain(locale === "en" ? "It fits." : "Укладывается.");
   });
 
@@ -325,8 +349,16 @@ describe("the sample month of the landing page", () => {
     [181_000, "uses_goals", 0, [25_000, 60_000, 22_500, 39_000]],
     [190_000, "exceeds_money_left", 0, [25_000, 60_000, 22_500, 40_000]],
   ])("agrees with the server at %i ₸", (price, verdict, safeAfter, short) => {
-    const result = checkSamplePurchase(price * 100);
+    const result = checkPurchase(SAMPLE_MONTH, price * 100);
     expect(result).toMatchObject({ verdict, safer_amount_minor: 3_450_000, safe_to_spend_after_minor: safeAfter * 100, net_after_minor: (182_000 - price) * 100 });
     expect(result.protections.map((item) => item.short_minor / 100)).toEqual(short.length ? short : [0, 0, 0, 0]);
+  });
+
+  it("a month that is already short says what the purchase adds, like the server", () => {
+    const month = { ...SAMPLE_MONTH, expenses: 27_750_000 }; // 20,000 ₸ short before the purchase
+    expect(safeToSpend(month)).toBe(0);
+    const result = checkPurchase(month, 1_000_000);
+    expect(result).toMatchObject({ verdict: "uses_goals", safer_amount_minor: 0, shortfall_minor: 3_000_000 });
+    expect(result.protections.map((item) => [item.short_before_minor, item.short_minor])).toEqual([[2_000_000, 2_500_000], [0, 500_000], [0, 0], [0, 0]]);
   });
 });

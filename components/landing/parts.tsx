@@ -1,6 +1,6 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
 import { ArrowRight } from "lucide-react";
 import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { landingFacts } from "@/lib/landingFacts";
@@ -31,31 +31,29 @@ const DESKTOP = [2560, 1720] as const;
 const SHOTS = {
   dashboard: DESKTOP,
   owner: DESKTOP,
+  "what-if": DESKTOP,
   "home-phone": PHONE,
   "what-if-phone": PHONE,
-  "assistant-phone": [780, 1656],
   "owner-phone": PHONE,
-  "wages-panel": [945, 1190],
-  "goal-panel": [945, 608],
-  "budgets-panel": [945, 568],
-  "categories-panel": [945, 1160],
-  "shifts-panel": [1504, 752],
-  "requests-panel": [1504, 572],
-  "month-panel": [1504, 610],
 } as const;
 
-/** A screen of the running application with the sample company, in the language being read. Files: public/product. */
-export function Shot({ name, alt, sizes, eager = false, className = "land-shot" }: { name: keyof typeof SHOTS; alt: string; sizes: string; eager?: boolean; className?: string }) {
-  const locale = useLocale();
-  const [width, height] = SHOTS[name];
+/** A slider with its name and value above it. Amounts move in steps of 1,000 tenge. */
+export function Range({ label, value, max, text, onChange, big = false }: { label: string; value: number; max: number; text: string; onChange: (value: number) => void; big?: boolean }) {
   return (
-    <div className={className.includes("land-") ? className : `land-shot ${className}`}>
-      <Image src={`/product/${name}-${locale}.webp`} alt={alt} width={width} height={height} sizes={sizes} loading={eager ? "eager" : "lazy"} className="block h-auto w-full" />
-    </div>
+    <label className="block">
+      <span className={`flex gap-x-4 ${big ? "flex-col" : "items-baseline justify-between"}`}>
+        <span className="text-[16px] text-white/75">{label}</span>
+        <span className={`whitespace-nowrap font-semibold numbers ${big ? "text-[34px] leading-tight tracking-[-0.035em]" : "text-[18px]"}`}>{text}</span>
+      </span>
+      <input
+        type="range" min={0} max={max} step={100_000} value={value} aria-valuetext={text} onChange={(event) => onChange(Number(event.target.value))}
+        className="land-range" style={{ "--fill": `${(value / max) * 100}%` } as React.CSSProperties}
+      />
+    </label>
   );
 }
 
-/** One screen in two shapes: the desktop layout, and the phone layout below 768px. Only the shape in use is loaded. */
+/** A screen of the running application with the sample company, in the language being read (public/product), in two shapes: the desktop layout, and the phone layout below 768px. Only the shape in use is loaded. */
 export function ScreenPicture({ desktop, phone, alt, sizes, eager = false, className = "" }: { desktop: keyof typeof SHOTS; phone: keyof typeof SHOTS; alt: string; sizes: string; eager?: boolean; className?: string }) {
   const locale = useLocale();
   const props = (name: keyof typeof SHOTS) => getImageProps({

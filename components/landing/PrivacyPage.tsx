@@ -13,11 +13,11 @@ type Block = string | string[];
  */
 export default function PrivacyPage() {
   const tx = useText();
-  const { contactEmail, team } = landingFacts;
+  const { contactEmail, founder } = landingFacts;
   const sections: [id: string, title: string, blocks: Block[]][] = [
     ["who", tx("Who runs ARQAU", "Кто управляет ARQAU"), [
-      tx(`ARQAU is an early version of a product for employees and employers in Kazakhstan. It is run by its founder, ${team[0]?.name.en}.`,
-        `ARQAU — ранняя версия продукта для сотрудников и работодателей Казахстана. Им управляет основатель: ${team[0]?.name.ru}.`),
+      tx(`ARQAU is an early version of a product for employees and employers in Kazakhstan. It is run by its founder, ${founder.name.en}.`,
+        `ARQAU — ранняя версия продукта для сотрудников и работодателей Казахстана. Им управляет основатель: ${founder.name.ru}.`),
       tx("[To be added before real use: the legal name and address of the operator.]", "[Будет добавлено до реального использования: юридическое название и адрес оператора.]"),
     ]],
     ["early-access", tx("If you leave your email for Early Access", "Если вы оставили email для раннего доступа"), [

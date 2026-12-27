@@ -10,12 +10,13 @@ import { AccessLink } from "./parts";
 export function useSections(): [string, string][] {
   const tx = useText();
   return [
-    ["#solution", tx("Safe to spend", "Можно потратить")],
-    ["#experience", tx("What if", "Что если")],
+    ["#problem", tx("Problem", "Проблема")],
+    ["#research", tx("Research", "Исследование")],
+    ["#solution", tx("Solution", "Решение")],
     ["#how-it-works", tx("Early pay", "Досрочная выплата")],
     ["#employers", tx("For companies", "Компаниям")],
     ["#pricing", tx("Access", "Доступ")],
-    ["#faq", tx("Questions", "Вопросы")],
+    ["#faq", tx("FAQ", "Вопросы")],
   ];
 }
 

@@ -9,8 +9,8 @@ import HowItWorks from "@/components/landing/HowItWorks";
 import Navbar from "@/components/landing/Navbar";
 import PricingSection from "@/components/landing/PricingSection";
 import ProblemSection from "@/components/landing/ProblemSection";
+import ResearchSection from "@/components/landing/ResearchSection";
 import SolutionSection from "@/components/landing/SolutionSection";
-import VideoSection from "@/components/landing/VideoSection";
 
 export default function Home() {
   return (
@@ -18,8 +18,8 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <VideoSection />
         <ProblemSection />
+        <ResearchSection />
         <SolutionSection />
         <ExperienceSection />
         <HowItWorks />
