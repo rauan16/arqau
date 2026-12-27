@@ -1,10 +1,55 @@
-# ARQAU — Landing Page
+# ARQAU
 
-A premium fintech landing page for ARQAU (Earned Wage Access + financial
-intelligence), built with Next.js 16, React 19, TypeScript, Tailwind CSS v4,
-and Framer Motion.
+**Can you use your salary before payday without hurting next month?**
 
-## Getting started
+ARQAU is an early-stage earned wage access (EWA) and personal finance product. It shows employees what they have already earned and what taking some of it early would do to their bills and savings.
+
+[Live site](https://arqau.vercel.app) · [Demo](https://arqau.vercel.app/demo)
+
+![ARQAU landing page](docs/landing.jpg)
+
+## What it does
+
+**For employees**
+- See salary, earned income, expenses and savings goals in one place
+- Compare withdrawal amounts in the what-if simulator before asking for money
+- Ask the AI copilot about a purchase or a budget decision
+
+**For employers**
+- Register a business and add employees
+- Manage pay data and employee requests
+
+The interface is available in English and Russian.
+
+## How it is built
+
+| Part | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| Backend | FastAPI, SQLAlchemy, Alembic |
+| Database | SQLite for development, PostgreSQL supported |
+| AI | OpenAI Python SDK |
+| Checks | pytest, Vitest, GitHub Actions |
+
+## Run it locally
+
+Backend (Python 3.12):
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Copy `backend/.env.example` to `backend/.env` and fill in the values. Then:
+
+```bash
+python -m alembic upgrade head
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend (Node.js 22), from the project root:
 
 ```bash
 npm install
@@ -13,28 +58,20 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Production build
+## Tests
 
 ```bash
-npm run build
-npm run start
+npm test                      # frontend
 ```
 
-## Project structure
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest -q           # backend
+```
 
-- `app/` — Next.js App Router entry (`layout.tsx`, `page.tsx`, `globals.css`)
-- `components/landing/` — all landing page sections and UI pieces
-- `lib/demoData.ts` — single source of truth for every demo number on the
-  page, plus the deterministic `evaluateWithdrawal()` logic that powers the
-  interactive What-If simulator
+GitHub Actions runs both suites. The [backend workflow](.github/workflows/backend-tests.yml) shows the environment variables the backend tests need.
 
-## Notes
+## Status
 
-- All figures (earnings, expenses, employer stats) are fictional demo data
-  for the "Pizza Pitch MVP", clearly labeled where shown.
-- Fonts (Manrope, Fraunces) are self-hosted via `@fontsource` packages rather
-  than fetched from Google Fonts at build time, so the project builds offline
-  / behind restrictive network policies without any config changes. Swap to
-  `next/font/google` if you prefer and have normal network access.
-- No backend, database, or auth — this is a frontend-only concept demo per
-  the brief.
+ARQAU is an MVP. It does not move real money and has no live payroll or bank integration. Figures in the public demo are fictional. EWA is switched off in the demo because no employer policy is configured, so the available amount is 0 ₸.
