@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import BrandLogo from "@/components/ui/BrandLogo";
 import { useText, useTranslation } from "@/lib/language-context";
 import { AccessLink } from "./parts";
 
@@ -53,9 +54,9 @@ export default function Navbar() {
   const solid = scrolled || open;
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors ${solid ? "border-border bg-cream" : "border-transparent"}`} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
-      <div className={`land-wrap flex items-center justify-between gap-6 transition-[height] motion-reduce:transition-none ${solid ? "h-16" : "h-16 lg:h-[88px]"}`}>
-        <a href="#top" onClick={() => setOpen(false)} className="py-2.5 text-[24px] font-medium leading-none tracking-[0.26em]">ARQAU</a>
-        <nav aria-label={tx("Main", "Главное меню")} className={`hidden items-center gap-6 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 xl:flex ${solid ? "" : "pointer-events-none opacity-0"}`}>
+      <div className={`land-wrap flex items-center justify-between gap-4 sm:gap-6 xl:gap-5 min-[1340px]:gap-6 transition-[height] motion-reduce:transition-none ${solid ? "h-16" : "h-16 lg:h-[88px]"}`}>
+        <a href="#top" onClick={() => setOpen(false)} className="flex items-center gap-3 text-[24px] font-medium leading-none tracking-[0.26em]"><BrandLogo alt="" className="max-[359px]:hidden" />ARQAU</a>
+        <nav aria-label={tx("Main", "Главное меню")} className={`hidden items-center gap-4 min-[1340px]:gap-6 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 xl:flex ${solid ? "" : "pointer-events-none opacity-0"}`}>
           {links.map(([href, label]) => <a key={href} href={href} className="whitespace-nowrap py-3 text-[15px] font-medium text-ink-soft transition-colors hover:text-ink">{label}</a>)}
         </nav>
         <div className="flex items-center gap-2 md:gap-4">

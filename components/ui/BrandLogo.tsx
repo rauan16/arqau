@@ -1,34 +1,30 @@
 import Image from "next/image";
 
 export type BrandLogoProps = {
-  /**
-   * Rendered square box size in pixels. The mark itself occupies ~41% of the
-   * logo canvas, so this value is the full image box, not the glyph height.
-   */
+  /** Height in pixels of the box the mark stands in, and so of the link around it. The mark is about half as high. */
   size?: number;
-  /** Extra classes for the wrapper span. */
+  /** Empty where the name is written next to the mark. */
+  alt?: string;
+  /** Extra classes for the box. */
   className?: string;
 };
 
+/** The artwork in `/arqau-mark.png`, cut to its edges. */
+const WIDTH = 320;
+const HEIGHT = 195;
+
 /**
- * The ARQAU brand mark.
+ * The ARQAU brand mark: the orange A.
  *
  * Single source of truth for the logo so the header, footer, auth screens and
- * in-app chrome never drift apart. The artwork is served from `/logo.png`
- * unchanged: `object-contain` keeps the original square proportions and never
- * clips the top or bottom of the letterform, and width/height are always equal
- * so the image is never stretched.
+ * in-app chrome never drift apart. The image is transparent, keeps its own
+ * proportions, and is served unchanged so that its orange stays exact.
  */
-export default function BrandLogo({ size = 52, className = "" }: BrandLogoProps) {
+export default function BrandLogo({ size = 44, alt = "ARQAU", className = "" }: BrandLogoProps) {
+  const height = Math.round(size * 0.54);
   return (
-    <Image
-      src="/logo.png"
-      alt="ARQAU"
-      width={size}
-      height={size}
-      sizes={`${size}px`}
-      priority
-      className={`shrink-0 object-contain ${className}`}
-    />
+    <span className={`inline-flex shrink-0 items-center ${className}`} style={{ height: size }}>
+      <Image src="/arqau-mark.png" alt={alt} width={Math.round((height * WIDTH) / HEIGHT)} height={height} unoptimized priority className="shrink-0" />
+    </span>
   );
 }

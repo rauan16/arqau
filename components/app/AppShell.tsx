@@ -86,7 +86,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div data-ui="app" className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[250px_1fr]">
       <aside className={`${open ? "visible translate-x-0 transition-transform" : "invisible -translate-x-full transition-[transform,visibility]"} fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col overflow-y-auto border-r border-border bg-canvas px-4 py-5 lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0`}>
         <div className="mb-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center"><BrandLogo size={44} /></Link>
+          <Link href="/" className="flex items-center pl-3"><BrandLogo size={44} /></Link>
           <button ref={closer} type="button" className="ui-icon-button lg:hidden" onClick={() => setOpen(false)} aria-label={tx("Close menu", "Закрыть меню")}><X size={20} /></button>
         </div>
         {employer && company && company.companies.length > 1 ? (

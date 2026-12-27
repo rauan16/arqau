@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="bg-canvas">
       <div className="land-wrap grid gap-x-12 gap-y-10 py-14 text-[15px] sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-3">
-          <div className="-ml-3 flex items-center gap-0.5"><BrandLogo size={48} className="mix-blend-multiply" /><span className="text-[20px] font-bold tracking-[-0.01em]">ARQAU</span></div>
+          <div className="flex items-center gap-2.5"><BrandLogo size={48} alt="" /><span className="text-[20px] font-bold tracking-[-0.01em]">ARQAU</span></div>
           <p className="mt-2 max-w-[40ch] leading-[1.6] text-ink-soft">{tx("AI financial assistant and access to earned wages. Made in Kazakhstan, an early version.", "Финансовый ИИ-ассистент и доступ к заработанной зарплате. Создано в Казахстане, ранняя версия.")}</p>
         </div>
         <nav aria-label={tx("Footer", "Нижнее меню")} className="lg:col-span-4">
