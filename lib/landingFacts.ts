@@ -8,15 +8,18 @@ type Text = { en: string; ru: string };
 
 export type LandingFacts = {
   /**
-   * Interviews held with HR and industry specialists, shown as "20+". Confirmed by the founder on 27 December 2026,
-   * who keeps the list of respondents. Not only HR people: never call all of them HR interviews.
+   * The study of AI and personal finance. Needed first: the export of the form without names, counted by unique people
+   * and by group. On 27 December 2026 there is none, so the page does not mention the study or its size.
    */
-  interviews: number | null;
-  /** Restaurants and cafés. Three different things: messages sent, replies received, interviews held. */
-  restaurants: { contacted: number; replied: number; interviewed: number } | null;
-  /** `why` is the founder's own words. */
-  founder: { name: Text; role: Text; why: Text };
-  /** A mailbox somebody reads. It turns "Discuss a pilot" into an email with the questions already in it. */
+  survey: { participants: number } | null;
+  /**
+   * Companies that agreed to take part in the pilot and allowed ARQAU to show their names and logos. The founder
+   * confirmed it on 27 December 2026. The agreement is verbal: never write signed, launched, customer or paying.
+   */
+  pilots: string[];
+  /** Named in the privacy policy as the person who runs ARQAU. */
+  founder: { name: Text };
+  /** A mailbox somebody reads. "Discuss a pilot" offers three ways to write to it, with the questions already in the letter. */
   contactEmail: string | null;
   /** Address of the privacy policy: app/privacy. */
   privacyPolicy: string | null;
@@ -28,15 +31,10 @@ export type LandingFacts = {
 };
 
 export const landingFacts: LandingFacts = {
-  interviews: 20,
-  restaurants: null,
+  survey: null,
+  pilots: ["Navat", "Del Cappuccino"],
   founder: {
     name: { en: "Rauan Serikov", ru: "Рауан Сериков" },
-    role: { en: "Founder", ru: "Основатель" },
-    why: {
-      en: "I started ARQAU because I experienced the payday gap myself. Even when your monthly income is enough, the timing of expenses can leave you short before payday. I wanted to build a solution that helps people access the money they've already earned and manage the rest of their month with more confidence.",
-      ru: "Идея ARQAU появилась, потому что разрыв перед зарплатой знаком мне по собственному опыту. Даже когда месячного дохода хватает, расходы приходят не вовремя, и перед зарплатой денег может не остаться. Мне хотелось создать решение, которое помогает получить уже заработанные деньги и увереннее распоряжаться остатком месяца.",
-    },
   },
   contactEmail: "rauan.serikov77@gmail.com",
   privacyPolicy: "/privacy",

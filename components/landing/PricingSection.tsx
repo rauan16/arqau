@@ -1,70 +1,90 @@
 "use client";
 
-import { Building2, Check, Mail, MonitorPlay } from "lucide-react";
 import { useText } from "@/lib/language-context";
 import { AccessLink, Badge, DemoLink, PilotLink, Title } from "./parts";
+import Reveal, { turn } from "./Reveal";
 
-const LINES = Array.from({ length: 14 }, (_, i) => i * 9);
-
-/** The orange wave of 04.png, drawn as two hills under thin contour lines. */
-function Wave() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 560 300" preserveAspectRatio="none" className="pointer-events-none absolute bottom-0 left-0 h-[190px] w-[min(560px,100%)] lg:h-[300px] lg:w-[38%]">
-      <defs>
-        <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ed5c18" /><stop offset="1" stopColor="#fbc9ac" /></linearGradient>
-        <linearGradient id="hill-back" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stopColor="#f58a55" stopOpacity="0.75" /><stop offset="1" stopColor="#fbd9c4" stopOpacity="0.3" /></linearGradient>
-        <clipPath id="hill-clip"><path d="M0 72C90 92 120 190 250 300H0Z" /></clipPath>
-      </defs>
-      <path d="M0 40C110 90 130 176 230 158S400 100 560 300H0Z" fill="url(#hill-back)" />
-      <path d="M0 72C90 92 120 190 250 300H0Z" fill="url(#hill)" />
-      <g clipPath="url(#hill-clip)" fill="none" stroke="#ffffff" strokeOpacity="0.32" strokeWidth="0.8">{LINES.map((y) => <path key={y} d={`M0 ${84 + y}C80 ${100 + y} 120 ${200 + y} 250 ${312 + y}`} />)}</g>
-    </svg>
-  );
-}
-
+/**
+ * Three ways in, one panel per audience: light orange is open now, graphite is by agreement, white is not open yet.
+ * Every panel answers the same three questions, and from 1024px the answers stand in shared rows. Only what is true today:
+ * no price, no date, no promise of a pilot. The demo lives in app/demo, the waitlist in app/signup.
+ */
 export default function PricingSection() {
   const tx = useText();
+  /** A demo answer: what matters in one glance, then the detail. */
+  const glance = (main: string, more?: string) => (
+    <>
+      <span className="block text-[25px] font-bold leading-[1.2] tracking-[-0.03em]">{main}</span>
+      {more && <span className="mt-1.5 block font-semibold">{more}</span>}
+    </>
+  );
+  const rows = [tx("You need", "Что нужно"), tx("Price", "Цена"), tx("What happens next", "Что дальше")];
   const ways = [
     {
-      Icon: MonitorPlay, name: tx("Demo", "Демо"), who: tx("For everyone", "Для всех"), terms: tx("Open now", "Уже открыто"),
-      items: [tx("The employee, the manager and the owner", "Сотрудник, менеджер и владелец"), tx("No account, no email", "Без аккаунта и email"), tx("Deleted after 24 hours", "Удаляется через 24 часа")],
+      who: tx("I want to look first", "Хочу сначала посмотреть"), name: tx("Demo", "Демо"),
+      state: tx("Open now", "Открыто сейчас"), dot: "border-near-black bg-near-black",
+      answers: [
+        glance(tx("Nothing.", "Ничего."), tx("No account. No email.", "Без аккаунта. Без email.")),
+        glance(tx("Free.", "Бесплатно.")),
+        glance(tx("A sample company for 24 hours.", "Компания-пример на 24 часа."), tx("You see it as the employee, the manager and the owner.", "Вы видите её глазами сотрудника, менеджера и владельца.")),
+      ],
+      panel: "land-on-orange bg-orange-2 text-near-black", label: "", line: "border-near-black/30",
       action: <DemoLink className="btn-outline w-full !px-4" />,
     },
     {
-      Icon: Building2, name: tx("Company Pilot", "Пилот для компании"), who: tx("Looking for the first employer", "Ищем первого работодателя"), terms: tx("By agreement", "По договорённости"), dark: true,
-      items: [tx("One location or department is enough", "Хватит одной точки или отдела"), tx("Your limits and your managers", "Ваши лимиты и менеджеры"), tx("Length, price and legal terms in writing", "Срок, цена и условия письменно")],
+      who: tx("I represent a company", "Я представляю компанию"), name: tx("Company Pilot", "Пилот для компании"),
+      state: tx("Two companies have agreed", "Две компании уже согласились"), dot: "border-orange bg-[linear-gradient(90deg,var(--orange)_50%,transparent_50%)]",
+      answers: [
+        tx("A team to begin with. One location or one department is enough.", "Команда для начала. Хватит одной точки или одного отдела."),
+        tx("Agreed in writing, with the length and the legal terms.", "Согласуем письменно, вместе со сроком и юридическими условиями."),
+        tx("You write to us. The letter already has five short questions. The limits and the managers are your choice.", "Вы пишете нам. В письме уже есть пять коротких вопросов. Лимиты и менеджеров выбираете вы."),
+      ],
+      panel: "land-dark bg-near-black", label: "text-white/75", line: "border-white/20",
       action: <PilotLink className="btn-primary w-full !px-4" />,
     },
     {
-      Icon: Mail, name: tx("Employee Early Access", "Ранний доступ для сотрудников"), who: tx("When accounts open", "Когда откроется регистрация"), terms: tx("Leave an email", "Оставьте email"),
-      items: [tx("We write when accounts open", "Напишем, когда откроется регистрация"), tx("Safe to spend, What if, the assistant", "«Можно потратить», «Что если», ассистент"), tx("Early pay needs an employer in ARQAU", "Для выплат нужен работодатель в ARQAU")],
-      action: <AccessLink className="btn-outline w-full !px-4" />,
+      who: tx("I am an employee", "Я сотрудник"), name: tx("Employee Early Access", "Ранний доступ для сотрудников"),
+      state: tx("Accounts are not open yet", "Регистрация ещё не открыта"), dot: "border-ink-muted",
+      answers: [
+        tx("Only an email.", "Только email."),
+        tx("The waitlist is free.", "Заявка бесплатная."),
+        tx("Your email goes on the list. This does not open an account, and we send no automatic emails. Early pay also needs an employer in ARQAU.", "Email попадёт в список. Аккаунт при этом не создаётся, автоматических писем нет. Для досрочных выплат нужен ещё и работодатель в ARQAU."),
+      ],
+      panel: "bg-white", label: "text-ink-soft", line: "border-border-strong",
+      action: <AccessLink className="btn-accent w-full !px-4" />,
     },
   ];
   return (
-    <section id="pricing" className="land-section relative overflow-hidden bg-[linear-gradient(120deg,#fdf6ef_30%,#fce8da)] max-xl:!pb-[230px]">
-      <Wave />
-      <div className="land-wrap relative grid gap-10 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,3fr)] xl:gap-12">
-        <div className="xl:pt-4">
-          <Badge>{tx("Access and pricing", "Доступ и цены")}</Badge>
-          <Title first={tx("Three ways", "Три способа")} second={tx("to start", "начать")} />
-          <p className="land-lead mt-4">{tx("There are no public prices yet. Pilot terms are agreed with each company.", "Публичных цен пока нет. Условия пилота согласуем с каждой компанией.")}</p>
+    <section id="pricing" className="land-section bg-[linear-gradient(120deg,#fdf6ef_30%,#fce8da)]">
+      <div className="land-wrap">
+        <Badge>{tx("Access and pricing", "Доступ и цены")}</Badge>
+        <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <Title className="lg:!text-[clamp(40px,4.2vw,64px)]" first={tx("Three ways", "Три способа")} second={tx("to start", "начать")} />
+          <p className="land-lead">{tx("Choose the one that fits you. There are no public prices yet.", "Выберите то, что подходит вам. Публичных цен пока нет.")}</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {ways.map(({ Icon, name, who, terms, items, action, dark }) => (
-            <article key={name} className={`flex flex-col rounded-[24px] p-7 md:max-lg:last:col-span-2 ${dark ? "land-dark land-ember" : "border border-border bg-[#fffdfb]"}`}>
-              <div className="flex items-start justify-between gap-3 lg:min-h-[84px]">
-                <div><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="land-text mt-1 !text-[15px]">{who}</p></div>
-                <span aria-hidden="true" className={`land-icon !h-11 !w-11 !rounded-full ${dark ? "!bg-white/15 !text-white" : ""}`}><Icon size={20} strokeWidth={1.75} /></span>
+        <Reveal className="mt-10 grid overflow-hidden rounded-[24px] border border-border lg:mt-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_auto_auto]">
+          {ways.map(({ who, name, state, dot, answers, panel, label, line, action }, i) => (
+            <article
+              key={name} style={turn(i * 2)}
+              className={`land-in grid gap-y-8 p-6 sm:p-9 md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:max-lg:gap-x-12 lg:row-span-5 lg:grid-rows-subgrid lg:gap-y-0 lg:p-8 xl:p-10 ${panel}`}
+            >
+              <div className="flex flex-col lg:pb-10">
+                <p className={`text-[17px] font-medium leading-snug ${label}`}>{who}</p>
+                <h3 className="mt-2 text-[clamp(32px,2.9vw,46px)] font-semibold leading-[1.06] tracking-[-0.045em] text-balance">{name}</h3>
+                <p className="flex items-center gap-3 pt-5 text-[17px] font-semibold leading-snug lg:mt-auto lg:pt-7"><span aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 ${dot}`} />{state}</p>
               </div>
-              <p className="mt-6 text-[clamp(22px,1.65vw,28px)] font-semibold leading-tight tracking-[-0.035em]">{terms}</p>
-              <ul className="mb-8 mt-6 flex-1 space-y-3 text-[16px] leading-[1.45]">
-                {items.map((item) => <li key={item} className="flex gap-3"><Check size={19} strokeWidth={2.25} aria-hidden="true" className="mt-0.5 shrink-0 text-orange" />{item}</li>)}
-              </ul>
-              {action}
+              <dl className="md:max-lg:row-span-2 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
+                {rows.map((row, j) => (
+                  <div key={row} className={`border-t py-4 lg:py-5 ${line}`}>
+                    <dt className={`text-[15px] leading-snug ${label}`}>{row}</dt>
+                    <dd className="mt-1 text-[17px] font-medium leading-[1.42] text-pretty">{answers[j]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="self-end lg:pt-5">{action}</div>
             </article>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

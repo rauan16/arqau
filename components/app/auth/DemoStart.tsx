@@ -126,13 +126,13 @@ export default function DemoStart() {
       <h2 className="mt-8 text-body font-bold">{tx("What to know", "Что важно знать")}</h2>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-body text-ink-soft marker:text-ink-muted">
         <li>{tx("The people, salaries and spending are made up.", "Люди, зарплаты и расходы вымышлены.")}</li>
-        <li>{tx("The sample company is only yours and is deleted after 24 hours.", "Компания-пример только ваша и удаляется через 24 часа.")}</li>
+        <li>{tx("The sample company is only yours and works for 24 hours. Its data is deleted later.", "Компания-пример только ваша и перестаёт работать через 24 часа. Её данные удаляются позже.")}</li>
         <li>{tx("ARQAU transfers no money. “Marked as paid” is only a record made by the company.", "ARQAU не переводит деньги. «Отмечен как выплаченный» значит только запись компании.")}</li>
         <li>{tx("No emails are sent, so inviting people is switched off.", "Письма не отправляются, поэтому приглашать людей нельзя.")}</li>
       </ul>
       <p className="mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t border-border pt-1.5 text-body">
-        <span className="text-ink-soft">{tx("Want your own account?", "Нужен свой аккаунт?")}</span>
-        <KeepLanguageLink className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/signup">{tx("Get early access", "Получить ранний доступ")}</KeepLanguageLink>
+        <span className="text-ink-soft">{tx("Public accounts are not open yet, and joining the waitlist does not create one.", "Открытой регистрации пока нет. Заявка не создаёт аккаунт.")}</span>
+        <KeepLanguageLink className="inline-flex min-h-11 items-center font-semibold text-orange-dark hover:underline" href="/signup">{tx("Join the waitlist", "Оставить заявку")}</KeepLanguageLink>
       </p>
     </AuthFrame>
   );

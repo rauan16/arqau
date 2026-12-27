@@ -231,7 +231,7 @@ describe("registration", () => {
 describe("early access", () => {
   const THANKS = /We received your request|Мы получили вашу заявку/;
 
-  it.each([["en", "ARQAU is coming soon", "Join the waitlist", "Explore the product demo"], ["ru", "ARQAU скоро откроется", "Оставить заявку", "Посмотреть демо продукта"]] as const)("collects an email in %s", async (locale, title, action, demo) => {
+  it.each([["en", "The demo is open. Early access is not open yet.", "Join the waitlist", "Explore the product demo"], ["ru", "Демо уже открыто. Ранний доступ ещё закрыт.", "Оставить заявку", "Посмотреть демо продукта"]] as const)("collects an email in %s", async (locale, title, action, demo) => {
     await show(<WaitlistPage />, "/signup", locale);
     for (const part of [title, action, demo]) expect(text()).toContain(part);
     expect(host.querySelector("input[type=password]")).toBeNull();

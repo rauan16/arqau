@@ -124,12 +124,13 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
       )}</p>
       <div className="mt-8 divide-y divide-border border-y border-border text-body">
         <p className="flex flex-wrap items-center justify-between gap-x-4 py-1.5">
-          <span className="text-ink-soft">{signingUp ? tx("Already have an account?", "Уже есть аккаунт?") : tx("New to ARQAU?", "Впервые в ARQAU?")}</span>
+          <span className="text-ink-soft">{signingUp ? tx("Already have an account?", "Уже есть аккаунт?") : invited ? tx("New to ARQAU?", "Впервые в ARQAU?")
+            : tx("New to ARQAU? Public accounts are not open yet, and joining the waitlist does not create one.", "Впервые в ARQAU? Открытой регистрации пока нет. Заявка не создаёт аккаунт.")}</span>
           {signingUp
             ? <Link className={rowLink} href="/login?next=%2Finvite">{tx("Sign in", "Войти")}</Link>
             : invited
               ? <Link className={rowLink} href="/invite/register">{tx("Create an account", "Создать аккаунт")}</Link>
-              : <KeepLanguageLink className={rowLink} href="/signup">{tx("Get early access", "Получить ранний доступ")}</KeepLanguageLink>}
+              : <KeepLanguageLink className={rowLink} href="/signup">{tx("Join the waitlist", "Оставить заявку")}</KeepLanguageLink>}
         </p>
         {!invited && (
           <p className="flex flex-wrap items-center justify-between gap-x-4 py-1.5">

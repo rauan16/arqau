@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import Home from "@/app/page";
 import { GetMoneyPage, WhatIfPage } from "@/components/app/AuthenticatedPages";
 import { AuthPage } from "@/components/app/auth/AuthPage";
+import DemoStart from "@/components/app/auth/DemoStart";
 import WaitlistPage from "@/components/app/auth/WaitlistPage";
 import PrivacyPage from "@/components/landing/PrivacyPage";
 import VideoSection, { embedAddress } from "@/components/landing/VideoSection";
@@ -81,7 +82,7 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("landing leads visitors to early access, never to an account form", async () => {
     await show(<Home />, locale);
     const targets = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((href) => !/^(#|https:|mailto:)/.test(href));
-    expect(new Set(targets)).toEqual(new Set(["/signup", "/login", "/demo", "/privacy"]));
+    expect(new Set(targets)).toEqual(new Set(["/signup", "/demo", "/privacy"]));
     expect(host.textContent).not.toMatch(/create (an )?account|register a company|new account|создать аккаунт|создайте аккаунт|новый аккаунт|зарегистрировать/i);
   });
 
@@ -100,19 +101,112 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     // The other language never leaks in.
     if (locale === "en") expect(host.textContent).not.toMatch(/[а-яё]/i);
     // Unconfirmed: neither a claim nor the developer's note about it.
-    expect(landingFacts.restaurants).toBeNull();
+    expect(landingFacts.survey).toBeNull();
     expect(host.textContent).not.toMatch(/To confirm|on the waitlist|в листе ожидания|messages sent|обращений отправлено/i);
     // Every figure outside the survey belongs to the same sample month, its shifts included.
     const amounts = new Set(host.textContent!.match(/\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?= ?\s?₸)/g)!.map((item) => Number(item.replace(/\D/g, ""))));
     expect([...amounts].filter((item) => ![34_500, 15_000, 50_000, 150_000, 182_000, 132_000, 40_000, 22_500, 25_000, 9_500, 15_500, 60_000, 405_000, 223_000, 120_000, 78_500, 14_000, 6_900, 3_600, 390_000, 195_000, 30_000, 20_000, 2_500].includes(item))).toEqual([]);
   });
 
-  it("the research names roles only, counts interviews once and quotes nobody", async () => {
+  it("the research names roles only, counts no interviews and quotes nobody", async () => {
     await show(<Home />, locale);
     const research = host.querySelector("#research")!.textContent!;
-    expect(research).toMatch(locale === "en" ? /20\+interviews with HR and industry specialists/ : /20\+интервью с HR и специалистами отрасли/);
-    expect(research).toMatch(locale === "en" ? /conversations, not a survey/ : /разговоры, а не опрос/);
-    expect(research).not.toMatch(/%|[“”"]|Eurasian|EZ Solutions|Fiztex|KPMG|Pulatova|Кожалы|HR interviews|HR-интервью/i);
+    expect(host.querySelector("#research h2")!.textContent).toBe(locale === "en" ? "We asked. We listened. Now we test." : "Спросили. Услышали. Теперь проверяем.");
+    // No total anywhere on the page until there is a list of respondents without duplicates.
+    expect(host.textContent).not.toMatch(/\d+\s*\+|before we built|потом строили/i);
+    // The study is not mentioned until its export is counted.
+    expect(research).not.toMatch(/survey|participants|respondents|validated|опрос(?!ы)|участник|респондент/i);
+    expect(research).not.toMatch(/%|[“”"]|Eurasian|EZ Solutions|Fiztex|KPMG|Pulatova|Кожалы|HR interviews|HR-интервью|event management|мероприят|Bank|банк/i);
+    // Four entries, each with its kind of evidence. A written response is never called an interview.
+    const log = [...host.querySelectorAll("#research-log ul li")].map((item) => [...item.querySelectorAll("p")].map((part) => part.textContent));
+    expect(log).toEqual(locale === "en" ? [
+      ["HR, organization of about 80 people", "Interview", "Requests are rare and are handled manually."],
+      ["Specialist", "Interview", "Early wage access can lead to another financial shortage later."],
+      ["Financial-sector specialist", "Conversation", "Where salaries are paid twice a month, the need for early access may be less frequent."],
+      ["HR specialist", "Written response", "Demand may be higher in cafe and retail chains."],
+    ] : [
+      ["HR, организация около 80 человек", "Интервью", "Просьбы редкие, их обрабатывают вручную."],
+      ["Специалист", "Интервью", "Ранняя выплата может позже привести к новой нехватке денег."],
+      ["Специалист финансового сектора", "Разговор", "Там, где зарплату платят дважды в месяц, ранняя выплата может быть нужна реже."],
+      ["HR-специалист", "Письменный ответ", "В сетях кафе и магазинов спрос может быть выше."],
+    ]);
+    expect(research).not.toMatch(/mentor|Uzbekistan|lawyer|ментор|Узбекистан|юрист/i);
+    expect(research.match(/80/g)).toHaveLength(1);
+    expect(host.querySelector("#research-log")!.textContent).toMatch(locale === "en" ? /not a total\.$/ : /а не итог\.$/);
+    // Nothing outside the four contacts is used as evidence.
+    expect(research).not.toMatch(/written answers of|several people|must not add risk|1C|ответы одной организации|несколько человек|риски и нагрузку|1С/i);
+  });
+
+  it("the pilot partners have agreed, nothing more", async () => {
+    await show(<Home />, locale);
+    const partners = host.querySelector("#pilot-partners")!;
+    expect([...partners.querySelectorAll("ul li")].map((item) => item.textContent)).toEqual(["Navat", "Del Cappuccino"]);
+    expect(partners.textContent).toMatch(locale === "en" ? /have agreed to take part in the ARQAU pilot\. It has not started yet\./ : /согласились участвовать в пилоте ARQAU\. Он ещё не начался\./);
+    expect(partners.textContent).toMatch(locale === "en" ? /Will employers pay for it\?/ : /Готовы ли работодатели платить\?/);
+    expect(partners.textContent).not.toMatch(/signed|launched|customers?|clients?|already (use|pay)|подписа|запущен|клиент|уже (пользуются|платят)/i);
+    expect(host.textContent).not.toMatch(/first employer|первого работодателя/i);
+    expect(host.querySelector("#pricing")!.textContent).toContain(locale === "en" ? "Two companies have agreed" : "Две компании уже согласились");
+  });
+
+  it("promises no automatic email and no deletion at exactly 24 hours", async () => {
+    const promise = /we (will )?write (to you )?when|will contact you|will (email|notify) you|напишем вам|свяжемся с вами|сообщим вам|deleted after 24 hours\.|удаляется через 24 часа/i;
+    for (const page of [<Home key="home" />, <WaitlistPage key="signup" />, <DemoStart key="demo" />]) {
+      await show(page, locale);
+      expect(host.textContent).not.toMatch(promise);
+      unmount();
+    }
+    await show(<Home />, locale);
+    const answer = [...host.querySelectorAll("#faq details")].find((item) => (locale === "en" ? /How does an employee get access/ : /Как сотруднику получить доступ/).test(item.textContent!))!;
+    for (const part of locale === "en" ? [/not open yet/, /waitlist/, /does not open an account/, /no automatic email/] : [/пока нет/, /списке раннего доступа/, /не создаётся/, /автоматического письма не будет/]) expect(answer.textContent).toMatch(part);
+    // The last banner offers the same three ways as the access section, by the same names.
+    const names = (id: string) => [...host.querySelectorAll(`${id} h3`)].map((title) => title.textContent);
+    expect(names("#start")).toEqual(names("#pricing"));
+    const targets = (id: string) => [...host.querySelectorAll(`${id} article a`)].map((a) => a.getAttribute("href"));
+    expect(targets("#start")).toEqual(targets("#pricing"));
+  });
+
+  it("the founder's story is not on the landing page", async () => {
+    await show(<Home />, locale);
+    expect(host.querySelector('#about, a[href="#about"]')).toBeNull();
+    expect(host.textContent).not.toMatch(/Why ARQAU exists|Our story|payday gap myself|Our mission|Зачем нужен ARQAU|Наша история|по собственному опыту|Наша миссия/i);
+  });
+
+  it("the hero reads earned, safe to spend, what if", async () => {
+    await show(<Home />, locale);
+    const stages = [...host.querySelectorAll("#top ol > li:not([aria-hidden])")];
+    expect(stages.map((stage) => stage.querySelector(".land-hero-label")!.textContent)).toEqual(locale === "en" ? ["Earned", "Safe to spend", "What if"] : ["Заработано", "Можно потратить", "Что если"]);
+    expect(stages.map((stage) => stage.querySelector("a")?.getAttribute("href"))).toEqual([undefined, "#safe-to-spend", "#what-if"]);
+  });
+
+  it("a question is an empty letter to the ARQAU mailbox", async () => {
+    await show(<Home />, locale);
+    const link = [...host.querySelectorAll<HTMLAnchorElement>("#faq a")].find((a) => a.textContent!.trim() === (locale === "en" ? "Ask a question" : "Задать вопрос"))!;
+    const letter = new URL(link.getAttribute("href")!);
+    expect([letter.protocol, letter.pathname, letter.searchParams.get("subject"), letter.searchParams.get("body")!.trim()]).toEqual(["mailto:", landingFacts.contactEmail, "Question about ARQAU", ""]);
+    expect(link.getAttribute("href")).not.toMatch(/[+\s]/);
+  });
+
+  it("early pay is five steps in order, each with its side", async () => {
+    await show(<Home />, locale);
+    const steps = [...host.querySelectorAll<HTMLElement>("#how-it-works li[data-side]")];
+    expect(steps.map((step) => step.dataset.side)).toEqual(["employee", "employer", "employee", "employer", "employer"]);
+    expect(steps.map((step) => step.querySelector("h3")!.textContent)).toEqual(locale === "en"
+      ? ["Adds a shift", "Confirms", "Requests an amount", "Makes a decision", "Pays"]
+      : ["Добавляет смену", "Подтверждает", "Запрашивает сумму", "Принимает решение", "Платит"]);
+    // The side is said in words, not only shown by colour.
+    for (const step of steps) expect(step.textContent).toContain(step.dataset.side === "employee" ? (locale === "en" ? "Employee" : "Сотрудник") : (locale === "en" ? "Employer" : "Работодатель"));
+    expect(steps[4].textContent).toContain(locale === "en" ? "Outside ARQAU" : "Вне ARQAU");
+  });
+
+  it("the problem is three situations, none of them a quotation, each with a way on", async () => {
+    await show(<Home />, locale);
+    const problem = host.querySelector("#problem")!;
+    expect([...problem.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href"))).toEqual(["#how-it-works", "#safe-to-spend", "#employers"]);
+    expect(problem.textContent).not.toMatch(/[“”"«»]/);
+    // The four entries of the research are the only customer evidence on the page.
+    expect(host.textContent).not.toMatch(/described it to us|нам описала/i);
+    expect(host.textContent).not.toContain("Safe to Spend");
+    expect(problem.textContent).toMatch(locale === "en" ? /17\.4%/ : /17,4%/);
   });
 
   it("the sliders move the amount, the purchase and the answers together", async () => {
@@ -134,7 +228,7 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
 
   it("a pilot inquiry is a draft with five questions in the reader's language", async () => {
     await show(<Home />, locale);
-    const drafts = [...host.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute("href")!).filter((href) => href.includes("body="));
+    const drafts = [...host.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute("href")!).filter((href) => /subject=(ARQAU%20pilot|%D0%9F)/.test(href));
     expect(drafts).toHaveLength(3);
     expect(new Set(drafts).size).toBe(1);
     const address = new URL(drafts[0]);
@@ -145,6 +239,32 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     expect(body).not.toMatch(/[^\r]\n/);
     expect(/[а-я]/i.test(body)).toBe(locale === "ru");
     expect(host.querySelector("#employers")!.textContent).toMatch(locale === "en" ? /Nothing is sent until you send it/ : /Ничего не отправится, пока вы сами не отправите/);
+  });
+
+  it("every pilot button offers a mail app, Gmail and a copy, with the same questions", async () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    await show(<Home />, locale);
+    const press = (from: ParentNode, selector: string) => act(async () => from.querySelector<HTMLElement>(selector)!.click());
+    for (const place of ["#employers", "#pricing", "#start"]) {
+      await press(host, `${place} a[aria-haspopup="dialog"]`);
+      const dialog = host.querySelector("dialog")!;
+      expect(dialog.open).toBe(true);
+      const [mail, gmail] = [...dialog.querySelectorAll("a")].map((a) => new URL(a.href));
+      const body = mail.searchParams.get("body")!;
+      const questions = body.split("\r\n").filter(Boolean);
+      expect(questions).toHaveLength(5);
+      expect([gmail.origin, gmail.searchParams.get("to"), gmail.searchParams.get("body")]).toEqual(["https://mail.google.com", mail.pathname, body]);
+      writeText.mockReset().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("denied"));
+      await press(dialog, "li button");
+      for (const part of [mail.pathname, ...questions]) expect(writeText.mock.calls[0][0]).toContain(part);
+      expect(dialog.textContent).toMatch(locale === "en" ? /Copied/ : /Скопировано/);
+      // A browser that refuses says so instead of doing nothing.
+      await press(dialog, "li button");
+      expect(dialog.textContent).toMatch(locale === "en" ? /did not allow copying/ : /не разрешил копирование/);
+      await press(dialog, "button");
+      expect(host.querySelector("dialog")).toBeNull();
+    }
   });
 
   it("the privacy policy is a draft, and Early Access links to it", async () => {
@@ -160,8 +280,15 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("landing has every section, no invented price and no trace of a video that is not there", async () => {
     await show(<Home />, locale);
     const order = [...host.querySelectorAll("main > section")].map((section) => section.id);
-    expect(order).toEqual(["top", "problem", "research", "solution", "experience", "how-it-works", "employers", "about", "pricing", "faq", "start"]);
+    expect(order).toEqual(["top", "problem", "research", "solution", "experience", "how-it-works", "employers", "pricing", "faq", "start"]);
     expect(host.querySelector("#pricing")!.textContent).not.toMatch(/₸|\$|%/);
+    // Three audiences, the same three questions, one next step each. Nothing promises an account.
+    const ways = [...host.querySelectorAll("#pricing article")];
+    expect(ways.map((way) => [way.querySelector("h3")!.textContent, way.querySelectorAll("dt").length, way.querySelectorAll("a").length])).toEqual(
+      (locale === "en" ? ["Demo", "Company Pilot", "Employee Early Access"] : ["Демо", "Пилот для компании", "Ранний доступ для сотрудников"]).map((name) => [name, 3, 1]),
+    );
+    expect(ways.map((way) => way.querySelector("a")!.getAttribute("href")!.split("?")[0])).toEqual([expect.stringMatching(/^\/demo/), `mailto:${landingFacts.contactEmail}`, expect.stringMatching(/^\/signup/)]);
+    expect(ways[2].textContent).toMatch(locale === "en" ? /Accounts are not open yet.*Join the waitlist/ : /Регистрация ещё не открыта.*Оставить заявку/);
     expect(landingFacts.solutionVideo).toBeNull();
     expect(host.querySelector("iframe, video")).toBeNull();
     expect(host.querySelector("main")!.textContent).not.toMatch(/video|видео/i);

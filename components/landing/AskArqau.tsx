@@ -41,14 +41,14 @@ export default function AskArqau({ month }: { month: Month }) {
   ];
   return (
     <article id="assistant" className="scroll-mt-24 flex flex-col rounded-[24px] border border-white/15 bg-white/[0.07] p-6 sm:p-7">
-      <div className="flex items-center justify-between gap-3"><h3 className="text-[22px] font-semibold tracking-[-0.02em]">{tx("AI Financial Assistant", "Финансовый ИИ-ассистент")}</h3><MessageCircleQuestion size={20} aria-hidden="true" className="text-[#ff6c26]" /></div>
+      <div className="flex items-center justify-between gap-3"><h3 className="text-[22px] font-semibold tracking-[-0.02em]">{tx("AI Financial Assistant", "Финансовый ИИ-ассистент")}</h3><MessageCircleQuestion size={20} aria-hidden="true" className="text-orange" /></div>
       <ul className="mt-5 flex-1 divide-y divide-white/15 border-y border-white/15">
         {questions.map(({ Icon, q, a }, index) => {
           const open = asked === index;
           return (
             <li key={q}>
               <button type="button" aria-expanded={open} onClick={() => setAsked(open ? -1 : index)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 py-3 text-left text-[16px] font-medium leading-[1.35] focus-visible:!outline-white">
-                <Icon size={19} aria-hidden="true" className="shrink-0 text-[#ff6c26]" />
+                <Icon size={19} aria-hidden="true" className="shrink-0 text-orange" />
                 <span className="min-w-0 flex-1">{q}</span>
                 <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-white/60 transition-transform ${open ? "rotate-180" : ""}`} />
               </button>

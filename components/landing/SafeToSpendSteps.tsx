@@ -25,21 +25,21 @@ export default function SafeToSpendSteps({ month, onChange }: { month: Month; on
     { label: tx("Savings goal", "Цель накоплений"), value: needs.goals, max: 15_000_000, set: need("goals") },
   ];
   const parts = [
-    { label: tx("Safe to spend", "Можно потратить"), amount: safe, tone: "bg-[linear-gradient(90deg,#fdbe9a,#ed5c18_70%)]" },
+    { label: tx("Safe to spend", "Можно потратить"), amount: safe, tone: "bg-[linear-gradient(90deg,#fdbe9a,var(--orange)_70%)]" },
     { label: tx("Bills", "Счета"), amount: needs.bills, tone: "bg-white/45" },
     { label: tx("Budgets", "Бюджеты"), amount: needs.budgets, tone: "bg-white/35" },
     { label: tx("Goal", "Цель"), amount: needs.goals, tone: "bg-white/25" },
     { label: tx("Reserve", "Резерв"), amount: needs.reserve, tone: "bg-white/15" },
   ];
   return (
-    <div id="safe-to-spend" className="scroll-mt-24 rounded-[24px] border border-[#ed5c18]/70 bg-[#0e0c0a]/75 p-6 sm:p-8">
+    <div id="safe-to-spend" className="scroll-mt-24 rounded-[24px] border border-orange/70 bg-[#0e0c0a]/75 p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="text-[18px] font-medium">{tx("Safe to spend", "Можно потратить")}</h3>
           <output aria-live="polite" className="mt-1 block text-[clamp(40px,4vw,60px)] font-semibold leading-none tracking-[-0.04em] numbers">{fmt(safe)}</output>
         </div>
-        <button type="button" aria-expanded={why} aria-controls="why-amount" onClick={() => setWhy(!why)} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-[#ed5c18]/60 px-5 text-[15px] font-medium transition-colors hover:bg-white/10 focus-visible:!outline-white">
-          <CircleHelp size={18} aria-hidden="true" className="text-[#ff6c26]" />{tx("Why this amount?", "Почему эта сумма?")}
+        <button type="button" aria-expanded={why} aria-controls="why-amount" onClick={() => setWhy(!why)} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-orange/60 px-5 text-[15px] font-medium transition-colors hover:bg-white/10 focus-visible:!outline-white">
+          <CircleHelp size={18} aria-hidden="true" className="text-orange" />{tx("Why this amount?", "Почему эта сумма?")}
         </button>
       </div>
       <p className="mt-3 min-h-[26px] text-[16px] text-white/75 numbers">
@@ -74,7 +74,7 @@ export default function SafeToSpendSteps({ month, onChange }: { month: Month; on
           { label: tx("Left in budgets", "Осталось в бюджетах"), amount: needs.budgets, Icon: PiggyBank },
           { label: tx("Reserve", "Резерв"), amount: needs.reserve, Icon: ShieldCheck },
         ].map(({ label, amount, Icon }) => (
-          <div key={label} className="flex items-center gap-3"><Icon size={18} aria-hidden="true" className="text-[#ff6c26]" /><dt className="flex-1 text-white/75">{label}</dt><dd className="whitespace-nowrap font-medium numbers">{fmt(amount)}</dd></div>
+          <div key={label} className="flex items-center gap-3"><Icon size={18} aria-hidden="true" className="text-orange" /><dt className="flex-1 text-white/75">{label}</dt><dd className="whitespace-nowrap font-medium numbers">{fmt(amount)}</dd></div>
         ))}
       </dl>
     </div>

@@ -15,7 +15,7 @@ export default function SolutionSection() {
   const [month, setMonth] = useState(SAMPLE_MONTH);
   const together = [
     [tx("AI Financial Assistant", "Финансовый ИИ-ассистент"), tx("Explains your month and answers in your own words.", "Объясняет ваш месяц и отвечает на вопросы простыми словами.")],
-    [tx("Safe to Spend", "Можно потратить"), tx("One amount, after bills, budgets, goals and a reserve.", "Одна сумма после счетов, бюджетов, целей и резерва.")],
+    [tx("Safe to spend", "Можно потратить"), tx("One amount, after bills, budgets, goals and a reserve.", "Одна сумма после счетов, бюджетов, целей и резерва.")],
     [tx("Earned Wage Access", "Доступ к заработанному"), tx("A request for wages already earned. The employer approves and pays.", "Запрос уже заработанной зарплаты. Одобряет и платит работодатель.")],
   ];
   return (
@@ -52,7 +52,7 @@ export default function SolutionSection() {
         </div>
 
         <ul className="mt-14 grid gap-x-10 gap-y-6 md:grid-cols-3">
-          {together.map(([name, text]) => <li key={name} className="border-t-2 border-[#ed5c18] pt-4"><h3 className="text-[20px] font-semibold tracking-[-0.02em]">{name}</h3><p className="land-text mt-1.5">{text}</p></li>)}
+          {together.map(([name, text]) => <li key={name} className="border-t-2 border-orange pt-4"><h3 className="text-[20px] font-semibold tracking-[-0.02em]">{name}</h3><p className="land-text mt-1.5">{text}</p></li>)}
         </ul>
       </div>
     </section>

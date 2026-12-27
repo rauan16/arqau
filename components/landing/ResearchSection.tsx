@@ -1,90 +1,81 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { landingFacts } from "@/lib/landingFacts";
 import { useText } from "@/lib/language-context";
 import { Badge, Pending, Title } from "./parts";
+import Reveal, { turn } from "./Reveal";
 
 /**
- * Findings of the customer discovery notes of 26 November 2026, in our words. The notes hold no literal quotations,
- * so there are none here, and people and companies are named by role only.
+ * From what specialists told us to the first pilot. Source of the four entries: the notes of 26 November 2026 (N, with
+ * the chapter). People and organizations are named by role only, and nobody is quoted: there is no written consent for either.
+ * The entries are not a survey: never add them to the number of survey participants. The survey gets its own place above
+ * them once `survey` in lib/landingFacts.ts is confirmed. What is not proven yet stands as the questions of the pilot.
  */
 export default function ResearchSection() {
   const tx = useText();
-  const { interviews, restaurants } = landingFacts;
-  const people = [
-    tx("HR managers and HR representatives of companies", "HR-менеджеры и HR-представители компаний"),
-    tx("HR of an organisation with about 80 employees", "HR организации, где около 80 сотрудников"),
-    tx("HR in event management", "HR в сфере организации мероприятий"),
-    tx("Industry specialists", "Специалисты отрасли"),
+  const { pilots, survey } = landingFacts;
+  const contacts: [who: string, evidence: string, finding: string][] = [
+    // N 4.1
+    [tx("HR, organization of about 80 people", "HR, организация около 80 человек"), tx("Interview", "Интервью"), tx("Requests are rare and are handled manually.", "Просьбы редкие, их обрабатывают вручную.")],
+    // N 4.2
+    [tx("Specialist", "Специалист"), tx("Interview", "Интервью"), tx("Early wage access can lead to another financial shortage later.", "Ранняя выплата может позже привести к новой нехватке денег.")],
+    // N 4.3: a public institution. Its name would read as an endorsement.
+    [tx("Financial-sector specialist", "Специалист финансового сектора"), tx("Conversation", "Разговор"), tx("Where salaries are paid twice a month, the need for early access may be less frequent.", "Там, где зарплату платят дважды в месяц, ранняя выплата может быть нужна реже.")],
+    // N 5.1
+    [tx("HR specialist", "HR-специалист"), tx("Written response", "Письменный ответ"), tx("Demand may be higher in cafe and retail chains.", "В сетях кафе и магазинов спрос может быть выше.")],
   ];
-  const findings = [
-    [
-      tx("A payment can fall due before the wages arrive, even when the monthly income is enough.", "Платёж может прийти раньше зарплаты, даже когда месячного дохода хватает."),
-      tx("Safe to spend sets upcoming bills aside first.", "«Можно потратить» сначала откладывает деньги на будущие платежи."),
-    ],
-    [
-      tx("Taking wages early can lead to the next shortage.", "Ранняя выплата может привести к новой нехватке."),
-      tx("What if and the plan for the month stand next to the request.", "Рядом с запросом есть «Что если» и план на месяц."),
-    ],
-    [
-      tx("Some people prefer one payment a month and plan from the full amount.", "Часть людей предпочитает одну выплату в месяц и планирует от полной суммы."),
-      tx("Early pay is optional. Without a request, payday stays as it was.", "Ранняя выплата только по желанию. Без запроса день зарплаты не меняется."),
-    ],
-    [
-      tx("A small organisation managed rare requests by hand. Chains of cafés and shops were named as a better fit.", "Небольшая организация справлялась с редкими просьбами вручную. Более подходящими назвали сети кафе и магазинов."),
-      tx("We start with frontline teams that work in shifts.", "Начинаем с линейных команд, которые работают по сменам."),
-    ],
+  const questions = [
+    tx("Do people use it?", "Пользуются ли люди сервисом?"),
+    tx("Do the explanations help?", "Помогают ли объяснения?"),
+    tx("Will employers pay for it?", "Готовы ли работодатели платить?"),
   ];
-  const outreach = restaurants && [
-    [restaurants.contacted, tx("messages sent", "обращений отправлено")],
-    [restaurants.replied, tx("replies received", "ответов получено")],
-    [restaurants.interviewed, tx("interviews held", "интервью проведено")],
-  ] as const;
+  const head = "text-[clamp(26px,2.5vw,38px)] font-semibold leading-[1.15] tracking-[-0.035em] text-balance";
   return (
-    <section id="research" className="land-section bg-canvas">
+    <section id="research" className="land-section bg-[#f7f3ee]">
       <div className="land-wrap">
-        <div className="rounded-[28px] border border-border bg-white p-6 sm:p-10 lg:p-14">
-          <Badge>{tx("Customer research", "Исследование")}</Badge>
-          <Title first={tx("We asked", "Сначала спросили,")} second={tx("before we built", "потом строили")} />
-          <div className="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-            {interviews !== null && (
-              <div>
-                <p className="text-[clamp(104px,13vw,208px)] font-semibold leading-[0.8] tracking-[-0.07em] text-orange numbers">{interviews}+</p>
-                <p className="mt-6 max-w-[24ch] text-[clamp(20px,1.6vw,24px)] font-semibold leading-[1.3] tracking-[-0.02em]">{tx("interviews with HR and industry specialists", "интервью с HR и специалистами отрасли")}</p>
-              </div>
-            )}
-            <div className="self-end">
-              <h3 className="land-h3">{tx("Who we talked to", "С кем мы говорили")}</h3>
-              <ul className="mt-4 divide-y divide-border border-y border-border text-[17px]">{people.map((item) => <li key={item} className="py-3.5">{item}</li>)}</ul>
-            </div>
-          </div>
+        <Badge>{tx("From research to pilot", "От исследования к пилоту")}</Badge>
+        <Title className="lg:!text-[clamp(40px,4.2vw,64px)]" first={tx("We asked. We listened.", "Спросили. Услышали.")} second={tx("Now we test.", "Теперь проверяем.")} />
+        {!survey && <Pending className="mt-6">The survey about AI and personal finance. Needed: the export of the form without names, emails or phone numbers. Set survey in lib/landingFacts.ts after the audit.</Pending>}
 
-          <h3 className="mt-14 text-[clamp(24px,2vw,30px)] font-semibold leading-tight tracking-[-0.03em] lg:mt-20">{tx("What we heard, and what it changed", "Что мы услышали и что изменили")}</h3>
-          <ol className="mt-6 grid gap-4 md:grid-cols-2">
-            {findings.map(([heard, changed]) => (
-              <li key={heard} className="flex flex-col rounded-[20px] bg-canvas p-6 sm:p-7">
-                <p className="flex-1 text-[19px] font-semibold leading-[1.4] tracking-[-0.015em]">{heard}</p>
-                <p className="mt-6 flex gap-3 border-t border-border pt-5 text-[16px] leading-[1.5] text-ink-soft"><ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0 text-orange" />{changed}</p>
-              </li>
-            ))}
-          </ol>
-
-          {outreach && (
-            <div className="mt-10">
-              <h3 className="land-h3">{tx("Restaurants and cafés", "Рестораны и кафе")}</h3>
-              <dl className="mt-4 grid gap-6 border-t border-border pt-6 sm:grid-cols-3">
-                {outreach.map(([value, label]) => <div key={label} className="flex flex-col-reverse"><dt className="land-text">{label}</dt><dd className="text-[40px] font-semibold leading-tight tracking-[-0.04em] numbers">{value}</dd></div>)}
-              </dl>
-            </div>
-          )}
-          {!outreach && <Pending className="mt-8">Restaurants and cafés. Needed: how many were contacted, how many replied, how many interviews were held. Set restaurants in lib/landingFacts.ts.</Pending>}
-
-          <p className="land-text mt-10 max-w-[78ch]">{tx(
-            "These are conversations, not a survey, so we give no percentages. Still being tested: whether employers will pay for ARQAU, and whether AI explanations help more than the calculation alone.",
-            "Это разговоры, а не опрос, поэтому процентов здесь нет. Ещё проверяем, готовы ли работодатели платить за ARQAU и помогают ли объяснения ИИ больше обычного расчёта.",
+        <div id="research-log" className="mt-12 lg:mt-16">
+          <h3 className={head}>{tx("What specialists told us", "Что рассказали специалисты")}</h3>
+          <Reveal className="mt-6 border-t border-ink lg:mt-8">
+            <ul>
+              {contacts.map(([who, evidence, finding], i) => (
+                <li key={who} className="land-in grid gap-x-10 gap-y-1 border-b border-border-strong py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_minmax(0,1.9fr)] lg:items-baseline lg:py-7" style={turn(i)}>
+                  <p className="text-[17px] font-semibold leading-[1.35] tracking-[-0.01em]">{who}</p>{" "}
+                  <p className="text-[15px] font-medium leading-[1.35] text-orange-dark">{evidence}</p>{" "}
+                  <p className="text-[clamp(19px,1.6vw,24px)] font-medium leading-[1.35] tracking-[-0.02em] text-pretty max-lg:mt-2">{finding}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <p className="land-note mt-4 max-w-[88ch]">{tx(
+            "Named by role. This is a part of our notes as of 26 November 2026, not a total.",
+            "Названы по роли. Это часть наших записей на 26 ноября 2026 года, а не итог.",
           )}</p>
         </div>
+
+        <Reveal className="mt-14 lg:mt-20">
+          <div id="pilot-partners" className="land-dark rounded-[24px] bg-near-black p-6 sm:p-10 lg:p-14">
+            <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2 lg:items-end">
+              <h3 className={head}>{tx("First pilot partners", "Первые партнёры пилота")}</h3>
+              <p className="land-lead">{tx(
+                "Navat and Del Cappuccino have agreed to take part in the ARQAU pilot. It has not started yet.",
+                "Navat и Del Cappuccino согласились участвовать в пилоте ARQAU. Он ещё не начался.",
+              )}</p>
+            </div>
+            <ul className="mt-8 grid border-y border-white/20 sm:grid-cols-2 lg:mt-12">
+              {pilots.map((name, i) => (
+                <li key={name} className={`land-in flex items-center py-7 text-[clamp(32px,4.4vw,66px)] font-semibold leading-none tracking-[-0.05em] sm:py-10 lg:py-14 ${i ? "border-white/20 max-sm:border-t sm:border-l sm:pl-8 lg:pl-14" : ""}`} style={turn(i * 2)}>{name}</li>
+              ))}
+            </ul>
+            <p className="mt-8 text-[16px] font-medium text-[var(--orange-light)] lg:mt-12">{tx("The pilot should answer what questions cannot", "Пилот должен ответить на то, чего не покажут вопросы")}</p>
+            <ol className="mt-4 grid gap-x-10 gap-y-4 lg:grid-cols-3">
+              {questions.map((question, i) => <li key={question} className="land-in border-t-2 border-orange pt-4 text-[clamp(20px,1.7vw,25px)] font-semibold leading-[1.3] tracking-[-0.025em] text-balance" style={turn(i * 2 + 3)}>{question}</li>)}
+            </ol>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

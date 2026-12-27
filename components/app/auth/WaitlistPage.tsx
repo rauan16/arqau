@@ -49,15 +49,15 @@ export default function WaitlistPage() {
         <div className="flex flex-col justify-center px-5 py-10 sm:px-8 sm:py-16 lg:px-12">
           <div className="mx-auto w-full max-w-[460px]">
             <span aria-hidden="true" className="block h-1 w-12 bg-orange" />
-            <h1 className="mt-6 text-page font-bold tracking-[-0.03em] text-balance sm:text-display">{tx("ARQAU is coming soon", "ARQAU скоро откроется")}</h1>
+            <h1 className="mt-6 text-page font-bold tracking-[-0.03em] text-balance sm:text-display">{tx("The demo is open. Early access is not open yet.", "Демо уже открыто. Ранний доступ ещё закрыт.")}</h1>
             <p className="mt-4 text-lead text-ink-soft">{tx(
-              "We are preparing the launch of ARQAU. Leave your email to get early access to the platform.",
-              "Мы готовим запуск ARQAU. Оставьте свой email, чтобы получить ранний доступ к платформе.",
+              "ARQAU is not open to everyone yet. Leave your email to join the Early Access waitlist. Joining does not give access right away.",
+              "ARQAU пока открыт не для всех. Оставьте email, чтобы попасть в список раннего доступа. Сама заявка доступа ещё не даёт.",
             )}</p>
             <div role="status">
               {saved && <p className="mt-8 rounded-control border border-success-line bg-success-soft p-4 text-body text-success">{tx(
-                "Thank you! We received your request and will contact you when early access becomes available.",
-                "Спасибо! Мы получили вашу заявку и свяжемся с вами, когда откроем ранний доступ.",
+                "Thank you! We received your request, and your email is on the waitlist. This does not open an account, and we send no automatic emails.",
+                "Спасибо! Мы получили вашу заявку, ваш email в списке. Аккаунт при этом не создаётся, автоматических писем мы не отправляем.",
               )}</p>}
             </div>
             {!saved && (
@@ -71,7 +71,7 @@ export default function WaitlistPage() {
                   {busy ? tx("Sending…", "Отправляю…") : tx("Join the waitlist", "Оставить заявку")}
                 </button>
                 <p className="text-label text-ink-soft">
-                  {tx("We use your email only to contact you about access. ", "Email нужен только для того, чтобы связаться с вами по поводу доступа. ")}
+                  {tx("We use your email only for Early Access and send no automatic emails. ", "Email нужен только для раннего доступа. Автоматических писем мы не отправляем. ")}
                   <KeepLanguageLink href="/privacy" className="font-semibold text-ink underline underline-offset-4">{tx("Privacy policy", "Политика конфиденциальности")}</KeepLanguageLink>
                 </p>
               </form>

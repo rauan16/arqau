@@ -978,9 +978,12 @@ body:has([data-landing]) {
   --cream: #f4efe8;
   --cream-soft: #f3efea;
   --cream-orange: #fdeee3;
-  --orange: #ed5c18;
-  --orange-2: #d94f0e;
+  /* The light orange of reference/landing/2nd.png, the same as in the app. The lighter one is for hover and large areas. */
+  --orange: #f26722;
+  --orange-2: #ff8a4c;
   --orange-dark: #b2430d;
+  /* Small orange text on black. Everything else is --orange. */
+  --orange-light: #ff9058;
   --ink: #151616;
   --ink-soft: #625d58;
   --ink-muted: #6e6862;
@@ -1033,6 +1036,11 @@ body:has([data-landing]) {
     letter-spacing: -0.03em;
   }
 
+  /* On the beige photo --orange is only 2.3 to 1. This is the lightest vivid step that stays above 3 at every width. */
+  .land-h1 .land-accent {
+    color: #d5550c;
+  }
+
   .land-h3 {
     font-size: 20px;
     font-weight: 600;
@@ -1066,7 +1074,7 @@ body:has([data-landing]) {
     display: inline-block;
     margin-bottom: 20px;
     padding: 5px 16px;
-    border: 1px solid rgb(237 92 24 / 0.55);
+    border: 1px solid rgb(242 103 34 / 0.55);
     border-radius: 999px;
     background: var(--cream-orange);
     color: var(--orange-dark);
@@ -1110,7 +1118,7 @@ body:has([data-landing]) {
     display: flex;
     gap: 16px;
     border-radius: 20px;
-    background: rgb(253 249 243 / 0.88);
+    background: rgb(253 249 243 / 0.95);
     padding: 20px;
     color: var(--ink);
   }
@@ -1133,7 +1141,7 @@ body:has([data-landing]) {
 
   .land-glow {
     background:
-      radial-gradient(38% 95% at 104% 62%, rgb(237 92 24 / 0.72), transparent 72%),
+      radial-gradient(38% 95% at 104% 62%, rgb(242 103 34 / 0.72), transparent 72%),
       radial-gradient(30% 70% at -4% 106%, rgb(253 150 92 / 0.8), transparent 72%),
       radial-gradient(46% 70% at 52% -12%, rgb(150 58 16 / 0.55), transparent 74%),
       #0e0c0a;
@@ -1142,7 +1150,7 @@ body:has([data-landing]) {
   @media (max-width: 1023.98px) {
     .land-glow {
       background:
-        radial-gradient(70% 300px at 112% 56%, rgb(237 92 24 / 0.6), transparent 74%),
+        radial-gradient(70% 300px at 112% 56%, rgb(242 103 34 / 0.6), transparent 74%),
         radial-gradient(60% 240px at -12% 100%, rgb(253 150 92 / 0.7), transparent 74%),
         radial-gradient(80% 260px at 70% 0%, rgb(150 58 16 / 0.6), transparent 76%),
         #0e0c0a;
@@ -1184,7 +1192,7 @@ body:has([data-landing]) {
   }
 
   .land-ember {
-    background: radial-gradient(75% 55% at 100% 0%, rgb(237 92 24 / 0.75), transparent 75%), #0e0c0a;
+    background: radial-gradient(75% 55% at 100% 0%, rgb(242 103 34 / 0.75), transparent 75%), #0e0c0a;
   }
 
   .land-dark {
@@ -1196,13 +1204,9 @@ body:has([data-landing]) {
   }
 
   .land-dark .land-badge {
-    border-color: rgb(237 92 24 / 0.8);
+    border-color: rgb(242 103 34 / 0.8);
     background: rgb(14 12 10 / 0.6);
-    color: #ff9058;
-  }
-
-  .land-dark .land-accent {
-    color: #ff6c26;
+    color: var(--orange-light);
   }
 
   [data-ui="app"][data-landing] :is(.btn-primary, .btn-outline, .btn-accent, .btn-light) {
@@ -1222,9 +1226,10 @@ body:has([data-landing]) {
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
+  /* Near-black on orange: 6.3 to 1, and 8.4 on hover. White would be 3.1. */
   [data-ui="app"][data-landing] .btn-primary {
     background: var(--orange);
-    color: #ffffff;
+    color: var(--near-black);
   }
 
   [data-ui="app"][data-landing] .btn-primary:hover {
@@ -1283,9 +1288,63 @@ body:has([data-landing]) {
 
   @media (prefers-reduced-motion: no-preference) {
     .land-rise {
-      animation: land-rise 0.5s var(--ease-out) both;
+      animation: land-rise 0.5s var(--ease-out) calc(var(--order, 0) * 80ms) both;
+    }
+
+    /* Reveal.tsx: a group waits below the screen and appears once. Only opacity, transform and clipping: nothing moves the page. */
+    [data-reveal] .land-in {
+      transition: opacity 0.5s var(--ease-out) calc(var(--order, 0) * 70ms), transform 0.5s var(--ease-out) calc(var(--order, 0) * 70ms);
+    }
+
+    [data-reveal="wait"] .land-in {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    [data-reveal] :is(.land-wipe, .land-wipe-down) {
+      clip-path: inset(-20px -20px -20px -20px);
+      transition: clip-path 1.2s var(--ease-out) 0.15s;
+    }
+
+    [data-reveal="wait"] .land-wipe {
+      clip-path: inset(-20px 100% -20px -20px);
+    }
+
+    [data-reveal="wait"] .land-wipe-down {
+      clip-path: inset(-20px -20px 100% -20px);
+    }
+
+    [data-reveal] .land-grow {
+      transform-origin: left;
+      transition: transform 0.9s var(--ease-out) calc(var(--order, 0) * 70ms);
+    }
+
+    [data-reveal="wait"] .land-grow {
+      transform: scaleX(0);
+    }
+
+    .land-go {
+      transition: transform 0.15s ease;
+    }
+
+    a:hover > .land-go {
+      transform: translateX(3px);
     }
   }
+}
+
+/* Unlayered, like the ring itself: the dark orange ring disappears on orange and is weak on black. A dialog has its own white page. */
+[data-landing] .land-dark :is(a, button, input, summary):not(dialog *):focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Over the photo of the first screen no single colour is safe: a white band inside the dark ring. */
+[data-landing] header .btn-primary:focus-visible {
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+[data-landing] .land-on-orange :is(a, button):focus-visible {
+  outline-color: var(--near-black);
 }
 
 @keyframes land-rise {

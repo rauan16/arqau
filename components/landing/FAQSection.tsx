@@ -17,7 +17,7 @@ export default function FAQSection() {
       tx("No. The employer pays the employee itself, outside ARQAU. “Marked as paid” means that the company has recorded its own payment.", "Нет. Работодатель платит сотруднику сам, вне ARQAU. «Отмечен как выплаченный» значит, что компания записала свою выплату."),
     ],
     [
-      tx("How is Safe to Spend calculated?", "Как считается «Можно потратить»?"),
+      tx("How is Safe to spend calculated?", "Как считается «Можно потратить»?"),
       tx("ARQAU takes the income of the month and subtracts what is already spent, unpaid bills, money left in budgets, the plan for your goals and the reserve. If the result is below zero, it shows 0 and how much is missing.", "ARQAU берёт доход за месяц и вычитает уже потраченное, неоплаченные счета, остатки бюджетов, план по целям и резерв. Если получается меньше нуля, он показывает 0 и сколько не хватает."),
     ],
     [
@@ -33,8 +33,12 @@ export default function FAQSection() {
       tx("Not today. The employee enters income and expenses, the company enters people, pay and shifts. Overtime, night and holiday rates, bonuses, taxes and deductions are not calculated yet.", "Сейчас нет. Доходы и расходы вносит сотрудник, людей, оплату и смены вносит компания. Сверхурочные, ночные и праздничные ставки, бонусы, налоги и удержания пока не рассчитываются."),
     ],
     [
+      tx("How does an employee get access?", "Как сотруднику получить доступ?"),
+      tx("Public registration is not open yet. An employee can join the Early Access waitlist with an email. This does not open an account, and no automatic email goes out when accounts open. The demo is open now and needs no account.", "Открытой регистрации пока нет. Сотрудник может оставить email в списке раннего доступа. Аккаунт при этом не создаётся, а когда регистрация откроется, автоматического письма не будет. Демо открыто уже сейчас, аккаунт для него не нужен."),
+    ],
+    [
       tx("How does a company join?", "Как подключиться компании?"),
-      tx("Press “Discuss a pilot”: it opens an email with five short questions. One location or one department is enough to begin. Terms are agreed before anyone is paid early.", "Нажмите «Обсудить пилот»: откроется письмо с пятью короткими вопросами. Для начала хватит одной точки или одного отдела. Условия согласуем до первой досрочной выплаты."),
+      tx("Press “Discuss a pilot” and choose how to write to us. The letter already has five short questions. One location or one department is enough to begin. Terms are agreed before anyone is paid early.", "Нажмите «Обсудить пилот» и выберите, как нам написать. В письме уже есть пять коротких вопросов. Для начала хватит одной точки или одного отдела. Условия согласуем до первой досрочной выплаты."),
     ],
     [
       tx("How much does it cost?", "Сколько это стоит?"),
@@ -43,6 +47,8 @@ export default function FAQSection() {
   ];
   const half = Math.ceil(items.length / 2);
   const { contactEmail } = landingFacts;
+  // The subject is the same in both languages, so the letters are easy to find. The body is two empty lines to write in.
+  const letter = `mailto:${contactEmail}?subject=${encodeURIComponent("Question about ARQAU")}&body=${encodeURIComponent("\r\n\r\n")}`;
   return (
     <section id="faq" className="land-section bg-canvas">
       <div className="land-wrap">
@@ -51,7 +57,13 @@ export default function FAQSection() {
             <Badge>{tx("Questions", "Частые вопросы")}</Badge>
             <Title first={tx("Straight", "Прямые ответы")} second={tx("answers", "на вопросы")} />
           </div>
-          {contactEmail && <a href={`mailto:${contactEmail}`} className="btn-accent">{tx("Ask your own", "Задать свой вопрос")} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></a>}
+          {contactEmail && (
+            <div className="lg:text-right">
+              <a href={letter} className="btn-accent">{tx("Ask a question", "Задать вопрос")} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></a>
+              {/* Without a mail app the link does nothing. The address can still be copied. */}
+              <p className="land-note mt-2.5">{tx("Opens your email app. Address: ", "Откроется почта. Адрес: ")}<span className="inline-block max-w-full select-all break-words text-ink">{contactEmail}</span></p>
+            </div>
+          )}
         </div>
         <div className="mt-10 grid items-start gap-x-8 gap-y-3 lg:grid-cols-2">
           {[items.slice(0, half), items.slice(half)].map((column, side) => (

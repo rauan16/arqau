@@ -1,4 +1,3 @@
-import AboutSection from "@/components/landing/AboutSection";
 import EmployerSection from "@/components/landing/EmployerSection";
 import ExperienceSection from "@/components/landing/ExperienceSection";
 import FAQSection from "@/components/landing/FAQSection";
@@ -24,7 +23,6 @@ export default function Home() {
         <ExperienceSection />
         <HowItWorks />
         <EmployerSection />
-        <AboutSection />
         <PricingSection />
         <FAQSection />
         <FinalCTA />

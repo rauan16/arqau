@@ -94,7 +94,7 @@ describe("start page", () => {
 
   it("says what is not real, in both languages", async () => {
     await show(<DemoStart />);
-    for (const part of ["made up", "deleted after 24 hours", "transfers no money", "No emails are sent"]) expect(text()).toContain(part);
+    for (const part of ["made up", "Its data is deleted later", "transfers no money", "No emails are sent"]) expect(text()).toContain(part);
     unmount();
     await show(<DemoStart />, "/demo", "ru");
     for (const part of ["вымышлены", "через 24 часа", "не переводит деньги", "Письма не отправляются"]) expect(text()).toContain(part);

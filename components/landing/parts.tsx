@@ -2,9 +2,11 @@
 
 import { getImageProps } from "next/image";
 import { ArrowRight } from "lucide-react";
+import { useState } from "react";
 import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { landingFacts } from "@/lib/landingFacts";
 import { useLocale, useText } from "@/lib/language-context";
+import PilotDialog, { usePilotDraft } from "./PilotDialog";
 
 /** What is still unconfirmed. Seen while developing, never on the published page. */
 export function Pending({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -79,34 +81,36 @@ export function DemoLink({ className = "btn-primary" }: { className?: string }) 
   );
 }
 
+/** Opens the waitlist form. Accounts are not open, so the button never promises one. */
 export function AccessLink({ className = "btn-outline", short = false }: { className?: string; short?: boolean }) {
   const tx = useText();
-  return <KeepLanguageLink href="/signup" className={className}>{short ? tx("Early access", "Ранний доступ") : tx("Get early access", "Получить ранний доступ")}</KeepLanguageLink>;
+  return <KeepLanguageLink href="/signup" className={className}>{short ? tx("Early access", "Ранний доступ") : <>{tx("Join the waitlist", "Оставить заявку")} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></>}</KeepLanguageLink>;
 }
 
-/** The mailbox as text, for people whose browser opens no mail app. */
+/** What the button does, and the mailbox as text. */
 export function PilotNote({ className = "" }: { className?: string }) {
   const tx = useText();
   const { contactEmail } = landingFacts;
   return (
     <p className={`max-w-[48ch] text-body text-ink-soft ${className}`}>
       {contactEmail
-        ? <>{tx("Opens a draft in your email app. Nothing is sent until you send it. Or write to ", "Откроется черновик в вашей почте. Ничего не отправится, пока вы сами не отправите. Или напишите на ")}<a href={`mailto:${contactEmail}`} className="land-link break-words">{contactEmail}</a></>
+        ? <>{tx("Your mail app, Gmail or a copy of the questions. Nothing is sent until you send it. Or write to ", "Почтовое приложение, Gmail или копия вопросов. Ничего не отправится, пока вы сами не отправите. Или напишите на ")}<a href={`mailto:${contactEmail}`} className="land-link break-words">{contactEmail}</a></>
         : tx("The next page asks only for an email. Use your work address.", "На следующей странице нужен только email. Укажите рабочий адрес.")}
     </p>
   );
 }
 
-/** An email with the questions already in it once there is a mailbox, the Early Access form until then. */
+/** Asks how to write once there is a mailbox, the Early Access form until then. Without JavaScript it is a plain email link. */
 export function PilotLink({ className = "btn-primary" }: { className?: string }) {
   const tx = useText();
-  const label = tx("Discuss a pilot", "Обсудить пилот");
-  const { contactEmail } = landingFacts;
-  if (!contactEmail) return <KeepLanguageLink href="/signup" className={className}>{label} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></KeepLanguageLink>;
-  const subject = tx("ARQAU pilot", "Пилот ARQAU");
-  const body = tx(
-    "Company name:\n\nYour role:\n\nNumber of employees:\n\nDo employees work in shifts?\n\nWhat problem do you want to solve?\n\n",
-    "Название компании:\n\nВаша должность:\n\nСколько сотрудников:\n\nРаботают ли сотрудники по сменам?\n\nКакую проблему вы хотите решить?\n\n",
-  ).replaceAll("\n", "\r\n"); // mail apps expect CRLF
-  return <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`} className={className}>{label} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></a>;
+  const draft = usePilotDraft();
+  const [open, setOpen] = useState(false);
+  const label = <>{tx("Discuss a pilot", "Обсудить пилот")} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></>;
+  if (!draft) return <KeepLanguageLink href="/signup" className={className}>{label}</KeepLanguageLink>;
+  return (
+    <>
+      <a href={draft.mailto} aria-haspopup="dialog" className={className} onClick={(event) => { event.preventDefault(); setOpen(true); }}>{label}</a>
+      {open && <PilotDialog draft={draft} onClose={() => setOpen(false)} />}
+    </>
+  );
 }

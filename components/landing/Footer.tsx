@@ -10,7 +10,7 @@ export default function Footer() {
   const tx = useText();
   const sections = useSections();
   const { contactEmail, privacyPolicy } = landingFacts;
-  const link = "inline-flex min-h-11 items-center hover:text-orange-dark hover:underline sm:min-h-9";
+  const link = "inline-flex min-h-11 items-center hover:text-orange-dark hover:underline lg:min-h-9";
   const head = "mb-2 font-semibold";
   return (
     <footer className="bg-canvas">
@@ -28,7 +28,6 @@ export default function Footer() {
           <ul className="text-ink-soft">
             <li><KeepLanguageLink href="/demo" className={link}>{tx("Demo", "Демо")}</KeepLanguageLink></li>
             <li><KeepLanguageLink href="/signup" className={link}>{tx("Early access", "Ранний доступ")}</KeepLanguageLink></li>
-            <li><KeepLanguageLink href="/login" className={link}>{tx("Log in", "Войти")}</KeepLanguageLink></li>
           </ul>
         </div>
         <div className="lg:col-span-3">

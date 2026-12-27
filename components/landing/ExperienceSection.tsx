@@ -36,7 +36,7 @@ export default function ExperienceSection() {
                 <span className="land-text mt-2">{text}</span>
               </KeepLanguageLink>
             ))}
-            <p className="land-note">{tx("People and figures are made up. Your copy is deleted after 24 hours.", "Люди и цифры вымышлены. Ваша копия удаляется через 24 часа.")}</p>
+            <p className="land-note">{tx("People and figures are made up. Your copy stops working after 24 hours. Its data is deleted later.", "Люди и цифры вымышлены. Ваша копия перестаёт работать через 24 часа, а её данные удаляются позже.")}</p>
           </div>
         </div>
       </div>
