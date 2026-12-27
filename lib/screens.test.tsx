@@ -82,7 +82,7 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("landing leads visitors to early access, never to an account form", async () => {
     await show(<Home />, locale);
     const targets = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((href) => !/^(#|https:|mailto:)/.test(href));
-    expect(new Set(targets)).toEqual(new Set(["/signup", "/demo", "/privacy"]));
+    expect(new Set(targets)).toEqual(new Set(["/signup", "/demo", "/learn", "/privacy"]));
     expect(host.textContent).not.toMatch(/create (an )?account|register a company|new account|создать аккаунт|создайте аккаунт|новый аккаунт|зарегистрировать/i);
   });
 
@@ -137,15 +137,15 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     expect(research).not.toMatch(/written answers of|several people|must not add risk|1C|ответы одной организации|несколько человек|риски и нагрузку|1С/i);
   });
 
-  it("the pilot partners have agreed, nothing more", async () => {
+  it("the pilot partners are in talks, nothing more", async () => {
     await show(<Home />, locale);
     const partners = host.querySelector("#pilot-partners")!;
     expect([...partners.querySelectorAll("ul li")].map((item) => item.textContent)).toEqual(["Navat", "Del Cappuccino"]);
-    expect(partners.textContent).toMatch(locale === "en" ? /have agreed to take part in the ARQAU pilot\. It has not started yet\./ : /согласились участвовать в пилоте ARQAU\. Он ещё не начался\./);
+    expect(partners.textContent).toMatch(locale === "en" ? /We are in talks with Navat and Del Cappuccino about a first pilot\. It has not started yet\./ : /Мы ведём переговоры с Navat и Del Cappuccino о первом пилоте\. Он ещё не начался\./);
     expect(partners.textContent).toMatch(locale === "en" ? /Will employers pay for it\?/ : /Готовы ли работодатели платить\?/);
-    expect(partners.textContent).not.toMatch(/signed|launched|customers?|clients?|already (use|pay)|подписа|запущен|клиент|уже (пользуются|платят)/i);
+    expect(partners.textContent).not.toMatch(/agreed|signed|launched|customers?|clients?|already (use|pay)|согласи|подписа|запущен|клиент|уже (пользуются|платят)/i);
     expect(host.textContent).not.toMatch(/first employer|первого работодателя/i);
-    expect(host.querySelector("#pricing")!.textContent).toContain(locale === "en" ? "Two companies have agreed" : "Две компании уже согласились");
+    expect(host.querySelector("#pricing")!.textContent).toContain(locale === "en" ? "In talks with two companies" : "Идут переговоры с двумя компаниями");
   });
 
   it("promises no automatic email and no deletion at exactly 24 hours", async () => {

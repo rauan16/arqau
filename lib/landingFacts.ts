@@ -13,8 +13,8 @@ export type LandingFacts = {
    */
   survey: { participants: number } | null;
   /**
-   * Companies that agreed to take part in the pilot and allowed ARQAU to show their names and logos. The founder
-   * confirmed it on 27 December 2026. The agreement is verbal: never write signed, launched, customer or paying.
+   * Companies in talks about a first pilot that allowed ARQAU to show their names and logos. The founder
+   * confirmed it on 27 December 2026. Nothing is agreed yet: never write agreed, signed, launched, customer or paying.
    */
   pilots: string[];
   /** Named in the privacy policy as the person who runs ARQAU. */

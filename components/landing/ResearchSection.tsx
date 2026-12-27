@@ -59,10 +59,10 @@ export default function ResearchSection() {
         <Reveal className="mt-14 lg:mt-20">
           <div id="pilot-partners" className="land-dark rounded-[24px] bg-near-black p-6 sm:p-10 lg:p-14">
             <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2 lg:items-end">
-              <h3 className={head}>{tx("First pilot partners", "Первые партнёры пилота")}</h3>
+              <h3 className={head}>{tx("Prospective pilot partners", "Возможные партнёры пилота")}</h3>
               <p className="land-lead">{tx(
-                "Navat and Del Cappuccino have agreed to take part in the ARQAU pilot. It has not started yet.",
-                "Navat и Del Cappuccino согласились участвовать в пилоте ARQAU. Он ещё не начался.",
+                "We are in talks with Navat and Del Cappuccino about a first pilot. It has not started yet.",
+                "Мы ведём переговоры с Navat и Del Cappuccino о первом пилоте. Он ещё не начался.",
               )}</p>
             </div>
             <ul className="mt-8 grid border-y border-white/20 sm:grid-cols-2 lg:mt-12">
