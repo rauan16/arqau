@@ -33,7 +33,7 @@ export default function PricingSection() {
     },
     {
       who: tx("I represent a company", "Я представляю компанию"), name: tx("Company Pilot", "Пилот для компании"),
-      state: tx("Two companies have agreed", "Две компании уже согласились"), dot: "border-orange bg-[linear-gradient(90deg,var(--orange)_50%,transparent_50%)]",
+      state: tx("In talks with two companies", "Идут переговоры с двумя компаниями"), dot: "border-orange bg-[linear-gradient(90deg,var(--orange)_50%,transparent_50%)]",
       answers: [
         tx("A team to begin with. One location or one department is enough.", "Команда для начала. Хватит одной точки или одного отдела."),
         tx("Agreed in writing, with the length and the legal terms.", "Согласуем письменно, вместе со сроком и юридическими условиями."),
