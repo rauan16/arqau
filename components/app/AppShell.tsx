@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ChevronRight, CircleDollarSign, History, Home, KeyRound, Menu, MessageCircle, Network, ScrollText, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
+import { BarChart3, CalendarClock, ChevronRight, CircleDollarSign, History, Home, KeyRound, Menu, MessageCircle, Network, ScrollText, Settings, SlidersHorizontal, Users, Wallet, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CompanyPermission } from "@/lib/api";
 import { roleText } from "@/lib/appText";
@@ -11,6 +11,7 @@ import { useCompanies } from "@/lib/company-context";
 import { useLocale, useText, useTranslation } from "@/lib/language-context";
 import DemoBar from "@/components/app/DemoBar";
 import LanguageSwitcher from "@/components/app/LanguageSwitcher";
+import { usePersonLabel } from "@/components/app/samplePeople";
 import BrandLogo from "@/components/ui/BrandLogo";
 
 const employeeNav = [
@@ -27,6 +28,7 @@ const employeeNav = [
 const employerNav: { labelKey: string; href: string; icon: typeof Home; needs?: CompanyPermission }[] = [
   { labelKey: "navBusinessOverview", href: "/business", icon: Home },
   { labelKey: "navBusinessEmployees", href: "/business/employees", icon: Users },
+  { labelKey: "navBusinessShifts", href: "/business/shifts", icon: CalendarClock },
   { labelKey: "navBusinessEWA", href: "/business/requests", icon: CircleDollarSign },
   { labelKey: "navBusinessDepartments", href: "/business/departments", icon: Network, needs: "departments.edit" },
   { labelKey: "navBusinessAccess", href: "/business/access", icon: KeyRound, needs: "members.manage" },
@@ -70,7 +72,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [open]);
 
-  const displayName = user?.name || user?.email?.split("@")[0] || t.navGuest;
+  const displayName = usePersonLabel()(user?.name) || user?.email?.split("@")[0] || t.navGuest;
   const initial = displayName.slice(0, 1).toUpperCase();
   const employer = isEmployerRoute(pathname);
   const locale = useLocale();
@@ -109,9 +111,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 href={href}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 min-h-11 rounded-control px-3 py-2 text-body transition-colors ${active ? "bg-cream-soft font-semibold text-ink" : "font-medium text-ink-soft hover:bg-cream hover:text-ink"}`}
+                className={`flex items-center gap-3 min-h-11 rounded-control px-3 py-2 text-body transition-colors ${active ? "bg-orange-soft font-semibold text-ink" : "font-medium text-ink-soft hover:bg-cream hover:text-ink"}`}
               >
-                <Icon size={17} strokeWidth={1.8} className={active ? "text-orange" : undefined} />
+                <Icon size={17} strokeWidth={1.8} className={active ? "text-orange-dark" : undefined} />
                 {t[labelKey as keyof typeof t] as string}
               </Link>
             );
@@ -128,10 +130,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           )}
           <div className="mt-5 flex items-center gap-3 border-t border-ink/[0.08] pt-5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-bold text-cream">{initial}</div>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange text-[13px] font-bold text-ink">{initial}</div>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold">{displayName}</p>
-              <p className="truncate text-[11px] text-ink-soft">{!employer ? t.navEmployeeRole : current ? roleText(current.role, current.department_name, locale) : user?.email}</p>
+              <p className="truncate text-[11px] text-ink-soft">{user?.demo ? tx("Demo account", "Демо-аккаунт") : !employer ? t.navEmployeeRole : current ? roleText(current.role, current.department_name, locale) : user?.email}</p>
             </div>
           </div>
         </div>

@@ -4,8 +4,8 @@ from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.schemas.employment import EmploymentRead
-from app.schemas.salary import SalaryProfileRead
-from app.schemas.types import MAX_AMOUNT_MINOR, NaiveUtcDatetime
+from app.schemas.salary import PayTerms, PayType, SalaryProfileRead
+from app.schemas.types import NaiveUtcDatetime
 
 
 class EmployeeCreate(BaseModel):
@@ -49,17 +49,18 @@ class EmployerEmployeeRead(EmployeeRead):
     # Empty for anyone without the right to see salaries.
     salary_profile_id: Optional[str] = None
     monthly_salary_amount_minor: Optional[int] = None
+    pay_type: Optional[PayType] = None
+    hourly_rate_minor: Optional[int] = None
     currency: Optional[str] = None
 
 
-class EmployeeOnboardingCreate(BaseModel):
+class EmployeeOnboardingCreate(PayTerms):
     """Create an employee, their employment, and salary profile atomically."""
 
     email: EmailStr
     external_employee_id: Optional[str] = None
     display_name: Optional[str] = None
     department_id: Optional[str] = None
-    monthly_salary_amount_minor: int = Field(..., gt=0, le=MAX_AMOUNT_MINOR)
     currency: str = Field(default="KZT", min_length=3, max_length=3)
     pay_schedule: Literal["monthly", "biweekly", "weekly", "other"] = "monthly"
     payday_day: Optional[int] = Field(default=None, ge=1, le=31)

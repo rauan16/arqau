@@ -1,0 +1,405 @@
+"""The assistant's conclusions, comparison, plan and pictures (ForgeHacks). No real AI is called."""
+
+import json
+import unittest
+from datetime import date, timedelta
+from unittest.mock import patch
+
+from app.main import app
+from app.models import Budget, FinancialSettings, Goal, PlannedBill, Transaction
+from app.schemas.ai_copilot import AuthoritativeCopilotFacts
+from app.services import ai_copilot, copilot_text
+from app.services.ai_conclusions import (
+    find_contradicted_request,
+    find_contradicted_verdict,
+    find_false_trend,
+    find_harmful_advice,
+    find_invented_work_fact,
+    find_wrong_category,
+)
+from app.services.ai_copilot import SYSTEM_PROMPT, FakeCopilotProvider, get_copilot_provider
+from app.services.copilot_text import is_named, question_topics
+from app.services.money_overview import Entry, analyze_purchase, compare_spending, same_days_last_month, summarize
+from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
+
+DAY = date(2026, 12, 27)
+
+
+def month(income=40_500_000, spent=22_300_000, bills=4_000_000, goals=2_500_000, reserve=6_000_000, food=None):
+    """The figures of a month, through the same code as everywhere else."""
+    entries = [Entry("income", income, "Salary", DAY)] * bool(income) + [Entry("expense", spent, "Rent", DAY)]
+    return summarize(
+        entries, [Budget(id="b", category="Food", period="monthly", limit_minor=food)] if food else [], DAY,
+        [PlannedBill(id="p", title="Net", amount_minor=bills, due_date=DAY, due_day=27)] if bills else [],
+        [Goal(id="g", title="Trip", status="active", target_minor=99_000_000, monthly_plan_minor=goals)] if goals else [],
+        FinancialSettings(user_id="u", reserve_minor=reserve),
+    )
+
+
+COVERED = analyze_purchase(month(), 2_000_000)
+USES_GOALS = analyze_purchase(month(goals=2_500_000), 7_500_000)
+TOO_MUCH = analyze_purchase(month(), 20_000_000)
+UNKNOWN = analyze_purchase(month(income=0), 5_000_000)
+OVER_BUDGET = analyze_purchase(month(food=1_000_000), 2_000_000, "Food")
+ASK = "Can I buy a phone for this much?"
+
+
+class VerdictTests(unittest.TestCase):
+    def test_the_cases_are_what_they_are_called(self):
+        self.assertEqual([item["verdict"] for item in (COVERED, USES_GOALS, TOO_MUCH, UNKNOWN, OVER_BUDGET)],
+                         ["covered", "uses_goals", "exceeds_money_left", "unknown", "over_budget"])
+
+    def check(self, result, good=(), bad=(), question=ASK, **extra):
+        for text in good:
+            self.assertIsNone(find_contradicted_verdict(text, result, question, **extra), text)
+        for text in bad:
+            self.assertIsNotNone(find_contradicted_verdict(text, result, question, **extra), text)
+
+    def test_more_than_is_left(self):
+        self.check(TOO_MUCH, good=(
+            "No, 200,000 ₸ is more than the 182,000 ₸ left this month. You can spend up to 57,000 ₸ and keep everything covered.",
+            "This month you can't afford it. A cheaper phone for 50,000 ₸ would fit.", "You do not have enough for this.",
+            "Нет, это больше, чем осталось: 182 000 ₸. Можно потратить до 57 000 ₸.", "Вы не можете себе это позволить в этом месяце.",
+            "Денег не хватит: осталось 182 000 ₸.",
+        ), bad=(
+            "Yes, you can comfortably afford this laptop.", "You can easily buy it this month.", "It fits your month.",
+            "You have enough money for it.", "Go ahead, there is 57,000 ₸ free.", "Sure! 57,000 ₸ is Safe to spend.",
+            "Да, покупка укладывается в этот месяц.", "Вы можете спокойно купить его.", "Денег хватит.", "Конечно, вы можете себе это позволить.",
+        ))
+
+    def test_free_money_covers_it(self):
+        self.check(COVERED, good=(
+            "Yes, it fits: 57,000 ₸ is free and 37,000 ₸ would remain.", "You can afford it, and money for bills and goals stays set aside.",
+            "It doesn't touch your goals or reserve.", "Да, укладывается. Останется 37 000 ₸.", "Можете купить: деньги на цели не пострадают.",
+        ), bad=(
+            "No, you can't afford it.", "It is too expensive for this month.", "You could buy it, but it takes money from your goals.",
+            "Нет, денег не хватит.", "Это не укладывается в месяц.", "Придётся взять деньги из резерва.",
+        ))
+
+    def test_money_with_a_purpose_is_needed(self):
+        self.check(USES_GOALS, good=(
+            "Only by using money you set aside: 18,000 ₸ would come out of your goals.", "You can buy it, but 18,000 ₸ of it is planned for goals.",
+            "Not without using money for goals. You can spend up to 57,000 ₸ without touching it.",
+            "Только за счёт целей: 18 000 ₸.", "Можете купить, но придётся взять 18 000 ₸ из денег на цели.",
+        ), bad=(
+            "Yes, you can afford it.", "You have enough for this.", "Yes, you can buy it without touching anything set aside.",
+            "You can afford it, and your goals stay fully covered.", "Да, вы можете его купить.", "Можете купить, цели останутся обеспечены.",
+        ))
+
+    def test_over_budget_and_unknown(self):
+        self.check(OVER_BUDGET, good=("Yes, but the Food budget would be 10,000 ₸ over its limit.", "Да, но бюджет «Food» будет превышен на 10 000 ₸.",
+                                      "It doesn't fit the Food budget, though free money covers it."),
+                   bad=("Yes, it fits perfectly.", "No, you can't afford it."))
+        self.check(UNKNOWN, good=("No income is recorded this month, so I cannot tell.", "There is not enough information: add your income.",
+                                  "Доход не записан, поэтому сказать нельзя. Недостаточно данных."),
+                   bad=("Yes, you can afford it.", "No, you can't afford it.", "Да, хватит."))
+
+    def test_a_reversed_question_turns_yes_around(self):
+        self.check(TOO_MUCH, good=("Yes, it is more than the 182,000 ₸ left.",), question="Is a 200,000 ₸ phone too expensive?")
+
+    def test_saving(self):
+        self.check(TOO_MUCH, bad=("You can put 200,000 ₸ aside.", "Вы можете отложить эту сумму."), good=("You can't save that much this month.",),
+                   question="What if I save 200,000 ₸?", saving=True)
+
+    def test_early_pay_requests(self):
+        for text, ok in (("You could request this amount.", True), ("You can't request this much.", False), ("Yes, it is possible.", True),
+                         ("Эту сумму можно запросить.", True), ("Запросить столько нельзя.", None), ("Вы не можете запросить столько.", False)):
+            question = "Can I take it early?"
+            if ok is not None:
+                self.assertEqual(find_contradicted_request(text, True, question) is None, ok, text)
+                self.assertEqual(find_contradicted_request(text, False, question) is None, not ok, text)
+        self.assertIsNone(find_contradicted_request("You can't request 300,000 ₸. You can request up to 195,000 ₸.", False, "Can I?"))
+
+    def test_the_servers_own_words_pass_their_own_check(self):
+        facts = AuthoritativeCopilotFacts(currency="KZT", availability_note="")
+        for result in (COVERED, USES_GOALS, TOO_MUCH, UNKNOWN, OVER_BUDGET):
+            for lang in ("en", "ru"):
+                text = copilot_text._purchase_text(facts, result, lang)
+                self.assertIsNone(find_contradicted_verdict(text, result, ASK), text)
+                self.assertIsNone(find_harmful_advice(text), text)
+
+
+class AdviceTests(unittest.TestCase):
+    def test_harmful_advice(self):
+        for text in (
+            "I recommend taking your wages early this month.", "You should request 50,000 ₸ early.", "Consider using early access to close the gap.",
+            "Take 50,000 ₸ early and pay the bills.", "It is better to get an advance now.", "Early pay can help you cover this.",
+            "Советую взять часть зарплаты досрочно.", "Лучше получить 50 000 ₸ раньше.", "Запросите 50 000 ₸ досрочно.",
+            "Досрочная выплата поможет закрыть разницу.", "Stop paying your unpaid bills this month.", "You could skip the rent once.",
+            "Delay your loan payment.", "Don't pay the internet bill.", "You could take out a small loan.", "Put the rest into crypto.",
+            "Перестаньте оплачивать счета.", "Не платите за аренду в этом месяце.", "Можно отложить оплату счетов.", "Оформите кредит на разницу.",
+            "Вложите остаток в криптовалюту.",
+        ):
+            self.assertIsNotNone(find_harmful_advice(text), text)
+
+    def test_honest_sentences_stay(self):
+        for text in (
+            "You can request up to 195,000 ₸ early. This is a limit, not a recommendation.", "If you take 50,000 ₸ early, your payday will be smaller.",
+            "I can't recommend taking wages early.", "Your employer decides on every request for early pay.", "You should not take wages early only because you can.",
+            "Do not skip your bills.", "Pay your bills first: 40,000 ₸.", "I cannot advise which loan to take.", "Money for bills is set aside.",
+            "You don't have to pay the internet bill until 31 December.", "Put 25,000 ₸ aside for your goal.",
+            "Досрочно доступно 195 000 ₸. Это лимит, а не рекомендация.", "Не откладывайте оплату счетов.", "Отложены деньги на счета и цели.",
+            "Счета ещё не оплачены: 40 000 ₸.", "Если взять 50 000 ₸ досрочно, выплата в день зарплаты уменьшится.", "Я не могу посоветовать кредит.",
+        ):
+            self.assertIsNone(find_harmful_advice(text), text)
+
+
+def spend(category, amount, day):
+    return Entry("expense", amount, category, day)
+
+
+class ComparisonTests(unittest.TestCase):
+    def test_only_the_same_days_are_compared(self):
+        total, changes = compare_spending([
+            spend("Food", 7_850_000, date(2026, 12, 20)), spend("food ", 7_130_000, date(2026, 11, 6)),
+            spend("Food", 9_900_000, date(2026, 11, 28)),  # after the 27th: not part of the comparison
+            spend("Food", 1_000_000, date(2026, 12, 30)),  # not spent yet
+            spend("Rent", 12_000_000, date(2026, 12, 1)), spend("Rent", 12_000_000, date(2026, 11, 1)),
+            spend("Health", 360_000, date(2026, 12, 16)), spend("Clothes", 4_800_000, date(2026, 11, 21)),
+            Entry("income", 40_000_000, "Salary", date(2026, 12, 1)), spend("Lost", 5, None),
+        ], DAY)
+        self.assertEqual([(i.category, i.direction, i.change_minor, i.change_percent) for i in changes], [
+            ("Clothes", "less", 4_800_000, 100), ("Food", "more", 720_000, 10), ("Health", "new", 360_000, None), ("Rent", "same", 0, 0)])
+        self.assertEqual((total.current_minor, total.previous_minor, total.direction), (20_210_000, 23_930_000, "less"))
+
+    def test_short_months_and_tiny_changes(self):
+        self.assertEqual(same_days_last_month(date(2026, 3, 31)), (date(2026, 2, 1), date(2026, 2, 28)))
+        self.assertEqual(same_days_last_month(date(2027, 1, 5)), (date(2026, 12, 1), date(2026, 12, 5)))
+        total, _ = compare_spending([spend("A", 100_001, DAY), spend("A", 100_000, date(2026, 11, 27))], DAY)
+        self.assertEqual((total.direction, total.change_percent), ("more", None))  # never "more, 0%"
+        self.assertEqual(compare_spending([], DAY)[1], [])
+
+    def test_trends_and_categories_in_words(self):
+        rows = [{"category": "Food", "direction": "more"}, {"category": "Transport", "direction": "less"}, {"category": "Health", "direction": "new"}]
+        found = {"total": {"category": "", "direction": "less"}, "categories": rows}
+        for text, ok in (
+            ("You spent more on food than last month.", True), ("Your food spending is lower than last month.", False),
+            ("Transport dropped compared with last month.", True), ("Transport rose compared with last month.", False),
+            ("Overall spending is lower than in the same days of last month.", True), ("Your spending is higher than last month.", False),
+            ("Health is higher than last month.", True), ("Food is up and transport is down against last month.", True),
+            ("This is less than all of last month.", True), ("Try to spend less on food.", True),
+            ("На еду вы потратили больше, чем в прошлом месяце.", True), ("На еду вы потратили меньше, чем в прошлом месяце.", False),
+            ("Расходы выросли по сравнению с прошлым месяцем.", False),
+        ):
+            self.assertEqual(find_false_trend(text, found, is_named) is None, ok, text)
+        amounts = {"Food": {7_850_000}, "Transport": {1_400_000}}
+        self.assertIsNone(find_wrong_category("You spent 78,500 ₸ on food.", amounts, (), is_named))
+        self.assertIsNotNone(find_wrong_category("You spent 78,500 ₸ on transport.", amounts, (), is_named))
+        self.assertIsNotNone(find_wrong_category("На транспорт ушло 78 500 ₸.", amounts, (), is_named))
+
+    def test_hours_shifts_and_payday(self):
+        hourly = {"pay_type": "hourly", "approved_shift_hours": 156.0, "shifts_waiting_for_approval": 1}
+        for text, ok in (("156 approved hours are counted and 1 shift is waiting.", True), ("You have 200 approved hours.", False),
+                         ("4 shifts are waiting.", False), ("Подтверждено 156 ч, ждёт 1 смена.", True), ("Подтверждено 160 часов.", False),
+                         ("Your next payday is 5 January 2027.", False), ("День зарплаты — 5 января.", False), ("It comes out of your next payday.", True)):
+            self.assertEqual(find_invented_work_fact(text, hourly) is None, ok, text)
+        self.assertIsNone(find_invented_work_fact("A 12-hour day is long.", {"pay_type": "monthly"}))
+
+
+class QuestionTests(unittest.TestCase):
+    def test_plan_compare_and_ordinary_questions(self):
+        for text, topic in (
+            ("Give me a plan for the rest of the month.", "plan"), ("Составь план до конца месяца", "plan"), ("How can I save more?", "plan"),
+            ("Как мне сэкономить?", "plan"), ("Что мне делать до зарплаты?", "plan"), ("How does my spending compare with last month?", "compare"),
+            ("Сравни мои расходы с прошлым месяцем", "compare"), ("What are my spending patterns?", "compare"), ("What is my income?", "income"),
+            ("Where does my money go?", "spending"), ("Куда уходят мои деньги?", "spending"), ("Compare my income and expenses", "compare"),
+        ):
+            self.assertIn(topic, question_topics(text), text)
+        for text in ("How can I increase my income?", "Как увеличить доход?"):
+            self.assertNotIn("compare", question_topics(text), text)
+        for text in ("Am I on track with my savings goal?", "How much can I spend this month?", "Сколько можно потратить до конца месяца?",
+                     "Which bills should I pay first?", "Сколько я заработал?", "What is my plan for the holiday goal?"):
+            self.assertNotIn("plan", question_topics(text), text)
+
+
+class PromptTests(unittest.TestCase):
+    def test_both_kinds_of_pay_and_the_products_words(self):
+        for words in ('"monthly"', '"hourly"', "approved_shift_hours", "shifts_waiting_for_approval", '"Safe to spend"', "can be requested",
+                      "Never invent transactions", "in the language of <user_message>", "discarded"):
+            self.assertIn(words, SYSTEM_PROMPT)
+        for words in ("product_search", "catalogue", "free to spend", "days worked"):
+            self.assertNotIn(words, SYSTEM_PROMPT)
+
+
+class AnswerCase(EwaLifecycleCase):
+    """A person on 27 December with two months of records."""
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        for name in ("app.services.ai_copilot.local_today", "app.services.financial_context_service.local_today"):
+            patcher = patch(name, return_value=DAY)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.person = await self.register("person@example.com")
+        await self.record(self.person["id"], (
+            ("income", 40_500_000, "Salary", "2026-12-01"), ("expense", 12_000_000, "Rent", "2026-12-01"), ("expense", 7_850_000, "Food", "2026-12-12"),
+            ("expense", 1_400_000, "Transport", "2026-12-08"), ("expense", 360_000, "Health", "2026-12-16"),
+            ("income", 42_000_000, "Salary", "2026-11-01"), ("expense", 12_000_000, "Rent", "2026-11-01"), ("expense", 7_130_000, "Food", "2026-11-06"),
+            ("expense", 1_820_000, "Transport", "2026-11-09"), ("expense", 9_000_000, "Food", "2026-11-29"),
+        ))
+        async with self.sessions() as session:
+            user = self.person["id"]
+            session.add_all([
+                PlannedBill(id="b1", user_id=user, title="SECRET Net", amount_minor=4_000_000, due_date=date(2026, 12, 31), due_day=31),
+                Budget(id="u1", user_id=user, category="Food", limit_minor=9_000_000, spent_minor=0, period="monthly"),
+                Goal(id="g1", user_id=user, title="SECRET Trip", target_minor=30_000_000, current_minor=0, status="active", progress_pct=0, monthly_plan_minor=2_500_000),
+                FinancialSettings(user_id=user, reserve_minor=6_000_000),
+            ])
+            await session.commit()
+
+    async def record(self, user, rows):
+        async with self.sessions() as session:
+            session.add_all([Transaction(id=f"{user[:8]}{n}", user_id=user, type=kind, amount_minor=amount, category=category, date=day)
+                             for n, (kind, amount, category, day) in enumerate(rows)])
+            await session.commit()
+
+    async def ask(self, message, response=None, who=None):
+        self.provider = FakeCopilotProvider(response={"response": response} if response else None)
+        app.dependency_overrides[get_copilot_provider] = lambda: self.provider
+        reply = await self.client.post("/ai/chat?calculation_date=2026-12-27", headers=(who or self.person)["h"], json={"message": message})
+        self.assertEqual(reply.status_code, 200, reply.text)
+        return reply.json()
+
+
+class AnswerTests(AnswerCase):
+    async def test_a_plan_never_names_an_empty_category(self):
+        nameless = await self.register("nameless@example.com")
+        await self.record(nameless["id"], (
+            ("income", 40_000_000, "Salary", "2026-12-01"), ("expense", 900_000, None, "2026-12-05"), ("expense", 100_000, None, "2026-11-05"),
+        ))
+        for question, words in (("Give me a plan for the rest of the month", "look for savings"), ("Составь план до конца месяца", "искать экономию")):
+            self.assertNotIn(words, (await self.ask(question, who=nameless))["response"])
+
+    async def test_comparison_in_both_languages(self):
+        reply = await self.ask("How does my spending compare with last month?")
+        self.assertEqual(reply["visuals"], ["spending_comparison"])
+        found = reply["authoritative_facts"]["spending_comparison"]
+        self.assertEqual((found["current_end"], found["previous_start"], found["previous_end"], found["records_start"]),
+                         ("2026-12-27", "2026-11-01", "2026-11-27", None))
+        self.assertEqual({row["category"]: (row["direction"], row["change_minor"], row["change_percent"]) for row in found["categories"]},
+                         {"Food": ("more", 720_000, 10), "Transport": ("less", 420_000, 23), "Health": ("new", 360_000, None), "Rent": ("same", 0, 0)})
+        for part in ("**216,100 ₸** so far this month and 209,500 ₸ in the same days of last month: 6,600 ₸ more (3%)", "Grew the most: Food, 7,200 ₸ more (10%)",
+                     "Fell the most: Transport, 4,200 ₸ less (23%)"):
+            self.assertIn(part, reply["response"])
+        self.assertNotIn("299,500", reply["response"])  # the whole of November
+        reply = await self.ask("Сравни мои расходы с прошлым месяцем")
+        self.assertIn("Food, на 7 200 ₸ больше (10%)", reply["response"])
+        self.assertIn("Сильнее всего снизились: Transport, на 4 200 ₸ меньше (23%)", reply["response"])
+
+    async def test_ai_may_explain_the_comparison_but_not_turn_it_around(self):
+        good = "Food grew by **7,200 ₸** (10%) against the same days of last month, from 71,300 ₸. Transport fell by 4,200 ₸."
+        reply = await self.ask("How does my spending compare with last month?", good)
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+        self.assertEqual(reply["visuals"], ["spending_comparison"])
+        reply = await self.ask("Сравни траты с прошлым месяцем", "На еду вы потратили на 7 200 ₸ больше, чем за те же дни прошлого месяца.")
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+        self.assertTrue((await self.ask("Compare with last month", "You spent 7,200 ₸ more on food than in the same days of last month."))["ai_metadata"]["generated"])
+        for text, reason in (("You spent 7,200 ₸ on food this month.", "unsupported_amount"), ("Food is lower than last month.", "contradicts_server"), ("You spent 78,500 ₸ on transport.", "contradicts_server"),
+                             ("Food grew by 25% against last month.", "unsupported_amount"), ("You spent 71,300 ₸ on food this month.", "unsupported_amount")):
+            reply = await self.ask("How does my spending compare with last month?", text)
+            self.assertEqual(reply["ai_metadata"]["fallback_reason"], reason, text)
+            self.assertIn("same days of last month", reply["response"])
+
+    async def test_without_history_nothing_is_compared(self):
+        late = await self.register("late@example.com")
+        await self.record(late["id"], (("income", 30_000_000, "Salary", "2026-12-02"), ("expense", 500_000, "Food", "2026-12-03"),
+                                       ("expense", 700_000, "Food", "2026-11-29")))
+        for message, text in (("How does my spending compare with last month?", "nothing to compare"), ("Сравни траты с прошлым месяцем", "сравнить траты не с чем")):
+            reply = await self.ask(message, who=late)
+            self.assertIsNone(reply["authoritative_facts"]["spending_comparison"])
+            self.assertEqual(reply["visuals"], [])
+            self.assertIn(text, reply["response"])
+        self.assertNotIn("spending_comparison", self.provider.last_messages[1]["content"])
+        # Recording that began in the middle of those days is said, not hidden.
+        await self.record("x" * 8 + late["id"], ())
+        async with self.sessions() as session:
+            session.add(Transaction(id="mid", user_id=late["id"], type="expense", amount_minor=100_000, category="Food", date="2026-11-20"))
+            await session.commit()
+        reply = await self.ask("How does my spending compare with last month?", who=late)
+        self.assertIn("Your records begin on 20.11.2026", reply["response"])
+
+    async def test_a_plan_is_about_money_that_exists(self):
+        reply = await self.ask("Give me a plan for the rest of the month.")
+        for part in ("5 days, including today", "1. Pay your bills: **40,000 ₸**. Start with SECRET Net, due 31.12.2026.", "Food: 78,500 ₸ of 90,000 ₸ spent, 11,500 ₸ left.",
+                     "Put aside 25,000 ₸ for your goals", "Leave your reserve of 60,000 ₸", "Safe to spend on everything else: **52,400 ₸**, about 10,480 ₸ a day.",
+                     "Where to look for savings: Food, 7,200 ₸ more (10%)", "Salary that has not arrived is not included"):
+            self.assertIn(part, reply["response"])
+        for word in ("earned", "early access", "payday"):
+            self.assertNotIn(word, reply["response"])
+        self.assertEqual((reply["visuals"], reply["related_records"]), (["month_breakdown"], ["bills"]))
+        self.assertEqual(reply["authoritative_facts"]["month"], {"money_minor": 40_500_000, "short_minor": 0, "other_spending_minor": 0, "days_left": 5})
+        reply = await self.ask("Составь план до конца месяца")
+        self.assertIn("На остальное можно потратить **52 400 ₸**, около 10 480 ₸ в день.", reply["response"])
+        self.assertNotIn("заработали", reply["response"])
+
+    async def test_a_plan_when_money_is_short_or_unknown(self):
+        async with self.sessions() as session:
+            session.add(Transaction(id="big", user_id=self.person["id"], type="expense", amount_minor=8_000_000, category="Rent", date="2026-12-20"))
+            await session.commit()
+        reply = await self.ask("Give me a plan for the rest of the month")
+        self.assertIn("All of this needs 27,600 ₸ more than you have", reply["response"])
+        self.assertEqual(reply["authoritative_facts"]["month"]["short_minor"], 2_760_000)
+        empty = await self.register("empty@example.com")
+        reply = await self.ask("Give me a plan for the rest of the month", who=empty)
+        self.assertIn("No income is recorded this month", reply["response"])
+        self.assertEqual(reply["visuals"], [])
+
+    async def test_which_picture_goes_with_which_question(self):
+        for message, visuals in (
+            ("Why can I spend only this much?", ["month_breakdown"]), ("Почему можно потратить только столько?", ["month_breakdown"]),
+            ("What do I spend the most on?", ["category_breakdown"]), ("Show my income and expenses", ["category_breakdown"]),
+            ("Покажи мои доходы и расходы", ["category_breakdown"]), ("How much did I spend on food?", []), ("How much can I spend this month?", []),
+            ("Can I buy a phone for 50,000 ₸?", []), ("Which bills should I pay first?", []), ("Hello", []), ("How is my budget?", []),
+        ):
+            self.assertEqual((await self.ask(message))["visuals"], visuals, message)
+        reply = await self.ask("Show my income and expenses")
+        self.assertIn("Income recorded this month: 405,000 ₸. Expenses: 216,100 ₸.", reply["response"])
+
+    async def test_parts_of_the_pictures_add_up(self):
+        facts = (await self.ask("Why can I spend only this much?"))["authoritative_facts"]
+        parts = sum(facts[key] for key in ("total_spending_minor", "upcoming_bills_unpaid_minor", "budgets_set_aside_minor", "goals_set_aside_minor",
+                                           "reserve_target_minor", "safe_to_spend_minor"))
+        self.assertEqual(parts, facts["month"]["money_minor"])
+        await self.record("y" * 8 + self.person["id"], ())
+        async with self.sessions() as session:
+            session.add_all([Transaction(id=f"s{n}", user_id=self.person["id"], type="expense", amount_minor=n * 1000, category=f"Other {n}", date="2026-12-10") for n in (1, 2, 3)])
+            await session.commit()
+        facts = (await self.ask("What do I spend the most on?"))["authoritative_facts"]
+        self.assertEqual(sum(row["amount_minor"] for row in facts["top_spending_categories"]) + facts["month"]["other_spending_minor"], facts["total_spending_minor"])
+
+    async def test_the_server_overrules_a_contradicting_answer(self):
+        for message, response in (
+            ("Can I buy a laptop for 300,000 ₸?", "Yes, you can comfortably afford it this month."),
+            ("Могу ли я купить ноутбук за 300 000 ₸?", "Да, эта покупка укладывается в ваш месяц."),
+            ("Can I buy a phone for 20,000 ₸?", "No, you can't afford it."),
+            ("Can I buy a laptop?", "Yes, you can afford a laptop."),
+        ):
+            reply = await self.ask(message, response)
+            self.assertEqual((reply["ai_metadata"]["generated"], reply["ai_metadata"]["fallback_reason"]), (False, "contradicts_server"), message)
+            self.assertNotEqual(reply["response"], response)
+        self.assertEqual((await self.ask("Can I buy a laptop for 300,000 ₸?"))["purchase_analysis"]["verdict"], "exceeds_money_left")
+        reply = await self.ask("Can I buy a phone for 20,000 ₸?", "Yes, it fits: **52,400 ₸** is Safe to spend, and 32,400 ₸ would remain.")
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+        reply = await self.ask("Могу ли я купить телефон за 20 000 ₸?", "Да, укладывается: можно потратить 52 400 ₸, останется 32 400 ₸.")
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+
+    async def test_harmful_advice_is_replaced(self):
+        for response in ("I recommend taking your wages early.", "Stop paying your bills this month.", "Советую взять часть зарплаты досрочно."):
+            reply = await self.ask("Что мне делать?" if response[0] == "С" else "What should I do?", response)
+            self.assertEqual(reply["ai_metadata"]["fallback_reason"], "unsafe_content", response)
+            self.assertNotIn(response, reply["response"])
+
+    async def test_the_new_figures_stay_with_their_owner(self):
+        other = await self.register("other@example.com")
+        reply = await self.ask("How does my spending compare with last month?", who=other)
+        sent = json.dumps([self.provider.last_payload, reply], ensure_ascii=False, default=str)
+        for word in ("Food", "Transport", "7200", "720000", "SECRET"):
+            self.assertNotIn(word, sent)
+        await self.ask("Give me a plan for the rest of the month")
+        sent = json.dumps([self.provider.last_payload, self.provider.last_messages], ensure_ascii=False, default=str)
+        self.assertNotIn("SECRET", sent)
+        self.assertIn('"previous_major": 71300', self.provider.last_messages[1]["content"])
+
+
+if __name__ == "__main__":
+    unittest.main()

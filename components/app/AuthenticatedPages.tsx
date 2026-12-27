@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
 import { api, ApiError, type EWAResultResponse, type Transaction, type WageAccessRequest, type WithdrawalAnalysis } from "@/lib/api";
-import { amountError, errorText, formatDay, reasonText, requestStatusText } from "@/lib/appText";
+import { amountError, errorText, formatDay, hoursText, reasonText, requestStatusText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import { Confirm } from "./company/shared";
 import EmailPreferences from "./EmailPreferences";
 import Invitations from "./Invitations";
+import MyShifts from "./MyShifts";
 import PurchaseScenario from "./PurchaseScenario";
+import { usePersonLabel } from "./samplePeople";
+import { CategoryTile, LeadBlock, PartsBar } from "./tones";
 import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, Skeleton, smallButton, smallPrimary, StatusBadge, SuccessNote } from "./ui";
 
 export function WhatIfPage() {
@@ -199,6 +202,7 @@ export function GetMoneyPage() {
   }
 
   if (loading) return <Skeleton />;
+  const untilPayday = calc ? Math.max(0, calc.earned_amount_minor - calc.paid_amount_minor - calc.reserved_amount_minor - calc.available_amount_minor) : 0;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title={tx("Get wages early", "Зарплата раньше срока")} text={tx("Request part of the wages you have already earned. Your employer reviews every request.", "Запросите часть уже заработанных денег. Каждый запрос рассматривает работодатель.")}>
@@ -215,16 +219,23 @@ export function GetMoneyPage() {
       )}
       {calc && employed && (
         <section className={panel}>
-          <p className="text-label font-semibold text-ink-soft">{tx("Available now", "Доступно сейчас")}</p>
-          <p className="mt-1 text-display font-bold leading-tight numbers">{fmt(calc.available_amount_minor)}</p>
+          <LeadBlock quiet={!calc.available_amount_minor}>
+            <p className="text-label font-semibold">{tx("Available now", "Доступно сейчас")}</p>
+            <p className="mt-1 text-page font-bold leading-tight numbers sm:text-display">{fmt(calc.available_amount_minor)}</p>
+          </LeadBlock>
+          <PartsBar parts={[
+            { label: tx("Already paid", "Уже выплачено"), amount: calc.paid_amount_minor, tone: "green", text: fmt(calc.paid_amount_minor) },
+            { label: tx("In open requests", "В открытых запросах"), amount: calc.reserved_amount_minor, tone: "amber", text: fmt(calc.reserved_amount_minor) },
+            { label: tx("Available now", "Доступно сейчас"), amount: calc.available_amount_minor, tone: "orange", text: fmt(calc.available_amount_minor) },
+            { label: tx("Left until payday", "Останется до зарплаты"), amount: untilPayday, tone: "stone", text: fmt(untilPayday) },
+          ]} />
           <dl className="mt-4 divide-y divide-border text-body">
             {([
-              [tx("Earned this pay period", "Заработано за период"), calc.earned_amount_minor],
-              [tx("Your employer's limit", "Лимит работодателя"), calc.policy_limit_minor],
-              [tx("In open requests", "В открытых запросах"), calc.reserved_amount_minor],
-              [tx("Already paid", "Уже выплачено"), calc.paid_amount_minor],
-            ] as [string, number][]).map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-3 py-2.5"><dt className="text-ink-soft">{label}</dt><dd className="font-bold numbers">{fmt(value)}</dd></div>
+              [tx("Earned this pay period", "Заработано за период"), fmt(calc.earned_amount_minor)],
+              ...(calc.pay_type === "hourly" ? [[tx("Approved shifts", "Подтверждённые смены"), hoursText(calc.approved_minutes ?? 0, locale)]] : []),
+              [tx("Your employer's limit", "Лимит работодателя"), fmt(calc.policy_limit_minor)],
+            ] as [string, string][]).map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3 py-2.5"><dt className="text-ink-soft">{label}</dt><dd className="font-bold numbers">{value}</dd></div>
             ))}
           </dl>
           {!calc.can_request_withdrawal && (
@@ -256,6 +267,7 @@ export function GetMoneyPage() {
           <div className="mt-3"><ErrorNote text={error} /></div>
         </section>
       )}
+      {calc?.pay_type === "hourly" && <MyShifts onChange={load} />}
       <RequestList requests={requests} onChange={load} />
     </div>
   );
@@ -352,12 +364,13 @@ export function HistoryPage() {
             {transactions.length === 0 && <EmptyNote>{tx("No transactions yet.", "Операций пока нет.")}</EmptyNote>}
             <ul className="mt-2 divide-y divide-border">
               {transactions.map((item) => (
-                <li key={item.id} className="flex justify-between gap-3 py-3">
-                  <div>
+                <li key={item.id} className="flex items-center gap-3 py-2.5">
+                  <CategoryTile name={item.category || item.merchant} income={item.type === "income"} />
+                  <div className="min-w-0 flex-1">
                     <p className="text-body font-bold">{item.category || item.merchant || (item.type === "income" ? tx("Income", "Доход") : tx("Expense", "Расход"))}</p>
                     <p className="text-caption text-ink-soft">{formatDay(item.date || item.created_at, locale)}</p>
                   </div>
-                  <p className="whitespace-nowrap text-body font-bold numbers">{item.type === "income" ? "+" : "−"}{formatMinorAsTenge(item.amount_minor, locale)}</p>
+                  <p className={`whitespace-nowrap text-body font-bold numbers ${item.type === "income" ? "text-success" : ""}`}>{item.type === "income" ? "+" : "−"}{formatMinorAsTenge(item.amount_minor, locale)}</p>
                 </li>
               ))}
             </ul>
@@ -371,6 +384,7 @@ export function HistoryPage() {
 export function SettingsPage() {
   const tx = useText();
   const { user, logout } = useAuth();
+  const personLabel = usePersonLabel();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   async function signOut() {
@@ -383,7 +397,7 @@ export function SettingsPage() {
     }
   }
   const rows: [string, string][] = [
-    [tx("Name", "Имя"), user?.name || "—"],
+    [tx("Name", "Имя"), personLabel(user?.name) || "—"],
     ["Email", user?.email || "—"],
     [tx("Member since", "С нами с"), formatDay(user?.created_at, useLocale())],
   ];
@@ -403,11 +417,11 @@ export function SettingsPage() {
         <dl className="mt-3 divide-y divide-border">
           <div className="py-3">
             <dt className="font-bold">{tx("Owners and managers", "Владельцы и менеджеры")}</dt>
-            <dd className="mt-1 text-ink-soft">{tx("Your name, department and employment dates, and your early-access requests: amount, status and the reason you gave. A department manager sees only the requests you made in that department.", "Ваше имя, отдел, даты работы и запросы на досрочную выплату: сумму, статус и указанную вами причину. Менеджер отдела видит только запросы, сделанные вами в этом отделе.")}</dd>
+            <dd className="mt-1 text-ink-soft">{tx("Your name, department, employment dates and shifts, and your early-access requests: amount, status and the reason you gave. A department manager sees only the requests you made in that department.", "Ваше имя, отдел, даты работы, смены и запросы на досрочную выплату: сумму, статус и указанную вами причину. Менеджер отдела видит только запросы, сделанные вами в этом отделе.")}</dd>
           </div>
           <div className="py-3">
             <dt className="font-bold">{tx("Owners only", "Только владельцы")}</dt>
-            <dd className="mt-1 text-ink-soft">{tx("The salary your employer pays you.", "Зарплату, которую вам платит работодатель.")}</dd>
+            <dd className="mt-1 text-ink-soft">{tx("Your salary or hourly rate.", "Вашу зарплату или ставку за час.")}</dd>
           </div>
           <div className="py-3">
             <dt className="font-bold">{tx("Nobody at work", "Никто на работе")}</dt>

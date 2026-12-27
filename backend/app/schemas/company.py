@@ -102,8 +102,11 @@ class Payroll(BaseModel):
 
     amount_minor: int
     employees: int
-    # Active employees without a salary in tenge.
+    # Active employees without pay in tenge.
     not_counted: int
+    # People paid by the hour have no monthly total: what their approved shifts of the month came to.
+    hourly_employees: int = 0
+    shifts_amount_minor: int = 0
 
 
 class DepartmentOverview(BaseModel):

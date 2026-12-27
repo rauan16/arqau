@@ -129,3 +129,8 @@ class EWAResultResponse(BaseModel):
     max_withdrawals_per_period: Optional[int] = None
     withdrawals_this_period: int = 0
     max_requestable_amount_minor: int = 0
+    # "hourly": earned from approved shifts. "monthly": from the salary, by weekdays.
+    pay_type: Optional[str] = None
+    hourly_rate_minor: Optional[int] = None
+    approved_minutes: int = 0
+    waiting_shifts: int = 0

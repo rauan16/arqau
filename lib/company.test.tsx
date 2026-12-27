@@ -9,6 +9,7 @@ import { CompanyDepartmentsPage } from "@/components/app/company/Departments";
 import { CompanyEmployeesPage } from "@/components/app/company/Employees";
 import { CompanyOverviewPage } from "@/components/app/company/Overview";
 import { CompanyRequestsPage } from "@/components/app/company/Requests";
+import { CompanyShiftsPage } from "@/components/app/company/Shifts";
 import { CompanySettingsPage } from "@/components/app/company/Settings";
 import { ApiError, type CompanyMembership, type CompanyPermission } from "@/lib/api";
 import { activityDetail, activityText, roleText } from "@/lib/appText";
@@ -18,7 +19,7 @@ import { LanguageProvider } from "@/lib/language-context";
 const server = vi.hoisted(() => Object.fromEntries([
   "memberships", "overview", "departments", "members", "activity", "addMember", "list", "listRequests", "getPolicy",
   "end", "withdraw", "edit", "create", "update", "invitations", "preferences", "approveRequest", "rejectRequest", "recordExternalPayout",
-  "createDepartment", "renameDepartment", "removeDepartment", "updateAmount",
+  "createDepartment", "renameDepartment", "removeDepartment", "updatePay", "shifts", "addShift", "approveShift", "rejectShift",
 ].map((name) => [name, vi.fn()]))) as Record<string, ReturnType<typeof vi.fn>>;
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/business" }));
@@ -33,17 +34,22 @@ vi.mock("@/lib/api", async (original) => {
       company: { ...real.api.company, ...server },
       employees: { ...real.api.employees, list: server.list },
       employers: { ...real.api.employers, listRequests: server.listRequests, getPolicy: server.getPolicy, create: server.create, approveRequest: server.approveRequest, rejectRequest: server.rejectRequest, recordExternalPayout: server.recordExternalPayout },
-      salary: { ...real.api.salary, updateAmount: server.updateAmount },
+      salary: { ...real.api.salary, updatePay: server.updatePay },
+      shifts: { ...real.api.shifts, list: server.shifts, add: server.addShift, approve: server.approveShift, reject: server.rejectShift },
       employments: { ...real.api.employments, end: server.end, withdraw: server.withdraw, edit: server.edit },
     },
   };
 });
 
-const MANAGER: CompanyPermission[] = ["company.view", "employees.view", "employees.edit", "requests.view", "requests.decide"];
+const MANAGER: CompanyPermission[] = ["company.view", "employees.view", "employees.edit", "requests.view", "requests.decide", "shifts.decide"];
 const OWNER: CompanyPermission[] = [...MANAGER, "requests.pay", "company.edit", "departments.edit", "members.manage", "activity.view", "employees.manage", "salary.view", "salary.edit"];
 const company = (id: string, role: "owner" | "manager", department: string | null = null): CompanyMembership => ({
   employer: { id, legal_name: `${id} LLP`, status: "active", created_at: "2026-01-01T00:00:00" },
   role, department_id: department && "d1", department_name: department, permissions: role === "owner" ? OWNER : MANAGER,
+});
+const shift = (over = {}) => ({
+  id: "w1", work_date: "2026-12-06", minutes: 720, status: "waiting", created_at: "", employment_id: "e1", employee_name: "Ann",
+  department_name: "Sales", is_own: false, hourly_rate_minor: 250_000, amount_minor: 3_000_000, ...over,
 });
 const none = { count: 0, amount_minor: 0 };
 const overview = (payroll: boolean) => ({
@@ -107,6 +113,18 @@ afterEach(() => { unmount(); unmount = () => {}; host.remove(); localStorage.cle
 describe("a manager", () => {
   beforeEach(() => signIn(company("alpha", "manager", "Sales")));
 
+  it("confirms shifts without seeing pay, and not their own", async () => {
+    server.shifts.mockResolvedValue({ people: [], items: [
+      shift({ hourly_rate_minor: null, amount_minor: null }), shift({ id: "w2", is_own: true, hourly_rate_minor: null, amount_minor: null }),
+    ] });
+    await show(<CompanyShiftsPage />);
+    expect(main()).not.toContain("₸");
+    expect(columns()).not.toContain("Amount");
+    expect([...host.querySelectorAll("main button")].filter((b) => b.textContent === "Approve")).toHaveLength(1);
+    expect(main()).toContain("Your own shift. Another administrator confirms it.");
+    expect(button("Add a shift")).toBeUndefined();
+  });
+
   it("gets no salaries, payroll or owner actions", async () => {
     await show(<CompanyOverviewPage />);
     expect(main()).toContain("Manager, Sales");
@@ -127,7 +145,7 @@ describe("a manager", () => {
 
   it("does not get links or pages for owners, and those pages ask the server for nothing", async () => {
     await show(<CompanyAccessPage />);
-    expect(nav()).toEqual(["/business", "/business/employees", "/business/requests", "/business/settings"]);
+    expect(nav()).toEqual(["/business", "/business/employees", "/business/shifts", "/business/requests", "/business/settings"]);
     expect(main()).toContain("Only company owners");
     expect(server.members).not.toHaveBeenCalled();
     unmount();
@@ -155,13 +173,13 @@ describe("an owner", () => {
     await show(<CompanyOverviewPage />);
     expect(main()).toContain("999,000 ₸");
     expect(main()).toContain("2 of 7 people");
-    expect(nav()).toHaveLength(7);
+    expect(nav()).toHaveLength(8);
   });
 
   it("ends employment only after confirming, and is told what is left to pay", async () => {
     server.end.mockResolvedValue({ status: "ended", last_day: "2026-12-24", cancelled_requests: 1, unpaid_requests: 1, unpaid_amount_minor: 70_000, access_removed: false });
     await show(<CompanyEmployeesPage />);
-    expect(columns()).toContain("Salary");
+    expect(columns()).toContain("Pay");
     await press("Ann");
     await press("End employment");
     expect(server.end).not.toHaveBeenCalled();
@@ -184,14 +202,64 @@ describe("an owner", () => {
     await show(<CompanyEmployeesPage />);
     await press("Ann");
     await press("Edit salary");
-    await choose(labelled("New monthly salary"), "nothing");
+    await choose(labelled("Monthly salary"), "nothing");
     await press("Save");
-    expect(server.updateAmount).not.toHaveBeenCalled();
+    expect(server.updatePay).not.toHaveBeenCalled();
     expect(dialog()!.querySelector("[role=alert]")).not.toBeNull();
-    await choose(labelled("New monthly salary"), "500 000");
+    await choose(labelled("Monthly salary"), "500 000");
     await press("Save");
-    expect(server.updateAmount).toHaveBeenCalledExactlyOnceWith("s1", 50_000_000);
+    expect(server.updatePay).toHaveBeenCalledExactlyOnceWith("s1", { pay_type: "monthly", monthly_salary_amount_minor: 50_000_000 });
     expect(dialog()).toBeNull();
+  });
+
+  it("can change a salary to an hourly rate", async () => {
+    await show(<CompanyEmployeesPage />);
+    await press("Ann");
+    await press("Edit salary");
+    await choose(labelled("Paid"), "hourly");
+    expect(main()).toContain("counted in the new way at once");
+    await choose(labelled("Hourly rate"), "25 001");
+    await press("Save");
+    expect(server.updatePay).not.toHaveBeenCalled();
+    expect(main()).toContain("The largest hourly rate is 25,000 ₸.");
+    await choose(labelled("Hourly rate"), "2 500");
+    await press("Save");
+    expect(server.updatePay).toHaveBeenCalledExactlyOnceWith("s1", { pay_type: "hourly", hourly_rate_minor: 250_000 });
+  });
+
+  it("sees an hourly rate, and approved shifts instead of a monthly total", async () => {
+    const hourly = { amount_minor: 0, employees: 0, not_counted: 0, hourly_employees: 7, shifts_amount_minor: 36_000_000 };
+    server.list.mockResolvedValue([person({ pay_type: "hourly", hourly_rate_minor: 250_000, monthly_salary_amount_minor: 0 })]);
+    await show(<CompanyEmployeesPage />);
+    expect(main()).toContain("2,500 ₸ per hour");
+    unmount();
+    const data = overview(true);
+    server.overview.mockResolvedValue({ ...data, payroll: hourly, departments: [{ ...data.departments[0], payroll: hourly }] });
+    await show(<CompanyOverviewPage />);
+    expect(columns()).toContain("Approved shifts");
+    expect(main()).toContain("360,000 ₸");
+    expect(main()).toContain("without overtime, taxes or deductions");
+  });
+
+  it("confirms, rejects and adds shifts", async () => {
+    server.shifts.mockResolvedValue({ people: [{ employment_id: "e1", name: "Ann" }], items: [shift(), shift({ id: "w2", status: "approved", work_date: "2026-12-05" })] });
+    await show(<CompanyShiftsPage />);
+    expect(main()).toContain("Sun 6 Dec");
+    expect(main()).toContain("30,000 ₸");
+    await press("Approve");
+    expect(server.approveShift).toHaveBeenCalledExactlyOnceWith("w1");
+    await press("Undo");
+    expect(server.rejectShift).not.toHaveBeenCalled();
+    expect(main()).toContain("requests already made do not change");
+    await press("Yes, reject");
+    expect(server.rejectShift).toHaveBeenCalledExactlyOnceWith("w2");
+    await press("Add a shift");
+    await choose(labelled("Paid hours"), "25");
+    await press("Add");
+    expect(server.addShift).not.toHaveBeenCalled();
+    await choose(labelled("Paid hours"), "7,5");
+    await press("Add");
+    expect(server.addShift).toHaveBeenCalledExactlyOnceWith("alpha", { employment_id: "e1", work_date: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), minutes: 450 });
   });
 
   it("sees the first salary in the activity log", async () => {
@@ -421,10 +489,10 @@ describe("changes of access while the page is open", () => {
   it("follow the server on the next load", async () => {
     signIn(company("alpha", "owner"));
     await show(<CompanyRequestsPage />);
-    expect(nav()).toHaveLength(7);
+    expect(nav()).toHaveLength(8);
     signIn(company("alpha", "manager"));
     await press("Refresh");
-    expect(nav()).toHaveLength(4);
+    expect(nav()).toHaveLength(5);
     signIn();
     await press("Refresh");
     expect(main()).toContain("Set up your company");
@@ -436,7 +504,7 @@ describe("changes of access while the page is open", () => {
     expect(server.listRequests).toHaveBeenLastCalledWith("alpha");
     await choose(host.querySelector("aside select")!, "beta");
     expect(server.listRequests).toHaveBeenLastCalledWith("beta");
-    expect(nav()).toHaveLength(4);
+    expect(nav()).toHaveLength(5);
   });
 
   it("an outage is not shown as having no company", async () => {

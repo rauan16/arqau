@@ -43,6 +43,19 @@
   --info: #1f4e79;
   --info-soft: #eff5fb;
   --info-line: #c3d6e8;
+  /* Kinds of money: categories, parts of a sum, roles. Never a status, never text. */
+  --tone-blue: #3a7cae;
+  --tone-blue-soft: #e6f0f7;
+  --tone-amber: #e2a226;
+  --tone-amber-soft: #fdf1d6;
+  --tone-teal: #218c84;
+  --tone-teal-soft: #e0f3f0;
+  --tone-rose: #bf4a63;
+  --tone-rose-soft: #fbe8ec;
+  --tone-green: #3b8450;
+  --tone-green-soft: #e6f4ea;
+  --tone-stone: #8a8178;
+  --tone-stone-soft: #f2eeea;
   --overlay-shadow: 0 12px 32px -12px rgba(20, 20, 20, 0.24);
 }
 
@@ -99,6 +112,18 @@ body:has([data-ui="app"]) {
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-line: var(--info-line);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-blue-soft: var(--tone-blue-soft);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-amber-soft: var(--tone-amber-soft);
+  --color-tone-teal: var(--tone-teal);
+  --color-tone-teal-soft: var(--tone-teal-soft);
+  --color-tone-rose: var(--tone-rose);
+  --color-tone-rose-soft: var(--tone-rose-soft);
+  --color-tone-green: var(--tone-green);
+  --color-tone-green-soft: var(--tone-green-soft);
+  --color-tone-stone: var(--tone-stone);
+  --color-tone-stone-soft: var(--tone-stone-soft);
   --radius-control: 8px;
   --radius-panel: 12px;
   --shadow-overlay: var(--overlay-shadow);
@@ -739,6 +764,17 @@ input::-ms-clear {
     color: var(--ink);
   }
 
+  /* The role in the demo. The chosen one carries the brand colour. */
+  .ui-segments-brand {
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .ui-segments-brand > button[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--orange);
+  }
+
   .ui-table {
     width: 100%;
     font-size: 14px;
@@ -925,5 +961,302 @@ input::-ms-clear {
 
   [data-ui="app"] .slider-orange::-moz-range-thumb {
     box-shadow: none;
+  }
+}
+
+/*
+ * The landing page. It rebuilds the approved layouts of reference/landing in code: the hero sets the language
+ * (warm beige, graphite, orange, one italic serif accent in a headline, pill buttons), 02 to 05 and 2nd give the sections.
+ */
+html:has([data-landing]),
+body:has([data-landing]) {
+  background: #f4efe8;
+}
+
+[data-ui="app"][data-landing] {
+  --canvas: #fdfaf6;
+  --cream: #f4efe8;
+  --cream-soft: #f3efea;
+  --cream-orange: #fdeee3;
+  --orange: #ed5c18;
+  --orange-2: #d94f0e;
+  --orange-dark: #b2430d;
+  --ink: #151616;
+  --ink-soft: #625d58;
+  --ink-muted: #6e6862;
+  --near-black: #0e0c0a;
+  --border: #e6dfd6;
+  --border-strong: rgba(21, 22, 22, 0.18);
+  --land-gutter: max(20px, 5vw, calc((100vw - 1440px) / 2));
+  overflow-x: clip;
+}
+
+@layer components {
+  .land-wrap {
+    width: 100%;
+    padding-inline: var(--land-gutter);
+  }
+
+  .land-section {
+    padding-block: 72px;
+    scroll-margin-top: 64px;
+  }
+
+  .land-h1,
+  .land-h2 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .land-h1 {
+    font-size: clamp(42px, 12vw, 64px);
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+  }
+
+  .land-h1:lang(ru) {
+    font-size: clamp(34px, 9.6vw, 56px);
+  }
+
+  .land-h2 {
+    font-size: clamp(32px, 3.2vw, 50px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  /* The accent of a headline: italic serif in orange. Fraunces has no Cyrillic, Georgia takes over. */
+  .land-accent {
+    color: var(--orange);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+
+  .land-h3 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .land-lead {
+    text-wrap: pretty;
+    max-width: 50ch;
+    color: var(--ink-soft);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .land-text {
+    text-wrap: pretty;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .land-note {
+    text-wrap: pretty;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .land-badge {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 5px 16px;
+    border: 1px solid rgb(237 92 24 / 0.55);
+    border-radius: 999px;
+    background: var(--cream-orange);
+    color: var(--orange-dark);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .land-link {
+    color: var(--orange-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .land-link:hover {
+    color: var(--ink);
+  }
+
+  .land-card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #fffdfb;
+    padding: 24px;
+  }
+
+  /* An orange line icon on a soft tile. */
+  .land-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #fce5d5;
+    color: var(--orange);
+  }
+
+  .land-hero-card {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    border-radius: 20px;
+    background: rgb(253 249 243 / 0.88);
+    padding: 20px;
+    color: var(--ink);
+  }
+
+  a.land-hero-card {
+    transition: background-color 0.15s ease;
+  }
+
+  a.land-hero-card:hover {
+    background: #fffdfa;
+  }
+
+  .land-hero-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.45;
+    text-transform: uppercase;
+  }
+
+  .land-glow {
+    background:
+      radial-gradient(38% 95% at 104% 62%, rgb(237 92 24 / 0.72), transparent 72%),
+      radial-gradient(30% 70% at -4% 106%, rgb(253 150 92 / 0.8), transparent 72%),
+      radial-gradient(46% 70% at 52% -12%, rgb(150 58 16 / 0.55), transparent 74%),
+      #0e0c0a;
+  }
+
+  @media (max-width: 1023.98px) {
+    .land-glow {
+      background:
+        radial-gradient(70% 300px at 112% 56%, rgb(237 92 24 / 0.6), transparent 74%),
+        radial-gradient(60% 240px at -12% 100%, rgb(253 150 92 / 0.7), transparent 74%),
+        radial-gradient(80% 260px at 70% 0%, rgb(150 58 16 / 0.6), transparent 76%),
+        #0e0c0a;
+    }
+  }
+
+  .land-ember {
+    background: radial-gradient(75% 55% at 100% 0%, rgb(237 92 24 / 0.75), transparent 75%), #0e0c0a;
+  }
+
+  .land-dark {
+    color: #ffffff;
+  }
+
+  .land-dark :is(.land-lead, .land-text, .land-note) {
+    color: rgb(255 255 255 / 0.74);
+  }
+
+  .land-dark .land-badge {
+    border-color: rgb(237 92 24 / 0.8);
+    background: rgb(14 12 10 / 0.6);
+    color: #ff9058;
+  }
+
+  .land-dark .land-accent {
+    color: #ff6c26;
+  }
+
+  [data-ui="app"][data-landing] :is(.btn-primary, .btn-outline, .btn-accent, .btn-light) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 12px 32px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+    text-align: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  [data-ui="app"][data-landing] .btn-primary {
+    background: var(--orange);
+    color: #ffffff;
+  }
+
+  [data-ui="app"][data-landing] .btn-primary:hover {
+    background: var(--orange-2);
+  }
+
+  [data-ui="app"][data-landing] .btn-accent {
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  [data-ui="app"][data-landing] .btn-accent:hover {
+    background: var(--cream-orange);
+  }
+
+  [data-ui="app"][data-landing] .btn-outline {
+    border-color: transparent;
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  [data-ui="app"][data-landing] .btn-outline:hover {
+    background: #33302d;
+    color: #ffffff;
+  }
+
+  [data-ui="app"][data-landing] .btn-light {
+    border-color: rgb(255 255 255 / 0.75);
+    color: #ffffff;
+  }
+
+  [data-ui="app"][data-landing] .btn-light:hover {
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  [data-ui="app"][data-landing] .btn-small {
+    min-height: 44px;
+    padding: 8px 22px;
+    font-size: 15px;
+  }
+
+  @media (min-width: 1024px) {
+    .land-section {
+      padding-block: 104px;
+    }
+
+    .land-h1 {
+      font-size: clamp(52px, 5.1vw, 84px);
+    }
+
+    .land-h1:lang(ru) {
+      font-size: clamp(42px, 4.2vw, 70px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .land-rise {
+      animation: land-rise 0.5s var(--ease-out) both;
+    }
+  }
+}
+
+@keyframes land-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }

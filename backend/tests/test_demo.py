@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 
 from app.config import Settings, get_settings
 from app.core.auth_rate_limit import DEMO_MAX_STARTS
+from app.core.clock import local_date
 from app.core.rate_limit import acquire_provider_call, get_demo_provider_limiter, get_provider_limiter
 from app.database import Base
 from app.main import app
@@ -25,6 +26,8 @@ def day(value: date):
     """Everything the server calls "today", so tests do not depend on the date."""
     names = [name for name, module in list(sys.modules.items()) if name.startswith("app.") and hasattr(module, "local_today")]
     patches = [patch(f"{name}.local_today", return_value=value) for name in names]
+    # The sample company is written as on this day too.
+    patches.append(patch.object(demo_service, "local_date", return_value=value))
     for item in patches:
         item.start()
     try:
@@ -92,7 +95,7 @@ class AccessTests(DemoCase):
         await self.get(manager, f"/employers/{company}/activity", 403)
         # Timur works in the other department.
         self.assertNotIn(waiting[0]["id"], [r["id"] for r in await self.get(manager, f"/ewa/employers/{company}/requests")])
-        self.assertEqual({p["department_name"] for p in await self.get(manager, f"/employers/{company}/employees")}, {"Sales"})
+        self.assertEqual({p["department_name"] for p in await self.get(manager, f"/employers/{company}/employees")}, {"Dining room"})
         self.assertEqual(len(await self.get(owner, f"/employers/{company}/employees")), 5)
 
     async def test_two_visitors_and_a_real_company_never_meet(self):
@@ -230,8 +233,8 @@ class JourneyTests(DemoCase):
     async def test_the_figures_hold_on_any_day(self):
         for now in (datetime(2027, 3, 1, 4), datetime(2027, 2, 2, 20), datetime(2026, 12, 15, 9), datetime(2028, 2, 29, 12),
                     datetime(2027, 1, 31, 21), datetime(2026, 12, 31, 10)):
-            with self.subTest(now=now), day(demo_service.local_date(now)):
-                today = demo_service.local_date(now)
+            with self.subTest(now=now), day(local_date(now)):
+                today = local_date(now)
                 async with self.sessions() as db:
                     copy = await demo_service.create_copy(db, "ru", now)
                     await db.commit()
@@ -253,6 +256,10 @@ class JourneyTests(DemoCase):
     def test_texts_exist_in_both_languages(self):
         for person in demo_data.PEOPLE.values():
             self.assertTrue(all(person.name) and person.name[1].isascii())
+            # A role, never the name of an invented person.
+            for ru, en in filter(None, (person.name, person.full_name)):
+                self.assertRegex(ru, r"^(Владелец компании|Менеджер|Сотрудник( \d)?)$")
+                self.assertRegex(en, r"^(Company owner|Manager|Employee( \d)?)$")
 
 
 class ResetTests(DemoCase):

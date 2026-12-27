@@ -55,6 +55,11 @@ INVITATION_DECLINED = "INVITATION_DECLINED"
 EWA_POLICY_CREATED = "EWA_POLICY_CREATED"
 EWA_POLICY_UPDATED = "EWA_POLICY_UPDATED"
 
+# SHIFTS
+SHIFT_RECORDED = "SHIFT_RECORDED"
+SHIFT_APPROVED = "SHIFT_APPROVED"
+SHIFT_REJECTED = "SHIFT_REJECTED"
+
 # EWA legacy flow
 USER_REQUESTED_WITHDRAWAL = "USER_REQUESTED_WITHDRAWAL"
 EMPLOYMENT_ACCEPTED = "EMPLOYMENT_ACCEPTED"
@@ -83,6 +88,14 @@ BLOCKED_METADATA_KEYS = frozenset(
         "session",
     }
 )
+
+
+def salary_created(profile) -> dict:
+    """What the log keeps about the first pay terms."""
+    return {
+        "employment_id": profile.employment_id, "monthly_salary_amount_minor": profile.monthly_salary_amount_minor,
+        **({"hourly_rate_minor": profile.hourly_rate_minor} if profile.hourly_rate_minor else {}),
+    }
 
 
 def _sanitize_json(value: Any) -> Any:

@@ -235,6 +235,9 @@ describe("early access", () => {
     await show(<WaitlistPage />, "/signup", locale);
     for (const part of [title, action, demo]) expect(text()).toContain(part);
     expect(host.querySelector("input[type=password]")).toBeNull();
+    // Nothing else is offered: no way to sign in, no mention of an account.
+    expect([...host.querySelectorAll("main a")].map((a) => a.getAttribute("href"))).toEqual(["/privacy", "/demo"]);
+    expect(text()).not.toMatch(/account|sign in|log in|аккаунт|войти|регистрац/i);
     await type("email", " a@example.com ");
     await submit();
     expect(m.waitlist.join).toHaveBeenCalledExactlyOnceWith("a@example.com", locale);

@@ -1,128 +1,70 @@
 "use client";
 
-import KeepLanguageLink from "@/components/app/KeepLanguageLink";
-import { motion } from "framer-motion";
-import { ArrowRight, BarChart3, Check } from "lucide-react";
-import { useTranslation } from "@/lib/language-context";
-import { easeOut, fadeUp } from "@/lib/animations";
+import { Building2, Check, Mail, MonitorPlay } from "lucide-react";
+import { useText } from "@/lib/language-context";
+import { AccessLink, Badge, DemoLink, PilotLink, Title } from "./parts";
+
+const LINES = Array.from({ length: 14 }, (_, i) => i * 9);
+
+/** The orange wave of 04.png, drawn as two hills under thin contour lines. */
+function Wave() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 560 300" preserveAspectRatio="none" className="pointer-events-none absolute bottom-0 left-0 h-[190px] w-[min(560px,100%)] lg:h-[300px] lg:w-[38%]">
+      <defs>
+        <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ed5c18" /><stop offset="1" stopColor="#fbc9ac" /></linearGradient>
+        <linearGradient id="hill-back" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stopColor="#f58a55" stopOpacity="0.75" /><stop offset="1" stopColor="#fbd9c4" stopOpacity="0.3" /></linearGradient>
+        <clipPath id="hill-clip"><path d="M0 72C90 92 120 190 250 300H0Z" /></clipPath>
+      </defs>
+      <path d="M0 40C110 90 130 176 230 158S400 100 560 300H0Z" fill="url(#hill-back)" />
+      <path d="M0 72C90 92 120 190 250 300H0Z" fill="url(#hill)" />
+      <g clipPath="url(#hill-clip)" fill="none" stroke="#ffffff" strokeOpacity="0.32" strokeWidth="0.8">{LINES.map((y) => <path key={y} d={`M0 ${84 + y}C80 ${100 + y} 120 ${200 + y} 250 ${312 + y}`} />)}</g>
+    </svg>
+  );
+}
 
 export default function PricingSection() {
-  const { t } = useTranslation();
-  const l = t.landing;
-
-  const plans = [
+  const tx = useText();
+  const ways = [
     {
-      key: "start",
-      title: l.pricingStartTitle,
-      desc: l.pricingStartDesc,
-      features: [l.pricingStartFeature1, l.pricingStartFeature2, l.pricingStartFeature3],
-      cta: l.pricingStartCta,
-      href: "/demo",
-      dark: false,
+      Icon: MonitorPlay, name: tx("Demo", "Демо"), who: tx("For everyone", "Для всех"), terms: tx("Open now", "Уже открыто"),
+      items: [tx("The employee, the manager and the owner", "Сотрудник, менеджер и владелец"), tx("No account, no email", "Без аккаунта и email"), tx("Deleted after 24 hours", "Удаляется через 24 часа")],
+      action: <DemoLink className="btn-outline w-full !px-4" />,
     },
     {
-      key: "business",
-      title: l.pricingBusinessTitle,
-      desc: l.pricingBusinessDesc,
-      features: [
-        l.pricingBusinessFeature1,
-        l.pricingBusinessFeature2,
-        l.pricingBusinessFeature3,
-        l.pricingBusinessFeature4,
-      ],
-      cta: l.pricingBusinessCta,
-      href: "/signup",
-      dark: true,
+      Icon: Building2, name: tx("Company pilot", "Пилот компании"), who: tx("Looking for the first employer", "Ищем первого работодателя"), terms: tx("By agreement", "По договорённости"), dark: true,
+      items: [tx("One location or department is enough", "Хватит одной точки или отдела"), tx("Your limits and your managers", "Ваши лимиты и менеджеры"), tx("Length, price and legal terms in writing", "Срок, цена и условия письменно")],
+      action: <PilotLink className="btn-primary w-full !px-4" />,
+    },
+    {
+      Icon: Mail, name: tx("Early access", "Ранний доступ"), who: tx("For employees", "Для сотрудников"), terms: tx("Leave an email", "Оставьте email"),
+      items: [tx("We write when accounts open", "Напишем, когда откроется регистрация"), tx("Safe to spend, What if, the assistant", "«Можно потратить», «Что если», ассистент"), tx("Early pay needs an employer in ARQAU", "Для выплат нужен работодатель в ARQAU")],
+      action: <AccessLink className="btn-outline w-full !px-4" />,
     },
   ];
-
   return (
-    <section id="pricing" className="bg-cream py-16 sm:py-20 lg:py-24">
-      <div className="container-arqau">
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div className="max-w-[520px] lg:pt-3">
-            <motion.span {...fadeUp(0)} className="pill-badge mb-6">
-              {l.pricingEyebrow}
-            </motion.span>
-            <motion.h2
-              {...fadeUp(0.08)}
-              className="max-w-[12ch] text-[34px] font-extrabold leading-[1.08] tracking-normal text-ink text-balance sm:text-[44px] lg:text-[48px]"
-            >
-              {l.pricingTitleLead}
-              <span className="font-serif font-medium italic text-orange-dark">{l.pricingTitleHighlight}</span>
-              {l.pricingTitleTail}
-            </motion.h2>
-            <motion.p
-              {...fadeUp(0.16)}
-              className="mt-5 max-w-[440px] text-[16px] leading-[1.7] text-ink-soft sm:text-[17px]"
-            >
-              {l.pricingSubtitle}
-            </motion.p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-border">
-            {plans.map((p, i) => (
-              <motion.div
-                key={p.key}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.7, delay: 0.1 + i * 0.1, ease: easeOut }}
-                className={`flex h-full flex-col rounded-[12px] p-6 sm:rounded-none sm:px-6 sm:py-7 lg:px-8 ${
-                  p.dark
-                    ? "bg-ink text-white sm:rounded-r-[12px]"
-                    : "border border-border bg-white text-ink sm:border-y sm:border-l sm:border-r-0 sm:rounded-l-[12px]"
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-[20px] font-extrabold">{p.title}</h3>
-                    <p className={`mt-1 text-[13.5px] ${p.dark ? "text-white/70" : "text-ink-soft"}`}>{p.desc}</p>
-                  </div>
-                  {p.dark && (
-                    <span className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-white/[0.08] text-orange">
-                      <BarChart3 size={19} strokeWidth={2} />
-                    </span>
-                  )}
-                </div>
-
-                <ul className="mt-6 space-y-3">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3">
-                      <Check
-                        size={16}
-                        strokeWidth={3}
-                        className="mt-0.5 shrink-0 text-orange"
-                      />
-                      <span className={`text-[14.5px] leading-snug ${p.dark ? "text-white/80" : "text-ink-soft"}`}>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <KeepLanguageLink
-                  href={p.href}
-                  className={`mt-7 flex w-full items-center justify-center gap-2 rounded-full py-3 text-[14px] font-bold transition-colors ${
-                    p.dark
-                      ? "bg-white text-ink hover:bg-orange-soft"
-                      : "bg-orange text-ink hover:bg-orange-2"
-                  }`}
-                >
-                  {p.cta} <ArrowRight size={16} />
-                </KeepLanguageLink>
-              </motion.div>
-            ))}
-          </div>
+    <section id="pricing" className="land-section relative overflow-hidden bg-[linear-gradient(120deg,#fdf6ef_30%,#fce8da)] max-xl:!pb-[230px]">
+      <Wave />
+      <div className="land-wrap relative grid gap-10 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,3fr)] xl:gap-12">
+        <div className="xl:pt-4">
+          <Badge>{tx("Access and pricing", "Доступ и цены")}</Badge>
+          <Title first={tx("Three ways", "Три способа")} second={tx("to start", "начать")} />
+          <p className="land-lead mt-4">{tx("There are no public prices yet. Pilot terms are agreed with each company.", "Публичных цен пока нет. Условия пилота согласуем с каждой компанией.")}</p>
         </div>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-6 max-w-[760px] text-[12.5px] leading-relaxed text-ink-muted lg:mt-8"
-        >
-          {l.pricingIllustrative}
-        </motion.p>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {ways.map(({ Icon, name, who, terms, items, action, dark }) => (
+            <article key={name} className={`flex flex-col rounded-[24px] p-7 md:max-lg:last:col-span-2 ${dark ? "land-dark land-ember" : "border border-border bg-[#fffdfb]"}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="land-text mt-1 !text-[15px]">{who}</p></div>
+                <span aria-hidden="true" className={`land-icon !h-11 !w-11 !rounded-full ${dark ? "!bg-white/15 !text-white" : ""}`}><Icon size={20} strokeWidth={1.75} /></span>
+              </div>
+              <p className="mt-6 text-[clamp(24px,2vw,30px)] font-semibold leading-tight tracking-[-0.035em]">{terms}</p>
+              <ul className="mb-8 mt-6 flex-1 space-y-3 text-[16px] leading-[1.45]">
+                {items.map((item) => <li key={item} className="flex gap-3"><Check size={19} strokeWidth={2.25} aria-hidden="true" className="mt-0.5 shrink-0 text-orange" />{item}</li>)}
+              </ul>
+              {action}
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

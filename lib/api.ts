@@ -52,7 +52,7 @@ export interface EmployeeRead {
 }
 
 /** Employer directory row: the person plus this employer's terms. */
-export interface EmployerEmployee extends EmployeeRead {
+export interface EmployerEmployee extends EmployeeRead, PayTerms {
   employment_id: string;
   employment_status: string;
   start_date?: string | null;
@@ -63,7 +63,6 @@ export interface EmployerEmployee extends EmployeeRead {
   is_you?: boolean;
   /** null without the right to see salaries. */
   salary_profile_id?: string | null;
-  monthly_salary_amount_minor?: number | null;
   currency?: string | null;
 }
 
@@ -71,7 +70,44 @@ export type CompanyRole = "owner" | "manager";
 export type CompanyPermission =
   | "company.view" | "company.edit" | "departments.edit" | "members.manage" | "activity.view"
   | "employees.view" | "employees.edit" | "employees.manage" | "salary.view" | "salary.edit"
-  | "requests.view" | "requests.decide" | "requests.pay";
+  | "requests.view" | "requests.decide" | "requests.pay" | "shifts.decide";
+
+/** A monthly salary, or an hourly rate with the monthly amount at 0. */
+export interface PayTerms {
+  pay_type?: "monthly" | "hourly" | null;
+  monthly_salary_amount_minor?: number | null;
+  hourly_rate_minor?: number | null;
+}
+
+/** What a form sends: one of the two amounts. */
+export type PayInput =
+  | { pay_type: "monthly"; monthly_salary_amount_minor: number }
+  | { pay_type: "hourly"; hourly_rate_minor: number };
+
+/** Time worked by a person paid by the hour. It is earned pay once approved. */
+export interface WorkShift {
+  id: string;
+  work_date: string;
+  minutes: number;
+  status: "waiting" | "approved" | "rejected";
+  created_at: string;
+  /** null for a manager, who never sees pay. */
+  hourly_rate_minor: number | null;
+  amount_minor: number | null;
+}
+
+export interface CompanyShift extends WorkShift {
+  employment_id: string;
+  employee_name: string;
+  department_name: string | null;
+  is_own: boolean;
+}
+
+export interface CompanyShifts {
+  items: CompanyShift[];
+  /** Whose shifts the viewer may add. */
+  people: { employment_id: string; name: string }[];
+}
 
 /** A company the signed-in person helps to run. */
 export interface CompanyMembership {
@@ -107,6 +143,9 @@ export interface CompanyPayroll {
   amount_minor: number;
   employees: number;
   not_counted: number;
+  /** Paid by the hour: no monthly total, only the approved shifts of the month. */
+  hourly_employees?: number;
+  shifts_amount_minor?: number;
 }
 
 export interface CompanyOverview {
@@ -151,16 +190,15 @@ export interface EmploymentEndResult {
 }
 
 /** An employer's offer that the signed-in user has not answered yet. */
-export interface EmploymentInvitation {
+export interface EmploymentInvitation extends PayTerms {
   employment_id: string;
   employer_name: string;
-  monthly_salary_amount_minor?: number | null;
   currency?: string | null;
   start_date?: string | null;
 }
 
 /** What a company sees of an invitation it sent by email. */
-export interface CompanyInvitation {
+export interface CompanyInvitation extends PayTerms {
   id: string;
   email: string;
   status: InvitationStatus;
@@ -169,17 +207,15 @@ export interface CompanyInvitation {
   display_name?: string | null;
   external_employee_id?: string | null;
   department_name?: string | null;
-  monthly_salary_amount_minor: number;
   start_date: string;
   expires_at: string;
 }
 
 export type InvitationStatus = "pending" | "expired" | "accepted" | "declined" | "withdrawn" | "replaced";
 
-export interface InvitationTerms {
+export interface InvitationTerms extends PayTerms {
   invitation_id: string;
   employer_name: string;
-  monthly_salary_amount_minor: number;
   department_name?: string | null;
   start_date: string;
   expires_at: string;
@@ -497,6 +533,10 @@ export interface EWAResultResponse {
   max_withdrawals_per_period: number | null;
   withdrawals_this_period: number;
   max_requestable_amount_minor: number;
+  pay_type?: "monthly" | "hourly" | null;
+  hourly_rate_minor?: number | null;
+  approved_minutes?: number;
+  waiting_shifts?: number;
 }
 
 /** Employer-scoped listing: also says who is asking, and if it is the viewer. */
@@ -699,7 +739,39 @@ export interface CopilotGoal {
   plan_left_this_month_minor: number | null;
 }
 
+/** Spending over the same days of two months. The change has no sign: `direction` says which way. */
+export interface SpendingChange {
+  category: string;
+  current_minor: number;
+  previous_minor: number;
+  /** "new": nothing was spent on it in those days, so there is no percentage. */
+  direction: "more" | "less" | "same" | "new";
+  change_minor: number;
+  change_percent: number | null;
+}
+
+export interface SpendingComparison {
+  current_start: string;
+  current_end: string;
+  previous_start: string;
+  previous_end: string;
+  /** Set when recording began after `previous_start`. */
+  records_start: string | null;
+  total: SpendingChange;
+  categories: SpendingChange[];
+}
+
+export type AnswerVisual = "month_breakdown" | "category_breakdown" | "spending_comparison";
+
 export interface AuthoritativeCopilotFacts {
+  income_amount_minor?: number | null;
+  upcoming_bills_unpaid_minor?: number | null;
+  budgets_set_aside_minor?: number | null;
+  goals_set_aside_minor?: number | null;
+  reserve_target_minor?: number | null;
+  safe_to_spend_minor?: number | null;
+  month?: { money_minor: number; short_minor: number; other_spending_minor: number; days_left: number } | null;
+  spending_comparison?: SpendingComparison | null;
   bills?: CopilotBill[];
   goal_plans?: CopilotGoal[];
   calculation_date: string | null;
@@ -759,6 +831,8 @@ export interface CopilotResponse {
   saving_analysis?: PurchaseAnalysis | null;
   /** Records the question is about, to list by name next to the answer. */
   related_records?: ("bills" | "goals")[];
+  /** Pictures that belong to the question, chosen by the server and drawn from `authoritative_facts`. */
+  visuals?: AnswerVisual[];
   product_search_results: ProductSearchResultItem[] | null;
   conversation_id: string | null;
   conversation_persisted: boolean;
@@ -1218,14 +1292,13 @@ export const api = {
         display_name?: string;
         external_employee_id?: string;
         department_id?: string;
-        monthly_salary_amount_minor: number;
         currency?: string;
         pay_schedule?: "monthly" | "biweekly" | "weekly" | "other";
         payday_day?: number;
         start_date?: string;
         eligible_from?: string;
         effective_from?: string;
-      },
+      } & PayInput,
     ) =>
       request<{
         employee: EmployeeRead;
@@ -1279,8 +1352,8 @@ export const api = {
     invitations: (id: string) => request<CompanyInvitation[]>(`/employers/${id}/invitations`),
     invite: (id: string, data: {
       email: string; display_name?: string; external_employee_id?: string; department_id?: string;
-      monthly_salary_amount_minor: number; start_date?: string; language: "en" | "ru";
-    }) => request<CompanyInvitation>(`/employers/${id}/invitations`, { method: "POST", body: JSON.stringify(data) }),
+      start_date?: string; language: "en" | "ru";
+    } & PayInput) => request<CompanyInvitation>(`/employers/${id}/invitations`, { method: "POST", body: JSON.stringify(data) }),
     resendInvitation: (id: string, invitationId: string) =>
       request<CompanyInvitation>(`/employers/${id}/invitations/${invitationId}/resend`, { method: "POST" }),
     withdrawInvitation: (id: string, invitationId: string) =>
@@ -1351,11 +1424,22 @@ export const api = {
       request<void>("/invitations/decline", { method: "POST", body: JSON.stringify(data) }),
   },
 
+  shifts: {
+    mine: () => request<WorkShift[]>("/shifts/mine"),
+    addMine: (data: { work_date: string; minutes: number }) =>
+      request<WorkShift>("/shifts/mine", { method: "POST", body: JSON.stringify(data) }),
+    list: (employerId: string) => request<CompanyShifts>(`/shifts/employers/${encodeURIComponent(employerId)}`),
+    add: (employerId: string, data: { employment_id: string; work_date: string; minutes: number }) =>
+      request<WorkShift>(`/shifts/employers/${encodeURIComponent(employerId)}`, { method: "POST", body: JSON.stringify(data) }),
+    approve: (id: string) => request<WorkShift>(`/shifts/${encodeURIComponent(id)}/approve`, { method: "POST" }),
+    reject: (id: string) => request<WorkShift>(`/shifts/${encodeURIComponent(id)}/reject`, { method: "POST" }),
+  },
+
   salary: {
-    updateAmount: (salaryProfileId: string, monthly_salary_amount_minor: number) =>
+    updatePay: (salaryProfileId: string, pay: PayInput) =>
       request<SalaryProfileRead>(`/salary-profiles/${encodeURIComponent(salaryProfileId)}`, {
         method: "PUT",
-        body: JSON.stringify({ monthly_salary_amount_minor }),
+        body: JSON.stringify(pay),
       }),
     // One salary profile per employment. employment must be in scope.
     create: (data: {

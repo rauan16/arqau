@@ -1,111 +1,83 @@
 "use client";
 
-import KeepLanguageLink from "@/components/app/KeepLanguageLink";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import LanguageSwitcher from "@/components/app/LanguageSwitcher";
-import BrandLogo from "@/components/ui/BrandLogo";
-import { useTranslation } from "@/lib/language-context";
+import KeepLanguageLink from "@/components/app/KeepLanguageLink";
+import { useText, useTranslation } from "@/lib/language-context";
+import { AccessLink } from "./parts";
 
-const links = [
-  { key: "product", href: "#product" },
-  { key: "solutions", href: "#solutions" },
-  { key: "pricing", href: "#pricing" },
-  { key: "about", href: "#about" },
-  { key: "faq", href: "#faq" },
-] as const;
+/** The sections of the page, for the menu and the footer. */
+export function useSections(): [string, string][] {
+  const tx = useText();
+  return [
+    ["#solution", tx("Safe to spend", "Можно потратить")],
+    ["#experience", tx("What if", "Что если")],
+    ["#how-it-works", tx("Early pay", "Досрочная выплата")],
+    ["#employers", tx("For companies", "Компаниям")],
+    ["#pricing", tx("Access", "Доступ")],
+    ["#faq", tx("Questions", "Вопросы")],
+  ];
+}
+
+/** EN / RU as plain text, the way the hero layout sets it. */
+function Languages() {
+  const { locale, setLocale } = useTranslation();
+  return (
+    <div className="flex items-center text-[15px] font-medium tracking-[0.06em]">
+      {(["en", "ru"] as const).map((code, index) => (
+        <span key={code} className="flex items-center">
+          {index > 0 && <span aria-hidden="true" className="text-ink-soft">/</span>}
+          <button type="button" aria-pressed={locale === code} onClick={() => setLocale(code)} className={`min-h-11 min-w-11 cursor-pointer transition-colors hover:text-ink ${locale === code ? "font-semibold text-ink" : "text-ink-soft"}`}>
+            {code.toUpperCase()}
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const tx = useText();
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
+  const [scrolled, setScrolled] = useState(false);
+  const links = useSections();
+  const login = (className: string) => <KeepLanguageLink href="/login" className={className}>{tx("Log in", "Войти")}</KeepLanguageLink>;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, []);
 
-  const labels = t.nav as (typeof t)["nav"];
-
+  // Over the hero the bar is only the wordmark and the actions. The sections join it once the page moves.
+  const solid = scrolled || open;
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled || open ? "bg-white/90 backdrop-blur-md border-b border-border" : "bg-transparent"
-      }`}
-    >
-      <div className="container-arqau flex h-[84px] items-center justify-between gap-6">
-        <a href="#top" onClick={() => setOpen(false)} className="flex items-center gap-2.5 focus-ring" aria-label={t.brand}>
-          <BrandLogo size={48} />
-          <span className="text-[20px] font-extrabold tracking-[-0.02em] text-ink">{t.brand}</span>
-        </a>
-
-        <nav className="hidden items-center gap-8 lg:flex">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-ink focus-ring"
-            >
-              {labels[l.key]}
-            </a>
-          ))}
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors ${solid ? "border-border bg-cream" : "border-transparent"}`} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
+      <div className={`land-wrap flex items-center justify-between gap-6 transition-[height] motion-reduce:transition-none ${solid ? "h-16" : "h-16 lg:h-[88px]"}`}>
+        <a href="#top" onClick={() => setOpen(false)} className="py-2 text-[24px] font-medium leading-none tracking-[0.26em]">ARQAU</a>
+        <nav aria-label={tx("Main", "Главное меню")} className={`hidden items-center gap-6 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 xl:flex ${solid ? "" : "pointer-events-none opacity-0"}`}>
+          {links.map(([href, label]) => <a key={href} href={href} className="whitespace-nowrap py-3 text-[15px] font-medium text-ink-soft transition-colors hover:text-ink">{label}</a>)}
         </nav>
-
-        <div className="hidden items-center gap-4 lg:flex">
-          <LanguageSwitcher />
-          <KeepLanguageLink
-            href="/login"
-            className="rounded-full border-[1.5px] border-border-strong px-6 py-[11px] text-[15px] font-bold text-ink transition-colors hover:border-ink focus-ring"
+        <div className="flex items-center gap-2 md:gap-4">
+          <Languages />
+          {login("hidden py-3 text-[15px] font-medium transition-colors hover:text-orange-dark md:inline")}
+          <span className="hidden md:block"><AccessLink short className="btn-primary btn-small whitespace-nowrap" /></span>
+          <button
+            type="button" className="-mr-2 flex h-11 w-11 cursor-pointer items-center justify-center xl:hidden" aria-expanded={open} aria-controls="landing-menu"
+            aria-label={open ? tx("Close menu", "Закрыть меню") : tx("Open menu", "Открыть меню")} onClick={() => setOpen(!open)}
           >
-            {labels.login}
-          </KeepLanguageLink>
-          <KeepLanguageLink href="/signup" onClick={() => setOpen(false)} className="btn-nav">
-            {labels.cta} <span className="btn-arrow">→</span>
-          </KeepLanguageLink>
+            {open ? <X size={24} strokeWidth={1.75} /> : <Menu size={24} strokeWidth={1.75} />}
+          </button>
         </div>
-
-        <button
-          className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-border-strong text-ink lg:hidden focus-ring"
-          aria-label={open ? labels.closeMenu : labels.openMenu}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
       </div>
-
       {open && (
-        <div className="border-t border-border bg-white px-6 pb-8 pt-4 lg:hidden">
-          <nav className="flex flex-col">
-            {links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="border-b border-border py-4 text-[16px] font-semibold text-ink"
-              >
-                {labels[l.key]}
-              </a>
-            ))}
+        <div id="landing-menu" className="land-wrap max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-border bg-cream pb-8 xl:hidden">
+          <nav aria-label={tx("Main", "Главное меню")} className="flex flex-col divide-y divide-border">
+            {links.map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)} className="py-4 text-[20px] font-semibold">{label}</a>)}
+            {login("py-4 text-[20px] font-semibold text-ink-soft md:hidden")}
           </nav>
-          <div className="mt-6 flex flex-col gap-3">
-            <KeepLanguageLink
-              href="/login"
-              onClick={() => setOpen(false)}
-              className="btn-outline w-full"
-            >
-              {labels.login}
-            </KeepLanguageLink>
-            <KeepLanguageLink href="/signup" onClick={() => setOpen(false)} className="btn-primary w-full">
-              {labels.cta} <span className="btn-arrow">→</span>
-            </KeepLanguageLink>
-          </div>
-          <div className="mt-5">
-            <LanguageSwitcher />
-          </div>
+          <AccessLink className="btn-primary mt-4 w-full md:!hidden" />
         </div>
       )}
     </header>

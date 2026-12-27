@@ -86,7 +86,7 @@ const fill = (label: string, value: string, root?: ParentNode) => act(async () =
   element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
 });
 const submit = () => act(async () => { dialog()!.querySelector("form")!.requestSubmit(); });
-const rows = () => [...host.querySelectorAll("section:has(input[type=search]) li")].map((row) => row.textContent!);
+const rows = () => [...host.querySelectorAll("section:has(input[type=search]) li:has(button)")].map((row) => row.textContent!);
 
 describe.each(["en", "ru"] as const)("Finance in %s", (locale) => {
   const T = (en: string, ru: string) => (locale === "en" ? en : ru);

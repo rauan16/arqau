@@ -1,4 +1,4 @@
-import { ApiError, DEMO_REFUSAL, type CompanyActivity, type CompanyInvitation, type CompanyRole, type InvitationStatus } from "./api";
+import { ApiError, DEMO_REFUSAL, type CompanyActivity, type CompanyInvitation, type CompanyRole, type InvitationStatus, type PayTerms } from "./api";
 import type { Locale } from "./i18n";
 import { formatMinorAsTenge, isTooLarge, MAX_AMOUNT_MINOR } from "./money";
 
@@ -43,6 +43,45 @@ const REQUEST_STATUS: Record<string, Pair> = {
 
 export function requestStatusText(status: string, locale: Locale): string {
   return pick(REQUEST_STATUS[status] ?? [status, status], locale);
+}
+
+/** "420,000 ₸", or "2,500 ₸ per hour". */
+export function payText(pay: PayTerms, locale: Locale): string {
+  if (pay.pay_type === "hourly" && pay.hourly_rate_minor) {
+    return `${formatMinorAsTenge(pay.hourly_rate_minor, locale)} ${pick(["per hour", "в час"], locale)}`;
+  }
+  return pay.monthly_salary_amount_minor ? formatMinorAsTenge(pay.monthly_salary_amount_minor, locale) : "—";
+}
+
+export const payLabel = (pay: PayTerms, locale: Locale) =>
+  pick(pay.pay_type === "hourly" ? ["Hourly rate", "Ставка за час"] : ["Monthly salary", "Зарплата в месяц"], locale);
+
+/** 450 minutes: "7.5 h". */
+export function hoursText(minutes: number, locale: Locale): string {
+  const hours = (minutes / 60).toLocaleString(locale === "ru" ? "ru-RU" : "en-GB", { maximumFractionDigits: 2 });
+  return `${hours} ${pick(["h", "ч"], locale)}`;
+}
+
+/** Hours typed by a person ("12", "7.5", "7,5", "7:30") as minutes. Null if this is not part of one day. */
+export function parseHours(input: string): number | null {
+  const text = input.trim().replace(",", ".");
+  const clock = /^(\d{1,2}):([0-5]\d)$/.exec(text);
+  const minutes = clock ? Number(clock[1]) * 60 + Number(clock[2]) : /^\d{1,2}(\.\d{1,2})?$/.test(text) ? Math.round(Number(text) * 60) : 0;
+  return minutes > 0 && minutes <= 24 * 60 ? minutes : null;
+}
+
+const SHIFT_STATUS: Record<string, Pair> = {
+  waiting: ["Waiting for approval", "Ждёт подтверждения"],
+  approved: ["Approved", "Подтверждена"],
+  rejected: ["Rejected", "Отклонена"],
+};
+
+export const shiftStatusText = (status: string, locale: Locale) => pick(SHIFT_STATUS[status] ?? [status, status], locale);
+
+/** "Sat, 5 Dec": shifts are remembered by the day of the week. */
+export function formatShiftDay(value: string, locale: Locale): string {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
 const EMPLOYMENT_STATUS: Record<string, Pair> = {
@@ -98,6 +137,9 @@ const ACTIVITY: Record<string, Pair> = {
   EMPLOYMENT_ENDED: ["Employment ended", "Работа завершена"],
   SALARY_PROFILE_CREATED: ["Salary set", "Указана зарплата"],
   SALARY_PROFILE_UPDATED: ["Salary changed", "Изменена зарплата"],
+  SHIFT_RECORDED: ["Shift added", "Добавлена смена"],
+  SHIFT_APPROVED: ["Shift approved", "Смена подтверждена"],
+  SHIFT_REJECTED: ["Shift rejected", "Смена отклонена"],
   EWA_POLICY_CREATED: ["Early-access rules set", "Заданы правила досрочного доступа"],
   EWA_POLICY_UPDATED: ["Early-access rules changed", "Изменены правила досрочного доступа"],
   DEPARTMENT_CREATED: ["Department added", "Добавлен отдел"],
@@ -120,7 +162,8 @@ export function activityText(action: string, locale: Locale): string {
 /** Who it concerned and what changed, for one line of the company log. */
 export function activityDetail({ subject_name, details }: CompanyActivity, locale: Locale): string {
   const word = (key: string) => (typeof details[key] === "string" ? (details[key] as string) : "");
-  const money = (key: string) => (typeof details[key] === "number" ? formatMinorAsTenge(details[key] as number, locale) : "");
+  const money = (key: string) => (typeof details[key] === "number"
+    ? `${formatMinorAsTenge(details[key] as number, locale)}${details[key.replace("_minor", "_per_hour")] ? ` ${pick(["per hour", "в час"], locale)}` : ""}` : "");
   const change = (from: string, to: string) => (from && to ? `${from} → ${to}` : to);
   const role = word("role") as CompanyRole | "";
   const before = word("previous_role") as CompanyRole | "";
@@ -128,6 +171,8 @@ export function activityDetail({ subject_name, details }: CompanyActivity, local
     subject_name,
     money("amount_minor"),
     change(money("before_minor"), money("after_minor")),
+    word("date") && formatShiftDay(word("date"), locale),
+    typeof details.minutes === "number" && hoursText(details.minutes, locale),
     change(word("previous_name"), word("name")),
     role && change(before && before !== role ? roleName(before, locale) : "", roleText(role, word("department"), locale)),
     !role && word("department"),
@@ -175,6 +220,15 @@ const SERVER_ERRORS: Record<string, string> = {
   "Only pending requests can be approved": "Одобрить можно только запрос, ожидающий решения",
   "Only pending requests can be rejected": "Отклонить можно только запрос, ожидающий решения",
   "Only pending requests can be cancelled": "Отменить можно только запрос, ожидающий решения",
+  "Shifts are only for people paid by the hour": "Смены записывают только тем, у кого почасовая оплата",
+  "A shift cannot be in the future": "Смена не может быть в будущем",
+  "Only shifts of the current month can be added": "Добавить можно только смену текущего месяца",
+  "The shift is before the first working day": "Смена раньше первого рабочего дня",
+  "More than 24 hours are recorded for this day": "За этот день получается больше 24 часов",
+  "This shift was already decided": "По этой смене уже принято решение",
+  "You cannot decide on your own shift. Another administrator must do it.":
+    "Нельзя подтверждать собственную смену. Это должен сделать другой администратор.",
+  "Shift not found": "Смена не найдена",
   "Not eligible for earned wage access": "Досрочный доступ сейчас недоступен",
 };
 

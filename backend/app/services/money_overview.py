@@ -339,6 +339,65 @@ async def load_money_overview(db: AsyncSession, user_id: str, as_of: date) -> Mo
     return replace(overview, has_transactions=bool(has_any))
 
 
+@dataclass(frozen=True)
+class SpendingChange:
+    """One category, or all spending, over the same days of two months."""
+
+    category: str
+    current_minor: int
+    previous_minor: int
+
+    @property
+    def direction(self) -> str:
+        """"new" means that nothing was spent on it before, so no percentage exists."""
+        if self.current_minor == self.previous_minor:
+            return "same"
+        if not self.previous_minor:
+            return "new"
+        return "more" if self.current_minor > self.previous_minor else "less"
+
+    @property
+    def change_minor(self) -> int:
+        """How far apart the two are. `direction` says which way."""
+        return abs(self.current_minor - self.previous_minor)
+
+    @property
+    def change_percent(self) -> Optional[int]:
+        """Rounded. None without an earlier amount, or when it would round to "0%"."""
+        if not self.previous_minor:
+            return None
+        percent = (self.change_minor * 200 + self.previous_minor) // (self.previous_minor * 2)
+        return percent if percent or not self.change_minor else None
+
+
+def same_days_last_month(as_of: date) -> tuple[date, date]:
+    """The 1st up to the same day of the previous month, or its last day when it is shorter."""
+    last_day = as_of.replace(day=1) - timedelta(days=1)
+    return last_day.replace(day=1), last_day.replace(day=min(as_of.day, last_day.day))
+
+
+def compare_spending(entries: Iterable[Entry], as_of: date) -> tuple[SpendingChange, list[SpendingChange]]:
+    """This month so far against the same days of last month: the total, then each category,
+    the largest changes first. A month still running is never compared with a whole one."""
+    before = same_days_last_month(as_of)
+    now = (as_of.replace(day=1), as_of)
+    names: dict[str, str] = {}
+    sums: dict[str, list[int]] = {}
+    for entry in entries:
+        if entry.type != "expense" or entry.day is None:
+            continue
+        index = 0 if now[0] <= entry.day <= now[1] else 1 if before[0] <= entry.day <= before[1] else None
+        if index is None:
+            continue
+        key = category_key(entry.category)
+        names.setdefault(key, " ".join((entry.category or "").split()))
+        sums.setdefault(key, [0, 0])[index] += entry.amount_minor
+    changes = [SpendingChange(names[key], *pair) for key, pair in sums.items()]
+    changes.sort(key=lambda item: (-item.change_minor, -item.current_minor, item.category))
+    total = SpendingChange("", sum(item.current_minor for item in changes), sum(item.previous_minor for item in changes))
+    return total, changes
+
+
 def _shortfalls(needs: dict[str, int], shortage: int) -> dict[str, int]:
     """Split missing money between the protections, in the order of PROTECTIONS."""
     result = {}

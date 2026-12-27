@@ -140,6 +140,10 @@ async def get_calculation(current_user: User = Depends(get_current_user), db: As
         max_withdrawals_per_period=calc.max_withdrawals_per_period,
         withdrawals_this_period=calc.withdrawals_this_period,
         max_requestable_amount_minor=calc.max_requestable_amount_minor,
+        pay_type=calc.pay_type,
+        hourly_rate_minor=calc.hourly_rate_minor,
+        approved_minutes=calc.approved_minutes,
+        waiting_shifts=calc.waiting_shifts,
     )
 
 

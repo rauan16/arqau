@@ -26,6 +26,7 @@ from app.models import (
     Employer,
     Employment,
     Goal,
+    PAY_HOURLY,
     SalaryProfile,
     User,
     WageAccessRequest,
@@ -157,6 +158,9 @@ def _build_ewa_context(calc: EWAResult) -> EwaContext:
         pay_period_end=calc.pay_period_end,
         calculation_date=calc.calculation_date,
         salary_amount_minor=calc.salary_amount_minor,
+        pay_type=calc.pay_type,
+        approved_minutes=calc.approved_minutes,
+        waiting_shifts=calc.waiting_shifts,
         eligible=calc.eligible,
         eligibility_reasons=list(calc.eligibility_reasons),
         minimum_withdrawal_minor=calc.minimum_withdrawal_minor,
@@ -173,7 +177,8 @@ def _build_income_context(
     return IncomeContext(
         salary_amount_minor=(
             salary_profile.monthly_salary_amount_minor
-            if salary_profile is not None
+            # Someone paid by the hour has no monthly salary to speak of.
+            if salary_profile is not None and salary_profile.pay_type != PAY_HOURLY
             else None
         ),
         currency=salary_profile.currency if salary_profile else None,

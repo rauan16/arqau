@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { POST as openDemo } from "@/app/api/auth/demo/route";
 import DemoStart from "@/components/app/auth/DemoStart";
 import DemoBar from "@/components/app/DemoBar";
+import { usePersonLabel } from "@/components/app/samplePeople";
 import RequireAuth from "@/components/app/RequireAuth";
 import { api, ApiError } from "@/lib/api";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
@@ -63,6 +64,24 @@ beforeEach(() => {
   host = document.body.appendChild(document.createElement("div"));
 });
 afterEach(() => { unmount(); host.remove(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+describe("people in the demo", () => {
+  const Label = () => { const label = usePersonLabel(); return <p>{["Сотрудник 2", "Менеджер", "Company owner", "Aida"].map(label).join(", ")}</p>; };
+
+  it("are shown by role in the language being read; real names never change", async () => {
+    localStorage.setItem("arqau_token", "t");
+    me = () => json(demoUser("owner"));
+    await show(<Label />);
+    expect(text()).toBe("Employee 2, Manager, Company owner, Aida");
+    unmount();
+    await show(<Label />, "/demo", "ru");
+    expect(text()).toBe("Сотрудник 2, Менеджер, Владелец компании, Aida");
+    unmount();
+    me = () => json(REAL);
+    await show(<Label />);
+    expect(text()).toBe("Сотрудник 2, Менеджер, Company owner, Aida");
+  });
+});
 
 describe("start page", () => {
   it("opens the chosen role without an account", async () => {

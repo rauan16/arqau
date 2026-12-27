@@ -366,6 +366,11 @@ _LABEL_FIELDS = {
         "safe_to_spend_minor", "safe_to_spend_per_day_minor", "safe_to_spend_before_minor", "safe_to_spend_after_minor",
         "safer_amount_minor", "purchase_headroom_minor", "amount_after_bills_minor", "reserve_available_after_bills_minor",
     ),
+    # "You can spend X" may also be about what is left in one budget.
+    "can_spend": (
+        "safe_to_spend_minor", "safe_to_spend_per_day_minor", "safe_to_spend_before_minor", "safe_to_spend_after_minor",
+        "safer_amount_minor", "purchase_headroom_minor", "remaining_minor", "budget_remaining_minor",
+    ),
     "available": (
         "available_amount_minor", "max_requestable_amount_minor", "analyzed_remaining_available_minor",
         "analyzed_remaining_max_requestable_minor",
@@ -374,6 +379,8 @@ _LABEL_FIELDS = {
     "goal_saved": ("total_goal_saved_minor", "saved_minor", "saved_this_month_minor"),
     "goal_left": ("total_goal_remaining_minor", "left_to_save_minor", "plan_left_this_month_minor"),
     "last_month": ("last_month_income_minor", "last_month_expenses_minor", "last_month_spent_minor"),
+    # "You spent 7,200 more": a difference between two months, not an amount spent.
+    "change": ("change_minor",),
 }
 
 _MONTHS = (
@@ -405,7 +412,8 @@ _LABELS_BEFORE = (
     ("recorded_income", _label(rf"{_NOTED}\s+{_INCOME_NOUN}")),
     ("income", _label(_INCOME_NOUN)),
     ("salary", _label(r"(?:monthly|contractual|contract)\s+salary|зарплата(?:\s+по\s+договору)?(?:\s+в\s+месяц)?")),
-    ("free", _label(r"(?:free|left|safe)\s+to\s+spend|свободно(?:\s+(?:к\s+тратам|можно\s+потратить|потратить))?")),
+    ("free", _label(r"(?:free|left|safe)[\s-]+to[\s-]+spend|свободно(?:\s+(?:к\s+тратам|можно\s+потратить|потратить))?")),
+    ("can_spend", _label(r"you\s+can\s+(?:still\s+)?spend(?:\s+up\s+to)?|(?:вы\s+можете|можно)\s+(?:ещ[её]\s+)?потратить(?:\s+до)?")),
     ("available", _label(
         r"available\s+(?:to\s+request|for\s+early\s+(?:wage\s+)?access|early)(?:\s+(?:early|right))?"
         r"|доступно\s+(?:сейчас\s+)?досрочно|досрочно\s+(?:сейчас\s+)?доступно")),
@@ -420,6 +428,7 @@ _LABELS_AFTER = (
     ("available", re.compile(rf"{_UNIT}(?:is\s+|are\s+)?(?:still\s+)?available\s+(?:to\s+request|for\s+early)\b", re.I)),
     ("goal_left", re.compile(rf"{_UNIT}(?:is\s+)?(?:still\s+)?(?:left\s+)?to\s+save\b", re.I)),
 )
+_DIFFERENCE_AFTER_RE = re.compile(rf"{_UNIT}(?:more|less|higher|lower|больше|меньше)\b", re.I)
 _ADJECTIVES = rf"(?:(?:your|the|all|{_NOTED}|ваш\w*|всех|все)\s+)*"
 _REMAINDER_BEFORE_RE = re.compile(rf"\b(?P<word>after|minus|less|net\s+of|после|минус|за\s+вычетом)\s+{_ADJECTIVES}$", re.I)
 # "Income and expenses: X and Y" cannot be matched one by one.
@@ -515,6 +524,8 @@ def find_mislabelled_amount(
             continue
         if _same_amount(amount, labels.get("last_month", ())) and _names_last_month(text, amount, last_month):
             continue
+        if _DIFFERENCE_AFTER_RE.search(after) and _same_amount(amount, labels.get("change", ())):
+            continue
         for label, pattern in _LABELS_BEFORE:
             match = pattern.search(before)
             if match is None:
@@ -572,8 +583,9 @@ _FORBIDDEN_CLAIM_PATTERNS = (
     # "You can withdraw up to X" states a limit; "you can withdraw X" advises.
     re.compile(r"\byou\s+can\s+(?:safely\s+)?withdraw\b(?!\s+up\s+to\b)", re.I),
     re.compile(r"\bwithdraw\s+(?:all|the\s+full\s+amount|the\s+entire|your\s+entire)\b", re.I),
+    # "Safe to spend" is the name of a figure, not a judgement.
     re.compile(r"\b(?:is|are|seems|looks|feels)\s+"
-               r"(?:safe|safer|unsafe|dangerous|risky|unwise)\b", re.I),
+               r"(?:safe(?![\s-]+to[\s-]+spend)|safer|unsafe|dangerous|risky|unwise)\b", re.I),
     re.compile(r"\b(?:smart|stupid|careless)\s+(?:move|choice|idea|decision)\b", re.I),
     re.compile(r"\b(?:good|bad|great)\s+idea\b", re.I),
     re.compile(r"\brisk\s+(?:level|score)\b", re.I),

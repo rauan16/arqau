@@ -16,12 +16,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.clock import local_today
 from app.models import (
     EMPLOYMENT_ENDED,
+    PAY_HOURLY,
     EwaPolicy,
     Employee,
     Employment,
     SalaryProfile,
     WageAccessRequest,
 )
+from app.services.shift_service import month_shifts
 
 
 # --- Eligibility reason codes ---
@@ -61,6 +63,11 @@ class EWAResult:
     max_withdrawals_per_period: Optional[int] = None
     withdrawals_this_period: int = 0
     max_requestable_amount_minor: int = 0
+    pay_type: Optional[str] = None
+    hourly_rate_minor: Optional[int] = None
+    # People paid by the hour: approved time of this month, and shifts that do not count yet.
+    approved_minutes: int = 0
+    waiting_shifts: int = 0
 
 
 def _get_pay_period(calculation_date: date) -> tuple[date, date]:
@@ -358,8 +365,11 @@ async def calculate_ewa(
         )
 
     # Validate salary
-    if salary_profile.monthly_salary_amount_minor <= 0:
+    hourly = salary_profile.pay_type == PAY_HOURLY
+    pay = {"pay_type": salary_profile.pay_type, "hourly_rate_minor": salary_profile.hourly_rate_minor}
+    if (salary_profile.hourly_rate_minor or 0) <= 0 if hourly else salary_profile.monthly_salary_amount_minor <= 0:
         return EWAResult(
+            **pay,
             salary_amount_minor=salary_profile.monthly_salary_amount_minor,
             earned_amount_minor=0,
             policy_limit_minor=0,
@@ -379,6 +389,7 @@ async def calculate_ewa(
     policy = await _get_ewa_policy(db, employment.employer_id)
     if not policy:
         return EWAResult(
+            **pay,
             salary_amount_minor=salary_profile.monthly_salary_amount_minor,
             earned_amount_minor=0,
             policy_limit_minor=0,
@@ -396,6 +407,7 @@ async def calculate_ewa(
 
     if not policy.enabled:
         return EWAResult(
+            **pay,
             salary_amount_minor=salary_profile.monthly_salary_amount_minor,
             earned_amount_minor=0,
             policy_limit_minor=0,
@@ -418,6 +430,7 @@ async def calculate_ewa(
             tenure_days = (calculation_date - tenure_start.date()).days
             if tenure_days < policy.minimum_tenure_days:
                 return EWAResult(
+                    **pay,
                     salary_amount_minor=salary_profile.monthly_salary_amount_minor,
                     earned_amount_minor=0,
                     policy_limit_minor=0,
@@ -454,14 +467,20 @@ async def calculate_ewa(
         effective_end = min(effective_end, salary_profile.effective_to.date())
 
     # 7. Calculate earned amount
-    earned_amount_minor = _calculate_earned(
-        monthly_salary_minor=salary_profile.monthly_salary_amount_minor,
-        pay_period_start=pay_period_start,
-        pay_period_end=pay_period_end,
-        effective_start=effective_start,
-        effective_end=effective_end,
-        calculation_date=calculation_date,
-    )
+    if hourly:
+        # Weekends and irregular days included: only approved shifts count, none in the future.
+        earned_amount_minor, pay["approved_minutes"], pay["waiting_shifts"] = await month_shifts(
+            db, employment.id, effective_start, min(effective_end, calculation_date)
+        )
+    else:
+        earned_amount_minor = _calculate_earned(
+            monthly_salary_minor=salary_profile.monthly_salary_amount_minor,
+            pay_period_start=pay_period_start,
+            pay_period_end=pay_period_end,
+            effective_start=effective_start,
+            effective_end=effective_end,
+            calculation_date=calculation_date,
+        )
 
     # 8. Calculate policy limit
     base_policy_limit = (earned_amount_minor * policy.max_access_percentage) // 100
@@ -481,6 +500,7 @@ async def calculate_ewa(
     if policy.max_withdrawals_per_period is not None:
         if withdrawals_this_period >= policy.max_withdrawals_per_period:
             return EWAResult(
+                **pay,
                 salary_amount_minor=salary_profile.monthly_salary_amount_minor,
                 earned_amount_minor=earned_amount_minor,
                 policy_limit_minor=policy_limit,
@@ -509,11 +529,12 @@ async def calculate_ewa(
         max_requestable_amount_minor = min(max_requestable_amount_minor, policy.maximum_withdrawal_minor)
 
     # 13. Check minimum withdrawal
-    can_request = True
+    can_request = max_requestable_amount_minor > 0
     if policy.minimum_withdrawal_minor is not None and max_requestable_amount_minor < policy.minimum_withdrawal_minor:
         can_request = False
 
     return EWAResult(
+        **pay,
         salary_amount_minor=salary_profile.monthly_salary_amount_minor,
         earned_amount_minor=earned_amount_minor,
         policy_limit_minor=policy_limit,

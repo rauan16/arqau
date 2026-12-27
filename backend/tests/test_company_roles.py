@@ -417,7 +417,7 @@ class DepartmentTests(CompanyCase):
         view = await self.ok(o, "GET", f"/employers/{c}/overview")
         # worker, other, manager, head, revoked
         self.assertEqual((view["active_employees"], view["invited_employees"]), (5, 1))
-        self.assertEqual(view["payroll"], {"amount_minor": 5 * SALARY, "employees": 5, "not_counted": 0})
+        self.assertEqual(view["payroll"], {"amount_minor": 5 * SALARY, "employees": 5, "not_counted": 0, "hourly_employees": 0, "shifts_amount_minor": 0})
         self.assertEqual(view["pending"], {"count": 1, "amount_minor": 1000})
         self.assertEqual(view["approved_unpaid"], {"count": 1, "amount_minor": 500})
         self.assertEqual(view["paid_in_month"], {"count": 1, "amount_minor": 1000})

@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.models import CLOSED_OFFERS, EMPLOYMENT_ENDED, Employee, Employment, User
-from app.schemas.salary import SalaryProfileCreate, SalaryProfileRead, SalaryProfileUpdate
+from app.models import CLOSED_OFFERS, EMPLOYMENT_ENDED, PAY_HOURLY, Employee, Employment, User
+from app.schemas.salary import SalaryProfileCreate, SalaryProfileRead, SalaryProfileUpdate, check_pay
 from app.services import notification_service as notify
 from app.services.company_service import assert_not_own_salary
 from app.services.salary_service import (
@@ -24,6 +24,7 @@ from app.services.audit_service import (
     SALARY_PROFILE_CREATED,
     SALARY_PROFILE_UPDATED,
     record_audit_event,
+    salary_created,
 )
 
 router = APIRouter(prefix="/salary-profiles", tags=["salary"])
@@ -60,7 +61,7 @@ async def create_salary_profile(
         action=SALARY_PROFILE_CREATED,
         entity_type="salary_profile",
         entity_id=profile.id,
-        metadata={"employment_id": profile.employment_id, "monthly_salary_amount_minor": profile.monthly_salary_amount_minor},
+        metadata=salary_created(profile),
     )
     await notify.employment_changed(
         db, employment, kind=notify.PAY_TERMS_CHANGED, change_id=entry.id, actor=current_user
@@ -106,7 +107,18 @@ async def update_salary_profile(
     await db.refresh(profile)
     fields = tuple(SalaryProfileUpdate.model_fields)
     before = {field: getattr(profile, field) for field in fields}
-    after = {**before, **data.model_dump(exclude_none=True)}
+    sent = data.model_dump(exclude_none=True)
+    after = {**before, **sent}
+    if after["pay_type"] != before["pay_type"]:
+        # Changing the kind of pay drops the other amount.
+        if after["pay_type"] == PAY_HOURLY:
+            after["monthly_salary_amount_minor"] = sent.get("monthly_salary_amount_minor", 0)
+        else:
+            after["hourly_rate_minor"] = sent.get("hourly_rate_minor")
+    try:
+        check_pay(after["pay_type"], after["monthly_salary_amount_minor"], after["hourly_rate_minor"])
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     if after == before:
         return profile
     for field in fields:

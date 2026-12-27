@@ -21,6 +21,9 @@ def reset_process_local_rate_limiters():
         get_total_limiter,
     )
 
+    from app.services.ai_copilot import _provider_pause
+
+    _provider_pause.reset()
     _reset_all_limiters()
     get_demo_provider_limiter().reset()
     get_provider_limiter().reset()

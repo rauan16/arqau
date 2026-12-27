@@ -163,7 +163,7 @@ async def resend(db: AsyncSession, actor: User, employer_id: str, invitation_id:
     invitation = await _store(db, actor, employer_id, old.email, {
         field: getattr(old, field) for field in (
             "language", "display_name", "external_employee_id", "department_id", "monthly_salary_amount_minor",
-            "currency", "pay_schedule", "payday_day", "start_date",
+            "pay_type", "hourly_rate_minor", "currency", "pay_schedule", "payday_day", "start_date",
         )
     })
     await db.commit()
@@ -207,7 +207,7 @@ async def list_for_company(
         InvitationRead(
             **{field: getattr(invitation, field) for field in (
                 "id", "email", "display_name", "external_employee_id", "department_id",
-                "monthly_salary_amount_minor", "currency", "start_date", "expires_at", "created_at")},
+                "monthly_salary_amount_minor", "pay_type", "hourly_rate_minor", "currency", "start_date", "expires_at", "created_at")},
             status=current_status(invitation), department_name=department, email_status=emails.get(email, "queued"),
         )
         for invitation, department, email in (await db.execute(query)).all()
@@ -240,6 +240,7 @@ async def _terms(db: AsyncSession, invitation: Invitation, employer: Employer) -
     return InvitationTerms(
         invitation_id=invitation.id, employer_name=employer.display_name or employer.legal_name,
         monthly_salary_amount_minor=invitation.monthly_salary_amount_minor, currency=invitation.currency,
+        pay_type=invitation.pay_type, hourly_rate_minor=invitation.hourly_rate_minor,
         department_name=department.name if department else None,
         start_date=invitation.start_date, expires_at=invitation.expires_at,
     )
@@ -335,6 +336,7 @@ async def accept(db: AsyncSession, user: User, data: InvitationAnswer) -> tuple[
     salary = SalaryProfile(
         employment_id=employment.id, currency=invitation.currency,
         monthly_salary_amount_minor=invitation.monthly_salary_amount_minor, pay_schedule=invitation.pay_schedule,
+        pay_type=invitation.pay_type, hourly_rate_minor=invitation.hourly_rate_minor,
         payday_day=invitation.payday_day, effective_from=invitation.start_date, status="active", source="manual",
     )
     db.add(salary)
@@ -349,7 +351,7 @@ async def accept(db: AsyncSession, user: User, data: InvitationAnswer) -> tuple[
     await audit.record_audit_event(
         db, actor_user_id=invitation.invited_by_user_id, employer_id=invitation.employer_id,
         action=audit.SALARY_PROFILE_CREATED, entity_type="salary_profile", entity_id=salary.id,
-        metadata={"employment_id": employment.id, "monthly_salary_amount_minor": salary.monthly_salary_amount_minor},
+        metadata=audit.salary_created(salary),
     )
     await audit.record_audit_event(
         db, actor_user_id=user.id, employer_id=invitation.employer_id, action=audit.EMPLOYMENT_ACCEPTED,

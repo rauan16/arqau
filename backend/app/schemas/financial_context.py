@@ -55,6 +55,9 @@ class EwaContext(BaseModel):
     calculation_date: Optional[date] = None
 
     salary_amount_minor: Optional[int] = None
+    pay_type: Optional[str] = None
+    approved_minutes: int = 0
+    waiting_shifts: int = 0
 
     eligible: bool
     eligibility_reasons: list[str] = Field(default_factory=list)

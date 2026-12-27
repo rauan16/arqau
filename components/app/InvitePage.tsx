@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type InvitationPreview } from "@/lib/api";
-import { errorText, formatDay, formatDeadline } from "@/lib/appText";
+import { errorText, formatDay, formatDeadline, payLabel, payText } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { forgetInvitation, rememberSentTo, takeToken } from "@/lib/invitationLink";
 import { useText, useTranslation } from "@/lib/language-context";
-import { formatMinorAsTenge } from "@/lib/money";
 import AuthFrame, { heading, lead as body } from "./auth/AuthFrame";
 import { dangerButton, ErrorNote, Skeleton, smallButton } from "./ui";
 
@@ -186,7 +185,7 @@ export default function InvitePage() {
           <>
             <dl className="mt-6 divide-y divide-border border-y border-border text-body">
               {([
-                [tx("Monthly salary", "Зарплата в месяц"), formatMinorAsTenge(invitation.terms.monthly_salary_amount_minor, locale)],
+                [payLabel(invitation.terms, locale), payText(invitation.terms, locale)],
                 [tx("Department", "Отдел"), invitation.terms.department_name],
                 [tx("Start date", "Дата начала"), formatDay(invitation.terms.start_date, locale)],
               ] as const).filter(([, value]) => value).map(([label, value]) => (

@@ -259,3 +259,68 @@ describe("the start", () => {
     expect(text(host.querySelector("aside")!)).toContain("39,266 ₸About 5,609 ₸ a day");
   });
 });
+
+describe("the server's verdict and pictures", () => {
+  const change = (category: string, direction: "more" | "less" | "same" | "new", current: number, previous: number, percent: number | null) =>
+    ({ category, direction, current_minor: current, previous_minor: previous, change_minor: Math.abs(current - previous), change_percent: percent });
+  const FACTS = {
+    income_amount_minor: 40_500_000, total_spending_minor: 22_300_000, upcoming_bills_unpaid_minor: 4_000_000, budgets_set_aside_minor: 2_250_000,
+    goals_set_aside_minor: 2_500_000, reserve_target_minor: 6_000_000, safe_to_spend_minor: 3_450_000,
+    month: { money_minor: 40_500_000, short_minor: 0, other_spending_minor: 1_050_000, days_left: 5 },
+    top_spending_categories: [{ category: "Housing", amount_minor: 12_000_000, transaction_count: 1 }, { category: "Food", amount_minor: 9_250_000, transaction_count: 3 }],
+    spending_comparison: {
+      current_start: "2026-12-01", current_end: "2026-12-27", previous_start: "2026-11-01", previous_end: "2026-11-27", records_start: null,
+      total: change("", "less", 22_300_000, 26_440_000, 16),
+      categories: [change("Clothes", "less", 0, 4_800_000, 100), change("Food", "more", 7_850_000, 7_130_000, 10), change("Health", "new", 360_000, 0, null), change("Housing", "same", 12_000_000, 12_000_000, 0)],
+    },
+  } as unknown as CopilotResponse["authoritative_facts"];
+  const NO: PurchaseAnalysis = { ...PURCHASE, outcome: "exceeds_income", verdict: "exceeds_money_left", purchase_amount_minor: 30_000_000 };
+  const picture = () => host.querySelector('[role="log"] section');
+
+  it.each([
+    ["en", null, "300,000 ₸"], ["en", "contradicts_server", "300,000 ₸"], ["ru", null, "300 000 ₸"], ["ru", "contradicts_server", "300 000 ₸"],
+  ] as const)("the verdict stands above the explanation, whoever wrote it (%s, %s)", async (locale, reason, amount) => {
+    m.chat.mockResolvedValue(reply({ response: "EXPLANATION", purchase_analysis: NO }, reason));
+    await show(locale);
+    await send("Can I buy it?");
+    const words = locale === "en" ? "It costs more than you have left this month." : "Это больше, чем осталось у вас в этом месяце.";
+    expect(text()).toContain(amount);
+    expect(text().indexOf(words)).toBeGreaterThan(-1);
+    expect(text().indexOf(words)).toBeLessThan(text().indexOf("EXPLANATION"));
+    if (reason) expect(text()).toContain(locale === "en" ? "did not match our calculation" : "не совпал с нашим расчётом");
+  });
+
+  it("early pay has its verdict too", async () => {
+    m.chat.mockResolvedValue(reply({ withdrawal_analysis: { requested_amount_minor: 30_000_000, requestability: { requestable: false } } as CopilotResponse["withdrawal_analysis"] }));
+    await show();
+    await send("Can I take 300,000 early?");
+    expect(text()).toContain("You cannot request this amount now.");
+  });
+
+  it.each([
+    ["en", "month_breakdown", null, ["Spent223,000 ₸", "Unpaid bills40,000 ₸", "Reserve60,000 ₸", "Safe to spend34,500 ₸"]],
+    ["ru", "month_breakdown", "provider_no_credit", ["Потрачено223 000 ₸", "Можно потратить34 500 ₸"]],
+    ["en", "category_breakdown", "provider_no_credit", ["Expenses this month: 223,000 ₸. Income: 405,000 ₸", "Housing120,000 ₸", "Food92,500 ₸", "Everything else10,500 ₸"]],
+    ["ru", "category_breakdown", null, ["Расходы за месяц: 223 000 ₸. Доходы: 405 000 ₸", "Остальное10 500 ₸"]],
+    ["en", "spending_comparison", null, ["71,300 ₸ then, 78,500 ₸ now", "7,200 ₸ more (10%)", "48,000 ₸ less (100%)", "Nothing then, 3,600 ₸ now", "No change", "All spending", "41,400 ₸ less (16%)"]],
+    ["ru", "spending_comparison", "provider_no_credit", ["Тогда 71 300 ₸, сейчас 78 500 ₸", "7 200 ₸ больше (10%)", "48 000 ₸ меньше (100%)", "Без изменений", "Все траты"]],
+  ] as const)("draws the server's figures (%s, %s, %s)", async (locale, visual, reason, words) => {
+    m.chat.mockResolvedValue(reply({ authoritative_facts: FACTS, visuals: [visual] }, reason));
+    await show(locale);
+    await send("Why?");
+    const drawn = text(host.querySelector('[role="log"]')!);
+    for (const part of words) expect(drawn).toContain(part);
+    expect(drawn).not.toContain(".."); // Russian dates already end in a full stop
+  });
+
+  it("an ordinary answer has no picture, and missing figures draw nothing", async () => {
+    await show();
+    await send("Hello");
+    expect(picture()).toBeNull();
+    m.chat.mockResolvedValue(reply({ authoritative_facts: { ...FACTS, spending_comparison: null, month: null }, visuals: ["spending_comparison", "month_breakdown"] }));
+    await send("Compare");
+    expect(picture()).toBeNull();
+    expect(text()).not.toContain("Where this month's");
+    expect(turns()).toHaveLength(2);
+  });
+});

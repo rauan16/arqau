@@ -68,13 +68,14 @@ export default function PurchaseScenario() {
       </form>
       <div className="mt-4"><ErrorNote text={error} /></div>
       <div ref={answer} tabIndex={-1} aria-live="polite" className="outline-none">
-        {result && <Result result={result} onUse={applySafer} loading={loading} />}
+        {result && <PurchaseResult result={result} onUse={applySafer} loading={loading} />}
       </div>
     </section>
   );
 }
 
-function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (minor: number) => void; loading: boolean }) {
+/** The server's verdict in words. The assistant shows the same sentence above its explanation. */
+export function usePurchaseVerdict(result: PurchaseAnalysis) {
   const tx = useText();
   const locale = useLocale();
   const fmt = (minor: number | null) => (minor === null ? "—" : formatMinorAsTenge(minor, locale));
@@ -117,6 +118,14 @@ function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (
     ])) as Record<"uses_goals" | "uses_reserve" | "uses_budgets" | "uses_bills", string>),
   };
 
+  return { fmt, list, names, rows, kept, missing, budgetLeft, good, verdict: verdicts[result.verdict] };
+}
+
+/** The answer. Also shown on the landing page, for the sample month. */
+export function PurchaseResult({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (minor: number) => void; loading: boolean }) {
+  const tx = useText();
+  const { fmt, list, names, rows, kept, missing, budgetLeft, good, verdict } = usePurchaseVerdict(result);
+
   const status = (kind: ProtectionKind, needed: number, short: number) => {
     if (!needed && missing.has(kind)) return tx("Not set, so not counted", "Не указано и не учтено");
     if (!needed) return tx("Nothing to cover", "Покрывать нечего");
@@ -137,7 +146,7 @@ function Result({ result, onUse, loading }: { result: PurchaseAnalysis; onUse: (
     <div className="mt-2 space-y-5">
       <div>
         <p className="text-label text-ink-soft">{tx("Purchase", "Покупка")}: <b className="numbers text-ink">{fmt(result.purchase_amount_minor)}</b></p>
-        <p className={`mt-1 text-title font-bold leading-snug ${good ? "text-success" : "text-orange-dark"}`}>{verdicts[result.verdict]}</p>
+        <p className={`mt-1 text-title font-bold leading-snug ${good ? "text-success" : "text-orange-dark"}`}>{verdict}</p>
         {budgetLeft !== null && budgetLeft >= 0 && result.verdict !== "unknown" && (
           <p className="mt-1 text-label">{tx(`${fmt(budgetLeft)} would stay in the ${result.category} budget.`, `В бюджете «${result.category}» останется ${fmt(budgetLeft)}.`)}</p>
         )}

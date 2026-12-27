@@ -339,6 +339,8 @@ class Employment(Base):
     salary_profile = relationship("SalaryProfile", back_populates="employment", uselist=False)
 
 
+PAY_MONTHLY, PAY_HOURLY = "monthly", "hourly"
+
 # Invitation.status values. "pending" past expires_at counts as expired.
 INVITATION_PENDING = "pending"
 INVITATION_ACCEPTED = "accepted"
@@ -369,6 +371,8 @@ class Invitation(Base):
     external_employee_id = Column(String, nullable=True)
     department_id = Column(String, nullable=True)
     monthly_salary_amount_minor = Column(Integer, nullable=False)
+    pay_type = Column(String, nullable=False, default=PAY_MONTHLY, server_default=PAY_MONTHLY)
+    hourly_rate_minor = Column(Integer, nullable=True)
     currency = Column(String(3), nullable=False)
     pay_schedule = Column(String, nullable=False)
     payday_day = Column(Integer, nullable=True)
@@ -443,6 +447,9 @@ class SalaryProfile(Base):
     employment_id = Column(String, ForeignKey("employments.id"), nullable=False)
     currency = Column(String, default="USD")
     monthly_salary_amount_minor = Column(Integer, nullable=False)
+    # How the person is paid. Hourly people have a monthly salary of 0.
+    pay_type = Column(String, nullable=False, default=PAY_MONTHLY, server_default=PAY_MONTHLY)
+    hourly_rate_minor = Column(Integer, nullable=True)
     pay_schedule = Column(String, default="monthly")
     payday_day = Column(Integer, nullable=True)
     effective_from = Column(DateTime, nullable=False)
@@ -462,6 +469,35 @@ class SalaryProfile(Base):
     )
 
     employment = relationship("Employment", back_populates="salary_profile")
+
+
+# WorkShift.status values.
+SHIFT_WAITING, SHIFT_APPROVED, SHIFT_REJECTED = "waiting", "approved", "rejected"
+
+
+class WorkShift(Base):
+    """Hours worked on one day by a person paid by the hour. Only an approved shift is earned pay."""
+
+    __tablename__ = "work_shifts"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    employer_id = Column(String, ForeignKey("employers.id"), nullable=False)
+    employment_id = Column(String, ForeignKey("employments.id"), nullable=False)
+    work_date = Column(Date, nullable=False)
+    minutes = Column(Integer, nullable=False)  # paid time
+    hourly_rate_minor = Column(Integer, nullable=False)  # as it was when the shift was recorded
+    status = Column(String, nullable=False)
+    recorded_by_user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    decided_by_user_id = Column(String, ForeignKey("users.id"), nullable=True)
+    decided_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        CheckConstraint("minutes > 0 AND minutes <= 1440 AND hourly_rate_minor > 0", name="ck_work_shifts_amounts"),
+        CheckConstraint("status IN ('waiting', 'approved', 'rejected')", name="ck_work_shifts_status"),
+        Index("ix_work_shifts_employment_date", "employment_id", "work_date"),
+        Index("ix_work_shifts_employer_date", "employer_id", "work_date"),
+    )
 
 
 class RefreshToken(Base):

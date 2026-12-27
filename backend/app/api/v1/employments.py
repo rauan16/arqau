@@ -130,6 +130,8 @@ async def list_my_invitations(
             employment_id=employment.id,
             employer_name=employer.display_name or employer.legal_name,
             monthly_salary_amount_minor=salary.monthly_salary_amount_minor if salary else None,
+            pay_type=salary.pay_type if salary else None,
+            hourly_rate_minor=salary.hourly_rate_minor if salary else None,
             currency=salary.currency if salary else None,
             start_date=employment.start_date,
         )

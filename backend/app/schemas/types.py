@@ -7,6 +7,8 @@ from pydantic import AfterValidator, Field, StrictInt
 
 # Money columns are 32-bit integers on PostgreSQL.
 MAX_AMOUNT_MINOR = 2_147_483_647
+# 25,000 tenge: a month of round-the-clock work at this rate still fits a money column.
+MAX_HOURLY_RATE_MINOR = 2_500_000
 
 
 def _to_naive_utc(value: datetime) -> datetime:

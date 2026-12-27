@@ -4,17 +4,17 @@ from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from app.schemas.employment import EmploymentRead
-from app.schemas.types import MAX_AMOUNT_MINOR, NaiveUtcDatetime
+from app.schemas.salary import PayTerms, PayType
+from app.schemas.types import NaiveUtcDatetime
 
 Language = Literal["ru", "en"]
 
 
-class InvitationCreate(BaseModel):
+class InvitationCreate(PayTerms):
     email: EmailStr
     display_name: Optional[str] = Field(None, max_length=120)
     external_employee_id: Optional[str] = Field(None, max_length=60)
     department_id: Optional[str] = None
-    monthly_salary_amount_minor: int = Field(..., gt=0, le=MAX_AMOUNT_MINOR)
     currency: str = Field(default="KZT", pattern=r"^[A-Za-z]{3}$")
     pay_schedule: Literal["monthly", "biweekly", "weekly", "other"] = "monthly"
     payday_day: Optional[int] = Field(default=None, ge=1, le=31)
@@ -40,6 +40,8 @@ class InvitationRead(BaseModel):
     department_id: Optional[str] = None
     department_name: Optional[str] = None
     monthly_salary_amount_minor: int
+    pay_type: PayType = "monthly"
+    hourly_rate_minor: Optional[int] = None
     currency: str
     start_date: datetime
     expires_at: datetime
@@ -67,6 +69,8 @@ class InvitationTerms(BaseModel):
     invitation_id: str
     employer_name: str
     monthly_salary_amount_minor: int
+    pay_type: PayType = "monthly"
+    hourly_rate_minor: Optional[int] = None
     currency: str
     department_name: Optional[str] = None
     start_date: datetime

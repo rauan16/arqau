@@ -5,6 +5,8 @@ import { api, type CompanyDepartment, type CompanyMember, type CompanyMembership
 import { roleText } from "@/lib/appText";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
+import { usePersonLabel } from "../samplePeople";
+import { RoleTile } from "../tones";
 import { ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, SuccessNote } from "../ui";
 import { Confirm, useAction, useCompanyGate } from "./shared";
 
@@ -39,6 +41,7 @@ const fromMember = (member: CompanyMember) => (member.role === "owner" ? "owner"
 export function CompanyAccessPage() {
   const tx = useText();
   const locale = useLocale();
+  const personLabel = usePersonLabel();
   const { company, can, data, loading, error: loadError, load } = useCompany(read);
   const { busy, error, message, run } = useAction(load);
   const [person, setPerson] = useState("");
@@ -82,7 +85,7 @@ export function CompanyAccessPage() {
               <label className={labelText}>{tx("Employee", "Сотрудник")}
                 <select className={field} value={person} onChange={(event) => setPerson(event.target.value)} required>
                   <option value="" disabled>{tx("Choose", "Выберите")}</option>
-                  {data.candidates.map((item) => <option key={item.employment_id} value={item.employment_id}>{[item.display_name, item.department_name].filter(Boolean).join(", ")}</option>)}
+                  {data.candidates.map((item) => <option key={item.employment_id} value={item.employment_id}>{[personLabel(item.display_name), item.department_name].filter(Boolean).join(", ")}</option>)}
                 </select>
               </label>
               <RoleSelect value={role} departments={data.departments} onChange={setRole} />
@@ -98,10 +101,10 @@ export function CompanyAccessPage() {
             {data.members.map((item) => (
               <li key={item.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="break-words text-[15px] font-bold">{item.name}{item.is_you ? ` (${tx("you", "вы")})` : ""}</p>
+                  <div className="flex min-w-0 items-center gap-3"><RoleTile role={item.role} /><div className="min-w-0">
+                    <p className="break-words text-[15px] font-bold">{personLabel(item.name)}{item.is_you ? ` (${tx("you", "вы")})` : ""}</p>
                     <p className="mt-0.5 text-[12px] text-ink-soft">{roleText(item.role, item.department_name, locale)}</p>
-                  </div>
+                  </div></div>
                   {open?.id !== item.id && (
                     <div className="flex gap-2">
                       <button type="button" className={smallButton} onClick={() => setOpen({ id: item.id, kind: "change", role: fromMember(item) })}>{tx("Change", "Изменить")}</button>
@@ -121,7 +124,7 @@ export function CompanyAccessPage() {
                 )}
                 {open?.id === item.id && open.kind === "remove" && (
                   <Confirm
-                    title={item.is_you ? tx("Remove your own access?", "Закрыть доступ самому себе?") : tx(`Remove access for ${item.name}?`, `Закрыть доступ: ${item.name}?`)}
+                    title={item.is_you ? tx("Remove your own access?", "Закрыть доступ самому себе?") : tx(`Remove access for ${personLabel(item.name)}?`, `Закрыть доступ: ${personLabel(item.name)}?`)}
                     text={tx("It takes effect at once. Their employment does not change.", "Действует сразу. На работу в компании это не влияет.")}
                     action={tx("Yes, remove", "Да, закрыть")} busy={busy} danger onCancel={close}
                     onConfirm={() => void run(() => api.company.removeMember(company.id, item.id), tx("Access removed.", "Доступ закрыт."), close)}

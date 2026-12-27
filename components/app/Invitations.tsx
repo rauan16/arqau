@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Building2 } from "lucide-react";
 import { api, type EmploymentInvitation, type InvitationTerms } from "@/lib/api";
-import { errorText, formatDay } from "@/lib/appText";
+import { errorText, formatDay, payLabel, payText } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
-import { formatMinorAsTenge } from "@/lib/money";
 import { Confirm } from "./company/shared";
 import { ErrorNote, smallButton, smallPrimary } from "./ui";
 
@@ -65,8 +64,8 @@ export default function Invitations({ onChange }: { onChange?: () => void }) {
             {tx(`${item.employer_name} invites you as an employee`, `«${item.employer_name}» приглашает вас как сотрудника`)}
           </h2>
           <p className="mt-2 text-label leading-relaxed text-ink-soft">
-            {tx("Monthly salary", "Зарплата в месяц")}:{" "}
-            <b className="text-ink">{item.monthly_salary_amount_minor ? formatMinorAsTenge(item.monthly_salary_amount_minor, locale) : "—"}</b>
+            {payLabel(item, locale)}:{" "}
+            <b className="text-ink">{payText(item, locale)}</b>
             {" · "}
             {tx("Start date", "Дата начала")}: <b className="text-ink">{formatDay(item.start_date, locale)}</b>
           </p>

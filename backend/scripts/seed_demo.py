@@ -54,7 +54,7 @@ async def seed(password: str) -> None:
             key: account(ADDRESSES.get(key, f"demo.{key}@example.com"), person.name[0])
             for key, person in sample.PEOPLE.items()
         }
-        account(NEWCOMER, "Алия")
+        account(NEWCOMER, "Новый пользователь")
         await db.flush()
         await add_sample_company(db, people, "ru")
         await db.commit()

@@ -6,6 +6,7 @@ import { type FinanceSummary } from "@/lib/api";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import { monthFigures } from "@/lib/month";
+import { LeadBlock, PartsBar, type Part } from "../tones";
 import { panel, smallPrimary } from "../ui";
 import type { NextStep } from "./nextStep";
 
@@ -33,28 +34,28 @@ export default function Month({ summary, step }: { summary: FinanceSummary; step
 
   return (
     <section aria-label={tx("This month", "Этот месяц")} className={panel}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-10">
-        <div>
-          <h2 className="text-label font-medium text-ink-soft">{tx("Safe to spend this month", "Можно потратить в этом месяце")}</h2>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-8">
+        <LeadBlock alert={short > 0} quiet={safe === null}>
+          <h2 className="text-label font-semibold">{tx("Safe to spend this month", "Можно потратить в этом месяце")}</h2>
           <p className="mt-1 text-page font-bold tracking-[-0.02em] numbers sm:text-display">{safe === null ? "—" : fmt(safe)}</p>
           {safe === null ? (
-            <p className="mt-2 text-body text-ink-soft">
+            <p className="mt-2 text-body">
               {tx("Unknown until this month's income is recorded.", "Неизвестно, пока не записан доход за этот месяц.")}{" "}
               <Link href="/dashboard/finance" className="font-semibold text-orange-dark underline">{tx("Add income", "Добавить доход")}</Link>
             </p>
           ) : short > 0 ? (
             <p className="mt-2 text-body font-semibold text-danger">{tx(`${fmt(short)} short of what is set aside.`, `Не хватает ${fmt(short)} на всё, что отложено.`)}</p>
           ) : (
-            <p className="mt-2 text-body text-ink-soft">{tx(`About ${fmt(perDay)} a day until the end of the month.`, `Около ${fmt(perDay)} в день до конца месяца.`)}</p>
+            <p className="mt-2 text-body font-medium">{tx(`About ${fmt(perDay)} a day until the end of the month.`, `Около ${fmt(perDay)} в день до конца месяца.`)}</p>
           )}
-        </div>
-        <dl className="grid content-center gap-x-6 gap-y-3 border-t border-border pt-5 text-body sm:grid-cols-3 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+        </LeadBlock>
+        <dl className="grid content-center gap-x-6 gap-y-3 text-body sm:grid-cols-3">
           <Figure label={tx("Income", "Доходы")} value={fmt(summary.month_income_minor)} note={summary.carried_over_minor > 0 ? tx(`and ${fmt(summary.carried_over_minor)} from last month`, `и ${fmt(summary.carried_over_minor)} с прошлого месяца`) : ""} />
           <Figure label={tx("Expenses", "Расходы")} value={fmt(summary.month_expense_minor)} />
           <Figure label={tx("Left now", "Осталось сейчас")} value={fmt(left)} note={tx("before bills and plans", "до счетов и планов")} />
         </dl>
       </div>
-      {safe !== null && <Division summary={summary} safe={safe} short={short} />}
+      {safe !== null && <Division summary={summary} money={summary.month_income_minor + summary.carried_over_minor} safe={safe} short={short} />}
       <Step step={step} />
     </section>
   );
@@ -70,37 +71,28 @@ function Figure({ label, value, note }: { label: string; value: string; note?: s
   );
 }
 
-/** This month's money, divided. The parts always add up to the total above them. */
-function Division({ summary, safe, short }: { summary: FinanceSummary; safe: number; short: number }) {
+type Divided = Pick<FinanceSummary, "month_expense_minor" | "bills_unpaid_minor" | "budgets_set_aside_minor" | "goals_set_aside_minor" | "reserve_minor">;
+
+/** This month's money, divided. The parts always add up to the total above them. Also drawn next to an answer of the assistant. */
+export function Division({ summary, money, safe, short, className = "mt-6 border-t border-border pt-5" }: { summary: Divided; money: number; safe: number; short: number; className?: string }) {
   const tx = useText();
   const locale = useLocale();
   const fmt = (minor: number) => formatMinorAsTenge(minor, locale);
-  const money = summary.month_income_minor + summary.carried_over_minor;
-  const parts = ([
-    [tx("Spent", "Потрачено"), summary.month_expense_minor, "bg-ink"],
-    [tx("Unpaid bills", "Неоплаченные счета"), summary.bills_unpaid_minor, "bg-ink/70"],
-    [tx("Left in budgets", "Остаток бюджетов"), summary.budgets_set_aside_minor, "bg-ink/50"],
-    [tx("Goals", "Цели"), summary.goals_set_aside_minor, "bg-ink/35"],
-    [tx("Reserve", "Резерв"), summary.reserve_minor ?? 0, "bg-ink/20"],
-    [tx("Safe to spend", "Можно потратить"), safe, "bg-orange"],
-  ] as [string, number, string][]).filter(([, minor]) => minor > 0);
+  const part = (label: string, amount: number, tone: Part["tone"]): Part => ({ label, amount, tone, text: fmt(amount) });
+  const parts = [
+    part(tx("Spent", "Потрачено"), summary.month_expense_minor, "ink"),
+    part(tx("Unpaid bills", "Неоплаченные счета"), summary.bills_unpaid_minor, "blue"),
+    part(tx("Left in budgets", "Остаток бюджетов"), summary.budgets_set_aside_minor, "amber"),
+    part(tx("Goals", "Цели"), summary.goals_set_aside_minor, "teal"),
+    part(tx("Reserve", "Резерв"), summary.reserve_minor ?? 0, "stone"),
+    part(tx("Safe to spend", "Можно потратить"), safe, "orange"),
+  ];
   return (
-    <div className="mt-6 border-t border-border pt-5">
+    <div className={className}>
       <h3 className="text-label font-semibold numbers">{short > 0
         ? tx(`Needed this month: ${fmt(money + short)}. Available: ${fmt(money)}`, `Нужно в этом месяце: ${fmt(money + short)}. Есть: ${fmt(money)}`)
         : tx(`Where this month's ${fmt(money)} go`, `Куда идут ${fmt(money)} этого месяца`)}</h3>
-      <div aria-hidden="true" className="mt-3 flex h-4 gap-0.5 overflow-hidden rounded-control">
-        {parts.map(([label, minor, tone]) => <span key={label} className={`min-w-1 ${tone}`} style={{ flex: `${minor} 1 0%` }} />)}
-      </div>
-      <ul className="mt-3 grid gap-x-8 gap-y-1.5 text-body sm:grid-cols-2 lg:grid-cols-3">
-        {parts.map(([label, minor, tone]) => (
-          <li key={label} className="flex items-baseline gap-2">
-            <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-sm ${tone}`} />
-            <span className="text-ink-soft">{label}</span>
-            <span className="ml-auto whitespace-nowrap font-semibold numbers">{fmt(minor)}</span>
-          </li>
-        ))}
-      </ul>
+      <PartsBar parts={parts} />
     </div>
   );
 }

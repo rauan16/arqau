@@ -36,6 +36,7 @@ from app.services.audit_service import (
     EWA_POLICY_CREATED,
     EWA_POLICY_UPDATED,
     record_audit_event,
+    salary_created,
 )
 from app.services.company_service import assert_not_own_salary, employee_name, get_department
 from app.services.employer_service import create_employer as create_employer_service
@@ -151,6 +152,8 @@ async def list_employer_employees(
                 is_you=employee.user_id == current_user.id,
                 salary_profile_id=salary.id if salary else None,
                 monthly_salary_amount_minor=salary.monthly_salary_amount_minor if salary else None,
+                pay_type=salary.pay_type if salary else None,
+                hourly_rate_minor=salary.hourly_rate_minor if salary else None,
                 currency=salary.currency if salary else None,
             )
         )
@@ -227,6 +230,8 @@ async def onboard_employer_employee(
         employment=employment,
         currency=data.currency.upper(),
         monthly_salary_amount_minor=data.monthly_salary_amount_minor,
+        pay_type=data.pay_type,
+        hourly_rate_minor=data.hourly_rate_minor,
         pay_schedule=data.pay_schedule,
         payday_day=data.payday_day,
         effective_from=effective_from,
@@ -267,10 +272,7 @@ async def onboard_employer_employee(
             action=SALARY_PROFILE_CREATED,
             entity_type="salary_profile",
             entity_id=salary_profile.id,
-            metadata={
-                "employment_id": employment.id,
-                "monthly_salary_amount_minor": salary_profile.monthly_salary_amount_minor,
-            },
+            metadata=salary_created(salary_profile),
         )
         await db.commit()
     except IntegrityError as exc:

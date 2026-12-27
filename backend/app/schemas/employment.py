@@ -55,5 +55,7 @@ class EmploymentInvitationRead(BaseModel):
     employment_id: str
     employer_name: str
     monthly_salary_amount_minor: Optional[int] = None
+    pay_type: Optional[str] = None
+    hourly_rate_minor: Optional[int] = None
     currency: Optional[str] = None
     start_date: Optional[datetime] = None

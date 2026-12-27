@@ -11,7 +11,7 @@ import httpx2 as httpx
 
 from app.config import provider_base_url
 from app.main import app
-from app.services.ai_copilot import OpenAICopilotProvider, get_copilot_provider
+from app.services.ai_copilot import OpenAICopilotProvider, _provider_pause, get_copilot_provider
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
 
 ANSWER = {"response": "Вы заработали деньги в этом периоде, подробности в приложении.",
@@ -93,8 +93,34 @@ class ProviderFailures(EwaLifecycleCase):
         )
         for name, status, body, delay, reason in cases:
             with self.subTest(name):
+                _provider_pause.reset()
                 self.status, self.body, self.delay = status, body, delay
                 await self.assert_calculated(reason)
+
+    async def test_a_refusing_provider_is_left_alone_for_a_while(self) -> None:
+        """No credit (10 minutes) and "slow down" (30 seconds): the same honest reason, without a new call."""
+        for status, reason, seconds in ((402, "provider_no_credit", 600), (429, "provider_rate_limited", 30)):
+            with self.subTest(status):
+                _provider_pause.reset()
+                self.seen.clear()
+                self.status, self.body = status, b'{"error": {"message": "internal detail"}}'
+                for _ in range(3):
+                    await self.assert_calculated(reason)
+                self.assertEqual(len(self.seen), 1)
+                # When the pause is over the assistant returns by itself.
+                self.status, self.body = 200, completion(json.dumps(ANSWER))
+                later = time.monotonic() + seconds
+                with mock.patch.object(_provider_pause, "now", return_value=later - 5):
+                    await self.assert_calculated(reason)
+                with mock.patch.object(_provider_pause, "now", return_value=later + 5):
+                    self.assertTrue((await self.ask())["ai_metadata"]["generated"])
+                self.assertEqual(len(self.seen), 2)
+
+    async def test_other_failures_do_not_pause(self) -> None:
+        self.status, self.body = 500, b"{}"
+        await self.assert_calculated("provider_http_error")
+        self.status, self.body = 200, completion(json.dumps(ANSWER))
+        self.assertTrue((await self.ask())["ai_metadata"]["generated"])
 
     async def test_the_whole_call_has_a_limit(self) -> None:
         """A provider that keeps the connection alive must not keep the person waiting."""

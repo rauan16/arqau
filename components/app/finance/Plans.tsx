@@ -5,6 +5,7 @@ import { type Budget, type FinanceSummary, type Goal, type PlannedBill } from "@
 import { formatDay } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
+import { CategoryTile } from "../tones";
 import { dangerIconButton, EmptyNote, iconButton, smallButton, StatusBadge } from "../ui";
 import BudgetBar from "./BudgetBar";
 import type { Task } from "./forms";
@@ -55,8 +56,9 @@ export function Bills({ bills, summary, month, open }: {
           const state = status(bill);
           return (
             <li key={bill.id} className="py-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+              <div className="flex items-start gap-3">
+                <CategoryTile name={`${bill.category ?? ""} ${bill.title}`} />
+                <div className="min-w-0 flex-1">
                   <p className="break-words text-body font-semibold">{bill.title}</p>
                   <p className={`text-caption ${bill.status === "overdue" ? "font-semibold text-danger" : "text-ink-soft"}`}>
                     {bill.status === "paid" ? tx(`Paid ${formatDay(bill.paid_on, locale)}`, `Оплачен ${formatDay(bill.paid_on, locale)}`)
@@ -124,7 +126,7 @@ export function Goals({ goals, open }: { goals: Goal[]; open: Open }) {
               <span className="min-w-0 break-words font-semibold">{goal.title}</span>
               <span className="text-label font-semibold numbers">{goal.progress_pct}%</span>
             </div>
-            <div className="mt-1.5 h-2 rounded-full bg-ink/10" aria-hidden="true"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
+            <div className="mt-1.5 h-2 rounded-full bg-orange-soft" aria-hidden="true"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
             <p className="mt-1.5 text-caption text-ink-soft numbers">{tx(`${fmt(goal.current_minor)} of ${fmt(goal.target_minor)}`, `${fmt(goal.current_minor)} из ${fmt(goal.target_minor)}`)}</p>
             <p className="text-caption text-ink-soft numbers">{goal.monthly_plan_minor
               ? tx(`This month: ${fmt(goal.saved_this_month_minor)} of ${fmt(goal.monthly_plan_minor)} planned`, `В этом месяце: ${fmt(goal.saved_this_month_minor)} из ${fmt(goal.monthly_plan_minor)} по плану`)

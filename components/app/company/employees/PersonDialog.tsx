@@ -3,11 +3,13 @@
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { api, type CompanyDepartment, type CompanyPermission, type EmployerEmployee } from "@/lib/api";
-import { amountError, employmentStatusText, formatDay, roleText, todayInput } from "@/lib/appText";
+import { employmentStatusText, formatDay, payLabel, payText, roleText, todayInput } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
-import { formatMinorAsTenge, parseTenge } from "@/lib/money";
+import { formatMinorAsTenge } from "@/lib/money";
 import Dialog from "../../Dialog";
+import { usePersonLabel } from "../../samplePeople";
 import { ErrorNote, field, labelText, StatusBadge } from "../../ui";
+import { PayFields, usePay } from "./PayFields";
 import { DepartmentSelect, Facts, TaskDialog, type useAction } from "../shared";
 
 type Step = "view" | "details" | "salary" | "end" | "withdraw";
@@ -20,6 +22,7 @@ export default function PersonDialog({ item, can, departments, onClose, ...actio
 }) {
   const tx = useText();
   const locale = useLocale();
+  const personLabel = usePersonLabel();
   const [chosen, setStep] = useState<Step>("view");
   const working = item.employment_status !== "ended";
   const invited = item.employment_status === "invited";
@@ -46,7 +49,7 @@ export default function PersonDialog({ item, can, departments, onClose, ...actio
     );
   }
   return (
-    <Dialog title={personName(item, tx)} busy={action.busy} onClose={onClose}>
+    <Dialog title={personName(item, tx, personLabel)} busy={action.busy} onClose={onClose}>
       <div className="grid gap-5 px-5 py-5 sm:px-6">
         <Facts items={[
           [tx("Status", "Статус"), <StatusBadge key="status" status={item.employment_status} text={employmentStatusText(item.employment_status, locale)} />],
@@ -55,7 +58,7 @@ export default function PersonDialog({ item, can, departments, onClose, ...actio
           [tx("Last day", "Последний день"), item.end_date && formatDay(item.end_date, locale)],
           [tx("Employee number", "Табельный номер"), item.external_employee_id],
           [tx("Access to the company", "Доступ к компании"), item.company_role && roleText(item.company_role, null, locale).split(",")[0]],
-          [tx("Monthly salary", "Зарплата в месяц"), can("salary.view") && <span className="numbers">{item.monthly_salary_amount_minor ? formatMinorAsTenge(item.monthly_salary_amount_minor, locale) : "—"}</span>],
+          [payLabel(item, locale), can("salary.view") && <span className="numbers">{payText(item, locale)}</span>],
         ]} />
         {working && item.is_you && can("salary.edit") && (
           <p className="text-label text-ink-soft">{tx("Only another owner can change your salary.", "Вашу зарплату может изменить только другой владелец.")}</p>
@@ -77,25 +80,25 @@ export default function PersonDialog({ item, can, departments, onClose, ...actio
   );
 }
 
-export const personName = (item: EmployerEmployee, tx: (en: string, ru: string) => string) =>
-  `${item.display_name || tx("Employee", "Сотрудник")}${item.is_you ? ` (${tx("you", "вы")})` : ""}`;
+export const personName = (item: EmployerEmployee, tx: (en: string, ru: string) => string, label: (name?: string | null) => string) =>
+  `${label(item.display_name) || tx("Employee", "Сотрудник")}${item.is_you ? ` (${tx("you", "вы")})` : ""}`;
 
 function SalaryStep({ item, setError, run, ...task }: StepProps) {
   const tx = useText();
-  const locale = useLocale();
-  const [salary, setSalary] = useState(String((item.monthly_salary_amount_minor ?? 0) / 100));
+  const pay = usePay(item);
   function save() {
-    const minor = parseTenge(salary);
-    if (minor === null) return setError(amountError(salary, locale));
-    void run(() => api.salary.updateAmount(item.salary_profile_id!, minor), tx("Salary updated.", "Зарплата обновлена."), task.onClose);
+    const terms = pay.read(setError);
+    if (terms) void run(() => api.salary.updatePay(item.salary_profile_id!, terms), tx("Salary updated.", "Зарплата обновлена."), task.onClose);
   }
   return (
     <TaskDialog {...task} title={tx("Edit salary", "Изменить зарплату")} action={tx("Save", "Сохранить")} onSubmit={save}>
       <p className="font-semibold">{item.display_name}</p>
-      <label className={labelText}>{tx("New monthly salary, ₸", "Новая зарплата в месяц, ₸")}
-        <input data-first className={`${field} numbers`} inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} />
-      </label>
-      <p className="text-label text-ink-soft">{tx("The new salary applies to the whole current pay period.", "Новая зарплата применяется ко всему текущему периоду.")}</p>
+      <PayFields pay={pay} first />
+      <p className="text-label text-ink-soft">{pay.type !== (item.pay_type ?? "monthly")
+        ? tx("Earned pay of the whole current month is counted in the new way at once.", "Заработок за весь текущий месяц сразу считается по-новому.")
+        : pay.type === "hourly"
+          ? tx("The new rate is for shifts added from now on. Shifts already added keep their rate.", "Новая ставка действует для смен, добавленных с этого момента. У добавленных раньше ставка не меняется.")
+          : tx("The new salary applies to the whole current pay period.", "Новая зарплата применяется ко всему текущему периоду.")}</p>
     </TaskDialog>
   );
 }

@@ -10,6 +10,7 @@ import { DEMO_HOME, demoRoleText } from "@/lib/demo";
 import { useText, useTranslation } from "@/lib/language-context";
 import KeepLanguageLink from "../KeepLanguageLink";
 import { Confirm } from "../company/shared";
+import { RoleTile } from "../tones";
 import { ErrorNote } from "../ui";
 import AuthFrame, { heading, lead } from "./AuthFrame";
 
@@ -56,16 +57,16 @@ export default function DemoStart() {
   }
 
   const about = {
-    employee: tx("Aigerim: what is safe to spend, What if, the assistant and pay before payday", "Айгерим: сколько можно тратить, «Что, если», ассистент и зарплата раньше срока"),
-    owner: tx("Marat: the whole company, its payroll, rules and payments", "Марат: вся компания, фонд зарплаты, правила и выплаты"),
+    employee: tx("What is safe to spend, What if, the assistant and pay before payday", "Сколько можно тратить, «Что, если», ассистент и зарплата раньше срока"),
+    owner: tx("The whole company, its payroll, rules and payments", "Вся компания, фонд зарплаты, правила и выплаты"),
   };
-  const steps = [
-    [demoRoleText("employee", tx), tx("Requests part of the pay already earned", "Запрашивает часть уже заработанного")],
-    [demoRoleText("manager", tx), tx("Sees requests from their department", "Видит запросы своего отдела")],
-    [demoRoleText("manager", tx), tx("Approves it, or rejects it with a reason", "Одобряет его или отклоняет с причиной")],
-    [demoRoleText("owner", tx), tx("Finds it among approved requests to pay", "Находит его среди одобренных, к выплате")],
-    [demoRoleText("owner", tx), tx("Marks it as paid", "Отмечает выплату")],
-    [demoRoleText("employee", tx), tx("Sees the new status in History", "Видит новый статус в «Истории»")],
+  const steps: [DemoRole, string][] = [
+    ["employee", tx("Requests part of the pay already earned", "Запрашивает часть уже заработанного")],
+    ["manager", tx("Sees requests from their department", "Видит запросы своего отдела")],
+    ["manager", tx("Approves it, or rejects it with a reason", "Одобряет его или отклоняет с причиной")],
+    ["owner", tx("Finds it among approved requests to pay", "Находит его среди одобренных, к выплате")],
+    ["owner", tx("Marks it as paid", "Отмечает выплату")],
+    ["employee", tx("Sees the new status in History", "Видит новый статус в «Истории»")],
   ];
 
   return (
@@ -73,10 +74,11 @@ export default function DemoStart() {
       <>
         <h2 className="text-title font-bold">{tx("Pay before payday, step by step", "Зарплата раньше срока по шагам")}</h2>
         <ol className="mt-4 divide-y divide-border border-y border-border">
-          {steps.map(([who, what], index) => (
-            <li key={what} className="grid grid-cols-[20px_1fr] gap-x-3 py-3 text-body">
+          {steps.map(([role, what], index) => (
+            <li key={what} className="grid grid-cols-[12px_auto_1fr] items-center gap-x-3 py-3 text-body">
               <span className="font-semibold text-ink-soft numbers">{index + 1}</span>
-              <span><span className="block font-semibold">{who}</span><span className="text-ink-soft">{what}</span></span>
+              <RoleTile role={role} />
+              <span><span className="block font-semibold">{demoRoleText(role, tx)}</span><span className="text-ink-soft">{what}</span></span>
             </li>
           ))}
         </ol>
@@ -98,6 +100,7 @@ export default function DemoStart() {
               type="button" disabled={!!opening || state === "loading"} onClick={() => (elsewhere ? setAsking(role) : void open(role))}
               className="group flex w-full items-center gap-4 py-4 text-left disabled:opacity-60"
             >
+              <RoleTile role={role} />
               <span className="min-w-0 flex-1">
                 <span className="block text-lead font-bold group-hover:text-orange-dark">{opening === role ? tx("Opening the demo…", "Открываю демо…") : role === "owner" ? tx("Company owner", "Владелец компании") : demoRoleText(role, tx)}</span>
                 <span className="mt-0.5 block text-body text-ink-soft">{about[role]}</span>

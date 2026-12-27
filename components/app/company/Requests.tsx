@@ -7,6 +7,7 @@ import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import Dialog from "../Dialog";
+import { usePersonLabel } from "../samplePeople";
 import { EmptyNote, ErrorNote, field, labelText, PageHeader, panel, RefreshButton, smallButton, smallPrimary, StatusBadge, Toast } from "../ui";
 import { Facts, openRow, PAGE, ShowMore, TaskDialog, useAction, useCompanyGate } from "./shared";
 
@@ -20,6 +21,7 @@ const group = (item: WageAccessRequestRead) => (item.status === "pending" ? "dec
 export function CompanyRequestsPage() {
   const tx = useText();
   const locale = useLocale();
+  const personLabel = usePersonLabel();
   const { company, can, data: requests, loading, error: loadError, load } = useCompany(read);
   const { busy, error, setError, message, clear, run, list } = useAction(load);
   const [query, setQuery] = useState("");
@@ -38,7 +40,7 @@ export function CompanyRequestsPage() {
   const found = all.filter((item) =>
     (!status || item.status === status)
     && (!department || (item.department_name ?? "") === (department === "none" ? "" : department.slice(1)))
-    && (!wanted || (item.employee_name ?? "").toLowerCase().includes(wanted)));
+    && (!wanted || personLabel(item.employee_name).toLowerCase().includes(wanted)));
 
   const open = (next: Open) => { clear(); setReason(""); setTask(next); };
   const close = () => { setError(""); setTask(null); };
@@ -129,7 +131,7 @@ export function CompanyRequestsPage() {
                     <th scope="rowgroup" colSpan={3} className="md:!pb-2 md:!pt-6">
                       <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <span className="text-title font-bold">{{ decide: tx("To decide", "Ждут решения"), pay: tx("Approved, to pay", "Одобрены, к выплате"), closed: tx("Closed", "Завершены") }[name]}</span>
-                        <span className={`rounded-full px-2 text-label font-semibold numbers ${name === "decide" ? "bg-orange text-ink" : "bg-cream-soft"}`}>{items.length}</span>
+                        <span className={`rounded-full px-2 text-label font-semibold numbers ${name === "decide" ? "bg-orange text-ink" : name === "pay" ? "bg-info-soft text-info" : "bg-cream-soft"}`}>{items.length}</span>
                       </span>
                     </th>
                     <td className="whitespace-nowrap font-semibold numbers max-md:self-center md:!pb-2 md:!pt-6">{name !== "closed" && <span className="block text-right">{fmt(items.reduce((sum, item) => sum + item.amount_minor, 0))}</span>}</td>
@@ -138,7 +140,7 @@ export function CompanyRequestsPage() {
                   {(name === "closed" ? items.slice(0, shown) : items).map((item) => (
                     <tr key={item.id} onClick={openRow}>
                       <td>
-                        <button type="button" className="ui-record-name" aria-haspopup="dialog" onClick={() => open({ id: item.id, step: "view" })}>{item.employee_name || tx("Employee", "Сотрудник")}</button>
+                        <button type="button" className="ui-record-name" aria-haspopup="dialog" onClick={() => open({ id: item.id, step: "view" })}>{personLabel(item.employee_name) || tx("Employee", "Сотрудник")}</button>
                         {item.employment_status === "ended" && <span className="block text-caption text-ink-soft">{employmentStatusText("ended", locale)}</span>}
                         {item.rejection_reason && <span className="block max-w-[22rem] text-caption text-ink-soft [overflow-wrap:anywhere]">{item.rejection_reason}</span>}
                       </td>
@@ -226,10 +228,11 @@ export function CompanyRequestsPage() {
 function Heading({ item }: { item: WageAccessRequestRead }) {
   const tx = useText();
   const locale = useLocale();
+  const personLabel = usePersonLabel();
   return (
     <div>
       <p className="text-page font-bold tracking-[-0.02em] numbers">{formatMinorAsTenge(item.amount_minor, locale)}</p>
-      <p className="mt-1 text-lead font-semibold [overflow-wrap:anywhere]">{item.employee_name || tx("Employee", "Сотрудник")}</p>
+      <p className="mt-1 text-lead font-semibold [overflow-wrap:anywhere]">{personLabel(item.employee_name) || tx("Employee", "Сотрудник")}</p>
     </div>
   );
 }

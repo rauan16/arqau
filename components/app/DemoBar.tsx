@@ -36,10 +36,10 @@ export default function DemoBar({ demo }: { demo: UserDemo }) {
   }
 
   return (
-    <section aria-label={tx("Demo", "Демо")} className="border-b border-border bg-cream px-5 py-2.5 sm:px-8 lg:px-12">
+    <section aria-label={tx("Demo", "Демо")} className="border-b border-border bg-cream-orange px-5 py-2.5 sm:px-8 lg:px-12">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-label font-semibold">{tx("Demo, sample data", "Демо, данные вымышлены")}</p>
-        <div role="group" aria-label={tx("Role", "Роль")} className="ui-segments max-sm:order-last max-sm:w-full">
+        <div role="group" aria-label={tx("Role", "Роль")} className="ui-segments ui-segments-brand max-sm:order-last max-sm:w-full">
           {DEMO_ROLES.map((item) => (
             <button key={item} type="button" aria-pressed={item === role} disabled={busy} onClick={() => { if (item !== role) void go(item); }}>{demoRoleText(item, tx)}</button>
           ))}

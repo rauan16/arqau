@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type CompanyDepartment, type CompanyInvitation } from "@/lib/api";
-import { amountError, emailStatusText, formatDay, formatDeadline, invitationStatusText, todayInput } from "@/lib/appText";
+import { emailStatusText, formatDay, formatDeadline, invitationStatusText, payText, todayInput } from "@/lib/appText";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
-import { formatMinorAsTenge, parseTenge } from "@/lib/money";
 import { EmptyNote, field, labelText, smallButton, StatusBadge } from "../../ui";
+import { PayFields, usePay } from "./PayFields";
 import { DepartmentSelect, PAGE, ShowMore, TaskDialog, type useAction } from "../shared";
 
 type Action = Pick<ReturnType<typeof useAction>, "busy" | "error" | "setError" | "run">;
@@ -31,21 +31,22 @@ export function InviteDialog({ companyId, departments, busy, error, setError, ru
   const tx = useText();
   const locale = useLocale();
   const { user } = useAuth();
-  const [form, setForm] = useState(() => ({ email: "", name: "", number: "", salary: "", department: "", start: todayInput() }));
+  const [form, setForm] = useState(() => ({ email: "", name: "", number: "", department: "", start: todayInput() }));
+  const pay = usePay();
   const [chosen, setLanguage] = useState<"ru" | "en" | "">("");
   const language = chosen || locale;
   const myself = form.email.trim().toLowerCase() === user?.email.toLowerCase();
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
 
   function invite() {
-    const minor = parseTenge(form.salary);
-    if (minor === null) return setError(amountError(form.salary, locale));
+    const payTerms = pay.read(setError);
+    if (!payTerms) return;
     const terms = {
       email: form.email.trim(),
       display_name: form.name.trim() || undefined,
       external_employee_id: form.number.trim() || undefined,
       department_id: form.department || undefined,
-      monthly_salary_amount_minor: minor,
+      ...payTerms,
       start_date: form.start || undefined,
     };
     void run<unknown>(
@@ -69,7 +70,7 @@ export function InviteDialog({ companyId, departments, busy, error, setError, ru
         : tx("The person needs no account yet. The email names the company and the link, but not the salary. The link works for 7 days.", "Аккаунт заранее не нужен. В письме есть компания и ссылка, но нет зарплаты. Ссылка действует 7 дней.")}</p>
       <label className={labelText}>{tx("Full name (optional)", "Имя и фамилия (необязательно)")}<input className={field} maxLength={120} autoComplete="off" value={form.name} onChange={set("name")} /></label>
       <div className="grid items-end gap-4 sm:grid-cols-2">
-        <label className={labelText}>{tx("Monthly salary, ₸", "Зарплата в месяц, ₸")}<input className={`${field} numbers`} inputMode="decimal" placeholder="350 000" value={form.salary} onChange={set("salary")} required /></label>
+        <PayFields pay={pay} />
         <label className={labelText}>{tx("Start date", "Дата начала работы")}<input className={field} type="date" value={form.start} onChange={set("start")} required /></label>
         <DepartmentSelect label={tx("Department", "Отдел")} none={tx("No department", "Без отдела")} value={form.department} departments={departments} onChange={(id) => setForm({ ...form, department: id })} />
         <label className={labelText}>{tx("Number (optional)", "Табельный № (необязательно)")}<input className={field} maxLength={60} value={form.number} onChange={set("number")} /></label>
@@ -124,7 +125,7 @@ export function InvitationList({ companyId, items, busy, run, load, onWithdraw }
                   {item.display_name && <span className="block text-caption text-ink-soft [overflow-wrap:anywhere]">{item.email}</span>}
                 </td>
                 <td className="max-md:col-span-2">
-                  <span className="block font-medium numbers">{formatMinorAsTenge(item.monthly_salary_amount_minor, locale)}</span>
+                  <span className="block font-medium numbers">{payText(item, locale)}</span>
                   <span className="block text-caption text-ink-soft">{[item.department_name, tx(`from ${formatDay(item.start_date, locale)}`, `с ${formatDay(item.start_date, locale)}`)].filter(Boolean).join(", ")}</span>
                 </td>
                 <td className="max-md:col-span-2 max-md:mt-1">

@@ -6,8 +6,8 @@ role inside a token is never used, and neither is a client-provided scope.
 
 - super_admin: platform operator, every company.
 - owner: everything in the company.
-- manager: names, requests and departments in their scope. Never salaries,
-  payroll, roles or the activity log.
+- manager: names, shifts, requests and departments in their scope. Never
+  salaries, hourly rates, payroll, roles or the activity log.
 - employee: their own records only.
 
 Personal finances (transactions, budgets, goals, bills, chats, safe to spend)
@@ -49,16 +49,17 @@ SALARY_VIEW = "salary.view"  # individual salaries and payroll totals
 SALARY_EDIT = "salary.edit"
 REQUESTS_VIEW = "requests.view"
 REQUESTS_DECIDE = "requests.decide"
+SHIFTS_DECIDE = "shifts.decide"  # add, approve and reject worked hours
 REQUESTS_PAY = "requests.pay"  # the owner only
 
 OWNER_PERMISSIONS = frozenset({
     COMPANY_VIEW, COMPANY_EDIT, DEPARTMENTS_EDIT, MEMBERS_MANAGE, ACTIVITY_VIEW,
     EMPLOYEES_VIEW, EMPLOYEES_EDIT, EMPLOYEES_MANAGE, SALARY_VIEW, SALARY_EDIT,
-    REQUESTS_VIEW, REQUESTS_DECIDE, REQUESTS_PAY,
+    REQUESTS_VIEW, REQUESTS_DECIDE, REQUESTS_PAY, SHIFTS_DECIDE,
 })
 MANAGER_PERMISSIONS = frozenset({
     COMPANY_VIEW, EMPLOYEES_VIEW, EMPLOYEES_EDIT,
-    REQUESTS_VIEW, REQUESTS_DECIDE,
+    REQUESTS_VIEW, REQUESTS_DECIDE, SHIFTS_DECIDE,
 })
 # Marking a payment says that the company has paid, so the platform cannot do it either.
 PLATFORM_PERMISSIONS = OWNER_PERMISSIONS - {REQUESTS_PAY}

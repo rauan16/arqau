@@ -126,8 +126,10 @@ class AssistantDetailsTests(EwaLifecycleCase):
         safe = summary["safe_to_spend_minor"]
         self.assertIn(f"You can spend **{safe // 100:,} ₸**", reply["response"])
         for part in ("already spent: 78,000 ₸", "unpaid bills: 27,000 ₸", "goals: 25,000 ₸", "reserve: 60,000 ₸",
-                     "All of last month: income 450,000 ₸, expenses 310,000 ₸", "does not keep what was safe to spend last month"):
+                     "same days of last month"):  # never the whole of last month against a part of this one
             self.assertIn(part, reply["response"])
+        self.assertNotIn("310,000 ₸", reply["response"])
+        self.assertEqual(reply["visuals"], ["month_breakdown"])
         self.assertEqual(safe, 42_000_000 - 7_800_000 - 2_700_000 - 2_500_000 - 6_000_000)
 
     async def test_week_gets_the_daily_amount_and_no_invented_limit(self):

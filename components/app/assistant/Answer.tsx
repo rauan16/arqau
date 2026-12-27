@@ -8,6 +8,8 @@ import { formatDay } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import { Rows } from "../AuthenticatedPages";
+import { usePurchaseVerdict } from "../PurchaseScenario";
+import Visuals from "./Visuals";
 
 /** "39 266 ₸" stays on one line and stands out, whoever wrote the text. */
 const AMOUNT = /((?<!\d)[−-]?(?:\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?\s?₸)/;
@@ -47,6 +49,32 @@ export function AnswerBody({ text }: { text: string }) {
 }
 
 const link = "inline-flex min-h-11 items-center text-label font-semibold text-orange-dark hover:underline";
+
+/** What the server decided, above whatever explains it. The AI has no part in this line. */
+function Verdict({ label, amount, text, good }: { label: string; amount: number; text: string; good: boolean }) {
+  const tx = useText();
+  const locale = useLocale();
+  return (
+    <div className={`border-l-4 pl-4 ${good ? "border-success" : "border-orange"}`}>
+      <p className="text-label text-ink-soft">{label}: <b className="numbers text-ink">{formatMinorAsTenge(amount, locale)}</b></p>
+      <p className={`mt-1 text-title font-bold leading-snug ${good ? "text-success" : "text-orange-dark"}`}>{text}</p>
+      <p className="mt-1 text-caption text-ink-soft">{tx("Calculated by ARQAU from your records", "Рассчитано ARQAU по вашим записям")}</p>
+    </div>
+  );
+}
+
+function PurchaseVerdict({ result }: { result: PurchaseAnalysis }) {
+  const tx = useText();
+  const { verdict, good } = usePurchaseVerdict(result);
+  return <Verdict label={tx("Purchase", "Покупка")} amount={result.purchase_amount_minor} text={verdict} good={good} />;
+}
+
+function EarlyPayVerdict({ result }: { result: WithdrawalAnalysis }) {
+  const tx = useText();
+  const can = result.requestability.requestable;
+  return <Verdict label={tx("Early pay", "Досрочная выплата")} amount={result.requested_amount_minor} good={can}
+    text={can ? tx("You could request this amount.", "Эту сумму можно запросить.") : tx("You cannot request this amount now.", "Сейчас эту сумму запросить нельзя.")} />;
+}
 
 function MoneyResult({ result, saving }: { result: PurchaseAnalysis; saving: boolean }) {
   const tx = useText();
@@ -132,6 +160,8 @@ function useReason(code: string | null) {
       return tx("You have used this hour's AI answers.", "Лимит ответов ИИ на этот час исчерпан.");
     case "provider_timeout":
       return tx("The AI took too long.", "ИИ отвечал слишком долго.");
+    case "contradicts_server":
+      return tx("The AI's answer did not match our calculation, so it is not shown.", "Ответ ИИ не совпал с нашим расчётом, поэтому мы его не показываем.");
     case "malformed_response": case "schema_invalid": case "unsafe_content": case "unsupported_amount": case "provider_token_limit":
       return tx("The AI's answer did not pass our check, so it is not shown.", "Ответ ИИ не прошёл проверку, поэтому мы его не показываем.");
     default:
@@ -166,7 +196,10 @@ export default function Answer({ reply }: { reply: CopilotResponse }) {
   const money = reply.saving_analysis ?? reply.purchase_analysis;
   return (
     <div className="space-y-4">
+      {reply.purchase_analysis && <PurchaseVerdict result={reply.purchase_analysis} />}
+      {reply.withdrawal_analysis && <EarlyPayVerdict result={reply.withdrawal_analysis} />}
       <AnswerBody text={reply.response} />
+      <Visuals reply={reply} />
       {money && <MoneyResult result={money} saving={!!reply.saving_analysis} />}
       {reply.withdrawal_analysis && <EarlyPayResult result={reply.withdrawal_analysis} />}
       <Records reply={reply} />

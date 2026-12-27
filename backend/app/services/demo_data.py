@@ -1,7 +1,7 @@
 """The sample company: every figure of the demo, in one place.
 
 Used by the public demo (demo_service) and by the local one (scripts/seed_demo).
-All people and companies are made up. Texts are (Russian, English) pairs and
+All companies are made up, and people carry their role instead of a name. Texts are (Russian, English) pairs and
 amounts are whole tenge. Totals are never listed here: the server counts them.
 """
 
@@ -12,8 +12,14 @@ Text = tuple[str, str]
 
 COMPANY: Text = ("Пример", "Sample Company")
 LEGAL_NAME: Text = ("ТОО «Пример»", "Sample Company LLP")
-SALES, WAREHOUSE = "sales", "warehouse"
-DEPARTMENTS: dict[str, Text] = {SALES: ("Продажи", "Sales"), WAREHOUSE: ("Склад", "Warehouse")}
+DINING, KITCHEN = "dining", "kitchen"
+DEPARTMENTS: dict[str, Text] = {DINING: ("Зал", "Dining room"), KITCHEN: ("Кухня", "Kitchen")}
+
+# Days of the month with a shift: two on, two off, weekends included. 14 shifts of 12 paid
+# hours are 168 hours a month. The hours and rates are made up, not advice on working time.
+SHIFT_HOURS = 12
+FIRST_TEAM = (1, 2, 5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26)
+SECOND_TEAM = (3, 4, 7, 8, 11, 12, 15, 16, 19, 20, 23, 24, 27, 28)
 
 
 @dataclass(frozen=True)
@@ -21,18 +27,20 @@ class Person:
     name: Text  # how the person introduces themselves
     full_name: Optional[Text] = None  # as the company typed it
     department: Optional[str] = None
-    salary: int = 0
+    salary: int = 0  # a month, or
+    rate: int = 0  # an hour, with the days of the shifts
+    shifts: tuple[int, ...] = ()
     days: int = 0  # since the first working day
 
 
 OWNER, EMPLOYEE, MANAGER = "owner", "employee", "manager"
 PEOPLE: dict[str, Person] = {
-    OWNER: Person(("Марат", "Marat")),
-    EMPLOYEE: Person(("Айгерим", "Aigerim"), ("Айгерим Садыкова", "Aigerim Sadykova"), SALES, 420_000, 300),
-    MANAGER: Person(("Данияр", "Daniyar"), ("Данияр Ким", "Daniyar Kim"), SALES, 480_000, 540),
-    "dana": Person(("Дана", "Dana"), ("Дана Оспанова", "Dana Ospanova"), SALES, 360_000, 210),
-    "timur": Person(("Тимур", "Timur"), ("Тимур Ахметов", "Timur Akhmetov"), WAREHOUSE, 320_000, 400),
-    "saule": Person(("Сауле", "Saule"), ("Сауле Нурланова", "Saule Nurlanova"), WAREHOUSE, 300_000, 95),
+    OWNER: Person(("Владелец компании", "Company owner")),
+    EMPLOYEE: Person(("Сотрудник", "Employee"), ("Сотрудник", "Employee"), DINING, rate=2_500, shifts=FIRST_TEAM, days=300),
+    MANAGER: Person(("Менеджер", "Manager"), ("Менеджер", "Manager"), DINING, salary=480_000, days=540),
+    "second": Person(("Сотрудник 2", "Employee 2"), ("Сотрудник 2", "Employee 2"), DINING, rate=2_100, shifts=SECOND_TEAM, days=210),
+    "third": Person(("Сотрудник 3", "Employee 3"), ("Сотрудник 3", "Employee 3"), KITCHEN, rate=2_300, shifts=FIRST_TEAM, days=400),
+    "fourth": Person(("Сотрудник 4", "Employee 4"), ("Сотрудник 4", "Employee 4"), KITCHEN, rate=1_900, shifts=SECOND_TEAM, days=95),
 }
 
 # Early pay: half of what is earned so far, from 1,000 tenge, up to 5 times a month.
@@ -93,8 +101,8 @@ RESERVE = 60_000
 # Closed requests of last month: (person, tenge, day, outcome, reason)
 CLOSED_REQUESTS = (
     (EMPLOYEE, 15_000, 17, "paid", None),
-    ("saule", 20_000, 20, "paid", None),
+    ("fourth", 20_000, 20, "paid", None),
     (EMPLOYEE, 25_000, 26, "rejected", ("Зарплатная ведомость уже закрыта", "Payroll is already closed")),
 )
 # Open ones: (person, wanted tenge, state)
-OPEN_REQUESTS = (("dana", 30_000, "approved"), ("timur", 20_000, "pending"))
+OPEN_REQUESTS = (("second", 30_000, "approved"), ("third", 20_000, "pending"))

@@ -1,109 +1,89 @@
 "use client";
 
-import KeepLanguageLink from "@/components/app/KeepLanguageLink";
-import { motion } from "framer-motion";
-import { ArrowRight, Award, Handshake, Plug, UserRoundCheck, Users } from "lucide-react";
-import { useTranslation } from "@/lib/language-context";
-import { easeOut, fadeUp } from "@/lib/animations";
-
-const benefits = [
-  { icon: UserRoundCheck, titleKey: "employerCard1Title", textKey: "employerCard1Text" },
-  { icon: Award, titleKey: "employerCard2Title", textKey: "employerCard2Text" },
-  { icon: Plug, titleKey: "employerCard3Title", textKey: "employerCard3Text" },
-  { icon: Handshake, titleKey: "employerCard4Title", textKey: "employerCard4Text" },
-  { icon: Users, titleKey: "employerCard5Title", textKey: "employerCard5Text" },
-] as const;
+import Image from "next/image";
+import { ClipboardCheck, Gauge, UsersRound } from "lucide-react";
+import { landingFacts } from "@/lib/landingFacts";
+import { useLocale, useText } from "@/lib/language-context";
+import { formatMinorAsTenge } from "@/lib/money";
+import { SAMPLE_REQUESTS } from "@/lib/sampleMonth";
+import { Badge, Pending, PilotLink, PilotNote, Title } from "./parts";
 
 export default function EmployerSection() {
-  const { t } = useTranslation();
-  const l = t.landing;
-
+  const tx = useText();
+  const locale = useLocale();
+  const { waitlistRestaurants, contactEmail } = landingFacts;
+  const works = [
+    { Icon: Gauge, title: tx("Your limits", "Ваши лимиты"), text: tx("what part of earned pay, how often", "какую часть и как часто") },
+    { Icon: ClipboardCheck, title: tx("Every request", "Каждый запрос"), text: tx("approve or reject with a reason", "одобрить или отклонить с причиной") },
+    { Icon: UsersRound, title: tx("Access by role", "Доступ по ролям"), text: tx("a manager sees one department", "менеджер видит только свой отдел") },
+  ];
+  const notYet = [
+    tx("No payroll or bank connections. People, pay and shifts are entered by hand", "Нет связи с банками и расчётом зарплаты. Людей, оплату и смены вносят вручную"),
+    tx("No money transfers. The company pays employees itself", "Нет перевода денег. Компания платит сотрудникам сама"),
+    tx("No overtime, night or holiday rates, bonuses, taxes or deductions", "Нет сверхурочных, ночных и праздничных ставок, бонусов, налогов и удержаний"),
+  ];
+  const status = {
+    pending: tx("Waiting for your decision", "Ждёт вашего решения"),
+    approved: tx("Approved, the company pays it", "Одобрен, платит компания"),
+    paid: tx("Marked as paid last month", "Отмечен выплаченным в прошлом месяце"),
+  };
+  const dot = { pending: "bg-orange", approved: "bg-ink", paid: "bg-[#c9c0b5]" };
   return (
-    <section id="solutions" className="relative overflow-hidden bg-cream py-16 sm:py-20 lg:py-28">
-      {/* Soft warm wash behind the hero and a thin hairline accent at the section edge. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[380px]"
-        style={{
-          background: "radial-gradient(58% 100% at 50% 0%, var(--cream-orange) 0%, transparent 72%)",
-          opacity: 0.8,
-        }}
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-border" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[2px] w-16 -translate-x-1/2 bg-orange/50"
-      />
-
-      <div className="container-arqau relative">
-        <div className="mx-auto flex max-w-[780px] flex-col items-center text-center">
-          <motion.span {...fadeUp(0)} className="pill-badge mb-5">
-            {l.employerEyebrow}
-          </motion.span>
-
-          <motion.p {...fadeUp(0.05)} className="eyebrow">
-            {l.employerCorporateLabel}
-          </motion.p>
-
-          <motion.h2
-            {...fadeUp(0.1)}
-            className="mt-4 text-balance text-[34px] font-extrabold leading-[1.06] tracking-normal text-ink sm:text-[46px] lg:text-[54px]"
-          >
-            {l.employerTitleLead}{" "}
-            <span className="font-serif font-medium italic text-orange-dark">{l.employerTitleHighlight}</span>
-            {l.employerTitleTail}
-          </motion.h2>
-
-          <motion.p
-            {...fadeUp(0.18)}
-            className="mt-6 max-w-[620px] text-[16px] leading-[1.75] text-ink-soft sm:text-[17px]"
-          >
-            {l.employerSubtitle}
-          </motion.p>
-
-          <motion.div
-            {...fadeUp(0.26)}
-            className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4"
-          >
-            <KeepLanguageLink href="/signup" className="btn-primary w-full sm:w-auto">
-              {l.employerCta} <ArrowRight size={17} className="btn-arrow" />
-            </KeepLanguageLink>
-            <a href="#product" className="btn-outline w-full sm:w-auto">
-              {l.employerCtaSecondary} <ArrowRight size={16} className="btn-arrow" />
-            </a>
-          </motion.div>
+    <section id="employers" className="land-section bg-canvas">
+      <div className="land-wrap">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
+          <div>
+            <Badge>{tx("For companies", "Для компаний")}</Badge>
+            <Title first={tx("You set the rules. They keep", "Правила задаёте вы. Личные финансы")} second={tx("their privacy", "остаются личными")} />
+            <p className="land-lead mt-5">{tx(
+              "You decide on limits and every payment. Employees' expenses, budgets, goals and chats stay closed to you. Made first for restaurants, hotels and other shift-based teams.",
+              "Вы решаете, какие лимиты и выплаты возможны. Расходы, бюджеты, цели и переписка сотрудников вам не видны. В первую очередь для ресторанов, гостиниц и других сменных команд.",
+            )}</p>
+            <PilotLink className="btn-accent mt-8" />
+            <PilotNote className="mt-4" />
+          </div>
+          {/* The photo and the card over it, at the place they have in 03.png. */}
+          <div className="relative">
+            <Image src="/landing/office-left.webp" alt="" width={520} height={372} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[4/3] w-full rounded-[24px] object-cover sm:aspect-[16/9] lg:aspect-[4/3] xl:hidden" />
+            <Image src="/landing/office.webp" alt="" width={914} height={372} sizes="75vw" className="aspect-[914/480] w-full rounded-[24px] object-cover object-right max-xl:hidden" />
+            <ul className="space-y-5 rounded-[24px] bg-[#fdfaf6] p-6 max-sm:relative max-sm:mx-4 max-sm:-mt-16 max-sm:border max-sm:border-border sm:absolute sm:right-[3%] sm:top-1/2 sm:w-[324px] sm:-translate-y-1/2 xl:right-[2%] xl:top-[47%] xl:flex xl:min-h-[76%] xl:w-[55%] xl:flex-col xl:justify-center xl:space-y-6 xl:px-8 xl:py-6">
+              {works.map(({ Icon, title, text }) => (
+                <li key={title} className="flex items-center gap-4 xl:gap-5">
+                  <span aria-hidden="true" className="land-icon xl:!h-14 xl:!w-14"><Icon size={24} strokeWidth={1.75} /></span>
+                  <p className="text-[16px] leading-[1.45]"><b className="block text-[17px] font-semibold">{title}</b><span className="text-ink-soft">{text}</span></p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
+        {waitlistRestaurants !== null && (
+          <p className="mt-8 text-[16px] font-semibold">{tx(`Restaurants on the waitlist: ${waitlistRestaurants}. They are not pilots or customers yet.`, `Ресторанов в листе ожидания: ${waitlistRestaurants}. Это ещё не пилоты и не клиенты.`)}</p>
+        )}
+        {waitlistRestaurants === null && <Pending className="mt-8">Restaurants on the waitlist. Needed: written confirmation from each and permission to be counted, then set waitlistRestaurants in lib/landingFacts.ts.</Pending>}
+        {!contactEmail && <Pending className="mt-3">A mailbox for employers. Set contactEmail in lib/landingFacts.ts.</Pending>}
 
-        <div className="mt-14 grid gap-4 sm:mt-16 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-5">
-          {benefits.map((b, index) => (
-            <motion.article
-              key={b.titleKey}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.6, delay: 0.05 + index * 0.07, ease: easeOut }}
-              className="group flex flex-col rounded-[16px] border border-border bg-white/75 p-6 transition-colors duration-300 hover:border-orange/40 hover:bg-white"
-            >
-              <b.icon size={22} strokeWidth={1.7} className="text-orange" aria-hidden="true" />
-              <h3 className="mt-4 text-[15.5px] font-extrabold leading-snug text-ink">{l[b.titleKey]}</h3>
-              <p className="mt-2 text-[13.5px] leading-[1.65] text-ink-soft">{l[b.textKey]}</p>
-              <span
-                aria-hidden="true"
-                className="mt-5 h-[2px] w-6 rounded-full bg-orange/30 transition-all duration-300 group-hover:w-12 group-hover:bg-orange"
-              />
-            </motion.article>
-          ))}
+        <div className="mt-14 grid gap-x-14 gap-y-10 lg:mt-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="land-card sm:!p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6"><h3 className="land-h3">{tx("Requests", "Запросы")}</h3><p className="land-note">{tx("Sample company from the demo", "Компания-пример из демо")}</p></div>
+            <ul className="mt-4 divide-y divide-border">
+              {SAMPLE_REQUESTS.map(({ who, department, amount, state }) => (
+                <li key={who.en} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-4 sm:grid-cols-[1fr_1.3fr_auto]">
+                  <p className="text-[16px] font-semibold">{who[locale]}<span className="block text-[14px] font-normal text-ink-soft">{department[locale]}</span></p>
+                  <p className="flex items-center gap-2.5 text-[15px] max-sm:order-last max-sm:col-span-2"><span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${dot[state]}`} />{status[state]}</p>
+                  <p className="text-right text-[18px] font-semibold tracking-[-0.02em] numbers">{formatMinorAsTenge(amount, locale).replaceAll(" ", "\u00a0")}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="land-h3">{tx("What ARQAU does not do yet", "Чего ARQAU пока не делает")}</h3>
+            <ul className="mt-3 divide-y divide-border">{notYet.map((item) => <li key={item} className="land-text py-3">{item}</li>)}</ul>
+            <p className="land-note mt-3 border-t border-border pt-4">{tx(
+              "Before the first real payout we need legal advice on early wage payments in Kazakhstan and written terms with the employer.",
+              "До первой реальной выплаты нужны юридическое заключение о досрочных выплатах в Казахстане и письменные условия с работодателем.",
+            )}</p>
+          </div>
         </div>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mx-auto mt-10 max-w-[720px] text-center text-[12.5px] leading-relaxed text-ink-muted lg:mt-12"
-        >
-          {l.employerDisclaimer}
-        </motion.p>
       </div>
     </section>
   );

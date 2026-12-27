@@ -7,10 +7,12 @@ import { formatDay, formatDeadline } from "@/lib/appText";
 import type { Locale } from "@/lib/i18n";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
+import { CategoryTile, PartsBar, toneOf } from "../tones";
 import { EmptyNote, field, iconButton, labelText, smallButton } from "../ui";
 import type { Task } from "./forms";
 
 const SHOWN = 25;
+const TOP = 5;
 /** "Food" and "food " are one category, as on the server. */
 export const categoryKey = (category?: string | null) => (category ?? "").trim().split(/\s+/).join(" ").toLowerCase();
 /** Each category once, in the spelling met first. */
@@ -66,6 +68,20 @@ export default function FinanceHistory({ items, total, month, loadingMore, onMor
   const sum = (kind: Transaction["type"]) => found.reduce((all, item) => (item.type === kind ? all + item.amount_minor : all), 0);
   const income = sum("income");
   const expenses = sum("expense");
+  // The largest categories of what is listed; the rest together, so the parts add up to the expenses above.
+  const byCategory = new Map<string, { label: string; amount: number }>();
+  for (const item of found) if (item.type === "expense") {
+    const label = item.category?.trim() || tx("No category", "Без категории");
+    const entry = byCategory.get(categoryKey(label)) ?? { label, amount: 0 };
+    entry.amount += item.amount_minor;
+    byCategory.set(categoryKey(label), entry);
+  }
+  const ranked = [...byCategory.values()].sort((a, b) => b.amount - a.amount);
+  const others = ranked.slice(TOP).reduce((all, { amount }) => all + amount, 0);
+  const split = [
+    ...ranked.slice(0, TOP).map(({ label, amount }) => ({ label, amount, tone: toneOf(label), text: fmt(amount) })),
+    ...(others ? [{ label: tx("Everything else", "Остальное"), amount: others, tone: "ink" as const, text: fmt(others) }] : []),
+  ];
   const filtered = !!(type || category || wanted || period !== "all");
   const clear = () => { setType(""); setPeriod("all"); setCategory(""); setQuery(""); setShown(SHOWN); };
 
@@ -105,6 +121,12 @@ export default function FinanceHistory({ items, total, month, loadingMore, onMor
             {income > 0 && <span>{tx("Income", "Доходы")}: <b className="text-ink">{fmt(income)}</b></span>}
             {expenses > 0 && <span>{tx("Expenses", "Расходы")}: <b className="text-ink">{fmt(expenses)}</b></span>}
           </p>
+          {ranked.length > 1 && (
+            <section aria-label={tx("Expenses by category", "Расходы по категориям")} className="border-b border-border py-4">
+              <h3 className="text-label font-semibold">{tx("Expenses by category", "Расходы по категориям")}</h3>
+              <PartsBar parts={split} />
+            </section>
+          )}
           {found.length === 0 && (
             <>
               <EmptyNote>{tx("Nothing matches these filters.", "По этим условиям ничего нет.")}</EmptyNote>
@@ -115,11 +137,11 @@ export default function FinanceHistory({ items, total, month, loadingMore, onMor
             {found.slice(0, shown).map((item) => {
               const details = [item.merchant !== name(item) && item.merchant, item.description !== name(item) && item.description].filter(Boolean).join(" · ");
               return (
-                <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 sm:grid-cols-[6.75rem_minmax(0,1fr)_auto_auto]">
-                  <span className="hidden text-label text-ink-soft numbers sm:block">{day(item)}</span>
+                <li key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2">
+                  <CategoryTile name={name(item)} income={item.type === "income"} />
                   <span className="min-w-0">
                     <span className="block truncate text-body font-semibold">{name(item)}</span>
-                    <span className="block truncate text-caption text-ink-soft"><span className="sm:hidden">{day(item)}{details && " · "}</span>{details}</span>
+                    <span className="block truncate text-caption text-ink-soft">{[day(item), details].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className={`whitespace-nowrap text-right text-body font-semibold numbers ${item.type === "income" ? "text-success" : ""}`}>{item.type === "income" ? "+" : "−"}{fmt(item.amount_minor)}</span>
                   <button type="button" aria-label={tx(`Edit: ${name(item)}, ${fmt(item.amount_minor)}`, `Изменить: ${name(item)}, ${fmt(item.amount_minor)}`)} onClick={() => open({ kind: "transaction", type: item.type, item })} className={iconButton}><Pencil size={15} /></button>

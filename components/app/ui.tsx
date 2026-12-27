@@ -102,8 +102,8 @@ export function Stat({ label, value, note }: { label: string; value: string; not
 
 const TONES: Record<string, string> = {
   pending: "border-warning-line bg-warning-soft text-warning",
-  invited: "border-info-line bg-info-soft text-info",
-  approved: "border-success-line bg-success-soft text-success",
+  invited: "border-warning-line bg-warning-soft text-warning",
+  approved: "border-info-line bg-info-soft text-info",
   active: "border-success-line bg-success-soft text-success",
   paid: "border-success-line bg-success-soft text-success",
   completed: "border-success-line bg-success-soft text-success",
@@ -114,7 +114,8 @@ const TONES: Record<string, string> = {
 
 export function StatusBadge({ status, text }: { status: string; text: string }) {
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-caption font-semibold ${TONES[status] ?? "border-border bg-cream text-ink-soft"}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-semibold ${TONES[status] ?? "border-border bg-cream text-ink-soft"}`}>
+      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {text}
     </span>
   );

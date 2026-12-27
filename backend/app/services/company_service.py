@@ -19,6 +19,8 @@ from app.models import (
     EMPLOYMENT_ENDED,
     EMPLOYMENT_INVITED,
     INVITATION_PENDING,
+    PAY_HOURLY,
+    SHIFT_APPROVED,
     AuditLog,
     Department,
     Employee,
@@ -28,6 +30,7 @@ from app.models import (
     SalaryProfile,
     User,
     WageAccessRequest,
+    WorkShift,
 )
 from app.schemas.company import (
     CompanyOverview,
@@ -36,6 +39,7 @@ from app.schemas.company import (
     RequestTotals,
 )
 from app.services import audit_service as audit
+from app.services.shift_service import shift_amount
 
 PAYROLL_CURRENCY = "KZT"
 
@@ -226,19 +230,31 @@ async def build_overview(db: AsyncSession, access: CompanyAccess, month: date) -
     # -- payroll ------------------------------------------------------------
     payroll: dict[Optional[str], Payroll] = {}
     if access.can(SALARY_VIEW):
-        in_tenge = and_(SalaryProfile.status == "active", SalaryProfile.currency == PAYROLL_CURRENCY)
-        for department, amount, counted, people in await db.execute(
+        paid_in_tenge = and_(SalaryProfile.status == "active", SalaryProfile.currency == PAYROLL_CURRENCY)
+        in_tenge = and_(paid_in_tenge, SalaryProfile.pay_type != PAY_HOURLY)
+        by_the_hour = and_(paid_in_tenge, SalaryProfile.pay_type == PAY_HOURLY)
+        for department, amount, counted, hourly, people in await db.execute(
             select(
                 Employment.department_id,
                 func.sum(case((in_tenge, SalaryProfile.monthly_salary_amount_minor), else_=0)),
                 func.sum(case((in_tenge, 1), else_=0)),
+                func.sum(case((by_the_hour, 1), else_=0)),
                 func.count(),
             )
             .outerjoin(SalaryProfile, SalaryProfile.employment_id == Employment.id)
             .where(*in_scope, Employment.status == EMPLOYMENT_ACTIVE)
             .group_by(Employment.department_id)
         ):
-            payroll[department] = Payroll(amount_minor=amount, employees=counted, not_counted=people - counted)
+            payroll[department] = Payroll(
+                amount_minor=amount, employees=counted, hourly_employees=hourly, not_counted=people - counted - hourly)
+        for department, minutes, rate in await db.execute(
+            select(Employment.department_id, WorkShift.minutes, WorkShift.hourly_rate_minor)
+            .join(Employment, Employment.id == WorkShift.employment_id)
+            .join(SalaryProfile, SalaryProfile.employment_id == Employment.id)
+            .where(*in_scope, Employment.status == EMPLOYMENT_ACTIVE, by_the_hour, WorkShift.status == SHIFT_APPROVED,
+                   WorkShift.work_date >= first_day.date(), WorkShift.work_date < next_month.date())
+        ):
+            payroll[department].shifts_amount_minor += shift_amount(minutes, rate)
 
     # -- departments ----------------------------------------------------------
     query = select(Department).where(Department.employer_id == company)
@@ -276,6 +292,8 @@ async def build_overview(db: AsyncSession, access: CompanyAccess, month: date) -
             amount_minor=sum(p.amount_minor for p in payroll.values()),
             employees=sum(p.employees for p in payroll.values()),
             not_counted=sum(p.not_counted for p in payroll.values()),
+            hourly_employees=sum(p.hourly_employees for p in payroll.values()),
+            shifts_amount_minor=sum(p.shifts_amount_minor for p in payroll.values()),
         ) if access.can(SALARY_VIEW) else None,
         departments=departments,
     )
@@ -295,8 +313,11 @@ ACTIVITY_DETAILS: dict[str, tuple[str, ...]] = {
     audit.INVITATION_DECLINED: (),
     audit.INVITATION_WITHDRAWN: (),
     audit.EMPLOYMENT_ENDED_EVENT: ("last_day", "cancelled_requests", "access_removed"),
-    audit.SALARY_PROFILE_CREATED: ("monthly_salary_amount_minor",),
+    audit.SALARY_PROFILE_CREATED: ("monthly_salary_amount_minor", "hourly_rate_minor"),
     audit.SALARY_PROFILE_UPDATED: ("before", "after"),
+    audit.SHIFT_RECORDED: ("date", "minutes"),
+    audit.SHIFT_APPROVED: ("date", "minutes"),
+    audit.SHIFT_REJECTED: ("date", "minutes"),
     audit.EWA_POLICY_CREATED: (),
     audit.EWA_POLICY_UPDATED: (),
     audit.DEPARTMENT_CREATED: ("name",),
@@ -313,15 +334,21 @@ ACTIVITY_DETAILS: dict[str, tuple[str, ...]] = {
 }
 
 
+def _pay(name: str, terms: dict) -> dict:
+    rate = terms.get("hourly_rate_minor")
+    return {f"{name}_minor": rate, f"{name}_per_hour": True} if rate else {
+        f"{name}_minor": terms.get("monthly_salary_amount_minor")}
+
+
 def _details(row: AuditLog) -> dict:
     source = row.details or {}
     shown = {key: source[key] for key in ACTIVITY_DETAILS[row.action] if source.get(key) is not None}
     if row.action == audit.SALARY_PROFILE_CREATED:
-        return {"amount_minor": shown.get("monthly_salary_amount_minor")}
+        return _pay("amount", shown)
     if row.action == audit.SALARY_PROFILE_UPDATED:
         return {
-            f"{side}_minor": shown[side].get("monthly_salary_amount_minor")
-            for side in ("before", "after") if isinstance(shown.get(side), dict)
+            key: value for side in ("before", "after") if isinstance(shown.get(side), dict)
+            for key, value in _pay(side, shown[side]).items()
         }
     return shown
 
@@ -382,6 +409,8 @@ async def list_activity(db: AsyncSession, employer_id: str, limit: int, offset: 
             return names.get(owners_of_requests.get(row.entity_id, ""))
         if row.entity_type == "employer_admin":
             return names.get((row.details or {}).get("user_id", ""))
+        if row.entity_type == "work_shift":
+            return names.get((row.details or {}).get("employment_id", ""))
         return names.get(row.entity_id or "")
 
     return [

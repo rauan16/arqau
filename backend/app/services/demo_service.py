@@ -29,6 +29,10 @@ from app.models import (
     COMPANY_OWNER,
     DEFAULT_ROLE,
     EMPLOYMENT_ACTIVE,
+    PAY_HOURLY,
+    PAY_MONTHLY,
+    SHIFT_APPROVED,
+    SHIFT_WAITING,
     AuditLog,
     Budget,
     DemoSandbox,
@@ -50,6 +54,7 @@ from app.models import (
     Transaction,
     User,
     WageAccessRequest,
+    WorkShift,
 )
 from app.services import audit_service as audit
 from app.services import demo_data as sample
@@ -144,17 +149,41 @@ async def add_sample_company(
         await db.flush()
         db.add(SalaryProfile(
             id=_new_id(), employment_id=employment.id, currency="KZT", monthly_salary_amount_minor=person.salary * 100,
+            pay_type=PAY_HOURLY if person.rate else PAY_MONTHLY, hourly_rate_minor=person.rate * 100 or None,
             pay_schedule="monthly", payday_day=1, effective_from=joined, created_at=joined, updated_at=joined,
         ))
         log(joined, people[key], audit.EMPLOYMENT_ACCEPTED, "employment", employment.id)
-    manager, sales = people[sample.MANAGER], departments[sample.SALES]
+    manager, dining = people[sample.MANAGER], departments[sample.DINING]
     promoted = now - timedelta(days=500)
     # Handles the requests of one department. Does not see salaries.
     membership = EmployerAdmin(id=_new_id(), user_id=manager.id, employer_id=company.id, role=COMPANY_MANAGER,
-                               department_id=sales.id, created_at=promoted)
+                               department_id=dining.id, created_at=promoted)
     db.add(membership)
     log(promoted, owner, audit.EMPLOYER_ADMIN_ASSIGNED, "employer_admin", membership.id,
-        {"user_id": manager.id, "role": COMPANY_MANAGER, "department": sales.name})
+        {"user_id": manager.id, "role": COMPANY_MANAGER, "department": dining.name})
+
+    # This month's shifts until yesterday. The newest one still waits for the manager or the owner.
+    for key, employment in employments.items():
+        person = sample.PEOPLE[key]
+        worked = [day for day in person.shifts if day < today.day]
+        decided_by = manager if employment.department_id == dining.id else owner
+        for number, day in enumerate(worked, 1):
+            waits = number == len(worked) and number > 1
+            at = min(_utc(today.replace(day=day), 23), now)
+            shift = WorkShift(
+                id=_new_id(), employer_id=company.id, employment_id=employment.id, work_date=today.replace(day=day),
+                minutes=sample.SHIFT_HOURS * 60, hourly_rate_minor=person.rate * 100, created_at=at,
+                recorded_by_user_id=people[key].id, status=SHIFT_WAITING if waits else SHIFT_APPROVED,
+            )
+            db.add(shift)
+            details = {"employment_id": employment.id, "date": shift.work_date.isoformat(), "minutes": shift.minutes}
+            if not waits:
+                shift.decided_by_user_id, shift.decided_at = decided_by.id, min(at + timedelta(hours=11), now)
+            # The log would be shifts only: the sample one keeps the newest two of each person.
+            if number > len(worked) - 2:
+                log(at, people[key], audit.SHIFT_RECORDED, "work_shift", shift.id, details)
+                if not waits:
+                    log(shift.decided_at, decided_by, audit.SHIFT_APPROVED, "work_shift", shift.id, details)
 
     _add_finances(db, people[sample.EMPLOYEE], today, now, text)
     await db.flush()
@@ -162,7 +191,7 @@ async def add_sample_company(
     def request(key: str, tenge: int, state: str, period: date, asked: datetime, step: timedelta, reason=None) -> None:
         employment, person = employments[key], people[key]
         # The manager decides for the department, the owner pays.
-        decided_by = manager if employment.department_id == sales.id else owner
+        decided_by = manager if employment.department_id == dining.id else owner
         row = WageAccessRequest(
             id=_new_id(), user_id=person.id, amount_minor=tenge * 100, status=state, created_at=asked, updated_at=asked,
             pay_period_start=datetime.combine(period, time()),
@@ -236,7 +265,7 @@ async def create_copy(db: AsyncSession, language: str, now: Optional[datetime] =
     people = {}
     for key, person in sample.PEOPLE.items():
         people[key] = User(
-            id=_new_id(), email=f"{person.name[1].lower()}.{mark}@{DOMAIN}", name=person.name[0 if language == "ru" else 1],
+            id=_new_id(), email=f"{key}.{mark}@{DOMAIN}", name=person.name[0 if language == "ru" else 1],
             hashed_password=no_account_hash(), language=language, role=DEFAULT_ROLE, demo_sandbox_id=copy.id,
         )
         db.add(people[key])
@@ -278,6 +307,7 @@ async def delete_copy(db: AsyncSession, copy_id: str) -> None:
         (WageAccessRequest, or_(WageAccessRequest.user_id.in_(users), WageAccessRequest.employer_id.in_(companies))),
         (Invitation, or_(Invitation.employer_id.in_(companies), Invitation.invited_by_user_id.in_(users))),
         (EmployerAdmin, or_(EmployerAdmin.employer_id.in_(companies), EmployerAdmin.user_id.in_(users))),
+        (WorkShift, WorkShift.employer_id.in_(companies)),
         (SalaryProfile, SalaryProfile.employment_id.in_(select(Employment.id).where(jobs).scalar_subquery())),
         (Employment, jobs),
         (Employee, Employee.user_id.in_(users)),

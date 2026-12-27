@@ -5,10 +5,15 @@ import Home from "@/app/page";
 import { GetMoneyPage, WhatIfPage } from "@/components/app/AuthenticatedPages";
 import { AuthPage } from "@/components/app/auth/AuthPage";
 import WaitlistPage from "@/components/app/auth/WaitlistPage";
+import PrivacyPage from "@/components/landing/PrivacyPage";
+import VideoSection, { embedAddress } from "@/components/landing/VideoSection";
+import { landingFacts } from "@/lib/landingFacts";
 import { LanguageProvider } from "@/lib/language-context";
+import { checkSamplePurchase, SAMPLE_WAGES } from "@/lib/sampleMonth";
 
 const analyzePurchase = vi.hoisted(() => vi.fn());
 const ewa = vi.hoisted(() => ({ getCalculation: vi.fn(), getRequests: vi.fn(), cancelRequest: vi.fn() }));
+const shifts = vi.hoisted(() => ({ mine: vi.fn(), addMine: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -25,6 +30,7 @@ vi.mock("@/lib/api", async (original) => {
       finance: { ...real.api.finance, getBudgets: async () => [{ id: "b", category: "Food" }] },
       financial: { ...real.api.financial, analyzePurchase },
       ewa: { ...real.api.ewa, ...ewa },
+      shifts: { ...real.api.shifts, ...shifts },
       invitations: { ...real.api.invitations, mine: async () => [] },
       employments: { ...real.api.employments, invitations: async () => [] },
     },
@@ -51,6 +57,8 @@ function type(input: HTMLInputElement | HTMLSelectElement, value: string) {
 
 beforeAll(() => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
   const observer = class { observe() {} unobserve() {} disconnect() {} };
   vi.stubGlobal("IntersectionObserver", observer);
   vi.stubGlobal("ResizeObserver", observer);
@@ -61,7 +69,7 @@ afterEach(() => { unmount(); host.remove(); localStorage.clear(); });
 
 describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
   it("never show an unfilled placeholder", async () => {
-    for (const element of [<Home key="home" />, <WaitlistPage key="signup" />, <AuthPage key="login" mode="login" />]) {
+    for (const element of [<Home key="home" />, <WaitlistPage key="signup" />, <PrivacyPage key="privacy" />, <AuthPage key="login" mode="login" />]) {
       await show(element, locale);
       expect(host.textContent!.length).toBeGreaterThan(100);
       expect(host.textContent).not.toMatch(/\{\w+\}/);
@@ -72,8 +80,8 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
 
   it("landing leads visitors to early access, never to an account form", async () => {
     await show(<Home />, locale);
-    const targets = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((href) => !href.startsWith("#"));
-    expect(new Set(targets)).toEqual(new Set(["/signup", "/login", "/demo"]));
+    const targets = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((href) => !/^(#|https:|mailto:)/.test(href));
+    expect(new Set(targets)).toEqual(new Set(["/signup", "/login", "/demo", "/privacy"]));
     expect(host.textContent).not.toMatch(/create (an )?account|register a company|new account|создать аккаунт|создайте аккаунт|новый аккаунт|зарегистрировать/i);
   });
 
@@ -83,6 +91,80 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     expect(host.textContent).not.toMatch(
       /within a few minutes|optimal|personal manager|priority support|join the companies|120 ₸|450 ₸|в течение нескольких минут|оптимальн|персональный менеджер|приоритетная поддержка|присоединяйтесь к компаниям/i,
     );
+  });
+
+  it("landing says only what is confirmed, and links lead somewhere", async () => {
+    await show(<Home />, locale);
+    for (const a of host.querySelectorAll('a[href^="#"]')) expect(host.querySelector(a.getAttribute("href")!)).not.toBeNull();
+    expect(host.querySelectorAll("h1")).toHaveLength(1);
+    // The other language never leaks in.
+    if (locale === "en") expect(host.textContent).not.toMatch(/[а-яё]/i);
+    // Unconfirmed: neither a claim nor the developer's note about it.
+    expect(landingFacts.hrInterviews).toBeNull();
+    expect(host.textContent).not.toMatch(/To confirm|20\+|more than 20|более 20|on the waitlist|в листе ожидания/i);
+    // Every figure outside the survey belongs to the same sample month, its shifts included.
+    const amounts = new Set(host.textContent!.match(/\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?= ?\s?₸)/g)!.map((item) => Number(item.replace(/\D/g, ""))));
+    expect([...amounts].filter((item) => ![34_500, 50_000, 150_000, 182_000, 132_000, 40_000, 22_500, 25_000, 9_500, 15_500, 60_000, 405_000, 223_000, 120_000, 78_500, 14_000, 6_900, 3_600, 390_000, 195_000, 30_000, 20_000, 2_500].includes(item))).toEqual([]);
+  });
+
+  it("a pilot inquiry is a draft with five questions in the reader's language", async () => {
+    await show(<Home />, locale);
+    const drafts = [...host.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute("href")!).filter((href) => href.includes("body="));
+    expect(drafts).toHaveLength(3);
+    expect(new Set(drafts).size).toBe(1);
+    const address = new URL(drafts[0]);
+    expect(address.pathname).toBe("rauan.serikov77@gmail.com");
+    expect(drafts[0]).not.toMatch(/[+\s]/);
+    const body = address.searchParams.get("body")!;
+    expect(body.split("\r\n").filter(Boolean)).toHaveLength(5);
+    expect(body).not.toMatch(/[^\r]\n/);
+    expect(/[а-я]/i.test(body)).toBe(locale === "ru");
+    expect(host.querySelector("#employers")!.textContent).toMatch(locale === "en" ? /Nothing is sent until you send it/ : /Ничего не отправится, пока вы сами не отправите/);
+  });
+
+  it("the privacy policy is a draft, and Early Access links to it", async () => {
+    await show(<WaitlistPage />, locale);
+    expect(host.querySelector('form a[href="/privacy"]')).not.toBeNull();
+    unmount();
+    await show(<PrivacyPage />, locale);
+    expect(host.textContent).toMatch(locale === "en" ? /Draft of .* A lawyer has not reviewed it/ : /Черновик от .* Юрист его ещё не проверял/);
+    if (locale === "en") expect(host.querySelector("main")!.textContent).not.toMatch(/[а-яё]/i);
+    expect(host.querySelector('a[href="mailto:rauan.serikov77@gmail.com"]')).not.toBeNull();
+  });
+
+  it("landing has every section, no invented price and no trace of a video that is not there", async () => {
+    await show(<Home />, locale);
+    const order = [...host.querySelectorAll("main > section")].map((section) => section.id);
+    expect(order).toEqual(["top", "problem", "solution", "experience", "how-it-works", "employers", "about", "pricing", "faq", "start"]);
+    expect(host.querySelector("#pricing")!.textContent).not.toMatch(/₸|\$|%/);
+    expect(landingFacts.projectVideo).toBeNull();
+    expect(host.querySelector("iframe, video")).toBeNull();
+    expect(host.querySelector("main")!.textContent).not.toMatch(/video|видео/i);
+  });
+
+  it("landing shows the approved photos, never a whole mockup, and says which answers are without AI", async () => {
+    await show(<Home />, locale);
+    const photos = [...host.querySelectorAll<HTMLImageElement>("main img")].map((img) => decodeURIComponent(img.getAttribute("src")!).match(/\/([\w-]+)\.(?:webp|jpg|png)/)?.[1]);
+    expect(photos).toEqual(["hero-warm-workspace", "logo", "office-left", "office", "corridor", "almaty"]);
+    expect(host.querySelector("#problem image")!.getAttribute("href")).toBe("/landing/window.webp");
+    expect(host.querySelector("#experience")!.textContent).toMatch(locale === "en" ? /counted by ARQAU without AI/ : /рассчитаны ARQAU без ИИ/);
+    // Who moves the money is said where early pay is explained, not only among the questions.
+    expect(host.querySelector("#how-it-works")!.textContent!.replace(/\s/g, " ")).toMatch(locale === "en" ? /The employer makes the payment, not ARQAU/ : /Деньги переводит работодатель, а не ARQAU/);
+  });
+
+  it("the video loads only after a click", async () => {
+    await show(<VideoSection address="https://youtu.be/aaaaaaaaaaa" />, locale);
+    expect(host.querySelector("iframe")).toBeNull();
+    await act(async () => { host.querySelector("button")!.click(); });
+    expect(host.querySelector("iframe")!.src).toContain("youtube-nocookie.com/embed/aaaaaaaaaaa");
+  });
+
+  it("landing What if answers like the product", async () => {
+    await show(<Home />, locale);
+    const section = host.querySelector("#what-if")!;
+    expect(section.textContent!.replace(/\s/g, " ")).toMatch(locale === "en" ? /uses 15,500 ₸ planned for your goals/ : /придётся взять 15 500 ₸, запланированные на цели/);
+    await act(async () => [...section.querySelectorAll("button")].find((b) => /^34.500/.test(b.textContent!))!.click());
+    expect(section.textContent).toContain(locale === "en" ? "It fits." : "Укладывается.");
   });
 
   const T = (en: string, ru: string) => (locale === "en" ? en : ru);
@@ -124,6 +206,25 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     await press(T("Cancel", "Отменить"));
     await press(T("Yes, cancel", "Да, отменить"));
     expect(ewa.cancelRequest.mock.calls).toEqual([["r"]]);
+  });
+
+  it("earned pay by shifts names the hours, and a new shift only waits", async () => {
+    ewa.getCalculation.mockResolvedValue({ ...wages, earned_amount_minor: 3_125_000, pay_type: "hourly", approved_minutes: 750, waiting_shifts: 1 });
+    ewa.getRequests.mockResolvedValue([]);
+    const one = { id: "a", work_date: "2026-12-05", minutes: 750, status: "approved", created_at: "", hourly_rate_minor: 250_000, amount_minor: 3_125_000 };
+    shifts.mine.mockResolvedValue([{ ...one, id: "b", work_date: "2026-12-06", status: "waiting" }, one]);
+    shifts.addMine.mockClear().mockResolvedValue({});
+    await show(<GetMoneyPage />, locale);
+    await act(async () => {});
+    expect(text()).toContain(T("Approved shifts12.5 h", "Подтверждённые смены12,5 ч"));
+    expect(text()).toContain(T("Waiting for approval", "Ждёт подтверждения"));
+    expect(text()).toContain(T("Overtime, night and holiday rates, taxes and deductions are not counted", "Сверхурочные, ночные и праздничные ставки, налоги и удержания не учтены"));
+    const press = (label: string) => act(async () => [...host.querySelectorAll("button")].find((b) => b.textContent!.trim() === label)!.click());
+    await press(T("Add a shift", "Добавить смену"));
+    await type([...host.querySelectorAll("dialog input")].at(-1) as HTMLInputElement, "12");
+    await press(T("Add", "Добавить"));
+    expect(shifts.addMine).toHaveBeenCalledExactlyOnceWith({ work_date: expect.any(String), minutes: 720 });
+    expect(text()).toContain(T("It counts after your manager approves it", "Она будет учтена, когда менеджер её подтвердит"));
   });
 
   it("without an employer early pay says what to do instead of showing zeros", async () => {
@@ -196,5 +297,36 @@ describe.each(["en", "ru"] as const)("screens in %s", (locale) => {
     expect(await check(base, "30 000 000")).toContain(T("The largest amount ARQAU accepts is 21 474 836 ₸", "Наибольшая сумма, которую принимает ARQAU: 21 474 836 ₸"));
     expect(await check(base, "0")).toContain(T("greater than zero", "больше нуля"));
     expect(analyzePurchase).not.toHaveBeenCalled();
+  });
+});
+
+describe("the project video", () => {
+  it.each([
+    ["https://www.youtube.com/watch?v=aaaaaaaaaaa&t=10s", "https://www.youtube-nocookie.com/embed/aaaaaaaaaaa?autoplay=1&rel=0"],
+    ["https://youtu.be/aaaaaaaaaaa", "https://www.youtube-nocookie.com/embed/aaaaaaaaaaa?autoplay=1&rel=0"],
+    ["https://vimeo.com/123456789", "https://player.vimeo.com/video/123456789?autoplay=1"],
+    ["/arqau.mp4", null],
+  ])("%s", (address, player) => expect(embedAddress(address)).toBe(player));
+});
+
+describe("the sample month of the landing page", () => {
+  // Pay and shifts of the same employee in the demo on the 26th: GET /ewa/calculation.
+  it("counts only approved shifts", () => {
+    expect(SAMPLE_WAGES).toMatchObject({ perShift: 3_000_000, earned: 39_000_000, available: 19_500_000, waiting: [26] });
+  });
+
+  // Answers of POST /financial/purchase-analysis for the demo employee (26 December 2026), whole tenge.
+  it.each([
+    [10_000, "covered", 24_500, []],
+    [34_500, "covered", 0, []],
+    [50_000, "uses_goals", 0, [15_500, 0, 0, 0]],
+    [80_000, "uses_goals", 0, [25_000, 20_500, 0, 0]],
+    [125_000, "uses_goals", 0, [25_000, 60_000, 5_500, 0]],
+    [181_000, "uses_goals", 0, [25_000, 60_000, 22_500, 39_000]],
+    [190_000, "exceeds_money_left", 0, [25_000, 60_000, 22_500, 40_000]],
+  ])("agrees with the server at %i ₸", (price, verdict, safeAfter, short) => {
+    const result = checkSamplePurchase(price * 100);
+    expect(result).toMatchObject({ verdict, safer_amount_minor: 3_450_000, safe_to_spend_after_minor: safeAfter * 100, net_after_minor: (182_000 - price) * 100 });
+    expect(result.protections.map((item) => item.short_minor / 100)).toEqual(short.length ? short : [0, 0, 0, 0]);
   });
 });

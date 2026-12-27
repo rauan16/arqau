@@ -146,10 +146,52 @@ class LastMonthFacts(BaseModel):
     categories: list[LastMonthCategory] = Field(default_factory=list)
 
 
+class SpendingChangeFact(BaseModel):
+    """Spending over the same days of two months. `change_minor` and `change_percent` have no
+    sign: `direction` says which way. "new" means nothing was spent on it before."""
+
+    model_config = ConfigDict(extra="forbid")
+    category: str
+    current_minor: int
+    previous_minor: int
+    direction: Literal["more", "less", "same", "new"]
+    change_minor: int
+    change_percent: Optional[int] = None
+
+
+class SpendingComparisonFacts(BaseModel):
+    """This month so far against the same days of last month, calculated by the server."""
+
+    model_config = ConfigDict(extra="forbid")
+    current_start: str
+    current_end: str
+    previous_start: str
+    previous_end: str
+    # Set when the person began recording after `previous_start`: the earlier days are unknown.
+    records_start: Optional[str] = None
+    total: SpendingChangeFact
+    categories: list[SpendingChangeFact] = Field(default_factory=list)
+
+
+class MonthFacts(BaseModel):
+    """Sums behind the pictures next to an answer."""
+
+    model_config = ConfigDict(extra="forbid")
+    # Recorded income and what was left from last month.
+    money_minor: int
+    # How much more the month needs than there is. Zero when everything is covered.
+    short_minor: int
+    # Spending outside the listed top categories, so that the parts add up to the total.
+    other_spending_minor: int
+    days_left: int
+
+
 class CopilotDetails(BaseModel):
     """Single records behind the totals."""
 
     model_config = ConfigDict(extra="forbid")
+    month: Optional[MonthFacts] = None
+    spending_comparison: Optional[SpendingComparisonFacts] = None
     bills: list[BillFact] = Field(default_factory=list)
     goal_plans: list[GoalFact] = Field(default_factory=list)
     last_month: Optional[LastMonthFacts] = None
@@ -173,7 +215,11 @@ class AuthoritativeCopilotFacts(BaseModel):
     pay_period_start: Optional[str] = None
     pay_period_end: Optional[str] = None
 
+    # None for people paid by the hour: they have no monthly salary.
     salary_amount_minor: Optional[int] = None
+    pay_type: Optional[str] = None
+    approved_minutes: int = 0
+    waiting_shifts: int = 0
     income_amount_minor: Optional[int] = None
     net_amount_minor: Optional[int] = None
     expense_amount_minor: Optional[int] = None
@@ -235,6 +281,9 @@ class AuthoritativeCopilotFacts(BaseModel):
     bills: list[BillFact] = Field(default_factory=list)
     goal_plans: list[GoalFact] = Field(default_factory=list)
     last_month: Optional[LastMonthFacts] = None
+    month: Optional[MonthFacts] = None
+    # None: nothing is recorded for the same days of last month, so nothing is compared.
+    spending_comparison: Optional[SpendingComparisonFacts] = None
 
     goals_available: Optional[bool] = None
     active_goals_count: Optional[int] = None
@@ -274,6 +323,8 @@ class CopilotResponse(BaseModel):
     saving_analysis: Optional[PurchaseAnalysis] = None
     # Records the question is about, to list by name next to the answer.
     related_records: list[Literal["bills", "goals"]] = Field(default_factory=list)
+    # Pictures that belong to the question. Chosen here and drawn from `authoritative_facts`, never by the AI.
+    visuals: list[Literal["month_breakdown", "category_breakdown", "spending_comparison"]] = Field(default_factory=list)
 
     product_search_results: Optional[list["ProductSearchResultItem"]] = None
 

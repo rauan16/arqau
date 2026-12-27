@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.api.v1 import auth, company, finance, ewa, ai, demo, employers, employees, employments, invitations, salary, rbac, financial_context, waitlist
+from app.api.v1 import auth, company, finance, ewa, ai, demo, employers, employees, employments, invitations, salary, rbac, financial_context, shifts, waitlist
 from app.config import get_settings
 
 api_router = APIRouter()
@@ -17,6 +17,7 @@ api_router.include_router(invitations.router)
 api_router.include_router(employees.router)
 api_router.include_router(employments.router)
 api_router.include_router(salary.router)
+api_router.include_router(shifts.router)
 api_router.include_router(rbac.router)
 api_router.include_router(financial_context.router)
 if get_settings().email_preview:

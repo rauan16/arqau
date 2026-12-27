@@ -13,16 +13,13 @@ export default function AuthFrame({ children, aside, asideOnPhone = false }: {
 }) {
   return (
     <div data-ui="app" className="flex min-h-dvh flex-col bg-canvas text-ink">
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5 sm:px-8 lg:px-12">
-        <Link href="/" className="rounded-control"><BrandLogo size={44} /></Link>
-        <LanguageSwitcher />
-      </header>
+      <AuthHeader />
       {aside ? (
         <main className="grid flex-1 content-start lg:grid-cols-2 lg:content-stretch">
           <div className="px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-20">
             <div className="mx-auto w-full max-w-[420px]">{children}</div>
           </div>
-          <div className={`px-5 pb-12 sm:px-8 lg:block lg:border-l lg:border-border lg:bg-cream lg:px-12 lg:py-20 ${asideOnPhone ? "" : "hidden"}`}>
+          <div className={`px-5 pb-12 sm:px-8 lg:block lg:border-l lg:border-border lg:bg-cream-orange lg:px-12 lg:py-20 ${asideOnPhone ? "" : "hidden"}`}>
             <div className="mx-auto w-full max-w-[420px]">{aside}</div>
           </div>
         </main>
@@ -30,6 +27,15 @@ export default function AuthFrame({ children, aside, asideOnPhone = false }: {
         <main className="flex-1 px-5 py-8 sm:py-16"><div className="mx-auto max-w-[520px]">{children}</div></main>
       )}
     </div>
+  );
+}
+
+export function AuthHeader() {
+  return (
+    <header className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5 sm:px-8 lg:px-12">
+      <Link href="/" className="rounded-control"><BrandLogo size={44} /></Link>
+      <LanguageSwitcher />
+    </header>
   );
 }
 

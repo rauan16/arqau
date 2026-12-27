@@ -1,88 +1,73 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Plus } from "lucide-react";
-import { easeOut, fadeUp } from "@/lib/animations";
-import { useTranslation } from "@/lib/language-context";
+import { ArrowRight, ChevronRight, Plus } from "lucide-react";
+import { landingFacts } from "@/lib/landingFacts";
+import { useText } from "@/lib/language-context";
+import { Badge, Title } from "./parts";
 
 export default function FAQSection() {
-  const { t } = useTranslation();
-  const l = t.landing;
-  const [open, setOpen] = useState<Record<number, boolean>>({});
-
+  const tx = useText();
   const items = [
-    { q: l.faq1Question, a: l.faq1Answer },
-    { q: l.faq2Question, a: l.faq2Answer },
-    { q: l.faq3Question, a: l.faq3Answer },
-    { q: l.faq4Question, a: l.faq4Answer },
-    { q: l.faq5Question, a: l.faq5Answer },
-    { q: l.faq6Question, a: l.faq6Answer },
+    [
+      tx("Is early pay a loan?", "Досрочная выплата — это кредит?"),
+      tx("It is designed as access to wages for days already worked, not as borrowed money, and ARQAU charges no interest. How such payments are treated legally in Kazakhstan has to be confirmed by a lawyer before the first real payout.", "Она задумана как доступ к зарплате за уже отработанные дни, а не как заём, и ARQAU не начисляет проценты. Юридическую природу таких выплат в Казахстане нужно подтвердить с юристом до первой реальной выплаты."),
+    ],
+    [
+      tx("Does ARQAU transfer real money?", "Переводит ли ARQAU реальные деньги?"),
+      tx("No. The employer pays the employee itself, outside ARQAU. “Marked as paid” means that the company has recorded its own payment. ARQAU does not finance payments and has no bank or financial partner.", "Нет. Работодатель платит сотруднику сам, вне ARQAU. «Отмечен как выплаченный» значит, что компания записала свою выплату. ARQAU не финансирует выплаты, банка или финансового партнёра у нас нет."),
+    ],
+    [
+      tx("Does it connect to banks or payroll systems?", "Подключается ли он к банкам и системам расчёта зарплаты?"),
+      tx("Not today. The employee enters income and expenses, the company enters people, pay and shifts. Overtime, night and holiday rates, bonuses, taxes and deductions are not calculated yet.", "Сейчас нет. Доходы и расходы вносит сотрудник, людей, оплату и смены вносит компания. Сверхурочные, ночные и праздничные ставки, бонусы, налоги и удержания пока не рассчитываются."),
+    ],
+    [
+      tx("Who can use it now?", "Кто может пользоваться сейчас?"),
+      tx("Anyone can open the demo. Accounts are not open to everyone yet: leave an email, and we will write. ARQAU is made first for shift-based teams, and a monthly salary works too.", "Демо может открыть каждый. Регистрация пока закрыта: оставьте email, и мы напишем. В первую очередь ARQAU создан для сменных команд, но работает и с месячным окладом."),
+    ],
+    [
+      tx("What does the AI do?", "Что делает ИИ?"),
+      tx("ARQAU calculates the figures, and an AI model explains them. The question and the amounts and dates needed for the answer go to an external AI provider. When the model is unavailable, ARQAU answers without it and says so.", "ARQAU считает цифры, а модель ИИ их объясняет. Вопрос и нужные для ответа суммы и даты передаются внешнему поставщику ИИ. Если модель недоступна, ARQAU отвечает без неё и сообщает об этом."),
+    ],
+    [
+      tx("What does the employer see?", "Что видит работодатель?"),
+      tx("Owners see salaries, employment details, shifts and early-pay requests. Department managers see the shifts and requests of their department, without salaries or rates. Nobody at work sees expenses, budgets, bills, goals or chats.", "Владельцы видят зарплаты, данные о работе, смены и запросы на досрочные выплаты. Менеджеры видят смены и запросы своего отдела, без зарплат и ставок. Расходы, бюджеты, счета, цели и переписку не видит никто на работе."),
+    ],
+    [
+      tx("How does a company join?", "Как подключиться компании?"),
+      tx("Press “Discuss a pilot”: it opens an email with five short questions. One location or one department is enough to begin. Terms are agreed before anyone is paid early.", "Нажмите «Обсудить пилот»: откроется письмо с пятью короткими вопросами. Для начала хватит одной точки или одного отдела. Условия согласуем до первой досрочной выплаты."),
+    ],
+    [
+      tx("How much does it cost?", "Сколько это стоит?"),
+      tx("The demo is free to open. There are no public prices for companies yet: the length, the price and the legal terms of a pilot are agreed in writing.", "Демо открывается бесплатно. Публичных цен для компаний пока нет: срок, цену и юридические условия пилота согласуем письменно."),
+    ],
   ];
-
+  const half = Math.ceil(items.length / 2);
+  const { contactEmail } = landingFacts;
   return (
-    <section id="faq" className="bg-cream py-16 sm:py-20 lg:py-24">
-      <div className="container-arqau">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div className="max-w-[520px]">
-            <motion.span {...fadeUp(0)} className="pill-badge mb-6">
-              {l.faqEyebrow}
-            </motion.span>
-            <motion.h2
-              {...fadeUp(0.08)}
-              className="max-w-[11ch] text-[34px] font-extrabold leading-[1.08] tracking-normal text-ink text-balance sm:text-[44px] lg:text-[48px]"
-            >
-              {l.faqTitleLead}
-              <span className="font-serif font-medium italic text-orange-dark">{l.faqTitleHighlight}</span>
-              {l.faqTitleTail}
-            </motion.h2>
+    <section id="faq" className="land-section bg-canvas">
+      <div className="land-wrap">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+          <div>
+            <Badge>{tx("Questions", "Частые вопросы")}</Badge>
+            <Title first={tx("Straight", "Прямые ответы")} second={tx("answers", "на вопросы")} />
           </div>
-
-          <div className="divide-y divide-border border-y border-border">
-            {items.map((item, i) => {
-              const isOpen = Boolean(open[i]);
-              return (
-                <motion.div
-                  key={item.q}
-                  {...fadeUp((i % 2) * 0.06)}
-                >
-                  <h3>
-                    <button
-                      type="button"
-                      onClick={() => setOpen((prev) => ({ ...prev, [i]: !prev[i] }))}
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-answer-${i}`}
-                      id={`faq-question-${i}`}
-                      className="flex w-full items-center justify-between gap-4 py-4 text-left focus-ring sm:py-5"
-                    >
-                      <span className="text-[15px] font-bold leading-snug text-ink sm:text-[16px]">{item.q}</span>
-                      <Plus
-                        size={18}
-                        className={`shrink-0 text-orange-dark transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </h3>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${i}`}
-                        role="region"
-                        aria-labelledby={`faq-question-${i}`}
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.22, ease: easeOut }}
-                        className="overflow-hidden"
-                      >
-                        <p className="max-w-[620px] pb-5 pr-8 text-[14px] leading-[1.7] text-ink-soft sm:text-[15px]">{item.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              );
-            })}
-          </div>
+          {contactEmail && <a href={`mailto:${contactEmail}`} className="btn-accent">{tx("Ask your own", "Задать свой вопрос")} <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></a>}
+        </div>
+        <div className="mt-10 grid items-start gap-x-8 gap-y-3 lg:grid-cols-2">
+          {[items.slice(0, half), items.slice(half)].map((column, side) => (
+            <div key={side} className="space-y-3">
+              {column.map(([question, answer]) => (
+                <details key={question} className="group rounded-[16px] border border-border bg-[#fffdfb]">
+                  <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-4 rounded-[16px] px-5 py-4 text-[18px] font-medium leading-snug transition-colors hover:text-orange-dark sm:gap-6 sm:px-7 [&::-webkit-details-marker]:hidden">
+                    <ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90" />
+                    <span className="flex-1">{question}</span>
+                    <Plus size={22} strokeWidth={1.75} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-45" />
+                  </summary>
+                  <p className="land-text px-5 pb-6 sm:pl-[72px] sm:pr-16">{answer}</p>
+                </details>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>

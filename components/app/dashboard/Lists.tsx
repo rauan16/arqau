@@ -8,6 +8,7 @@ import { formatMinorAsTenge } from "@/lib/money";
 import BudgetBar from "../finance/BudgetBar";
 import { transactionDay, transactionName } from "../finance/History";
 import { owedPayments } from "../finance/Plans";
+import { CategoryTile } from "../tones";
 import { EmptyNote } from "../ui";
 import { upcomingBills } from "./nextStep";
 
@@ -42,8 +43,9 @@ export function UpcomingBills({ bills, summary, today }: { bills: PlannedBill[];
           const owed = owedPayments(bill, today.slice(0, 7));
           const overdue = bill.status === "overdue";
           return (
-            <li key={bill.id} className="flex items-baseline justify-between gap-3 py-2.5">
-              <span className="min-w-0">
+            <li key={bill.id} className="flex items-center gap-3 py-2.5">
+              <CategoryTile name={`${bill.category ?? ""} ${bill.title}`} />
+              <span className="min-w-0 flex-1">
                 <span className="block break-words text-body font-semibold">{bill.title}</span>
                 <span className={`block text-caption ${overdue ? "font-semibold text-danger" : "text-ink-soft"}`}>
                   {overdue ? tx(`Overdue since ${formatDay(bill.due_date, locale)}`, `Просрочен с ${formatDay(bill.due_date, locale)}`) : tx(`Due ${formatDay(bill.due_date, locale)}`, `Оплатить до ${formatDay(bill.due_date, locale)}`)}
@@ -80,7 +82,7 @@ export function Plans({ goals, budgets }: { goals: Goal[]; budgets: Budget[] }) 
               <span className="min-w-0 break-words font-bold">{goal.title}</span>
               <span className="whitespace-nowrap text-ink-soft numbers">{tx(`${goal.progress_pct}% saved`, `накоплено ${goal.progress_pct}%`)}</span>
             </div>
-            <div aria-hidden="true" className="mt-1.5 h-2 rounded-full bg-ink/10"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
+            <div aria-hidden="true" className="mt-1.5 h-2 rounded-full bg-orange-soft"><div className="h-2 rounded-full bg-orange" style={{ width: `${Math.min(100, goal.progress_pct)}%` }} /></div>
             <p className="mt-1 text-caption text-ink-soft numbers">{goal.monthly_plan_minor
               ? tx(`This month: ${fmt(goal.saved_this_month_minor)} of ${fmt(goal.monthly_plan_minor)} planned`, `В этом месяце: ${fmt(goal.saved_this_month_minor)} из ${fmt(goal.monthly_plan_minor)} по плану`)
               : tx(`${fmt(goal.current_minor)} of ${fmt(goal.target_minor)}`, `${fmt(goal.current_minor)} из ${fmt(goal.target_minor)}`)}</p>
@@ -103,13 +105,14 @@ export function RecentTransactions({ items }: { items: Transaction[] }) {
         const name = transactionName(item, tx);
         const details = [item.merchant, item.description].filter((text) => text && text !== name).join(", ");
         return (
-          <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
-            <span className="hidden text-label text-ink-soft numbers sm:block">{transactionDay(item, locale)}</span>
+          <li key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto_7rem]">
+            <CategoryTile name={name} income={item.type === "income"} />
             <span className="min-w-0 truncate text-body">
               <span className="font-semibold">{name}</span>{details && <span className="text-ink-soft max-sm:hidden"> {details}</span>}
               <span className="block truncate text-caption text-ink-soft sm:hidden">{[transactionDay(item, locale), details].filter(Boolean).join(", ")}</span>
             </span>
             <span className={`whitespace-nowrap text-body font-semibold numbers ${item.type === "income" ? "text-success" : ""}`}>{item.type === "income" ? "+" : "−"}{formatMinorAsTenge(item.amount_minor, locale)}</span>
+            <span className="hidden text-right text-label text-ink-soft numbers sm:block">{transactionDay(item, locale)}</span>
           </li>
         );
       })}

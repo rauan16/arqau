@@ -1,16 +1,31 @@
 "use client";
 
+import { Banknote, Check, Clock, KeyRound, Settings, Users, X, type LucideIcon } from "lucide-react";
 import { useCallback, useState } from "react";
-import { api, type CompanyMembership } from "@/lib/api";
+import { api, type CompanyActivity, type CompanyMembership } from "@/lib/api";
 import { activityDetail, activityText } from "@/lib/appText";
 import { useCompany } from "@/lib/company-context";
 import { useLocale, useText } from "@/lib/language-context";
+import { usePersonLabel } from "../samplePeople";
+import { IconTile, type Tone } from "../tones";
 import { EmptyNote, ErrorNote, PageHeader, panel, RefreshButton, smallButton } from "../ui";
 import { PAGE, useCompanyGate } from "./shared";
+
+/** What kind of change it was, at a glance. The words say the rest. */
+const LOOKS: [RegExp, Tone, LucideIcon][] = [
+  [/PAID/, "green", Banknote], [/REQUESTED/, "orange", Clock], [/APPROVED|ACCEPTED/, "blue", Check],
+  [/REJECTED|DECLINED|CANCELLED|WITHDRAWN|ENDED|REMOVED|ARCHIVED/, "rose", X],
+  [/SHIFT/, "orange", Clock], [/ADMIN/, "amber", KeyRound], [/EMPLOYMENT|INVITATION|SALARY/, "teal", Users],
+];
+const look = (action: string) => {
+  const [, tone, icon] = LOOKS.find(([words]) => words.test(action)) ?? [null, "stone", Settings] as const;
+  return { tone, icon };
+};
 
 export function CompanyActivityPage() {
   const tx = useText();
   const locale = useLocale();
+  const personLabel = usePersonLabel();
   const [page, setPage] = useState(0);
   const read = useCallback(
     async ({ employer, permissions }: CompanyMembership) => (permissions.includes("activity.view") ? api.company.activity(employer.id, page * PAGE) : null),
@@ -19,6 +34,7 @@ export function CompanyActivityPage() {
   const { company, can, data, loading, error, load } = useCompany(read);
   const gate = useCompanyGate({ loading, error, company, allowed: can("activity.view"), onRetry: () => void load() });
   if (gate) return gate;
+  const detail = (item: CompanyActivity) => activityDetail({ ...item, subject_name: personLabel(item.subject_name) }, locale);
   // Stored as UTC without a zone.
   const when = (value: string) => new Date(`${value}Z`).toLocaleString(locale === "ru" ? "ru-RU" : "en-GB", {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Almaty",
@@ -34,9 +50,10 @@ export function CompanyActivityPage() {
           {data.items.length === 0 && <EmptyNote>{tx("Nothing here yet.", "Здесь пока пусто.")}</EmptyNote>}
           <ul className="divide-y divide-ink/[0.07]">
             {data.items.map((item) => (
-              <li key={item.id} className="grid gap-x-6 gap-y-0.5 py-3 text-[14px] sm:grid-cols-[1fr_auto]">
-                <span className="min-w-0 break-words"><b>{activityText(item.action, locale)}</b>{activityDetail(item, locale) && <span className="text-ink-soft"> · {activityDetail(item, locale)}</span>}</span>
-                <span className="text-[12px] text-ink-soft sm:text-right">{item.actor_name ?? "ARQAU"}, <span className="numbers">{when(item.created_at)}</span></span>
+              <li key={item.id} className="grid gap-x-6 gap-y-0.5 py-3 text-[14px] grid-cols-[auto_1fr] items-center sm:grid-cols-[auto_1fr_auto]">
+                <IconTile {...look(item.action)} />
+                <span className="min-w-0 break-words"><b>{activityText(item.action, locale)}</b>{detail(item) && <span className="text-ink-soft"> · {detail(item)}</span>}</span>
+                <span className="text-[12px] text-ink-soft max-sm:col-start-2 sm:text-right">{personLabel(item.actor_name) || "ARQAU"}, <span className="numbers">{when(item.created_at)}</span></span>
               </li>
             ))}
           </ul>

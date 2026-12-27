@@ -10,13 +10,13 @@ import "./globals.css";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
-  title: "ARQAU — Smarter Earned Wage Access",
+  title: "ARQAU: employee financial well-being in Kazakhstan",
   description:
-    "ARQAU helps you access your earned wages and understand how much you should actually withdraw — not just how much you can. Financial intelligence for earned income.",
+    "Know what you can spend, check a purchase before you buy it, and request wages you have already earned. The employer sets the limits, decides and pays. Early version with an open demo.",
   openGraph: {
-    title: "ARQAU — Smarter Earned Wage Access",
+    title: "ARQAU: employee financial well-being in Kazakhstan",
     description:
-      "Available is not the same as recommended. ARQAU combines earned income, upcoming expenses and your safety reserve into one clear decision.",
+      "Employees see what is safe to spend and request wages they have already earned. Employers set the limits, approve and pay.",
     type: "website",
   },
 };

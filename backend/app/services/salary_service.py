@@ -15,6 +15,8 @@ async def create_salary_profile(db: AsyncSession, data: SalaryProfileCreate) -> 
         employment_id=data.employment_id,
         currency=data.currency,
         monthly_salary_amount_minor=data.monthly_salary_amount_minor,
+        pay_type=data.pay_type,
+        hourly_rate_minor=data.hourly_rate_minor,
         pay_schedule=data.pay_schedule,
         payday_day=data.payday_day,
         effective_from=data.effective_from,

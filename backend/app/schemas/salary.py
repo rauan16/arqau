@@ -1,15 +1,36 @@
 from datetime import datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.schemas.types import MAX_AMOUNT_MINOR, NaiveUtcDatetime
+from app.schemas.types import MAX_AMOUNT_MINOR, MAX_HOURLY_RATE_MINOR, NaiveUtcDatetime
+
+PayType = Literal["monthly", "hourly"]
 
 
-class SalaryProfileCreate(BaseModel):
+class PayTerms(BaseModel):
+    """Either a monthly salary or an hourly rate, never both."""
+
+    pay_type: PayType = "monthly"
+    monthly_salary_amount_minor: int = Field(0, ge=0, le=MAX_AMOUNT_MINOR)
+    hourly_rate_minor: Optional[int] = Field(None, gt=0, le=MAX_HOURLY_RATE_MINOR)
+
+    @model_validator(mode="after")
+    def one_kind_of_pay(self):
+        check_pay(self.pay_type, self.monthly_salary_amount_minor, self.hourly_rate_minor)
+        return self
+
+
+def check_pay(pay_type: str, monthly: int, hourly: Optional[int]) -> None:
+    if pay_type == "hourly" and (monthly or not hourly):
+        raise ValueError("Hourly pay needs an hourly rate and no monthly salary")
+    if pay_type == "monthly" and (hourly or not monthly):
+        raise ValueError("Monthly pay needs a monthly salary and no hourly rate")
+
+
+class SalaryProfileCreate(PayTerms):
     employment_id: str
     currency: str = Field(..., min_length=3)
-    monthly_salary_amount_minor: int = Field(..., gt=0, le=MAX_AMOUNT_MINOR)
     pay_schedule: Literal["monthly", "biweekly", "weekly", "other"] = "monthly"
     payday_day: Optional[int] = Field(None, ge=1, le=31)
     effective_from: NaiveUtcDatetime
@@ -28,6 +49,8 @@ class SalaryProfileRead(BaseModel):
     employment_id: str
     currency: str
     monthly_salary_amount_minor: int
+    pay_type: PayType = "monthly"
+    hourly_rate_minor: Optional[int] = None
     pay_schedule: str
     payday_day: Optional[int] = None
     effective_from: datetime
@@ -43,6 +66,8 @@ class SalaryProfileRead(BaseModel):
 class SalaryProfileUpdate(BaseModel):
     currency: Optional[str] = None
     monthly_salary_amount_minor: Optional[int] = Field(None, gt=0, le=MAX_AMOUNT_MINOR)
+    pay_type: Optional[PayType] = None
+    hourly_rate_minor: Optional[int] = Field(None, gt=0, le=MAX_HOURLY_RATE_MINOR)
     pay_schedule: Optional[Literal["monthly", "biweekly", "weekly", "other"]] = None
     payday_day: Optional[int] = Field(None, ge=1, le=31)
     effective_from: Optional[NaiveUtcDatetime] = None
