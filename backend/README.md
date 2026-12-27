@@ -13,12 +13,7 @@ pip install -r requirements.txt
 
 ## Environment
 
-Copy `.env` and set:
-
-- `OPENAI_API_KEY` — your OpenAI key
-- `OPENAI_MODEL` — default `gpt-4o-mini`
-- `SECRET_KEY` — change in production
-- `DATABASE_URL` — default SQLite, `backend/dev.db`
+Copy `.env.example` to `.env` and fill in the values. The file explains every variable. Git ignores `.env`; never commit it.
 
 ## Run
 

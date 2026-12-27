@@ -7,6 +7,8 @@ out/
 # Local artifacts that must not be committed
 backend.zip
 /landing/
+/*.db
+/logo/
 
 backend/.env
 backend/__pycache__/
