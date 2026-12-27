@@ -105,6 +105,8 @@ export function patterns(situation: Situation): { answer: number; missed: Fact[]
 
 /** An answer rounded to the nearest thousand is still right. */
 const ROUNDING = 50_000;
+/** Every amount is a multiple of 500 ₸. */
+export const STEP = 50_000;
 
 export type Reading =
   | { kind: "right" }
@@ -120,6 +122,29 @@ export function readAnswer(situation: Situation, answer: number): Reading {
   return { kind: "pattern", missed: IDEAS.filter((idea) => match.missed.some((fact) => fact.idea === idea)) };
 }
 
+/** What was done with a fact on the way to the amount. */
+export type Move = "take" | "leave" | "add";
+export const rightMove = (fact: Fact): Move => (fact.idea === "spent" || isPlan(fact) ? "take" : "leave");
+
+/** The way of counting that gives this answer, fact by fact. Null when no recognised way does. */
+export function reconstruct(situation: Situation, answer: number): Move[] | null {
+  const match = patterns(situation).find((item) => item.answer === answer);
+  if (!match) return null;
+  return situation.facts.map((fact) => {
+    if (!match.missed.includes(fact)) return rightMove(fact);
+    return fact.idea === "expected" ? "add" : fact.idea === "paid" ? "take" : "leave";
+  });
+}
+
+export const amountOf = (situation: Situation, moves: Move[]) =>
+  situation.facts.reduce((sum, { amount }, index) => sum + (moves[index] === "take" ? -amount : moves[index] === "add" ? amount : 0), situation.start.amount);
+
+/** The same reading as `readAnswer`, but from the facts themselves, so nothing has to be guessed. */
+export function readMoves(situation: Situation, moves: Move[]): Reading {
+  const missed = IDEAS.filter((idea) => situation.facts.some((fact, index) => fact.idea === idea && moves[index] !== rightMove(fact)));
+  return missed.length ? { kind: "pattern", missed } : { kind: "right" };
+}
+
 export type Mark = "used" | "missed" | "unclear" | "absent";
 
 /** The first answer to a situation, idea by idea. Later answers had a hint, so they do not count. */
@@ -128,4 +153,25 @@ export function markIdea(situation: Situation, first: Reading, idea: Idea): Mark
   if (first.kind === "right") return "used";
   if (first.kind === "unknown") return "unclear";
   return first.missed.includes(idea) ? "missed" : "used";
+}
+
+/** Answers of a whole class, without names. Only recognised numbers count towards an idea. */
+export function readClass(situation: Situation, answers: number[]) {
+  const readings = answers.map((answer) => readAnswer(situation, answer));
+  const ideas = IDEAS.filter((idea) => situation.facts.some((fact) => fact.idea === idea))
+    .map((idea) => ({ idea, count: readings.filter((item) => item.kind === "pattern" && item.missed.includes(idea)).length }))
+    .sort((a, b) => b.count - a.count);
+  return {
+    total: answers.length,
+    right: readings.filter(({ kind }) => kind === "right").length,
+    unclear: readings.filter(({ kind }) => kind === "unknown").length,
+    ideas,
+  };
+}
+
+/** The share of all answers in steps of 500 ₸, from zero to the starting amount, that match a mistake by pure chance. */
+export function chanceMatches(situation: Situation) {
+  const free = freeAmount(situation);
+  const steps = Array.from({ length: situation.start.amount / STEP + 1 }, (_, index) => index * STEP).filter((answer) => Math.abs(answer - free) > ROUNDING);
+  return steps.filter((answer) => readAnswer(situation, answer).kind === "pattern").length / steps.length;
 }

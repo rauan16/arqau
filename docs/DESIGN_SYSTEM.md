@@ -117,7 +117,7 @@ Weights: 400 text, 500 quiet labels, 600 labels and buttons, 700 titles and amou
 | `usePersonLabel` | Every name of a person in the company and the profile | In the demo people are called by their role, in the language being read. Real names pass through |
 | `KeepLanguageLink` | Links from the landing page to pages that open in Russian first | Keeps the language being read |
 | `auth/DemoStart` | The way into the public demo | Two rows, employee and company owner, and one line on the manager view inside. Then what is not real in plain words, the early-pay steps in the aside |
-| `LearnPractice` | The practice at `/learn`, open to everyone, and `/dashboard/learn` | The person answers first. A hint names the idea and asks a question, never the amount. The figures in `lib/learn.ts` must give every recognised mistake its own answer; a test checks it |
+| `learn/*` | The practice at `/learn` and `/dashboard/learn`, and `/learn/teachers`, all but the second open to everyone | The person answers first. A hint names the idea and asks a question, never the amount. The figures must give every recognised mistake its own answer; a test checks it. The method is in `docs/LEARNING_METHOD.md` |
 | `ProblemPage` | A wrong address (`app/not-found.tsx`) or a page that failed (`app/error.tsx`) | In `AuthFrame`, in both languages, always with a way on |
 | `DemoBar` | Above every page of a demo account, never of a real one | Soft orange, the chosen role filled. Role, start over, leave, and on early-pay pages one sentence with the next role. Paying is always called a record, not a transfer |
 | `Facts` | Label and value pairs of one record | |
