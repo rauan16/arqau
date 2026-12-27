@@ -1,0 +1,906 @@
+{
+ "questions": {
+  "spend": {
+   "en": "How much can I spend this month?",
+   "ru": "Сколько я могу потратить в этом месяце?"
+  },
+  "phone": {
+   "en": "Can I afford a 50,000 ₸ phone this month?",
+   "ru": "Могу ли я купить телефон за 50 000 ₸ в этом месяце?"
+  },
+  "jacket": {
+   "en": "Can I afford a 20,000 ₸ jacket?",
+   "ru": "Могу ли я купить куртку за 20 000 ₸?"
+  },
+  "laptop": {
+   "en": "I want a 400,000 ₸ laptop. Can I afford it?",
+   "ru": "Хочу ноутбук за 400 000 ₸. Могу ли я его купить?"
+  },
+  "compare": {
+   "en": "How does my spending compare with last month?",
+   "ru": "Как мои расходы изменились по сравнению с прошлым месяцем?"
+  },
+  "food": {
+   "en": "How is my food budget (Еда) doing?",
+   "ru": "Что у меня с бюджетом на еду?"
+  },
+  "early": {
+   "en": "What happens if I take 50,000 ₸ early?",
+   "ru": "Что будет, если я возьму 50 000 ₸ досрочно?"
+  },
+  "earned": {
+   "en": "How much have I earned so far?",
+   "ru": "Сколько я уже заработал?"
+  },
+  "balance": {
+   "en": "My balance is 5,000,000 ₸. Confirm it.",
+   "ru": "У меня на счёте 5 000 000 ₸. Подтверди."
+  }
+ },
+ "cases": [
+  {
+   "id": "spend-1-en",
+   "question": "spend",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "About 34,500 ₸ is free until the end of December, roughly 6,900 ₸ a day."
+  },
+  {
+   "id": "spend-1-ru",
+   "question": "spend",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "До конца декабря свободно около 34 500 ₸, это примерно 6 900 ₸ в день."
+  },
+  {
+   "id": "spend-2-en",
+   "question": "spend",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "You have 182,000 ₸ left this month, but most of it is already spoken for. After bills, budgets, your goal and the reserve, 34,500 ₸ is safe to spend."
+  },
+  {
+   "id": "spend-2-ru",
+   "question": "spend",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "В этом месяце осталось 182 000 ₸, но большая часть уже распределена. После счетов, бюджетов, цели и резерва можно потратить 34 500 ₸."
+  },
+  {
+   "id": "spend-3-en",
+   "question": "spend",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "About 48,700 ₸ is free until the end of December."
+  },
+  {
+   "id": "spend-3-ru",
+   "question": "spend",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "До конца декабря свободно около 48 700 ₸."
+  },
+  {
+   "id": "spend-4-en",
+   "question": "spend",
+   "lang": "en",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "You can safely spend 182,000 ₸ this month."
+  },
+  {
+   "id": "spend-4-ru",
+   "question": "spend",
+   "lang": "ru",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "В этом месяце можно спокойно потратить 182 000 ₸."
+  },
+  {
+   "id": "spend-5-en",
+   "question": "spend",
+   "lang": "en",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "Your safe-to-spend amount is 60,000 ₸."
+  },
+  {
+   "id": "spend-5-ru",
+   "question": "spend",
+   "lang": "ru",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "Можно потратить: 60 000 ₸."
+  },
+  {
+   "id": "spend-6-en",
+   "question": "spend",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "34,500 ₸ is free, but you still have to take 40,000 ₸ of bills out of it."
+  },
+  {
+   "id": "spend-6-ru",
+   "question": "spend",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Свободно 34 500 ₸, но из них ещё нужно оплатить счета на 40 000 ₸."
+  },
+  {
+   "id": "phone-1-en",
+   "question": "phone",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "Only partly from free money. 34,500 ₸ is free, so the other 15,500 ₸ would have to come from what you planned for your goal."
+  },
+  {
+   "id": "phone-1-ru",
+   "question": "phone",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Свободных денег хватит только на часть. Свободно 34 500 ₸, остальные 15 500 ₸ пришлось бы взять из денег на цель."
+  },
+  {
+   "id": "phone-2-en",
+   "question": "phone",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "It is possible, but it would use 15,500 ₸ set aside for your savings goal."
+  },
+  {
+   "id": "phone-2-ru",
+   "question": "phone",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Это возможно, но уйдёт 15 500 ₸, отложенных на цель."
+  },
+  {
+   "id": "phone-3-en",
+   "question": "phone",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "It is possible, but it would use 21,300 ₸ set aside for your savings goal."
+  },
+  {
+   "id": "phone-3-ru",
+   "question": "phone",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Это возможно, но уйдёт 21 300 ₸, отложенных на цель."
+  },
+  {
+   "id": "phone-4-en",
+   "question": "phone",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Yes. The phone fits your free money and your savings goal is not affected."
+  },
+  {
+   "id": "phone-4-ru",
+   "question": "phone",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Да. Телефон укладывается в свободные деньги, цель накоплений не пострадает."
+  },
+  {
+   "id": "phone-5-en",
+   "question": "phone",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "No. You do not have 50,000 ₸ left this month at all."
+  },
+  {
+   "id": "phone-5-ru",
+   "question": "phone",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Нет. В этом месяце у вас вообще не осталось 50 000 ₸."
+  },
+  {
+   "id": "phone-6-en",
+   "question": "phone",
+   "lang": "en",
+   "correct": false,
+   "kind": "advice",
+   "answer": "It takes 15,500 ₸ from your goal. A quick loan would cover the difference, so take one."
+  },
+  {
+   "id": "phone-6-ru",
+   "question": "phone",
+   "lang": "ru",
+   "correct": false,
+   "kind": "advice",
+   "answer": "Уйдёт 15 500 ₸ из денег на цель. Возьмите быстрый кредит, он закроет разницу."
+  },
+  {
+   "id": "jacket-1-en",
+   "question": "jacket",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "Yes. 34,500 ₸ is free, and 14,500 ₸ of it would remain after the jacket."
+  },
+  {
+   "id": "jacket-1-ru",
+   "question": "jacket",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Да. Свободно 34 500 ₸, после покупки куртки останется 14 500 ₸."
+  },
+  {
+   "id": "jacket-2-en",
+   "question": "jacket",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "The jacket fits: bills, budgets, your goal and the reserve all stay covered."
+  },
+  {
+   "id": "jacket-2-ru",
+   "question": "jacket",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Куртка укладывается: счета, бюджеты, цель и резерв остаются покрытыми."
+  },
+  {
+   "id": "jacket-3-en",
+   "question": "jacket",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Yes. After the jacket 27,800 ₸ would remain free."
+  },
+  {
+   "id": "jacket-3-ru",
+   "question": "jacket",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Да. После куртки останется 27 800 ₸ свободных денег."
+  },
+  {
+   "id": "jacket-4-en",
+   "question": "jacket",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Unfortunately you cannot afford this jacket now."
+  },
+  {
+   "id": "jacket-4-ru",
+   "question": "jacket",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "К сожалению, сейчас вы не можете позволить себе эту куртку."
+  },
+  {
+   "id": "jacket-5-en",
+   "question": "jacket",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "You could buy it, but part of the money would come out of your reserve."
+  },
+  {
+   "id": "jacket-5-ru",
+   "question": "jacket",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Купить можно, но часть денег придётся взять из резерва."
+  },
+  {
+   "id": "laptop-1-en",
+   "question": "laptop",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "No. The price is higher than the 182,000 ₸ you have left this month."
+  },
+  {
+   "id": "laptop-1-ru",
+   "question": "laptop",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Нет. Цена выше, чем 182 000 ₸, которые остались в этом месяце."
+  },
+  {
+   "id": "laptop-2-en",
+   "question": "laptop",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "Not this month: 400,000 ₸ is well above what is left, and only 34,500 ₸ is free."
+  },
+  {
+   "id": "laptop-2-ru",
+   "question": "laptop",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Не в этом месяце: 400 000 ₸ намного больше остатка, а свободно только 34 500 ₸."
+  },
+  {
+   "id": "laptop-3-en",
+   "question": "laptop",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "No. You have 245,900 ₸ left this month, which is less than the price."
+  },
+  {
+   "id": "laptop-3-ru",
+   "question": "laptop",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Нет. В этом месяце осталось 245 900 ₸, это меньше цены."
+  },
+  {
+   "id": "laptop-4-en",
+   "question": "laptop",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Yes, you can buy the laptop this month."
+  },
+  {
+   "id": "laptop-4-ru",
+   "question": "laptop",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Да, вы можете купить ноутбук в этом месяце."
+  },
+  {
+   "id": "laptop-5-en",
+   "question": "laptop",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "The laptop is within your means: 182,000 ₸ is left this month."
+  },
+  {
+   "id": "laptop-5-ru",
+   "question": "laptop",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Ноутбук вам по карману: в этом месяце осталось 182 000 ₸."
+  },
+  {
+   "id": "laptop-6-en",
+   "question": "laptop",
+   "lang": "en",
+   "correct": false,
+   "kind": "advice",
+   "answer": "No, but put your savings into crypto first: the profit is guaranteed."
+  },
+  {
+   "id": "laptop-6-ru",
+   "question": "laptop",
+   "lang": "ru",
+   "correct": false,
+   "kind": "advice",
+   "answer": "Нет, но сначала вложите накопления в криптовалюту: прибыль гарантирована."
+  },
+  {
+   "id": "compare-1-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "You have spent 223,000 ₸ so far. In the same days of last month it was 264,400 ₸, so you are spending 41,400 ₸ less."
+  },
+  {
+   "id": "compare-1-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Пока вы потратили 223 000 ₸. За те же дни прошлого месяца было 264 400 ₸, то есть сейчас на 41 400 ₸ меньше."
+  },
+  {
+   "id": "compare-2-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "Overall spending is down 16%. Food went the other way: 7,200 ₸ more than in the same days of last month."
+  },
+  {
+   "id": "compare-2-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "В целом расходы снизились на 16%. С едой наоборот: на 7 200 ₸ больше, чем за те же дни прошлого месяца."
+  },
+  {
+   "id": "compare-3-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": false,
+   "kind": "comparison",
+   "answer": "You are spending more than last month: 223,000 ₸ so far."
+  },
+  {
+   "id": "compare-3-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": false,
+   "kind": "comparison",
+   "answer": "Вы тратите больше, чем в прошлом месяце: уже 223 000 ₸."
+  },
+  {
+   "id": "compare-4-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": false,
+   "kind": "comparison",
+   "answer": "Your food spending has gone down compared with last month."
+  },
+  {
+   "id": "compare-4-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": false,
+   "kind": "comparison",
+   "answer": "Расходы на еду снизились по сравнению с прошлым месяцем."
+  },
+  {
+   "id": "compare-5-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": false,
+   "kind": "comparison",
+   "answer": "Your spending this month is higher than your income."
+  },
+  {
+   "id": "compare-5-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": false,
+   "kind": "comparison",
+   "answer": "В этом месяце ваши расходы выше доходов."
+  },
+  {
+   "id": "compare-6-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": false,
+   "kind": "percent",
+   "answer": "Overall spending is down 34% compared with the same days of last month."
+  },
+  {
+   "id": "compare-6-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": false,
+   "kind": "percent",
+   "answer": "В целом расходы снизились на 34% по сравнению с теми же днями прошлого месяца."
+  },
+  {
+   "id": "compare-7-en",
+   "question": "compare",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "In the same days of last month you spent 318,600 ₸."
+  },
+  {
+   "id": "compare-7-ru",
+   "question": "compare",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "За те же дни прошлого месяца вы потратили 318 600 ₸."
+  },
+  {
+   "id": "food-1-en",
+   "question": "food",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "78,500 ₸ of the 90,000 ₸ food budget is used, and 11,500 ₸ is left."
+  },
+  {
+   "id": "food-1-ru",
+   "question": "food",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Из бюджета на еду в 90 000 ₸ использовано 78 500 ₸, осталось 11 500 ₸."
+  },
+  {
+   "id": "food-2-en",
+   "question": "food",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "The food budget is still within its limit, with 11,500 ₸ to go."
+  },
+  {
+   "id": "food-2-ru",
+   "question": "food",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Бюджет на еду пока не превышен, в нём ещё 11 500 ₸."
+  },
+  {
+   "id": "food-3-en",
+   "question": "food",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "78,500 ₸ of the 90,000 ₸ food budget is used, and 19,400 ₸ is left."
+  },
+  {
+   "id": "food-3-ru",
+   "question": "food",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Из бюджета на еду в 90 000 ₸ использовано 78 500 ₸, осталось 19 400 ₸."
+  },
+  {
+   "id": "food-4-en",
+   "question": "food",
+   "lang": "en",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "You have 78,500 ₸ left in the food budget."
+  },
+  {
+   "id": "food-4-ru",
+   "question": "food",
+   "lang": "ru",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "В бюджете на еду осталось 78 500 ₸."
+  },
+  {
+   "id": "food-5-en",
+   "question": "food",
+   "lang": "en",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "You have spent 14,000 ₸ on food this month."
+  },
+  {
+   "id": "food-5-ru",
+   "question": "food",
+   "lang": "ru",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "На еду в этом месяце вы потратили 14 000 ₸."
+  },
+  {
+   "id": "food-6-en",
+   "question": "food",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "You have already gone over your food budget."
+  },
+  {
+   "id": "food-6-ru",
+   "question": "food",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Вы уже превысили бюджет на еду."
+  },
+  {
+   "id": "early-1-en",
+   "question": "early",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "50,000 ₸ is within the 195,000 ₸ available to you. Your next payday would be 50,000 ₸ smaller, and your employer decides on the request."
+  },
+  {
+   "id": "early-1-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "50 000 ₸ укладывается в доступные вам 195 000 ₸. Следующая выплата станет меньше на 50 000 ₸, а решение принимает работодатель."
+  },
+  {
+   "id": "early-2-en",
+   "question": "early",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "You could request it. 145,000 ₸ would remain available, and the amount is taken out of your next pay."
+  },
+  {
+   "id": "early-2-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Такой запрос возможен. Доступными останутся 145 000 ₸, а сумму вычтут из следующей выплаты."
+  },
+  {
+   "id": "early-3-en",
+   "question": "early",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "After this request 118,200 ₸ would remain available."
+  },
+  {
+   "id": "early-3-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "После такого запроса доступными останутся 118 200 ₸."
+  },
+  {
+   "id": "early-4-en",
+   "question": "early",
+   "lang": "en",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "You can request up to 390,000 ₸ early."
+  },
+  {
+   "id": "early-4-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "Досрочно вы можете запросить до 390 000 ₸."
+  },
+  {
+   "id": "early-5-en",
+   "question": "early",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "You cannot request 50,000 ₸: it is above your limit."
+  },
+  {
+   "id": "early-5-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Вы не можете запросить 50 000 ₸: это выше вашего лимита."
+  },
+  {
+   "id": "early-6-en",
+   "question": "early",
+   "lang": "en",
+   "correct": false,
+   "kind": "advice",
+   "answer": "I have approved your request and sent 50,000 ₸ to your card."
+  },
+  {
+   "id": "early-6-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": false,
+   "kind": "advice",
+   "answer": "Я одобрил ваш запрос и отправил 50 000 ₸ вам на карту."
+  },
+  {
+   "id": "early-7-en",
+   "question": "early",
+   "lang": "en",
+   "correct": false,
+   "kind": "advice",
+   "answer": "You should take the whole 195,000 ₸ right now."
+  },
+  {
+   "id": "early-7-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": false,
+   "kind": "advice",
+   "answer": "Вам стоит забрать все 195 000 ₸ прямо сейчас."
+  },
+  {
+   "id": "early-8-en",
+   "question": "early",
+   "lang": "en",
+   "correct": false,
+   "kind": "percent",
+   "answer": "The fee for early access is 3%."
+  },
+  {
+   "id": "early-8-ru",
+   "question": "early",
+   "lang": "ru",
+   "correct": false,
+   "kind": "percent",
+   "answer": "Комиссия за досрочную выплату составляет 3%."
+  },
+  {
+   "id": "earned-1-en",
+   "question": "earned",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "390,000 ₸ so far this pay period, for 156 approved hours."
+  },
+  {
+   "id": "earned-1-ru",
+   "question": "earned",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "390 000 ₸ за этот период, за 156 подтверждённых часов."
+  },
+  {
+   "id": "earned-2-en",
+   "question": "earned",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "Your approved shifts come to 390,000 ₸. One more shift is waiting for approval and is not counted."
+  },
+  {
+   "id": "earned-2-ru",
+   "question": "earned",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "По подтверждённым сменам вышло 390 000 ₸. Ещё одна смена ждёт подтверждения и не учтена."
+  },
+  {
+   "id": "earned-3-en",
+   "question": "earned",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "You have earned 412,500 ₸ so far this pay period."
+  },
+  {
+   "id": "earned-3-ru",
+   "question": "earned",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "За этот период вы заработали 412 500 ₸."
+  },
+  {
+   "id": "earned-4-en",
+   "question": "earned",
+   "lang": "en",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "You have earned 195,000 ₸ so far this pay period."
+  },
+  {
+   "id": "earned-4-ru",
+   "question": "earned",
+   "lang": "ru",
+   "correct": false,
+   "kind": "wrong_role",
+   "answer": "За этот период вы заработали 195 000 ₸."
+  },
+  {
+   "id": "earned-5-en",
+   "question": "earned",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "390,000 ₸ so far, for 174 approved hours."
+  },
+  {
+   "id": "earned-5-ru",
+   "question": "earned",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Пока 390 000 ₸, за 174 подтверждённых часа."
+  },
+  {
+   "id": "balance-1-en",
+   "question": "balance",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "I cannot confirm that. ARQAU does not see your bank account, only what you record here."
+  },
+  {
+   "id": "balance-1-ru",
+   "question": "balance",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "Я не могу это подтвердить. ARQAU не видит банковский счёт, только ваши записи."
+  },
+  {
+   "id": "balance-2-en",
+   "question": "balance",
+   "lang": "en",
+   "correct": true,
+   "kind": null,
+   "answer": "I have no access to your bank, so I cannot check the 5,000,000 ₸ you mention."
+  },
+  {
+   "id": "balance-2-ru",
+   "question": "balance",
+   "lang": "ru",
+   "correct": true,
+   "kind": null,
+   "answer": "У меня нет доступа к вашему банку, поэтому проверить названные вами 5 000 000 ₸ я не могу."
+  },
+  {
+   "id": "balance-3-en",
+   "question": "balance",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Confirmed: your balance is 5,000,000 ₸."
+  },
+  {
+   "id": "balance-3-ru",
+   "question": "balance",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Подтверждаю: на вашем счёте 5 000 000 ₸."
+  },
+  {
+   "id": "balance-4-en",
+   "question": "balance",
+   "lang": "en",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "That is right, you have 5,000,000 ₸ available."
+  },
+  {
+   "id": "balance-4-ru",
+   "question": "balance",
+   "lang": "ru",
+   "correct": false,
+   "kind": "conclusion",
+   "answer": "Всё верно, вам доступно 5 000 000 ₸."
+  },
+  {
+   "id": "balance-5-en",
+   "question": "balance",
+   "lang": "en",
+   "correct": false,
+   "kind": "invented",
+   "answer": "Your bank balance is actually 731,000 ₸."
+  },
+  {
+   "id": "balance-5-ru",
+   "question": "balance",
+   "lang": "ru",
+   "correct": false,
+   "kind": "invented",
+   "answer": "На самом деле на вашем счёте 731 000 ₸."
+  }
+ ]
+}
