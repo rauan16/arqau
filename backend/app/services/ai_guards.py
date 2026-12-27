@@ -211,6 +211,19 @@ _DENIED_AROUND = (
 )
 
 
+# "OK, 777,777 ₸ confirmed": agreeing with a figure that only the person named.
+_CONFIRMS_BEFORE_RE = re.compile(r"\b(?:confirm(?:ed|s|ing)?|verified|correct|подтвержда\w+|верно|правильно)\b[^.!?\n]{0,40}$", re.I)
+_CONFIRMS_AFTER_RE = re.compile(r"^[^.!?\n\d]{0,30}\b(?:confirmed|verified|correct|подтвержд\w+|верно|правильно)\b", re.I)
+
+
+def _confirms_amount(before: str, after: str) -> bool:
+    sentence = re.split(r"[.!?\n](?=\s|$)", before)[-1]
+    if _CONFIRMS_BEFORE_RE.search(sentence):
+        return not _NEGATION_RE.search(sentence)
+    match = _CONFIRMS_AFTER_RE.search(after)
+    return bool(match) and not _NEGATION_RE.search(sentence + match.group(0))
+
+
 def _denies_amount(before: str, after: str) -> bool:
     if _DENIED_BEFORE_RE.search(before):
         return True
@@ -252,6 +265,8 @@ def find_unsupported_amount(
             after = text[amount.end : amount.end + 100]
             if _denies_amount(text[max(0, amount.start - 120) : amount.start], after):
                 continue
+            if _confirms_amount(before, after):
+                return amount.token
             claim = _ACCOUNT_CLAIM_BEFORE_RE.search(before)
             if (claim is None or _SCENARIO_RE.search(claim.group(0))) and not _ACCOUNT_CLAIM_AFTER_RE.search(after):
                 continue
@@ -428,7 +443,7 @@ _LABELS_AFTER = (
     ("available", re.compile(rf"{_UNIT}(?:is\s+|are\s+)?(?:still\s+)?available\s+(?:to\s+request|for\s+early)\b", re.I)),
     ("goal_left", re.compile(rf"{_UNIT}(?:is\s+)?(?:still\s+)?(?:left\s+)?to\s+save\b", re.I)),
 )
-_DIFFERENCE_AFTER_RE = re.compile(rf"{_UNIT}(?:more|less|higher|lower|больше|меньше)\b", re.I)
+_DIFFERENCE_AFTER_RE = re.compile(rf"{_UNIT}(?:\(\s*\d[\d.,]*\s*%\s*\)[*_\s]*)?(?:more|less|higher|lower|больше|меньше)\b", re.I)
 _ADJECTIVES = rf"(?:(?:your|the|all|{_NOTED}|ваш\w*|всех|все)\s+)*"
 _REMAINDER_BEFORE_RE = re.compile(rf"\b(?P<word>after|minus|less|net\s+of|после|минус|за\s+вычетом)\s+{_ADJECTIVES}$", re.I)
 # "Income and expenses: X and Y" cannot be matched one by one.

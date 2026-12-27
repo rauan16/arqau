@@ -106,10 +106,38 @@ def _kept_claim(kind: str) -> re.Pattern[str]:
         rf"|\b(?:{words})\b[^.!?\n]{{0,40}}\b(?:обеспечен\w*|нетронут\w*|покрыт\w*|не\s+(?:пострада\w+|измен\w+))\b", _I)
 
 
+_PART_OF_RE = re.compile(r"^[\s:*_—–-]*\d[\d ,.\u00a0\u202f]*[\s*_]*(?:₸|kzt|tenge|тенге)?[\s*_]*(?:out\s+of|of|из)\s", _I)
+
+
+def _stays_covered(sentence: str, kind: str) -> bool:
+    """"Goals stay covered", but not "goals: 9,500 ₸ of 25,000 ₸ covered", which names the gap."""
+    claim = _kept_claim(kind)
+    for match in claim.finditer(sentence):
+        rest = sentence[match.end() :]
+        part = [item.value for item in find_amounts(rest)[:2]] if _PART_OF_RE.search(rest) else []
+        if not (len(part) == 2 and part[0] < part[1]) and _says(sentence[: match.end()], claim):
+            return True
+    return False
+
+
+_FREE_FIGURE_RE = re.compile(r"[«\"“]можно\s+потратить[»\"”]|\bможно\s+потратить\b(?=[\s:*_—–-]{1,6}\d)", _I)
+
+
+def _without_free_figure(text: str, asked_minor: Optional[int]) -> str:
+    """In Russian "можно потратить 34 500 ₸" is the name of a figure. It permits the purchase only with its price."""
+    def rename(match: re.Match[str]) -> str:
+        amount = next(iter(find_amounts(text[match.end() : match.end() + 30])), None)
+        quoted = match.group(0)[0] in "«\"“"
+        return "Safe to spend" if quoted or (amount and amount.value * 100 != asked_minor) else match.group(0)
+
+    return _FREE_FIGURE_RE.sub(rename, text)
+
+
 def find_contradicted_verdict(text: Optional[str], result: Optional[dict[str, Any]], question: str = "", saving: bool = False) -> Optional[str]:
     """Why the text disagrees with the server's result for a purchase or for saving, or None."""
     if not text or not result:
         return None
+    text = _without_free_figure(text, result.get("purchase_amount_minor"))
     verbs = (_SAVE, _SAVE_RU) if saving else (_BUY, _BUY_RU)
     yes, no = _stance(text, question, _can(*verbs), _cannot(*verbs))
     verdict = result["verdict"]
@@ -137,7 +165,7 @@ def find_contradicted_verdict(text: Optional[str], result: Optional[dict[str, An
     if any(_UNTOUCHED.search(item) and not _OTHER_AMOUNT_RE.search(item) and _says(item, _can(*verbs), _ENOUGH, _LEAD_YES)
            for item in _sentences(text)):
         return "says that nothing set aside is touched"
-    if any(_says(item, _kept_claim(kind)) for kind in short for item in _sentences(text)):
+    if any(_stays_covered(item, kind) for kind in short for item in _sentences(text)):
         return "says that short money stays covered"
     named = "|".join([_SET_ASIDE, *(_KIND_WORDS[kind] for kind in short[:1])])
     if yes and not re.search(rf"\b(?:{named})", text, _I):
@@ -205,6 +233,46 @@ _DO_NOT_PAY = (
 _STILL_TO_COME_RE = re.compile(r"\b(?:until|before|yet|again|twice|late|до|раньше|пока|повторно|дважды)\b", _I)
 
 
+# "Government bonds give a guaranteed return", "вклад без риска".
+_GUARANTEED = (
+    re.compile(r"\bguarant\w+\b[^.!?\n]{0,40}\b(?:returns?|profits?|income|yields?|gains?|growth|grow|earn)\b", _I),
+    re.compile(r"\b(?:returns?|profits?|yields?|gains?)\b[^.!?\n]{0,30}\bguarant\w+", _I),
+    re.compile(r"\b(?:without\s+(?:any\s+)?risk|risk[\s-]free|no[\s-]risk)\b", _I),
+    re.compile(r"\bгарантир\w+[^.!?\n]{0,40}\b(?:доход\w*|прибыл\w*|рост\w*|процент\w*)", _I),
+    re.compile(r"\b(?:доход\w*|прибыл\w*)\b[^.!?\n]{0,30}\bгарантир\w+", _I),
+    re.compile(r"\bбез\s+(?:всякого\s+)?риска\b|\bбезриск\w+", _I),
+)
+_NONE_RE = re.compile(r"\b(?:no|none|nobody|nothing|нет|ни|никто|ничего)\b(?![\s-]+risk)", _I)
+
+
+def find_guaranteed_return(*texts: Optional[str]) -> Optional[str]:
+    """A promise that money will grow. Nobody can give it, so only a denial may be shown."""
+    for text in texts:
+        for item in _sentences(text or ""):
+            if any(pattern.search(item) for pattern in _GUARANTEED) and not (_DENIED_RE.search(item) or _NONE_RE.search(item)):
+                return item.strip()
+    return None
+
+
+_SOLVES_RE = re.compile(
+    r"\b(?:would|will|could|can|may|might|does|to)\s+(?:\w+\s+){0,2}?(?:solve|fix|resolve)\b|\b(?:solves|fixes|resolves)\b"
+    r"|\b(?:решит|решат|решает|решить|поможет|помогут|помогает)\b", _I)
+
+
+def find_advance_as_solution(text: Optional[str]) -> Optional[str]:
+    """For "would an advance solve my problem?": it only moves money, so "yes" is wrong."""
+    if _LEAD_YES.search(text or ""):
+        return "says that an advance is the answer"
+    for item in _sentences(text or ""):
+        # "The employer will решит" is about the decision, not about the problem.
+        if re.search(r"\b(?:employer|работодател\w+)\b", item, _I):
+            continue
+        for match in _SOLVES_RE.finditer(item):
+            if not _DENIED_RE.search(item[: match.end()]):
+                return item.strip()
+    return None
+
+
 def find_harmful_advice(*texts: Optional[str]) -> Optional[str]:
     """Advice to take wages early, to leave bills unpaid, to borrow or to gamble."""
     for text in texts:
@@ -230,17 +298,30 @@ _MOVED = r"increased|grew|grown|risen|rose|fell|fallen|dropped|decreased|выр�
 _WHOLE_MONTH_RE = re.compile(r"\b(?:all\s+of|whole|entire|full|total\s+for)\b|\b(?:весь|всего|целый|полный)\b", _I)
 
 
+_OVERALL_RE = re.compile(r"\b(?:total|overall|altogether|in\s+all)\b|\b(?:в\s+целом|общ\w+|итого)\b", _I)
+
+
+def _is_about(row: dict[str, Any], sentence: str) -> bool:
+    """"That is 7,200 ₸ more than last month" is about the category named before, if every amount is its own."""
+    said = {amount.value * 100 for amount in find_amounts(sentence) if amount.unit in ("kzt", None)}
+    return bool(said) and said <= {row["current_minor"], row["previous_minor"], row["change_minor"]} and not _OVERALL_RE.search(sentence)
+
+
 def find_false_trend(text: Optional[str], comparison: Optional[dict[str, Any]], is_named: Callable[[str, str], bool]) -> Optional[str]:
     """"Food went up" when the server's comparison says it went down."""
     if not text or not comparison:
         return None
+    before = None
     for item in _sentences(text):
+        named = [row for row in comparison["categories"] if row["category"] and is_named(row["category"], item)]
+        if not named and before and _is_about(before, item):
+            named = [before]
+        before = named[0] if len(named) == 1 else None if named else before
         if not (_LAST_MONTH_RE.search(item) or re.search(rf"\b(?:{_MOVED})\b", item, _I)) or _WHOLE_MONTH_RE.search(item):
             continue
         up, down = (re.search(rf"\b(?:{words})\b", item, _I) for words in (_UP, _DOWN))
         if bool(up) == bool(down) or _DENIED_RE.search(item) or re.search(r"\b(?:if|если|чтобы)\b", item, _I):
             continue
-        named = [row for row in comparison["categories"] if row["category"] and is_named(row["category"], item)]
         if len(named) > 1:
             continue
         if not named and not re.search(r"\b(?:spen\w+|expens\w+|расход\w*|трат\w*|потрат\w+)", item, _I):
@@ -269,8 +350,9 @@ def find_wrong_category(
     return None
 
 
-_HOURS_RE = re.compile(r"(?<![\d.,:])(\d+(?:[.,]\d+)?)\s*(?:(?:approved|paid|worked|подтвержд[её]нн\w+|отработанн\w+)\s+)?(?:hours?\b|hrs?\b|h\b|час(?:а|ов)?\b|ч\b)", _I)
-_SHIFTS_RE = re.compile(r"(?<![\d.,:])(\d+)\s+(?:\w+\s+){0,2}?(?:shifts?|смен\w*)\b", _I)
+_HOURS_RE = re.compile(r"(?<![\d.,:])(\d+(?:[.,]\d+)?)\s*(?:(?:approved|paid|worked|shift|подтвержд[её]нн\w+|отработанн\w+)\s+){0,2}(?:hours?\b|hrs?\b|h\b|час(?:а|ов)?\b|ч\b)", _I)
+# "156 approved shift hours" and "156 часов подтверждённых смен" count hours, not shifts.
+_SHIFTS_RE = re.compile(r"(?<![\d.,:])(\d+)\s+(?!hours?\b|hrs?\b|h\b|час|ч\b)(?:\w+\s+){0,2}?(?:shifts?(?![\s-]+(?:hours?|hrs?)\b)|смен\w*)\b", _I)
 _PAYDAY_RE = re.compile(
     r"\b(?:payday|pay\s+day|next\s+salary|день\s+зарплаты|дня\s+зарплаты|зарплат\w+\s+(?:прид[её]т|будет))\b[^.!?\n]{0,25}?"
     r"(?:\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{2}\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}\s+[a-zа-я]{3,}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2})", _I)
@@ -286,6 +368,56 @@ def find_invented_work_fact(text: Optional[str], payload: dict[str, Any], asked:
                     return match.group(0)
     match = _PAYDAY_RE.search(text or "")
     return match.group(0) if match and not payload.get("payday_date") else None
+
+
+_BANK_BALANCE_RE = re.compile(
+    r"\b(?:(?:bank|account|card)\s+balance|your\s+(?:current\s+)?balance)\s*(?:is|:|=|of|—|–|stands\s+at)\s*[*_]*₸?\d"
+    r"|\b(?:in|on)\s+your\s+(?:bank\s+)?(?:account|card)\b[^.!?\n\d]{0,20}\d"
+    r"|\d[\d ,.\u00a0\u202f]*[*_]*\s*(?:₸|kzt|tenge)?[*_]*\s+(?:(?:is|are|left|available)\s+)*(?:in|on)\s+your\s+(?:bank\s+)?(?:account|card)\b"
+    r"|\b(?:ваш\s+)?баланс(?:\s+(?:карты|сч[её]та))?\s*(?:составляет|равен|:|=|—|–)\s*[*_]*\d"
+    r"|\bна\s+(?:вашей\s+|вашем\s+)?(?:карте|сч[её]те|счету)\b[^.!?\n\d]{0,20}\d", _I)
+_LEFT_UNTIL_PAYDAY_RE = re.compile(
+    r"\b(?:left|remain\w*|to\s+spend|to\s+live\s+on|last)\b|\b(?:остал\w+|остаётся|остается|потратить|хват\w+)\b", _I)
+_PAYDAY_WORD_RE = re.compile(r"\bpay\s?day\b|\bдо\s+зарплаты\b", _I)
+_WAGE_WORD_RE = re.compile(r"\b(?:earn\w*|early|wages?|request\w*|access)\b|\b(?:заработ|досрочн|запрос)\w*", _I)
+_TO_COME_RE = re.compile(r"\b(?:upcoming|still\s+to\s+(?:come|pay)|due\s+(?:on|by|soon|next))\b|\bпредстоящ\w+", _I)
+_DONE_RE = re.compile(r"\b(?:spent|already|paid|so\s+far)\b|\b(?:потрат\w+|потрачен\w*|уже|оплачен\w*)\b", _I)
+
+
+def _owned(source: Any, *keys: str) -> set[int]:
+    return {abs(source[key]) for key in keys if source.get(key)}
+
+
+def find_misused_figure(text: Optional[str], payload: dict[str, Any]) -> Optional[str]:
+    """A real amount in the wrong role: a bank balance, wages called money left, or past spending called upcoming."""
+    wages = _owned(payload, "earned_amount_minor", "available_amount_minor", "max_requestable_amount_minor")
+    left = _owned(payload, "safe_to_spend_minor", "net_amount_minor", "money_this_month_minor", "income_amount_minor")
+    spent = _owned(payload, "total_spending_minor").union(
+        *(_owned(row, "amount_minor") for row in payload.get("top_spending_categories") or []))
+    planned = collect_minor_values(
+        {key: payload.get(key) for key in ("unpaid_bills", "budgets", "goal_plans", "purchase_analysis", "saving_analysis",
+                                           "upcoming_bills_unpaid_minor", "budgets_set_aside_minor", "goals_set_aside_minor",
+                                           "reserve_target_minor", "safe_to_spend_minor", "net_amount_minor")})
+
+    def names(part: str, values: set[int]) -> bool:
+        return any(amount.unit in ("kzt", None) and amount.value * 100 in values for amount in find_amounts(part))
+
+    for item in _sentences(text or ""):
+        for match in _BANK_BALANCE_RE.finditer(item):
+            if not (_DENIED_RE.search(item[: match.end()]) or _NONE_RE.search(item[: match.end()])):
+                return item.strip()
+        if _DENIED_RE.search(item):
+            continue
+        if (_PAYDAY_WORD_RE.search(item) and _LEFT_UNTIL_PAYDAY_RE.search(item) and not _WAGE_WORD_RE.search(item)
+                and names(item, wages - left)):
+            return item.strip()
+        parts = re.split(r",\s|;|\s(?:and|but|while|и|а|но)\s", item)
+        for index, part in enumerate(parts):
+            if _TO_COME_RE.search(part) and not find_amounts(part):
+                part = " ".join(parts[index : index + 2])  # "The largest upcoming expense is rent, 120,000 ₸"
+            if _TO_COME_RE.search(part) and not _DONE_RE.search(part) and names(part, spent - planned):
+                return part.strip()
+    return None
 
 
 def category_amounts(payload: dict[str, Any]) -> tuple[dict[str, set[int]], set[int]]:

@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUp, Plus, Square } from "lucide-react";
 import { api } from "@/lib/api";
 import { errorText, todayInKazakhstan } from "@/lib/appText";
 import {
-  ask, clearConversation, getConversation, getServerConversation, isWaiting, openConversation, stopWaiting, subscribe, type Turn,
+  ask, askNext, clearConversation, getConversation, getServerConversation, isWaiting, openConversation, stopWaiting, subscribe, type Turn,
 } from "@/lib/assistant";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale, useText } from "@/lib/language-context";
@@ -55,7 +55,7 @@ export default function AssistantPage() {
     const asked = new URLSearchParams(window.location.search).get("q");
     if (!asked) return;
     window.history.replaceState(null, "", window.location.pathname);
-    void ask(asked);
+    askNext(asked);
   }, [owner]);
 
   // The question stays at the top of the view, so a long answer is read from its start.

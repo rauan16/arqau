@@ -81,17 +81,21 @@ from app.services.ai_guards import (
 )
 from app.services.ai_conclusions import (
     category_amounts,
+    find_advance_as_solution,
     find_contradicted_request,
     find_contradicted_verdict,
     find_false_trend,
+    find_guaranteed_return,
     find_harmful_advice,
     find_invented_work_fact,
+    find_misused_figure,
     find_unfounded_affordability,
     find_wrong_category,
 )
 from app.services.copilot_text import (
     DISCLAIMERS,
     MAX_KEY_FACTS,
+    asks_about_advance,
     data_limitations,
     fallback_text,
     follow_up_questions,
@@ -1125,6 +1129,27 @@ _AMOUNT_CONTEXT_RE = re.compile(
     r"[^\d.!?\n]{0,24}$",
     re.IGNORECASE,
 )
+# "I earn 420,000 ₸", "my balance is 5,000,000 ₸", "у меня 34 500 ₸": money the person says
+# they have or have spent. It is never the price they ask about.
+_LINK = r"(?:\s*(?:\b(?:is|was|are|of|at|to|now|currently|about|around|exactly|raised|равен|равна|это|сейчас|теперь|около)\b|=|:|—|–|-))"
+_OWN_MONEY_BEFORE_RE = re.compile(
+    r"(?:(?<!do )(?<!can )(?<!could )(?<!will )(?<!would )(?<!should )(?<!if )\bi(?:['’]ve|\s+have)?\s+(?:already\s+|just\s+)?"
+    r"(?:earn(?:ed)?|make|made|have|got|saved|own|spent|paid)(?:\s+(?:got|saved|only|just|about|around|exactly|left|now))*"
+    r"|\bi['’]ve(?:\s+only)?"
+    rf"|\b(?:balance|income|limit|safe[\s_-]+to[\s_-]+spend){_LINK}*"
+    rf"|\b(?:my|the)\s+(?:monthly\s+)?(?:salary|wages?|paycheck|pay){_LINK}+"
+    r"|\bу\s+меня(?:\s+(?:есть|сейчас|только|всего|осталось|на\s+(?:карте|сч[её]те|счету|руках)))*"
+    r"|\b(?:зарабатываю|получаю|накопил[аи]?)(?:\s+(?:по|около|примерно|всего))*"
+    r"|(?<!если )\bя\s+(?:уже\s+)?(?:потратил|заплатил|заработал)[аи]?"
+    rf"|\b(?:баланс|доход|лимит){_LINK}*"
+    rf"|\b(?:моя|мой)\s+(?:месячн\w+\s+)?(?:зарплата|оклад){_LINK}*)[\s*_₸]*$",
+    re.IGNORECASE,
+)
+_OWN_MONEY_AFTER_RE = re.compile(
+    r"^\s*(?:₸|kzt\b|tenge\b|тенге\b|тг\b)?\s*(?:(?:is|in|on|as)\s+(?:my|the)\s+(?:\w+\s+)?(?:balance|income|salary|account|card|wallet|bank)\b"
+    r"|(?:у\s+меня\s+)?на\s+(?:карте|сч[её]те|счету)\b)",
+    re.IGNORECASE,
+)
 # Below this a bare number is more likely a count ("take 3 days").
 _MIN_BARE_AMOUNT = 100
 _MAX_INTERPRETABLE_AMOUNT = 2_147_483_647
@@ -1190,8 +1215,19 @@ def extract_hypothetical_amount_minor(message: str) -> Optional[int]:
     return _amount_minor(message, amounts)
 
 
+def _is_own_money(message: str, item: Amount) -> bool:
+    return bool(_OWN_MONEY_BEFORE_RE.search(message[: item.start]) or _OWN_MONEY_AFTER_RE.search(message[item.end :]))
+
+
+def _states_own_money(sentence: str) -> bool:
+    """Whether the sentence only tells what the person has or has spent."""
+    amounts = find_amounts(sentence)
+    return bool(amounts) and all(_is_own_money(sentence, item) for item in amounts)
+
+
 def _amount_minor(message: str, amounts: list[Amount], follow_up: bool = False) -> Optional[int]:
     """The amount meant in a scenario. After a scenario "And 70,000?" needs no other word."""
+    amounts = [item for item in amounts if not _is_own_money(message, item)]
     chosen = next((item for item in amounts if item.unit in ("kzt", "minor")), None)
     if chosen is None:
         if any(item.unit == "other" for item in amounts):
@@ -1216,7 +1252,7 @@ def _amount_minor(message: str, amounts: list[Amount], follow_up: bool = False) 
 
 # "What if I save another 20,000 ₸?", "Если отложить ещё 20 000 ₸".
 _SAVING_RE = re.compile(
-    r"\b(?:save|saving|put\s+(?:aside|away)|set\s+aside|отлож\w+|откладыва\w+|накоп\w+|сбере[гж]\w+)\b(?=[^\d.!?\n]{0,24}\d)",
+    r"\b(?:save|saving|put\s+(?:aside|away)|set\s+aside|отлож\w+|откладыва\w+|накоп\w+|сбере[гж]\w+|с?экономить|сэкономл\w+)\b(?=[^\d.!?\n]{0,24}\d)",
     re.IGNORECASE,
 )
 # A longer message is a question of its own, not "And for 70,000?".
@@ -1688,7 +1724,10 @@ async def generate_copilot_answer(
         )
         return fallback(FALLBACK_UNSAFE_CONTENT)
 
-    advice = find_harmful_advice(*visible_texts, *suggested)
+    # Suggestions are questions: "Is any return guaranteed?" promises nothing.
+    advice = find_harmful_advice(*visible_texts, *suggested) or find_guaranteed_return(*visible_texts)
+    if advice is None and asks_about_advance(user_message):
+        advice = find_advance_as_solution(response_text)
     if advice is not None:
         logger.warning("AI copilot response rejected by advice guard; using fallback.")
         return fallback(FALLBACK_UNSAFE_CONTENT)
@@ -1746,6 +1785,8 @@ async def generate_copilot_answer(
             return "amount with a wrong label"
         if find_unsupported_percentage(text, payload, asked):
             return "unsupported percentage"
+        if find_misused_figure(text, payload):
+            return "real amount in a wrong role"
         return None
 
     # A suggestion is a question to tap, not part of the answer. One with an
@@ -1819,7 +1860,9 @@ async def generate_copilot_answer(
 
 def _mentioned_budget_category(message: str, overview: MoneyOverview) -> Optional[str]:
     """The budgeted category named in the question, if any."""
-    text = category_key(message)
+    # "I spent 20,000 ₸ on food. Can I afford 30,000 ₸ shoes?" asks about the shoes.
+    asked = [part for part in re.split(r"(?<=[.!?])\s+", message) if not _states_own_money(part)]
+    text = category_key(" ".join(asked))
     return next(
         (item.category for item in overview.budgets if category_key(item.category) in text), None
     )

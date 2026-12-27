@@ -194,6 +194,35 @@ describe("the conversation", () => {
   });
 });
 
+describe("a question tapped on the dashboard", () => {
+  it("waits for the answer on its way instead of getting lost", async () => {
+    let answer!: (value: CopilotResponse) => void;
+    m.chat.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+    await show();
+    await send("How much?");
+    unmount();
+    window.history.replaceState(null, "", "/dashboard/ai?q=And%20why%3F");
+    await show();
+    expect(m.chat).toHaveBeenCalledTimes(1);
+    await act(async () => answer(reply()));
+    expect(m.chat).toHaveBeenCalledTimes(2);
+    expect(m.chat.mock.calls[1].slice(0, 2)).toEqual(["And why?", ["How much?"]]);
+    expect(turns()).toHaveLength(2);
+  });
+
+  it("is dropped with a new conversation", async () => {
+    m.chat.mockImplementationOnce(() => new Promise(() => {}));
+    await show();
+    await send("How much?");
+    unmount();
+    window.history.replaceState(null, "", "/dashboard/ai?q=And%20why%3F");
+    await show();
+    await click("New conversation");
+    expect(m.chat).toHaveBeenCalledTimes(1);
+    expect(turns()).toHaveLength(0);
+  });
+});
+
 describe("the answer", () => {
   it("shows the server's result before and after", async () => {
     m.chat.mockResolvedValue(reply({ purchase_analysis: PURCHASE }));

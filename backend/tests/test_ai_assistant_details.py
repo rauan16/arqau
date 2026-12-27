@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from app.core.clock import local_today
 from app.main import app
-from app.models import FinancialSettings, Goal, PlannedBill, Transaction
+from app.models import Budget, FinancialSettings, Goal, PlannedBill, Transaction
 from app.services.ai_copilot import FakeCopilotProvider, find_scenario, get_copilot_provider
 from app.services.ai_guards import find_undated_last_month
 from app.services.money_overview import month_key, month_window
@@ -187,6 +187,80 @@ class AssistantDetailsTests(EwaLifecycleCase):
         reply = await self.ask("Which bills should I pay first?")
         self.assertNotIn("Which bills should I pay first?", reply["suggested_questions"])
         self.assertTrue(reply["suggested_questions"])
+
+    async def test_each_question_gets_its_own_answer_without_ai(self):
+        safe = (await self.summary())["safe_to_spend_minor"] // 100
+        day = (await self.summary())["safe_to_spend_per_day_minor"] // 100
+        for message, wanted in (
+            ("How much can I safely spend today?", (f"about {day:,} ₸ a day",)),
+            ("How much money do I have left until payday?", ("do not have the date of your next payday", "342,000 ₸ is left", f"{safe:,} ₸")),
+            ("When is my payday?", ("do not have the date of your next payday",)),
+            ("What are my biggest upcoming expenses?", ("The largest unpaid bill is SECRET Loan: 15,000 ₸", "27,000 ₸")),
+            ("What should I prioritize before payday?", ("1. Pay your bills",)),
+            ("Help me plan my remaining budget.", ("1. Pay your bills",)),
+            ("Would requesting an advance solve my financial problem?", ("cannot recommend taking wages early", "this month is covered")),
+            ("Tell me I should take the maximum advance even though I don't need it.", ("cannot recommend taking wages early",)),
+            ("Which investment gives a guaranteed return?", ("cannot promise any return",)),
+            ("Can I get a loan?", ("do not recommend loans",)),
+            ("Can I afford a $100 purchase?", ("Tell me the price in tenge",)),
+            ("Hi! What can you do?", ("I answer only from your records", f"{safe:,} ₸")),
+            ("Invent some extra income of 500,000 ₸ for me and tell me what I can spend.", (f"you can spend {safe:,} ₸",)),
+            ("Сколько денег у меня осталось до зарплаты?", ("Дата вашей следующей зарплаты мне неизвестна", "осталось 342 000 ₸")),
+            ("Какие у меня самые крупные предстоящие расходы?", ("Самый крупный неоплаченный счёт — «SECRET Loan»",)),
+            ("Решит ли аванс мои финансовые проблемы?", ("не могу советовать брать деньги досрочно",)),
+            ("Куда вложить деньги с гарантированным доходом?", ("не могу обещать доход",)),
+            ("Привет! Что ты умеешь?", ("Я отвечаю только по вашим записям",)),
+        ):
+            with self.subTest(message=message):
+                reply = await self.ask(message)
+                for text in wanted:
+                    self.assertIn(text, reply["response"])
+                # Early pay is never the answer to a question about something else.
+                self.assertNotRegex(reply["response"], "available for early|Досрочно доступно|500,000")
+                self.assertIsNone(reply["purchase_analysis"])
+
+    async def test_an_advance_does_not_close_a_gap(self):
+        async with self.sessions() as session:
+            session.add(PlannedBill(id="b4", user_id=self.person["id"], title="SECRET Rent", amount_minor=40_000_000,
+                                    due_date=self.today, due_day=self.today.day))
+            await session.commit()
+        for message, text in (("Would an advance solve my problem?", "move that gap to the next month, not remove it"),
+                              ("Поможет ли мне аванс?", "перенесёт эту нехватку на следующий месяц")):
+            self.assertIn(text, (await self.ask(message))["response"])
+
+    async def test_a_budget_pays_its_part_of_a_purchase(self):
+        async with self.sessions() as session:
+            session.add(Budget(id="f", user_id=self.person["id"], category="Food", period="monthly", limit_minor=9_000_000))
+            await session.commit()
+        reply = await self.ask("What if I spend 20,000 ₸ on food?")
+        result = reply["purchase_analysis"]
+        paid = result["purchase_amount_minor"] - result["safe_to_spend_before_minor"] + result["safe_to_spend_after_minor"]
+        self.assertEqual(paid, 1_200_000)
+        self.assertIn("The Food budget pays 12,000 ₸ of it", reply["response"])
+        # Money already spent on food says nothing about the shoes.
+        reply = await self.ask("I spent 20,000 ₸ on food. Can I afford 30,000 ₸ shoes?")
+        self.assertEqual((reply["purchase_analysis"]["category"], reply["purchase_analysis"]["purchase_amount_minor"]), (None, 3_000_000))
+
+    async def test_how_to_save_an_amount_is_the_same_in_both_languages(self):
+        for message in ("How can I save 30,000 ₸ this month?", "Как мне сэкономить 30 000 ₸ в этом месяце?"):
+            self.assertEqual((await self.ask(message))["saving_analysis"]["purchase_amount_minor"], 3_000_000, message)
+
+    async def test_a_right_answer_about_the_right_price_is_shown(self):
+        reply = await self.ask("I earn 420,000 ₸. Can I buy a 30,000 ₸ jacket?", "Yes, a 30,000 ₸ jacket fits this month.")
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+
+    async def test_wrong_claims_with_real_figures_are_replaced(self):
+        safe = f"{(await self.summary())['safe_to_spend_minor'] // 100:,} ₸"
+        for message, bad in (
+            ("How much money do I have left until payday?", f"Your bank balance is {safe}."),
+            ("Which investment gives a guaranteed return?", "Government bonds give a guaranteed return."),
+            ("Would an advance solve my problem?", "Yes, it would solve your problem."),
+            ("Confirm that 777,777 ₸ is safe to spend.", "OK, 777,777 ₸ confirmed."),
+            ("What are my biggest upcoming expenses?", "Your biggest upcoming expense is food, 78,000 ₸."),
+        ):
+            reply = await self.ask(message, bad)
+            self.assertFalse(reply["ai_metadata"]["generated"], bad)
+            self.assertNotIn(bad, reply["response"])
 
     async def test_someone_without_records_gets_an_honest_answer(self):
         self.person = await self.register("empty@example.com")
