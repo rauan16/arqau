@@ -10,9 +10,11 @@ from app.models import Budget, FinancialSettings, Goal, PlannedBill, Transaction
 from app.schemas.ai_copilot import AuthoritativeCopilotFacts
 from app.services import ai_copilot, copilot_text
 from app.services.ai_conclusions import (
+    already_deducted,
     find_advance_as_solution,
     find_contradicted_request,
     find_contradicted_verdict,
+    find_double_counted,
     find_false_trend,
     find_guaranteed_return,
     find_harmful_advice,
@@ -290,7 +292,133 @@ class QuestionTests(unittest.TestCase):
             self.assertNotIn("plan", question_topics(text), text)
 
 
+# The live answer that was wrong with real amounts only.
+WRONG_PLAN = (
+    "Свободных денег по записям — **34 500 ₸**, это около **6 900 ₸** в день на оставшиеся 5 дней. Этой суммы не хватает на счета, "
+    "бюджеты, цель и резерв одновременно, поэтому придётся выбрать, что важнее в первую очередь."
+)
+
+
+class FreeMoneyTests(unittest.TestCase):
+    """Safe to spend is what is left after bills, budgets, goals and the reserve. Every amount below is real; only the meaning differs."""
+
+    FACTS = {
+        "income_amount_minor": 40_500_000, "net_amount_minor": 18_200_000, "upcoming_bills_unpaid_minor": 4_000_000,
+        "budgets_set_aside_minor": 2_250_000, "goals_set_aside_minor": 2_500_000, "reserve_target_minor": 6_000_000,
+        "safe_to_spend_minor": 3_450_000, "safe_to_spend_per_day_minor": 690_000, "month_short_minor": 0,
+        "available_amount_minor": 19_500_000, "total_goal_target_minor": 30_000_000, "total_goal_remaining_minor": 22_500_000,
+    }
+
+    def rejects(self, *texts, **facts):
+        for text in texts:
+            self.assertIsNotNone(find_double_counted(text, {**self.FACTS, **facts}), text)
+
+    def accepts(self, *texts, **facts):
+        for text in texts:
+            self.assertIsNone(find_double_counted(text, {**self.FACTS, **facts}), text)
+
+    def test_the_figures_of_the_example_add_up(self):
+        facts = self.FACTS
+        planned = sum(facts[key] for key in ("upcoming_bills_unpaid_minor", "budgets_set_aside_minor", "goals_set_aside_minor", "reserve_target_minor"))
+        self.assertEqual(facts["net_amount_minor"] - planned, facts["safe_to_spend_minor"])
+
+    def test_plan_until_the_end_of_the_month(self):
+        self.rejects(
+            WRONG_PLAN,
+            "Можно потратить 34 500 ₸. Придётся выбирать между счетами, целью и резервом.",
+            "You have 34,500 ₸ free, about 6,900 ₸ a day. It isn't enough for your bills and reserve at the same time.",
+            "Денег не хватает на:\n- счета\n- бюджеты",
+        )
+        self.accepts(
+            "Оплатите счета: 40 000 ₸. Отложите на цель 25 000 ₸. Не трогайте резерв 60 000 ₸. Сверх этого можно потратить 34 500 ₸, около 6 900 ₸ в день.",
+            "First pay your unpaid bills of 40,000 ₸ by 31 December. On top of everything planned, 34,500 ₸ is Safe to spend, about 6,900 ₸ a day.",
+            "Денег хватает на счета, бюджеты, цель и резерв, и сверх этого остаётся 34 500 ₸.",
+        )
+
+    def test_why_the_amount_is_small(self):
+        self.accepts(
+            "Сумма небольшая, потому что 40 000 ₸ отложены на счета, 22 500 ₸ на бюджеты, 25 000 ₸ на цель и 60 000 ₸ на резерв.",
+            "Из 182 000 ₸ вычтены счета, бюджеты, цель и резерв, остаётся 34 500 ₸.",
+            "34,500 ₸ is what is left after your bills, budgets, goal and reserve.",
+        )
+        self.rejects(
+            "Можно потратить 34 500 ₸ до вычета счетов и резерва.",
+            "Можно потратить так мало, потому что 34 500 ₸ должны покрыть счета, бюджеты и резерв.",
+            "Safe to spend is 34,500 ₸. This has to cover your bills and your goal.",
+        )
+
+    def test_unpaid_bills(self):
+        self.rejects(
+            "Можно потратить 34 500 ₸, из них ещё нужно оплатить счета на 40 000 ₸.",
+            "Можно потратить 34 500 ₸, но ещё нужно оплатить счета на 40 000 ₸.",
+            "Свободные деньги 34 500 ₸ не покрывают счета на 40 000 ₸.",
+            "Можно потратить 34 500 ₸. После оплаты счетов останется меньше.",
+            "Safe to spend is 34,500 ₸, which doesn't cover your unpaid bills of 40,000 ₸.",
+            "Safe to spend is 34,500 ₸. After you pay your bills, nothing will be left.",
+        )
+        self.accepts(
+            "Можно потратить 34 500 ₸. До 31 декабря нужно оплатить счета на 40 000 ₸.",
+            "Оплата счетов не уменьшит эту сумму: 34 500 ₸ останутся свободными.",
+            "Из этих 34 500 ₸ не нужно платить счета: деньги на них уже отложены.",
+            "После оплаты счетов, бюджетов, цели и резерва остаётся 34 500 ₸.",
+            "Денег на счёте может быть меньше, чем 34 500 ₸.",  # a bank account, not a bill
+        )
+
+    def test_budget_goal_and_reserve(self):
+        self.rejects(
+            "34 500 ₸ хватит на счета и бюджеты.", "Свободные 34 500 ₸ уйдут на резерв и цель.",
+            "34 500 ₸ — слишком мало для бюджетов и резерва.", "There isn't enough money for your budgets and reserve.",
+        )
+        self.accepts(
+            "По цели не хватает 25 000 ₸ до плана на этот месяц.", "На еду в бюджете осталось 11 500 ₸, этого может не хватить на 5 дней.",
+            "Траты на еду меньше, чем бюджет.", "If you spend more than 34,500 ₸, there won't be enough for your goal or reserve.",
+        )
+
+    def test_already_deducted(self):
+        self.assertEqual(already_deducted(self.FACTS), ["bills", "budgets", "goals", "reserve"])
+        self.accepts(
+            "Можно потратить 34 500 ₸. Счета, бюджеты, цель и резерв уже вычтены.",
+            "You can spend 34,500 ₸. It doesn't need to cover your bills: they are already set aside.",
+        )
+        self.rejects("Можно потратить 34 500 ₸. Счета и бюджеты из этой суммы ещё не вычтены.", "Safe to spend is 34,500 ₸. Your bills are not deducted yet.")
+
+    def test_not_deducted_yet(self):
+        # From the money before deductions the bills really are still to be paid.
+        self.accepts(
+            "За месяц осталось 182 000 ₸, но из них нужно оплатить счета на 40 000 ₸ и сохранить резерв 60 000 ₸.",
+            "You have 182,000 ₸ left this month, but you still need to pay 40,000 ₸ in bills.",
+            "Досрочно доступно 195 000 ₸. Этой суммы хватит на счета, но её вычтут из зарплаты.",
+            "Можно потратить 34 500 ₸. Незаписанные счета в эту сумму не входят: их нужно оплатить из неё.",
+            "Next month's bills are not deducted from Safe to spend.",
+            "Чтобы закрыть цель целиком, 34 500 ₸ не хватит: осталось накопить 225 000 ₸.",  # only this month's part is deducted
+        )
+        # Nothing was planned for it, so nothing was deducted.
+        for key, kind, text in (
+            ("upcoming_bills_unpaid_minor", "bills", "Можно потратить 34 500 ₸. Счета из этой суммы ещё не вычтены."),
+            ("reserve_target_minor", "reserve", "Safe to spend is 34,500 ₸. A reserve is not deducted from it."),
+        ):
+            self.rejects(text)
+            for value in (0, None):
+                self.assertNotIn(kind, already_deducted({**self.FACTS, key: value}))
+                self.accepts(text, **{key: value})
+
+    def test_a_month_that_is_really_short(self):
+        short = {"safe_to_spend_minor": 0, "safe_to_spend_per_day_minor": 0, "month_short_minor": 2_760_000}
+        self.accepts("Денег не хватает на счета, цель и резерв: нужно ещё 27 600 ₸.", "There isn't enough money for your goal and reserve.", **short)
+        self.assertEqual(already_deducted({**self.FACTS, "safe_to_spend_minor": None}), [])
+        self.accepts(WRONG_PLAN, safe_to_spend_minor=None)
+
+    def test_a_purchase_may_leave_plans_short(self):
+        self.accepts("Свободных денег хватает только на 34 500 ₸, поэтому на цель не хватит 15 500 ₸.",
+                     "Not enough is left for your goal and reserve after this purchase.", purchase_analysis={"verdict": "uses_goals"})
+
+
 class PromptTests(unittest.TestCase):
+    def test_what_safe_to_spend_already_contains(self):
+        for words in ("already_deducted_from_safe_to_spend", "are fully covered by other money", "Never say that it is not enough for them",
+                      "A plan that is not in this list is not deducted", "do not compare Safe to spend with them"):
+            self.assertIn(words, SYSTEM_PROMPT)
+
     def test_both_kinds_of_pay_and_the_products_words(self):
         for words in ('"monthly"', '"hourly"', "approved_shift_hours", "shifts_waiting_for_approval", '"Safe to spend"', "can be requested",
                       "Never invent transactions", "in the language of <user_message>", "discarded"):
@@ -423,6 +551,44 @@ class AnswerTests(AnswerCase):
         reply = await self.ask("Give me a plan for the rest of the month", who=empty)
         self.assertIn("No income is recorded this month", reply["response"])
         self.assertEqual(reply["visuals"], [])
+
+    async def test_free_money_is_not_charged_twice(self):
+        for message, wrong, right in (
+            ("Составь план до конца месяца", "Свободных денег — **52 400 ₸**, около **10 480 ₸** в день. Этой суммы не хватает на счета, бюджеты, цель и резерв одновременно.",
+             "На остальное можно потратить **52 400 ₸**"),
+            ("Почему можно потратить только столько?", "Можно потратить 52 400 ₸, и из этой суммы ещё нужно оплатить счета и пополнить резерв.", "52 400 ₸"),
+            ("Which bills should I pay first?", "Safe to spend is 52,400 ₸, which doesn't cover your bills of 40,000 ₸ and your reserve.", "40,000 ₸"),
+        ):
+            reply = await self.ask(message, wrong)
+            self.assertEqual(reply["ai_metadata"]["fallback_reason"], "contradicts_server", message)
+            self.assertNotIn("не хватает", reply["response"])
+            self.assertIn(right, reply["response"])
+        good = "Оплатите счета на 40 000 ₸, отложите 25 000 ₸ на цель и не трогайте резерв 60 000 ₸. Всё это уже учтено: сверх плана можно потратить **52 400 ₸**."
+        self.assertTrue((await self.ask("Составь план до конца месяца", good))["ai_metadata"]["generated"])
+        self.assertIn('"already_deducted_from_safe_to_spend": ["bills", "budgets", "goals", "reserve"]', self.provider.last_messages[1]["content"])
+
+    async def test_a_plan_nobody_entered_is_not_called_deducted(self):
+        other = await self.register("other@example.com")
+        await self.record(other["id"], (("income", 40_000_000, "Salary", "2026-12-01"), ("expense", 900_000, "Food", "2026-12-05")))
+        reply = await self.ask("Сколько можно потратить?", "Можно потратить 391 000 ₸. Счета и резерв из этой суммы не вычтены: они не указаны.", who=other)
+        self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+        self.assertIn('"already_deducted_from_safe_to_spend": []', self.provider.last_messages[1]["content"])
+
+    async def test_what_the_money_went_on_has_a_chart(self):
+        for message in ("На что ушли мои деньги?", "На что ушли мои деньги в этом месяце?", "На что ушло больше всего денег?", "Куда ушли мои деньги?",
+                        "What did my money go on?", "Where has my money gone?"):
+            reply = await self.ask(message, "Больше всего ушло на Rent: 120 000 ₸." if message[0] in "НК" else "Most went on Rent: 120,000 ₸.")
+            self.assertTrue(reply["ai_metadata"]["generated"], reply["ai_metadata"])
+            self.assertEqual(reply["visuals"], ["category_breakdown"], message)
+        # The figures of the chart are the server's own.
+        facts = reply["authoritative_facts"]
+        self.assertEqual(sum(row["amount_minor"] for row in facts["top_spending_categories"]) + facts["month"]["other_spending_minor"], facts["total_spending_minor"])
+        self.assertIn("По категориям: Rent — 120 000 ₸", (await self.ask("На что ушли мои деньги?"))["response"])
+        for message in ("На что мне хватит денег?", "На что ушли деньги из бюджета?", "Какие счета оплатить первыми?", "Сколько я накопил на цель?",
+                        "Сколько я заработал?", "Сколько можно потратить?", "Сколько ушло на Food?", "Привет"):
+            self.assertNotIn("category_breakdown", (await self.ask(message))["visuals"], message)
+        empty = await self.register("nothing@example.com")
+        self.assertEqual((await self.ask("На что ушли мои деньги?", who=empty))["visuals"], [])
 
     async def test_which_picture_goes_with_which_question(self):
         for message, visuals in (

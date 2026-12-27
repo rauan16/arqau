@@ -431,3 +431,193 @@ def category_amounts(payload: dict[str, Any]) -> tuple[dict[str, set[int]], set[
             "last_month": {**last, "categories": None}, "spending_comparison": {**comparison, "categories": None}}
     # With a single budget its totals equal that category, so they excuse nothing.
     return found, collect_minor_values(rest, skip=("budget_total_minor", "budget_spent_minor", "budget_remaining_minor"))
+
+
+# ---------------------------------------------------------------------------
+# Safe to spend: what is left after everything planned, never a sum that has to pay for it
+# ---------------------------------------------------------------------------
+
+def already_deducted(payload: dict[str, Any]) -> list[str]:
+    """What Safe to spend no longer contains. A plan the person never entered is not in this list."""
+    if payload.get("safe_to_spend_minor") is None:
+        return []
+    amounts = {"bills": "upcoming_bills_unpaid_minor", "budgets": "budgets_set_aside_minor",
+               "goals": "goals_set_aside_minor", "reserve": "reserve_target_minor"}
+    return [kind for kind, key in amounts.items() if (payload.get(key) or 0) > 0]
+
+
+# "Счета", not "на счёте": that is a bank account.
+_PLANNED = {**_KIND_WORDS, "goals": r"goals?|savings?|цел(?:ь|и|ей|ям|ями|ях|ью)|накоплени\w*",
+            "bills": r"bills?|сч[её]т(?:а|ов|ам|ами|ах)?"}
+_ANY_PLANNED = r"obligations?|commitments?|обязательств\w*"
+_FREE_NAME = r"safe\s+to\s+spend|можно\s+(?:по)?тратить|свободн\w+\s+(?:деньги|денег|средств\w*|сумм\w*|остат\w+)|(?:free|spare)\s+(?:money|cash)"
+_FREE_NAME_RE = re.compile(rf"\b(?:{_FREE_NAME})\b", _I)
+_WAGE_SUBJECT_RE = re.compile(r"\b(?:earn\w*|early|wages?|salary|заработ\w+|досрочн\w+|зарплат\w*|аванс\w*)\b", _I)
+_BEFORE_PLANS_RE = re.compile(r"\b(?:income|net|доход\w*|остат\w+\s+за\s+месяц)\b", _I)
+
+# A sentence about something that is not in the calculation, or about spending more than is free.
+_NOT_COUNTED_RE = re.compile(
+    r"\b(?:unrecorded|new|other|another|unexpected|next\s+month)\b|(?:\bnot|n['’]t)\s+(?:\w+\s+){0,2}?(?:recorded|added|entered|listed)\b"
+    r"|\b(?:незаписанн\w+|нов(?:ый|ые|ых|ая|ую|ого)|друг(?:ие|их|ой|ую)|появ\w+|непредвиденн\w+|следующ\w+\s+месяц\w*|не\s+(?:запис|внес|добав|указа)\w+)\b", _I)
+_IF_RE = re.compile(r"\b(?:if|when|once|unless|more|above|beyond|over)\b|\b(?:если|когда|больше|более|сверх|выше|превы\w+)\b", _I)
+_SPENDING_RE = re.compile(
+    r"\b(?:spend\w*|spent|buy\w*|purchas\w*|tak(?:e|ing)|invest\w*|use)\b|\b(?:(?:по|рас)?трат\w+|купи\w+|покуп\w+|возьм\w+|взять|влож\w+|забр\w+)\b", _I)
+_NOT_MEANT_RE = re.compile(r"(?:\bnot|n['’]t)\s+mean\b|\bне\s+(?:значит|означает)\b", _I)
+_ALREADY_RE = re.compile(
+    r"\b(?:already|set\s+aside|deducted|subtracted|accounted|excluded|leaves?\s+out)\b"
+    r"|\b(?:уже|отлож(?:ен|ил)\w*|вычт\w+|вычет\w*|учт[её]н\w*|уч[её]т\w*|зарезервирован\w*)\b", _I)
+_WHOLE_GOAL_RE = re.compile(r"\b(?:whole|entire|full|fully|reach|целиком|полностью|вс(?:ю|ей)\s+цел\w+|достичь|достижени\w+)\b", _I)
+
+_LACKS_RE = re.compile(
+    r"(?:\bnot|n['’]t)\s+(?:(?:quite|even|be|really|always|fully|currently|going\s+to|able\s+to|have|leave)\s+){0,3}?(?:enough|sufficient|suffice|cover|stretch)\b"
+    r"|\bcannot\s+(?:\w+ly\s+)?(?:cover|stretch)\b|\binsufficient\b|\bfalls?\s+short\b|\b(?:too\s+(?:little|small)|less\s+than)\b"
+    r"|\bне\s+(?:хвата\w+|хватит|хватил\w*|достаточно|покрыва\w+|покро\w+)\b|\bнедостаточно\b|\bслишком\s+мал\w+|\bменьше\b", _I)
+# These also compare one plan with another: "food is less than its budget".
+_SMALLER_RE = re.compile(r"^(?:less\s+than|меньше)$", _I)
+_LEFT_OPEN_RE = re.compile(
+    r"(?:\bnot|n['’]t|\bcannot)\s+(?:\w+\s+){0,2}?covered\b|\buncovered\b|\bне\s+(?:\w+\s+)?покрыт\w*|\bбез\s+покрытия\b", _I)
+_CHOICE_RE = re.compile(
+    r"\b(?:have\s+to|must|need\s+to)\s+(?:choose|pick)\s+between\b|\b(?:прид[её]тся|нужно|надо)\s+выб(?:ирать|рать)\s+между\b", _I)
+_ENOUGH_FOR_RE = re.compile(
+    r"\b(?:enough|sufficient|covers?|(?<!you\s)(?:(?:has|have|needs?)\s+to|must|should)\s+(?:cover|last|stretch|pay\s+for)|will\s+go\s+(?:to|towards?))\b"
+    r"|\b(?:хватит|хватает|достаточно|покрывает|покроет|покрыть|(?<!вы\s)должн\w+\s+(?:хватить|покры\w+|оплат\w+|закры\w+)|уйд[её]т|уйдут|пойд[её]т|пойдут)\b", _I)
+# From the verb to what it pays for: "to cover all your unpaid", "чтобы оплатить". Another object ends it.
+_FILLER = (r"(?:to|for|the|all|both|your|of|these|those|this|month['’]s|unpaid|upcoming|remaining|monthly|even|cover|covering|pay|paying|meet|and|fund"
+           r"|need|needed|you|money|cash|на|для|чтобы|того|и|все|всех|всё|ни|даже|ваш\w*|эти|этих|ещ[её]|одновременно|сразу|оплат\w+|закры\w+|покры\w+|выполн\w+"
+           r"|неоплаченн\w+|чем|нужно|надо|требуется|необходимо|денег|этих|этой|суммы|оставш\w+|предстоящ\w+)")
+_AMOUNT = r"\d[\d ,.\u00a0\u202f]*(?:₸|kzt|tenge|тенге)?"
+_LINK = rf"(?:[\s,:(]+(?:{_FILLER}\b|{_AMOUNT}))*[\s,:(]+"
+
+_FROM_IT_RE = re.compile(
+    rf"\b(?:out\s+of|from)\s+(?:this|that|it|these|which|(?:the\s+|these\s+|this\s+)?(?:{_AMOUNT}|{_FREE_NAME}))"
+    rf"|\b(?:из|с)\s+(?:этой\s+суммы|этих\s+(?:денег|средств)|(?:них|не[её]|которых|которой)\b|(?:этих\s+|этой\s+)?(?:{_AMOUNT}|{_FREE_NAME}))", _I)
+_MUST_RE = re.compile(
+    r"\b(?:must|(?:need|have|has|needs)\s+to|still|should|goes?|will\s+go|comes?|pay)\b"
+    r"|\b(?:нужно|надо|необходимо|предстоит|прид[её]тся|должн\w+|следует|уйд[её]т|уйдут|пойд[её]т|пойдут|оплатите|отложите)\b", _I)
+_BUT_MUST_RE = re.compile(
+    r"\b(?:but|however|though)\b[^.!?;]{0,30}?\b(?:must|(?:need|have)\s+to|still\s+(?:need|have|owe))\b"
+    r"|\b(?:но|однако)\b[^.!?;]{0,30}?\b(?:нужно|надо|необходимо|предстоит|прид[её]тся|должны)\b", _I)
+_NOT_DEDUCTED_RE = re.compile(
+    r"\bbefore\s+(?:deducting|subtracting|paying|setting\s+aside|covering|your\s+)|(?:\bnot|n['’]t)\s+(?:\w+\s+){0,2}?(?:deducted|subtracted|account(?:ed)?\s+for|taken\s+into\s+account)\b"
+    r"|\bwithout\s+(?:deducting|subtracting|counting)\b"
+    r"|\bдо\s+(?:вычета|оплаты|уплаты)\b|\bбез\s+(?:вычета|уч[её]та)\b|\bне\s+(?:вычт\w+|учт\w+|учитыва\w+)\b", _I)
+_AFTER_PAYING_RE = re.compile(
+    r"\b(?:after|once|when)\s+(?:you\s+)?(?:(?:have\s+)?(?:pay|paid|paying|cover|covering|set(?:ting)?\s+aside|deduct\w*|subtract\w*)\s+)?"
+    r"|\bпосле\s+(?:(?:их\s+)?(?:оплаты|уплаты|вычета|погашения|закрытия)\s+)?|\bкогда\s+(?:вы\s+)?(?:оплатите|заплатите|отложите|закроете)\s+", _I)
+_REMAINS_RE = re.compile(r"\b(?:left|leaves?|remain\w*|have|drops?\s+to|falls?\s+to)\b|\b(?:остан\w+|оста[её]тся|будет|станет|снизится|уменьшится)\b", _I)
+_SHRINKS_RE = re.compile(
+    r"\b(?:less|nothing|almost\s+nothing|smaller|lower|shrinks?|drops?|falls?)\b|\b(?:меньше|ничего|уменьшится|сократится|снизится|упад[её]т)\b", _I)
+_MINUS_RE = re.compile(r"^[\s*_]*(?:minus|less|минус|за\s+вычетом|[−–-](?=\s*(?:\d|bills|budgets|goals|reserve|счет|счёт|бюдж|цел|резерв)))", _I)
+
+
+def find_double_counted(text: Optional[str], payload: dict[str, Any]) -> Optional[str]:
+    """Bills, budgets, goals or the reserve counted against Safe to spend a second time.
+
+    "34,500 ₸ is not enough for your bills" names a real amount, but the bills are already paid for
+    in it. Only plans that are really deducted count, and only in a month that is not short.
+    """
+    taken = already_deducted(payload)
+    if not text or not taken or payload.get("month_short_minor"):
+        return None
+    result = payload.get("purchase_analysis") or payload.get("saving_analysis")
+    # The purchase itself may leave them short, and it does change what is left.
+    planned = re.compile(r"\b(?:" + "|".join([_ANY_PLANNED, *(_PLANNED[kind] for kind in taken)]) + r")\b", _I)
+    target = re.compile(rf"{_LINK}(?:{planned.pattern})", _I)
+    only_goals = re.compile(rf"\b(?:{_PLANNED['goals']})\b", _I)
+    others = re.compile(r"\b(?:" + "|".join([_ANY_PLANNED, *(words for kind, words in _PLANNED.items() if kind != "goals")]) + r")\b", _I)
+    free = _owned(payload, "safe_to_spend_minor", "safe_to_spend_per_day_minor")
+    free |= {value // 100 * 100 for value in free}
+    if payload["safe_to_spend_minor"] == 0:
+        free.add(0)
+    wages = _owned(payload, "earned_amount_minor", "available_amount_minor", "max_requestable_amount_minor") - free
+    goal_totals = _owned(payload, "total_goal_target_minor", "total_goal_remaining_minor")
+    for goal in payload.get("goal_plans") or []:
+        goal_totals |= _owned(goal, "target_minor", "left_to_save_minor")
+
+    def subject(part: str, before: Optional[str] = None) -> Optional[str]:
+        """What the last money named in this part is: "free", "wage" or "other"."""
+        found = [(match.start(), kind) for pattern, kind in
+                 ((_FREE_NAME_RE, "free"), (_WAGE_SUBJECT_RE, "wage"), (_BEFORE_PLANS_RE, "other")) for match in pattern.finditer(part)]
+        for amount in find_amounts(part):
+            minor = amount.value * 100
+            if amount.unit == "kzt" or (amount.unit is None and minor in free | wages and minor):
+                found.append((amount.start, "free" if minor in free else "wage" if minor in wages else "other"))
+        return max(found)[1] if found else before
+
+    plain = re.sub(r":\s*\n+\s*(?:[-*•]|\d+[.)])?\s*", ": ", text.replace("**", "").replace("__", ""))
+    carried: Optional[str] = None
+    for item in _sentences(plain):
+        came, carried = carried, subject(item, carried)
+        if item.rstrip().endswith("?") or not planned.search(item) or _NOT_COUNTED_RE.search(item) or _NOT_MEANT_RE.search(item):
+            continue
+        spends_more = bool(_IF_RE.search(item) and _SPENDING_RE.search(_FREE_NAME_RE.sub(" ", item)))
+
+        def about(at: int) -> Optional[str]:
+            return subject(item[:at], came)
+
+        # 1. "It is not enough for the bills": the month is not short, so whatever is meant, it is.
+        if not result and not spends_more:
+            for match in _LACKS_RE.finditer(item):
+                rest, head = item[match.end() :], item[: match.start()]
+                ahead = target.match(rest)
+                listed = re.search(rf"(?:^|[\s,(])(?:на|для|for|to\s+cover)\s+(?:{_FILLER}\s+)*(?:{planned.pattern})[^.!?;:]*$", head, _I)
+                if listed and (_ALREADY_RE.search(listed.group(0)) or re.search(r"\b(?:поэтому|значит|но|а|so|but)\b", listed.group(0), _I)
+                               or re.match(rf"\s+(?:на|для|for)\s+(?!{_AMOUNT})", rest, _I)):
+                    listed = None
+                if (not (ahead or listed) or about(match.start()) == "wage"
+                        or (_SMALLER_RE.match(match.group(0)) and subject(head) != "free")):
+                    continue
+                if only_goals.search(item) and not others.search(item):
+                    named = {amount.value * 100 for amount in find_amounts(item)}
+                    # The whole goal is not deducted, only this month's part of it.
+                    if named & goal_totals or _WHOLE_GOAL_RE.search(item) or re.match(rf"\s*(?:{_AMOUNT})", rest, _I):
+                        continue
+                return item.strip()
+            if any(pattern.search(item) for pattern in (_LEFT_OPEN_RE, _CHOICE_RE)) and about(len(item)) != "wage":
+                return item.strip()
+
+        already = _ALREADY_RE.search(item)
+        # 2. "It has to cover the bills", "it is enough for the bills".
+        for match in _ENOUGH_FOR_RE.finditer(item):
+            if (about(match.start()) == "free" and target.match(item[match.end() :]) and not already and not spends_more
+                    and not _DENIED_RE.search(item[max(0, match.start() - 25) : match.end()])):
+                return item.strip()
+        # 3. "Out of it you still have to pay the bills", "34,500 ₸, but the bills still have to be paid".
+        for match in _FROM_IT_RE.finditer(item):
+            around = item[max(0, match.start() - 80) : match.end() + 80]
+            if (subject(match.group(0), about(match.start())) == "free" and planned.search(around) and _MUST_RE.search(around)
+                    and not already and not _DENIED_RE.search(around)):
+                return item.strip()
+        for match in _BUT_MUST_RE.finditer(item):
+            if about(match.start()) == "free" and planned.search(item[match.start() :]) and not already and not _DENIED_RE.search(item[match.start() :]):
+                return item.strip()
+        # 4. "The bills are not deducted yet".
+        for match in _NOT_DEDUCTED_RE.finditer(item):
+            near = item[max(0, match.start() - 60) : match.end() + 60]
+            if subject(item, came) == "free" and planned.search(near) and about(match.start()) == "free":
+                return item.strip()
+        # 5. "34,500 ₸ minus the bills".
+        for amount in find_amounts(item):
+            minus = _MINUS_RE.match(item[amount.end :]) or _MINUS_RE.match(re.sub(r"^\s*(?:₸|kzt|тенге|tenge)", "", item[amount.end :], flags=_I))
+            if minus and amount.value * 100 in free and planned.search(item[amount.end : amount.end + 40]):
+                return item.strip()
+        # 6. "After the bills are paid less will be left".
+        if result:
+            continue
+        for match in _AFTER_PAYING_RE.finditer(item):
+            rest = item[match.end() :]
+            paid = re.match(rf"(?:(?:{_FILLER}|{_AMOUNT})\s*)*(?:{planned.pattern})", rest, _I)
+            anaphora = re.search(r"\bих\b", match.group(0), _I)
+            if not (paid or anaphora):
+                continue
+            left = rest[paid.end() if paid else 0 :]
+            remains = _REMAINS_RE.search(left)
+            if not remains:
+                continue
+            said = [amount for amount in find_amounts(left[remains.start() :]) if amount.unit == "kzt"]
+            if said and said[0].value * 100 not in free and not planned.search(left[remains.start() :]):
+                if said[0].value * 100 < payload["safe_to_spend_minor"]:
+                    return item.strip()
+            elif not said and _SHRINKS_RE.search(left) and "free" in (about(match.start()), subject(left)):
+                return item.strip()
+    return None

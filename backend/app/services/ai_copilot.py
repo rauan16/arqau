@@ -80,10 +80,12 @@ from app.services.ai_guards import (
     user_amounts_minor,
 )
 from app.services.ai_conclusions import (
+    already_deducted,
     category_amounts,
     find_advance_as_solution,
     find_contradicted_request,
     find_contradicted_verdict,
+    find_double_counted,
     find_false_trend,
     find_guaranteed_return,
     find_harmful_advice,
@@ -205,10 +207,10 @@ SYSTEM_PROMPT = """You are ARQAU AI, a friendly personal finance assistant for e
 - spending_comparison: this month so far against the same days of last month, calculated by the server. Use only this to compare spending, and always say "last month" or "the same days of last month" next to a `previous` amount. direction: more, less, same, or new (nothing was spent on it in those days, so there is no percentage). change and change_percent have no sign, direction gives it. If it is missing, say there are no records to compare with. If records_start is set, say that earlier days were not recorded.
 - last_month: totals of the whole previous month, while this month is not over yet. Never compare them with this month's; always say "last month" next to these amounts. What was safe to spend last month is not known.
 - upcoming_bills_unpaid: listed bills still to pay this month. reserve_target: what the user wants to keep untouched. budgets_set_aside, goals_set_aside: this month's money for budgets and savings goals. carried_over: money left from last month. null means the user has not entered it.
-- safe_to_spend: recorded income plus carried_over, minus expenses, unpaid bills, budgets_set_aside, goals_set_aside and reserve_target. null means no income is recorded. Expected salary is never included. Call it exactly "Safe to spend" in English and "можно потратить" in Russian, as the app does. It is the name of a figure, not a judgement. month_short: how much more the month needs than there is.
+- safe_to_spend: recorded income plus carried_over, minus expenses, unpaid bills, budgets_set_aside, goals_set_aside and reserve_target. null means no income is recorded. Expected salary is never included. It is what is left when all of these are already paid for: unless month_short is above zero, the plans in already_deducted_from_safe_to_spend are fully covered by other money and take nothing more from it. Never say that it is not enough for them, that it has to cover them, that they still come out of it, that the user must choose between them, or that less will be left once they are paid. A plan that is not in this list is not deducted: say so if it matters. The money before these deductions is net plus carried_over. Call it exactly "Safe to spend" in English and "можно потратить" in Russian, as the app does. It is the name of a figure, not a judgement. month_short: how much more the month needs than there is; only then is money short for these plans. If it is missing and safe_to_spend is known, they are all covered.
 - latest_request_status: pending (employer has not decided), approved (not paid yet), paid, rejected, cancelled. `eligibility_reasons` say why early access is unavailable; explain them in plain words.
 - Nobody here knows the user's bank balance or savings, the date of the next payday, or any future income.
-- For a plan until the end of the month use this order and only these facts: unpaid bills, what is left in each budget, plan_left_this_month of the goals, the reserve, then Safe to spend and its amount per day over days_left_in_month. If month_short is above zero, start with it. Never assume money that is not recorded.
+- For a plan until the end of the month use this order and only these facts: unpaid bills, what is left in each budget, plan_left_this_month of the goals, the reserve, and last Safe to spend, as what is free on top of all of them, with its amount per day over days_left_in_month. If month_short is above zero, start with it; otherwise the first four are already covered, so do not compare Safe to spend with them. Never assume money that is not recorded.
 - The app draws charts and tables next to your answer from its own figures. Do not draw tables or charts, and do not describe one.
 
 # Scenarios
@@ -757,6 +759,7 @@ _ALLOWED_INPUT_FIELDS = (
     "goals_set_aside_minor",
     "safe_to_spend_minor",
     "safe_to_spend_per_day_minor",
+    "already_deducted_from_safe_to_spend",
     "spending_period_start",
     "spending_period_end",
     "budgets",
@@ -1040,6 +1043,7 @@ def build_sanitized_input(
             }
         )
 
+    raw["already_deducted_from_safe_to_spend"] = already_deducted(raw)
     return sanitize_provider_payload(raw)
 
 
@@ -1746,6 +1750,7 @@ async def generate_copilot_answer(
         )
     contradiction = (
         contradiction
+        or next(filter(None, (find_double_counted(text, payload) for text in visible_texts)), None)
         or find_false_trend(answer_text, payload.get("spending_comparison"), is_named)
         or find_wrong_category(answer_text, *category_amounts(payload), is_named)
         or find_invented_work_fact(answer_text, payload, "\n".join((user_message, *previous_questions)))

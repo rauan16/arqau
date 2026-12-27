@@ -152,7 +152,10 @@ _TOPICS = (
     ("requests", re.compile(r"status|(?:my|the)\s+request|approved|rejected|статус|заявк|запрос|одобр|отклон", re.I)),
     ("spending", re.compile(
         r"spend|spent|expens|transaction|трат|трач|расход|свободн\w+\s+ден"
-        r"|\bwhere\b[^.!?\n]{0,20}\bmoney\s+(?:go|going|went)\b|\bкуда\b[^.!?\n]{0,20}\bденьги\b", re.I)),
+        r"|\bwhere\b[^.!?\n]{0,20}\bmoney\s+(?:go|going|went|gone)\b|\bкуда\b[^.!?\n]{0,20}\bденьги\b"
+        # "На что ушли мои деньги?", "На что деньги ушли?", "What did my money go on?"
+        r"|\bна\s+что\b(?=[^.!?\n]{0,40}\bден(?:ьги|ег)\b)[^.!?\n]{0,40}\b(?:ушл[аио]|уход[яи]т|разошлись)\b"
+        r"|\bwhat\b[^.!?\n]{0,20}\bmoney\s+(?:go|going|went|gone)\s+(?:on|to|into|towards?)\b", re.I)),
     ("ewa", re.compile(r"withdraw|access|ewa|available|earned|salary|wage|early|(?<!in )\badvance\b|вывест|вывод|снять|досрочн|доступн|заработа|зарплат|аванс|\bоклад", re.I)),
 )
 
