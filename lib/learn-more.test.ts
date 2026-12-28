@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountOf, chanceMatches, freeAmount, type Idea, IDEAS, patterns, readAnswer, readClass, readMoves, reconstruct, rightMove, SITUATIONS } from "./learn";
+import { chanceMatches, freeAmount, type Idea, IDEAS, readClass, SITUATIONS } from "./learn";
 import { isReadable, newSituation } from "./learnMore";
 
 const tenge = (value: number) => value * 100;
@@ -24,16 +24,6 @@ describe("new situations", () => {
 });
 
 describe("the way an answer was reached", () => {
-  it.each(SITUATIONS)("$id: rebuilding any recognised answer gives that answer and the same reading", (situation) => {
-    for (const { answer } of patterns(situation)) {
-      const moves = reconstruct(situation, answer)!;
-      expect(amountOf(situation, moves)).toBe(answer);
-      expect(readMoves(situation, moves)).toEqual(readAnswer(situation, answer));
-    }
-    expect(reconstruct(situation, 1)).toBeNull();
-    expect(amountOf(situation, situation.facts.map(rightMove))).toBe(freeAmount(situation));
-  });
-
   it("how often a random number is taken for a mistake is known", () => {
     // Quoted in docs/LEARNING_METHOD.md.
     expect(SITUATIONS.map((situation) => Math.round(chanceMatches(situation) * 1000) / 10)).toEqual([3.8, 8.6, 29.5]);

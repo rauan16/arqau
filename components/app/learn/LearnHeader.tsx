@@ -9,7 +9,7 @@ import LanguageSwitcher from "../LanguageSwitcher";
 export default function LearnHeader() {
   const tx = useText();
   const path = usePathname();
-  const links: [string, string][] = [["/learn/course", tx("Stories", "Истории")], ["/learn/teachers", tx("For teachers", "Учителям")]];
+  const links: [string, string][] = [["/learn/course", tx("Play", "Играть")], ["/learn/teachers", tx("For teachers", "Учителям")]];
   return (
     <header className="border-b border-border print:hidden">
       <div className="land-wrap flex h-16 items-center justify-between gap-3">

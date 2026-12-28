@@ -6,12 +6,14 @@ import { type Idea, IDEAS } from "./learn";
  * It holds which ideas were right before and after, how sure the learner was, an age group and a random number. No name.
  */
 export type Result = {
+  /** 1: the first course, with typed answers. 2: the path with the monsters. */
+  version: 1 | 2;
   id: number;
   form: 0 | 1;
   russian: boolean;
   age: 0 | 1 | 2 | 3;
   before: CheckResult;
-  /** Stories whose first answer was right. */
+  /** Stories without a mistake at the first try. */
   firstTry: number;
   after: CheckResult;
   later: (CheckResult & { days: number }) | null;
@@ -19,7 +21,6 @@ export type Result = {
 
 const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const SURE: Sure[] = ["guess", "fairly", "certain"];
-const VERSION = 1;
 export const MOST_DAYS = 31;
 
 const mask = (missed: Idea[]) => IDEAS.reduce((bits, idea, index) => bits | (missed.includes(idea) ? 1 << index : 0), 0);
@@ -37,7 +38,7 @@ const LAYOUT = [2, 20, 1, 1, 2, 7, 2, 3, 7, 2, 1, 7, 2, 5] as const;
 export function encodeResult(result: Result): string {
   const { before, after, later } = result;
   const values = [
-    VERSION, result.id, result.form, Number(result.russian), result.age, mask(before.missed), SURE.indexOf(before.sure), result.firstTry,
+    result.version, result.id, result.form, Number(result.russian), result.age, mask(before.missed), SURE.indexOf(before.sure), result.firstTry,
     mask(after.missed), SURE.indexOf(after.sure), Number(Boolean(later)), later ? mask(later.missed) : 0, later ? SURE.indexOf(later.sure) : 0, later ? Math.min(later.days, MOST_DAYS) : 0,
   ];
   const body = values.map((value, index) => value.toString(2).padStart(LAYOUT[index], "0")).join("");
@@ -55,9 +56,9 @@ export function decodeResult(code: string): Result | null {
   if (parseInt(bits.slice(65), 2) !== checksum(body)) return null;
   let at = 0;
   const [version, id, form, russian, age, before, beforeSure, firstTry, after, afterSure, hasLater, later, laterSure, days] = LAYOUT.map((length) => parseInt(body.slice(at, (at += length)), 2));
-  if (version !== VERSION || [beforeSure, afterSure, laterSure].some((sure) => sure >= SURE.length)) return null;
+  if ((version !== 1 && version !== 2) || [beforeSure, afterSure, laterSure].some((sure) => sure >= SURE.length)) return null;
   return {
-    id, form: form as 0 | 1, russian: Boolean(russian), age: age as Result["age"], firstTry,
+    version, id, form: form as 0 | 1, russian: Boolean(russian), age: age as Result["age"], firstTry,
     before: { missed: unmask(before), sure: SURE[beforeSure] },
     after: { missed: unmask(after), sure: SURE[afterSure] },
     later: hasLater ? { missed: unmask(later), sure: SURE[laterSure], days } : null,
@@ -65,9 +66,9 @@ export function decodeResult(code: string): Result | null {
 }
 
 /** Null until both checks are done: a result without a "before" compares nothing. */
-export function resultOf({ id, form, age, before, after, chapters, later }: Progress, russian: boolean): Result | null {
+export function resultOf({ version = 1, id, form, age, before, after, chapters, later }: Progress, russian: boolean): Result | null {
   if (!before || !after) return null;
-  return { id, form, age, russian, before, after, later, firstTry: chapters.filter(({ missed, unclear }) => !missed.length && !unclear).length };
+  return { version, id, form, age, russian, before, after, later, firstTry: chapters.filter(({ missed, unclear }) => !missed.length && !unclear).length };
 }
 
 /** Finds every code in a pasted chat. The same learner counts once, with the newest code. */
@@ -87,6 +88,7 @@ export function summarise(results: Result[]) {
   const again = results.flatMap(({ later }) => (later ? [later] : []));
   return {
     total: results.length,
+    versions: new Set(results.map(({ version }) => version)).size,
     before: mean(results.map(({ before }) => score(before))),
     after: mean(results.map(({ after }) => score(after))),
     better: count(({ before, after }) => score(after) > score(before)),
@@ -103,10 +105,10 @@ export const AGE_KEYS = ["not_said", "under_14", "14_17", "18_plus"] as const;
 /** One row per learner, 1 for an idea that was right. For a spreadsheet or a statistics program. */
 export function toCsv(results: Result[]) {
   const right = (result: CheckResult | null) => IDEAS.map((idea) => (result ? Number(!result.missed.includes(idea)) : ""));
-  const head = ["learner", "age", "language", "first_form", "before_score", "before_sure", "after_score", "after_sure", "stories_right_first", "later_days", "later_score",
+  const head = ["learner", "course", "age", "language", "first_form", "before_score", "before_sure", "after_score", "after_sure", "stories_right_first", "later_days", "later_score",
     ...["before", "after", "later"].flatMap((when) => IDEAS.map((idea) => `${when}_${idea}`))];
-  const rows = results.map(({ id, age, russian, form, before, after, later, firstTry }) => [
-    id, AGE_KEYS[age], russian ? "ru" : "en", form ? "B" : "A", score(before), before.sure, score(after), after.sure, firstTry, later?.days ?? "", later ? score(later) : "",
+  const rows = results.map(({ version, id, age, russian, form, before, after, later, firstTry }) => [
+    id, version, AGE_KEYS[age], russian ? "ru" : "en", form ? "B" : "A", score(before), before.sure, score(after), after.sure, firstTry, later?.days ?? "", later ? score(later) : "",
     ...right(before), ...right(after), ...right(later),
   ]);
   return [head, ...rows].map((row) => row.join(",")).join("\n");

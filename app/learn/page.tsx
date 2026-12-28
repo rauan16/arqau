@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import LearnLanding from "@/components/app/learn/LearnLanding";
 
-const description = "Seven short stories about sneakers, friends and a first job. You decide, the month plays out, and you see what your answer missed. Free, no account.";
+const description = "A free game about money for teenagers. Walk the path, fight seven monsters and learn to see how much of your money you can really spend. No account.";
 
 export const metadata: Metadata = {
-  title: "ARQAU Practice: is the money really free?",
+  title: "ARQAU Practice: beat the monsters that eat your money",
   description,
-  openGraph: { title: "ARQAU Practice: beyond the right answer", description, type: "website" },
+  openGraph: { title: "ARQAU Practice: beat the monsters that eat your money", description, type: "website" },
 };
 
 export default function Page() {

@@ -38,8 +38,8 @@ export default function TeacherSheet() {
   ];
 
   const lesson: [string, string][] = [
-    [tx("Before", "До урока"), tx("Send the link to the course. Learners need a phone and about 15 minutes, no account.", "Отправьте ссылку на курс. Ученикам нужен телефон и примерно 15 минут, аккаунт не нужен.")],
-    [tx("Alone", "Самостоятельно"), tx("A check without hints, seven stories, a check again. Everyone gets a code.", "Проверка без подсказок, семь историй, снова проверка. Каждый получает код.")],
+    [tx("Before", "До урока"), tx("Send the link to the game. Learners need a phone and about 15 minutes, no account.", "Отправьте ссылку на игру. Ученикам нужен телефон и примерно 15 минут, аккаунт не нужен.")],
+    [tx("Alone", "Самостоятельно"), tx("A dragon without hints, seven monsters, the dragon again. Everyone gets a code.", "Дракон без подсказок, семь монстров, снова дракон. Каждый получает код.")],
     [tx("Together", "Вместе"), tx("Collect the codes in a chat, paste them below, and talk about the idea that is still missed most.", "Соберите коды в чате, вставьте их ниже и обсудите идею, которую упускают чаще всего.")],
   ];
 
@@ -51,7 +51,7 @@ export default function TeacherSheet() {
       </ol>
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <button type="button" className={smallPrimary} onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/learn/course`); setCopied(true); } catch { setCopied(false); } }}><Link2 size={16} /> {copied ? tx("Copied", "Скопировано") : tx("Copy the link for the class", "Скопировать ссылку для класса")}</button>
-        <KeepLanguageLink href="/learn/course" className={smallButton}>{tx("Try the course first", "Сначала пройти самому")}</KeepLanguageLink>
+        <KeepLanguageLink href="/learn/course" className={smallButton}>{tx("Play it first", "Сначала пройти самому")}</KeepLanguageLink>
       </div>
       <div className="print:hidden"><ClassResults /></div>
 

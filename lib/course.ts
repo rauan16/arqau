@@ -191,9 +191,13 @@ const waits = (situation: Situation, left: number): Line[] =>
   situation.facts.filter(({ idea, story }) => idea === "expected" && story?.after).map((item) => ({ kind: "wait", fact: item, amount: item.amount, left, ok: true }));
 
 export type Stage = "none" | "plain" | "gold";
-/** What was learned in a story: `found` when the learner got there without seeing the calculation. */
-export type ChapterResult = { missed: Idea[]; unclear: boolean; found: boolean };
+/** What was learned in a story: which ideas were wrong at first, whether the monster was beaten, and the stars of the best battle. */
+export type ChapterResult = { missed: Idea[]; unclear: boolean; found: boolean; stars?: number };
 export type Progress = {
+  /** The course the learner took: 1 with typed answers, 2 with the path and the monsters. Results of the two are not mixed. */
+  version?: 1 | 2;
+  /** Days with at least one battle, as YYYY-MM-DD. */
+  days?: string[];
   id: number;
   form: 0 | 1;
   age: 0 | 1 | 2 | 3;
@@ -209,8 +213,8 @@ export type Progress = {
 };
 
 /**
- * The parts of the yurt. A part is earned by finding its idea without seeing the calculation, and gets its ornament
- * when the idea is right again with no hint: in the last check or in a new situation.
+ * The parts of the yurt. A part is earned by beating the monster of its idea, and gets its ornament
+ * when the idea is right again with no hint: against the dragon or in the arena.
  */
 export function pieces({ chapters, after, extra, later }: Pick<Progress, "chapters" | "after" | "extra" | "later">): Record<Idea, Stage> {
   const kept = (idea: Idea) => (after && !after.missed.includes(idea)) || (later && !later.missed.includes(idea)) || extra.some(({ ideas, missed }) => ideas.includes(idea) && !missed.includes(idea));

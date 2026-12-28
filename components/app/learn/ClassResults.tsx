@@ -11,7 +11,7 @@ import { TONES, useIdeas } from "./ideas";
 
 const made = (id: number, before: Idea[], after: Idea[], sure: [0 | 1 | 2, 0 | 1 | 2]): Result => {
   const names = ["guess", "fairly", "certain"] as const;
-  return { id, form: (id % 2) as 0 | 1, russian: false, age: 2, firstTry: 7 - before.length, before: { missed: before, sure: names[sure[0]] }, after: { missed: after, sure: names[sure[1]] }, later: null };
+  return { version: 2, id, form: (id % 2) as 0 | 1, russian: false, age: 2, firstTry: 7 - before.length, before: { missed: before, sure: names[sure[0]] }, after: { missed: after, sure: names[sure[1]] }, later: null };
 };
 /** Eight invented learners. They show what the table looks like and say nothing about real ones. */
 export const MADE_UP: Result[] = [
@@ -86,6 +86,7 @@ export default function ClassResults() {
                   <li>{tx(`Certain but wrong: ${sum.sureAndWrong[0]} before, ${sum.sureAndWrong[1]} after.`, `Были уверены, но ошиблись: до — ${sum.sureAndWrong[0]}, после — ${sum.sureAndWrong[1]}.`)}</li>
                   {sum.later.total > 0 && <li>{tx(`Checked again later: ${sum.later.total}, on average ${one(sum.later.mean)} right.`, `Прошли проверку позже: ${sum.later.total}, в среднем верно ${one(sum.later.mean)}.`)}</li>}
                   {broken > 0 && <li className="text-danger">{tx(`Codes with a mistake, not counted: ${broken}.`, `Кодов с ошибкой, не учтены: ${broken}.`)}</li>}
+                  {sum.versions > 1 && <li className="text-warning">{tx("Codes of two versions of the course are mixed here. Compare them apart: the table has a column for it.", "Здесь смешаны коды двух версий курса. Сравнивайте их отдельно: в таблице для этого есть столбец.")}</li>}
                   {repeated > 0 && <li>{tx(`Repeated codes, counted once: ${repeated}.`, `Повторов, учтены один раз: ${repeated}.`)}</li>}
                 </ul>
                 <h3 className="mb-3 mt-6 text-body font-bold">{tx("Learners with the idea right, before and after", "Сколько учеников применили идею верно, до и после")}</h3>

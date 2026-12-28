@@ -83,13 +83,13 @@ describe("the parts of the yurt", () => {
 
 describe("the result code", () => {
   const result: Result = {
-    id: 765_432, form: 1, russian: true, age: 2, firstTry: 4,
+    version: 2, id: 765_432, form: 1, russian: true, age: 2, firstTry: 4,
     before: { missed: ["reserve", "expected", "paid"], sure: "certain" }, after: { missed: ["expected"], sure: "fairly" }, later: null,
   };
 
   it("gives back everything that was put in", () => {
     const later = { missed: ["paid" as const], sure: "guess" as const, days: 7 };
-    for (const item of [result, { ...result, id: 0, form: 0 as const, russian: false, later }, { ...result, id: 2 ** 20 - 1, firstTry: 7 }]) {
+    for (const item of [result, { ...result, version: 1 as const }, { ...result, id: 0, form: 0 as const, russian: false, later }, { ...result, id: 2 ** 20 - 1, firstTry: 7 }]) {
       expect(encodeResult(item)).toMatch(/^ARQ(-[0-9A-HJKMNP-TV-Z]{5}){3}$/);
       expect(decodeResult(encodeResult(item))).toEqual(item);
     }
@@ -125,7 +125,7 @@ describe("the result code", () => {
     expect(summary.ideas.find(({ idea }) => idea === "reserve")).toEqual({ idea: "reserve", before: 1, after: 2 });
     const [head, row] = toCsv([result, worse]).split("\n");
     expect(row.split(",")).toHaveLength(head.split(",").length);
-    expect(row).toContain("765432,14_17,ru,B,4,certain,6,fairly,4");
+    expect(row).toContain("765432,2,14_17,ru,B,4,certain,6,fairly,4");
   });
 
   it("does not exist without a check before", () => {

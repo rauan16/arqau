@@ -1360,6 +1360,46 @@ body:has([data-landing]) {
     animation: land-rise 0.4s var(--ease-out) calc(var(--order, 0) * 450ms) both;
   }
 
+  .beast {
+    transform-origin: 50% 100%;
+    animation: beast-breathe 2.6s ease-in-out infinite;
+  }
+
+  .beast-hit {
+    animation: beast-hit 0.45s ease-out;
+  }
+
+  .beast-bite {
+    animation: beast-bite 0.5s ease-in-out;
+  }
+
+  .beast-gone {
+    transform-origin: 50% 100%;
+    animation: beast-gone 0.7s ease-in 0.2s both;
+  }
+
+  .hero-hurt {
+    animation: beast-hit 0.45s ease-out 0.2s;
+  }
+
+  .hero-hop {
+    animation: hero-hop 0.45s ease-out;
+  }
+
+  .coin {
+    animation: coin 0.8s ease-out both;
+  }
+
+  .dragon-head {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: dragon-head 3.2s ease-in-out calc(var(--order, 0) * -130ms) infinite;
+  }
+
+  .pop {
+    animation: pop 0.4s var(--ease-out) calc(var(--order, 0) * 160ms) both;
+  }
+
   .yurt-new {
     transform-box: fill-box;
     transform-origin: 50% 100%;
@@ -1372,6 +1412,94 @@ body:has([data-landing]) {
     opacity: 0;
     transform: translateY(-26px) scale(0.94);
   }
+}
+
+/* While something is played on a phone, the screen belongs to it. */
+@media (max-width: 767px) {
+  body:has([data-play]) [data-landing] > header {
+    display: none;
+  }
+}
+
+/* Battles (components/app/learn/Battle). A large button that sinks when it is pressed. */
+.play-button {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid var(--border);
+  border-bottom-width: 5px;
+  border-radius: 16px;
+  background: var(--canvas);
+  padding: 9px 14px;
+  text-align: left;
+  color: var(--ink);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.play-button:hover {
+  border-color: var(--field-border);
+}
+
+.play-button:active,
+.play-button[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: var(--orange-soft);
+}
+
+.play-main {
+  justify-content: center;
+  border-color: var(--orange-dark);
+  background: var(--orange);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.play-main:hover {
+  border-color: var(--orange-dark);
+  background: var(--orange-2);
+}
+
+.play-main:active {
+  border-color: var(--orange-dark);
+  background: var(--orange);
+}
+
+@keyframes beast-breathe {
+  50% { transform: scale(1.03, 0.97); }
+}
+
+@keyframes beast-hit {
+  25% { transform: translateX(9px) rotate(5deg); }
+  50% { transform: translateX(-7px) rotate(-4deg); }
+  75% { transform: translateX(4px) rotate(2deg); }
+}
+
+@keyframes beast-bite {
+  45% { transform: translateX(-46px) scale(1.14); }
+}
+
+@keyframes beast-gone {
+  to { opacity: 0; transform: translateY(-30px) rotate(28deg) scale(0.3); }
+}
+
+@keyframes hero-hop {
+  45% { transform: translate(16px, -14px); }
+}
+
+@keyframes coin {
+  from { opacity: 0; transform: translateY(16px); }
+  35% { opacity: 1; }
+}
+
+@keyframes dragon-head {
+  50% { transform: translateY(3px) rotate(3deg); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.4); }
 }
 
 @media print {

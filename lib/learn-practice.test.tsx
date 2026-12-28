@@ -5,8 +5,10 @@ import Course from "@/components/app/learn/Course";
 import LearnLanding from "@/components/app/learn/LearnLanding";
 import TeacherSheet from "@/components/app/learn/TeacherSheet";
 import { LanguageProvider } from "@/lib/language-context";
-import { CHAPTERS } from "./course";
-import { freeAmount } from "./learn";
+import { lieOf } from "./battle";
+import { CHAPTERS, CHECKS, type Progress } from "./course";
+import { type Fact, type Move, rightMove, type Situation } from "./learn";
+import { formatMinorAsTenge } from "./money";
 import { decodeResult, readCodes } from "./resultCode";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/learn" }));
@@ -34,159 +36,215 @@ async function press(name: RegExp, within: ParentNode = host) {
   await act(async () => { button.click(); });
 }
 
-async function answer(value: string | number, sure = /Fairly sure|Скорее верно/) {
-  await type(host.querySelector("form input")!, String(value));
-  await press(sure);
-}
+const fmt = (sum: number, locale: "en" | "ru") => formatMinorAsTenge(sum, locale).replace(/[\u00a0\u202f]/g, " ");
+const MOVE: Record<Move, RegExp> = { take: /^(Put aside|Отложить)/, leave: /^(Do not count|Не считать)/, add: /^(Add|Прибавить)/ };
+const GO = /^(Go on|Got it|Try again|Дальше|Понятно|Попробовать ещё)/;
+/** The fact of a situation that is on the screen now. */
+const shown = ({ facts }: Situation, locale: "en" | "ru") => facts.find((fact) => text().includes(fact.text(fmt(fact.amount, locale))[locale === "en" ? 0 : 1].replace(/[\u00a0\u202f]/g, " ")))!;
 
-/** The row of a fact while the facts are being sorted. */
-const fact = (words: string) => [...host.querySelectorAll("li")].find((item) => item.querySelector("[role=group]") && item.textContent!.includes(words))!;
-const chosen = (words: string) => fact(words).querySelector('[aria-pressed="true"]')?.textContent;
-/** Takes everything away, as someone does who only sees sums. Two of the seven ideas are wrong then. */
-async function takeAll() {
-  for (const row of host.querySelectorAll("li [role=group]")) await press(/Take away|Вычесть/, row);
-}
-async function solve(from: number) {
-  for (const chapter of CHAPTERS.slice(from)) {
-    await answer(freeAmount(chapter) / 100);
-    await press(/Next story|The last check|See my yurt|Следующая история|Последняя проверка|Посмотреть мою юрту/);
+/** Fights one story to the end. `wrong` decides which cards are missed the first time. */
+async function fight(index: number, { wrong = () => false, locale = "en", each = () => {} }: { wrong?: (fact: Fact) => boolean; locale?: "en" | "ru"; each?: () => void } = {}) {
+  const chapter = CHAPTERS[index];
+  const missed = new Set<Fact>();
+  await press(/^(Fight|В бой)/);
+  for (;;) {
+    each();
+    const buttons = [...host.querySelectorAll("button")].map((button) => button.textContent!);
+    if (buttons.some((name) => MOVE.take.test(name))) {
+      const fact = shown(chapter, locale);
+      const miss = wrong(fact) && !missed.has(fact);
+      if (miss) missed.add(fact);
+      const right = rightMove(fact);
+      await press(MOVE[miss ? (right === "take" ? "add" : "take") : right]);
+    } else if (/A lie!|Это обман!/.test(text())) {
+      const { what } = chapter.facts[lieOf(chapter, chapter.teaches)!.index].story!;
+      await press(new RegExp(`^${what[locale === "en" ? 0 : 1]}`));
+    } else if (buttons.some((name) => /^(Not today|Не сегодня)/.test(name))) await press(/^(Not today|Не сегодня)/);
+    else return;
+    each();
+    await press(GO);
   }
 }
+/** Meets the dragon with the given move for each message. */
+async function meet(check: Situation, move: (fact: Fact) => Move, sure: RegExp, locale: "en" | "ru" = "en") {
+  await press(/^(I am ready|Начнём)/);
+  for (let index = 0; index < check.facts.length; index++) await press(MOVE[move(shown(check, locale))]);
+  await press(sure);
+}
+const saved = () => JSON.parse(localStorage.getItem("arqau-course-1")!) as Progress;
+const ON = /^(Start|Continue|Начать|Продолжить)$/;
 
 beforeAll(() => { (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true; });
-beforeEach(() => { host = document.body.appendChild(document.createElement("div")); });
+beforeEach(() => { window.scrollTo = () => {}; host = document.body.appendChild(document.createElement("div")); });
 afterEach(() => { unmount(); host.remove(); localStorage.clear(); });
 
-describe("a story", () => {
-  it("plays the month out, rebuilds the wrong answer, and does not name the free amount before it is found", async () => {
+describe("a battle", () => {
+  it("costs a heart for a wrong move, asks a question, and brings the message back", async () => {
     await show(<Course next="/demo" />);
-    await press(/Only the stories/);
-    expect(text()).toContain("Sneakers on sale");
-    await answer("30 000");
-    expect(text()).toContain("You spend 30,000 ₸. The month goes on.");
-    expect(text()).toContain("Not enough money");
-    expect(text()).toContain("Your 30,000 ₸ comes out if the facts are counted like this.");
-    expect(chosen("phone plan")).toBe("Leave out");
-    expect(chosen("Class trip")).toBe("Take away");
+    await press(/Skip the dragon/);
+    await press(ON);
+    expect(text()).toContain("Bills? Think about them later. Spend now!");
+    await press(/^Fight/);
+    expect(text()).toContain("What do you do with these 4,500 ₸?");
+    expect(host.querySelector('[aria-label="Hearts left: 3"]')).toBeTruthy();
+    await press(MOVE.add);
+    expect(text()).toContain("The monster bites!");
+    expect(text()).toContain("Whose money is it really?");
     expect(text()).not.toContain("25,500");
-    await press(/Check again/);
-    expect(text()).toContain("Not yet.");
-    await press(/Take away/, fact("phone plan"));
-    await press(/Check again/);
-    expect(text()).toContain("25,500 ₸ is free to spend.");
-    expect(text()).toContain("Not this month: 4,500 ₸ short.");
-    expect(text()).toContain("You earned a part of your yurt");
-    await press(/Next story/);
-    expect(text()).toContain("Saturday with friends");
+    await press(GO);
+    expect(host.querySelector('[aria-label="Hearts left: 2"]')).toBeTruthy();
+    expect(text()).toContain("What do you do with these 15,000 ₸?");
+    await press(MOVE.take);
+    await press(GO);
+    expect(text()).toContain("What do you do with these 4,500 ₸?");
+    await press(MOVE.take);
+    await press(GO);
+    expect(text()).toContain("You can spend 30,000 ₸!");
+    await press(/^Phone plan/);
+    expect(text()).toContain("Every trick leaves its own number.");
+    await press(GO);
+    await press(/^Not today/);
+    expect(text()).toContain("that is 4,500 ₸ short");
+    await press(GO);
+    expect(text()).toContain("Victory! Billbiter runs away");
+    expect(host.querySelector('[aria-label="2 of 3 stars"]')).toBeTruthy();
+    expect(saved().chapters).toEqual([{ missed: ["bills"], unclear: false, found: true, stars: 2 }]);
   });
 
-  it("gives no part of the yurt for looking at the calculation, but a later story can still bring it", async () => {
+  it("can be lost and fought again, and the first mistakes stay in the result", async () => {
     await show(<Course next="/demo" />);
-    await press(/Only the stories/);
-    await answer(45_000);
-    expect(text()).toContain("2 payments were left without money");
-    await press(/Show the calculation/);
-    expect(text()).toContain("This part is still open");
-    await press(/Next story/);
-    await answer(8_500);
-    expect(host.querySelector("aside")!.textContent).toContain("Kerege");
-  });
-
-  it("does not guess about an unknown number, takes zero, and needs an amount before it checks", async () => {
-    await show(<Course next="/demo" />);
-    await press(/Only the stories/);
-    await press(/Certain/);
-    expect(host.querySelector('[role="alert"]')!.textContent).toContain("Enter an amount first");
-    await answer("abc");
-    expect(host.querySelector('[role="alert"]')).not.toBeNull();
-    await answer("0");
-    expect(text()).toContain("0 ₸ is less than what is free.");
-    expect(text()).toContain("we will not guess");
-    expect(text()).toContain("some money is left over");
+    await press(/Skip the dragon/);
+    await press(ON);
+    await press(/^Fight/);
+    for (let turn = 0; turn < 3; turn++) { await press(MOVE.leave); await press(GO); }
+    expect(text()).toContain("The monster got away this time");
+    expect(saved().chapters).toEqual([]);
+    await press(/Fight again/);
+    for (let card = 0; card < CHAPTERS[0].facts.length; card++) { await press(MOVE.take); await press(GO); }
+    await press(/^Phone plan/);
+    await press(GO);
+    await press(/^Buy/);
+    expect(text()).toContain("Only 25,500 ₸ was free.");
+    expect(text()).toContain("Not enough money");
+    await press(GO);
+    await press(/^Not today/);
+    await press(GO);
+    expect(saved().chapters[0]).toMatchObject({ missed: ["bills"], stars: 2 });
+    // Won once more without a mistake: more stars, the same record of the first try.
+    await press(/Back to the path/);
+    await act(async () => { host.querySelector<HTMLButtonElement>('button[aria-label^="Billbiter"]')!.click(); });
+    await fight(0);
+    expect(saved().chapters).toEqual([{ missed: ["bills"], unclear: false, found: true, stars: 3 }]);
   });
 });
 
-describe("the course", () => {
-  it("compares two checks, and the code a learner passes on holds the same result", async () => {
+describe("the path", () => {
+  it("goes from the dragon through seven monsters to the dragon, and ends with a code", async () => {
     await show(<Course next="/demo" />);
     await press(/14–17/);
-    await press(/^Start/);
-    await press(/^Done/);
-    expect(host.querySelector('[role="alert"]')!.textContent).toContain("Still open: 7");
-    await takeAll();
-    await press(/^Done/);
-    expect(host.querySelector('[role="alert"]')!.textContent).toContain("how sure you are");
-    await press(/Certain/);
-    await press(/^Done/);
-    // Nothing says what was right: that would teach the second check.
-    expect(text()).toContain("Story 1 of 7");
-    await solve(0);
-    expect(text()).toContain("Now without any hints");
-    await takeAll();
-    for (const row of host.querySelectorAll("li [role=group]")) if (/Dias|A customer/.test(row.getAttribute("aria-label")!)) await press(/Leave out/, row);
-    await press(/Fairly sure/);
-    await press(/^Done/);
+    await press(/Open the map/);
+    const [first, last] = [CHECKS[saved().form], CHECKS[1 - saved().form]];
+    expect(host.querySelectorAll("ol button:not(:disabled)")).toHaveLength(1);
+    await press(ON);
+    // Everything put aside, as someone does who only sees sums: two ideas are wrong. Nothing says so.
+    await meet(first, () => "take", /^Certain/);
+    expect(text()).toContain("The dragon flew off to the pass");
+    expect(text()).not.toMatch(/Right|wrong|of 7/);
+    await press(/Go on along the path/);
+    for (const index of CHAPTERS.keys()) {
+      await press(ON);
+      await fight(index, { wrong: (fact) => index === 6 && fact.idea === "paid" });
+      expect(text()).toContain("A part of your yurt");
+      await press(/Back to the path/);
+    }
+    expect(text()).toContain("20/21");
+    await press(ON);
+    await meet(last, (fact) => (fact.idea === "paid" ? "take" : rightMove(fact)), /^Fairly sure/);
+    expect(text()).toContain("Heads beaten: 6 of 7");
+    await press(/See my yurt/);
     expect(text()).toContain("Your yurt is standing");
     expect(text()).toContain("5 → 6 of 7 ideas");
     expect(text()).toContain("Still without one: payments already made.");
     const { results } = readCodes(text());
     expect(results).toHaveLength(1);
-    expect(results[0]).toMatchObject({ age: 2, russian: false, firstTry: 7, before: { missed: ["expected", "paid"], sure: "certain" }, after: { missed: ["paid"], sure: "fairly" }, later: null });
+    expect(results[0]).toMatchObject({ version: 2, age: 2, russian: false, firstTry: 6, before: { missed: ["expected", "paid"], sure: "certain" }, after: { missed: ["paid"], sure: "fairly" }, later: null });
+    await press(/Back to the map/);
+    expect(text()).toContain("The path is done");
+    await press(/Into the arena/);
+    expect(text()).toContain("Paid already? Take it away once more!");
   });
 
   it("goes on where it was left, and forgets everything when started again", async () => {
     await show(<Course next="/demo" />);
-    await press(/Only the stories/);
-    await answer(25_500);
-    await press(/Next story/);
+    await press(/Skip the dragon/);
+    await press(ON);
+    await fight(0);
     await unmount();
     await show(<Course next="/demo" />);
-    expect(text()).toContain("Story 2 of 7");
-    await solve(1);
+    expect(text()).toContain("Now" + "Lunchgulp · Saturday with friends");
+    for (const index of [1, 2, 3, 4, 5, 6]) { await press(ON); await fight(index); await press(/Back to the path/); }
+    await press(/My yurt and certificate/);
     expect(text()).toContain("Your yurt is standing");
     expect(text()).not.toContain("Your result as a code");
-    await press(/A new situation/);
-    await answer(1);
-    await press(/Show the calculation/);
-    await press(/Back to my yurt/);
     await press(/Start again/);
-    expect(text()).toContain("Seven stories, one yurt");
+    expect(text()).toContain("Your path is ready");
     expect(localStorage.getItem("arqau-course-1")).toBeNull();
+  });
+
+  it("keeps a finished first version and its code, and starts an unfinished one again", async () => {
+    const none = { missed: [], sure: "fairly" };
+    const old = { id: 7, form: 0, age: 2, checks: true, before: none, chapters: CHAPTERS.map(() => ({ missed: [], unclear: false, found: true })), after: none, extra: [], finishedAt: 1, later: null };
+    localStorage.setItem("arqau-course-1", JSON.stringify(old));
+    await show(<Course next="/demo" />);
+    await press(/My yurt and certificate/);
+    expect(readCodes(text()).results[0]).toMatchObject({ version: 1, id: 7 });
+    await unmount();
+    localStorage.setItem("arqau-course-1", JSON.stringify({ ...old, after: null, finishedAt: null }));
+    await show(<Course next="/demo" />);
+    expect(text()).toContain("Your path is ready");
   });
 
   it("is wholly in Russian when Russian is chosen", async () => {
     await show(<Course next="/demo" />, "ru");
     noLatin();
-    await press(/^Начать/);
+    await press(/^Открыть карту/);
+    const [first, last] = [CHECKS[saved().form], CHECKS[1 - saved().form]];
     noLatin();
-    await takeAll();
-    await press(/Наугад/);
-    await press(/^Готово/);
-    for (const chapter of CHAPTERS) {
-      await answer(chapter.start.amount / 100);
+    await press(ON);
+    noLatin();
+    await meet(first, () => "take", /Наугад/, "ru");
+    noLatin();
+    await press(/Отправиться в путь/);
+    for (const index of CHAPTERS.keys()) {
+      await press(ON);
+      await fight(index, { locale: "ru", wrong: (fact) => fact.idea === CHAPTERS[index].teaches && index % 3 === 0, each: noLatin });
       noLatin();
-      await press(/Показать расчёт/);
-      noLatin();
-      await press(/Следующая история|Последняя проверка/);
+      await press(/Дальше по пути/);
     }
-    await takeAll();
-    await press(/Точно верно/);
-    await press(/^Готово/);
+    await press(ON);
+    await meet(last, rightMove, /Точно верно/, "ru");
+    expect(text()).toContain("Все семь голов побеждены!");
     noLatin();
-    expect(decodeResult(text().match(/ARQ(-[0-9A-Z]{5}){3}/)![0])).toMatchObject({ russian: true, firstTry: 0 });
+    await press(/Посмотреть мою юрту/);
+    noLatin();
+    expect(decodeResult(text().match(/ARQ(-[0-9A-Z]{5}){3}/)![0])).toMatchObject({ version: 2, russian: true });
   });
 });
 
 describe("the first page", () => {
-  it("lets a visitor play the first story", async () => {
+  it("lets a visitor strike the first blow", async () => {
     await show(<LearnLanding />);
-    await press(/Buy them/);
-    expect(text()).toContain("The month broke: one payment was left without money.");
-    await press(/Choose again/);
-    await press(/Not yet/);
-    expect(text()).toContain("That number is the whole course.");
-    await press(/25,500/);
-    expect(text()).toContain("Nothing is missing.");
+    await press(MOVE.leave);
+    expect(text()).toContain("The monster bites!");
+    await press(/Try again/);
+    await press(MOVE.take);
+    expect(text()).toContain("A hit!");
+    expect(host.querySelector('[role=status] a')!.getAttribute("href")).toContain("/learn/course");
+  });
+  it("names all seven monsters and says that the class in the table is made up", async () => {
+    await show(<LearnLanding />);
+    for (const name of ["Billbiter", "Lunchgulp", "Doubler", "Soonster", "Dreamchew", "Itsfine", "Payday Ghost", "Aidahar"]) expect(text()).toContain(name);
+    expect(text()).toContain("A made-up class");
   });
   it("is wholly in Russian when Russian is chosen", async () => {
     await show(<LearnLanding />, "ru");
