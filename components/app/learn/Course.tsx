@@ -42,7 +42,7 @@ export default function Course({ next }: { next: string }) {
   }, [screen]);
 
   if (progress === undefined) return <Skeleton />;
-  if (!progress) return <div ref={top} tabIndex={-1} className="outline-none"><Start onStart={(age, checks) => { save(newProgress(age, checks)); setView({ kind: "map" }); }} /></div>;
+  if (!progress) return <div ref={top} tabIndex={-1} className="outline-none"><Start onStart={(age, checks, quick) => { save(newProgress(age, checks)); setView(quick ? { kind: "story", index: 0 } : { kind: "map" }); }} /></div>;
 
   const state = progress;
   const stages = pieces(state);
@@ -103,7 +103,7 @@ function Reward({ idea, stages }: { idea: Idea; stages: Record<Idea, Stage> }) {
   );
 }
 
-function Start({ onStart }: { onStart: (age: Progress["age"], checks: boolean) => void }) {
+function Start({ onStart }: { onStart: (age: Progress["age"], checks: boolean, quick?: boolean) => void }) {
   const tx = useText();
   const [age, setAge] = useState<Progress["age"]>(0);
   const ages: [Progress["age"], string][] = [[1, tx("Under 14", "До 14")], [2, "14–17"], [3, tx("18 or more", "18 и больше")], [0, tx("Rather not say", "Не скажу")]];
@@ -123,6 +123,8 @@ function Start({ onStart }: { onStart: (age: Progress["age"], checks: boolean) =
         </div>
         <button type="button" onClick={() => onStart(age, true)} className="play-button play-main mt-6">{tx("Open the map", "Открыть карту")} <ArrowRight size={20} aria-hidden="true" /></button>
         <p className="mt-4 text-label text-ink-soft">{tx("About 15 minutes. No account and no name. Your path stays in this browser, so you can stop and come back.", "Примерно 15 минут. Без аккаунта и имени. Путь хранится в этом браузере, поэтому можно прерваться и вернуться.")}</p>
+        {/* Pupils told us that they had no time for the whole path. One battle already teaches one idea. */}
+        <button type="button" onClick={() => onStart(age, false, true)} className="play-button mt-4 justify-center font-bold">{tx("Only a few minutes? Fight one monster", "Есть пара минут? Один бой")}</button>
         <button type="button" onClick={() => onStart(age, false)} className="land-link mt-1 min-h-11 text-label">{tx("Skip the dragon, only the monsters", "Без дракона, сразу к монстрам")}</button>
       </div>
     </section>

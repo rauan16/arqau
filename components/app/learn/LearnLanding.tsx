@@ -127,7 +127,7 @@ function Rewards() {
   );
 }
 
-/** What pupils said about the first version, retold and not quoted, and what was done about it. */
+/** What pupils said about each version, retold and not quoted, and what was done about it. */
 function Pupils() {
   const tx = useText();
   const rows: [string, string][] = [
@@ -135,12 +135,14 @@ function Pupils() {
     [tx("The tasks are boring.", "Задания скучные."), tx("Battles with monsters, hearts and stars.", "Бои с монстрами, сердца и звёзды.")],
     [tx("There should be a path from task to task.", "Нужен путь от задания к заданию."), tx("A map from the steppe to the pass, with a dragon at the end.", "Карта от степи до перевала, а в конце дракон.")],
     [tx("The dragon and the path could look better.", "Дракон и путь могли бы быть красивее."), tx("Everything is drawn again: large, bright and three-dimensional.", "Всё нарисовано заново: крупно, ярко и объёмно.")],
+    [tx("There is no time to finish it all.", "Нет времени пройти всё до конца."), tx("Start with one battle. The rest of the path waits for you.", "Начни с одного боя. Остальной путь тебя подождёт.")],
+    [tx("We want more kinds of task, and AI.", "Хочется больше разных заданий и ИИ."), tx("This is our next step. It is not in the game yet.", "Это наш следующий шаг. В игре этого пока нет.")],
   ];
   return (
     <section className="land-section">
       <div className="land-wrap">
         <Big>{tx("Pupils tried it and we rebuilt it", "Ученики попробовали и мы всё переделали")}</Big>
-        <p className="land-lead mt-5 max-w-[62ch]">{tx("More than ten pupils went through the first version. They liked the idea, and told us honestly what got in the way. On a second run they began to look into their own mistakes. We then asked eight to ten pupils about the battles: interesting, but it should look better.", "Первую версию прошли больше десяти учеников. Идея понравилась, а о том, что мешает, они сказали честно. При повторном прохождении они уже начали разбирать свои ошибки. Потом мы спросили 8–10 учеников о боях: интересно, но хочется красивее.")}</p>
+        <p className="land-lead mt-5 max-w-[62ch]">{tx("More than 45 pupils from different schools in Kazakhstan have tried the game. They like the path and the Kazakh history in it, and say they now understand better how to put money aside. They also told us honestly what got in the way, and we changed it.", "Игру попробовали больше 45 учеников из разных школ Казахстана. Им нравятся путь и казахская история в нём, и они говорят, что теперь лучше понимают, как откладывать деньги. О том, что мешает, они тоже сказали честно, и мы это изменили.")}</p>
         <table className="mt-9 w-full max-w-4xl text-left">
           <thead className="max-sm:sr-only"><tr className="text-label text-ink-soft"><th scope="col" className="pb-3 font-semibold">{tx("What we heard", "Что мы услышали")}</th><th scope="col" className="pb-3 font-semibold">{tx("What it is now", "Как стало")}</th></tr></thead>
           <tbody>{rows.map(([said, done]) => <tr key={said} className="border-t border-border align-top max-sm:grid max-sm:py-4 max-sm:first:border-t-0"><td className="py-4 pr-6 text-lead text-ink-soft max-sm:py-0">{said}</td><td className="py-4 text-lead font-semibold max-sm:py-1">{done}</td></tr>)}</tbody>

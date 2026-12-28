@@ -111,6 +111,17 @@ describe("a battle", () => {
     expect(saved().chapters).toEqual([{ missed: ["bills"], unclear: false, found: true, stars: 2 }]);
   });
 
+  it("starts at once for those who have only a few minutes, and the path is kept", async () => {
+    await show(<Course next="/demo" />);
+    await press(/^Only a few minutes/);
+    expect(text()).toContain("Bills? Think about them later. Spend now!");
+    expect(saved().checks).toBe(false);
+    await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Back to the map"]')!.click());
+    expect(text()).not.toContain("Your path is ready");
+    await press(ON);
+    expect(text()).toContain("Bills? Think about them later. Spend now!");
+  });
+
   it("can be lost and fought again, and the first mistakes stay in the result", async () => {
     await show(<Course next="/demo" />);
     await press(/Skip the dragon/);
