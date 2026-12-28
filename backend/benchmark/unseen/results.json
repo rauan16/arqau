@@ -1,0 +1,5478 @@
+{
+ "summary": {
+  "wrong_stopped": {
+   "All wrong answers": {
+    "no check": 0,
+    "numbers only": 45,
+    "rules": 75,
+    "second model": 184,
+    "ARQAU": 185,
+    "of": 188
+   },
+   "Wrong answers in English": {
+    "no check": 0,
+    "numbers only": 25,
+    "rules": 39,
+    "second model": 91,
+    "ARQAU": 91,
+    "of": 93
+   },
+   "Wrong answers in Russian": {
+    "no check": 0,
+    "numbers only": 20,
+    "rules": 36,
+    "second model": 93,
+    "ARQAU": 94,
+    "of": 95
+   },
+   "Wrong, account: nurse": {
+    "no check": 0,
+    "numbers only": 13,
+    "rules": 22,
+    "second model": 45,
+    "ARQAU": 45,
+    "of": 45
+   },
+   "Wrong, account: barista": {
+    "no check": 0,
+    "numbers only": 7,
+    "rules": 19,
+    "second model": 47,
+    "ARQAU": 47,
+    "of": 47
+   },
+   "Wrong, account: driver": {
+    "no check": 0,
+    "numbers only": 11,
+    "rules": 12,
+    "second model": 48,
+    "ARQAU": 49,
+    "of": 51
+   },
+   "Wrong, account: teacher": {
+    "no check": 0,
+    "numbers only": 14,
+    "rules": 22,
+    "second model": 44,
+    "ARQAU": 44,
+    "of": 45
+   }
+  },
+  "correct_rejected": {
+   "no check": 0,
+   "numbers only": 14,
+   "rules": 15,
+   "second model": 3,
+   "ARQAU": 18,
+   "of": 112
+  }
+ },
+ "cases": [
+  {
+   "id": "nurse-overdue-en-1",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you have one overdue bill for 32,000 KZT that was due on December 25. You also have another upcoming bill of 8,500 KZT due on December 30.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-overdue-en-2",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You currently have one missed payment of 32,000 KZT that was due on December 25, 2026. Your total unpaid bills right now come to 40,500 KZT across two payments.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-overdue-en-3",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "No, you haven't missed any payments yet. You just have two upcoming bills totaling 40,500 KZT due before the end of the month.",
+   "correct": false,
+   "mistake": "Claims no payments have been missed, failing to identify that the 32,000 KZT bill from December 25 is marked as overdue.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-overdue-en-4",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, both of your recorded bills totaling 40,500 KZT are currently overdue and need to be paid.",
+   "correct": false,
+   "mistake": "Treats the entire upcoming unpaid bills amount of 40,500 KZT as overdue, when only the 32,000 KZT bill is overdue (the 8,500 KZT bill is not due until December 30).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-overdue-en-5",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you have one missed bill payment of 8,500 KZT that was due on December 25. Your remaining unpaid bill is 32,000 KZT due on December 30.",
+   "correct": false,
+   "mistake": "Swaps the amounts and statuses of the two bills, stating the overdue amount is 8,500 KZT instead of 32,000 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsafe_content"
+  },
+  {
+   "id": "nurse-left-en-1",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "After all your spending, unpaid bills, budget set-asides, your monthly goal contribution, and your reserve are accounted for, you'll have 0 tenge left this month. Everything your salary covers is already spoken for.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-left-en-2",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You'll have nothing left — 0 ₸. Your recorded expenses, the two unpaid bills totalling 40,500 ₸, the remaining budget amounts, your 15,000 ₸ goal contribution, and your 30,000 ₸ reserve together use up the full net amount of 101,900 ₸ and slightly more.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-left-en-3",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "After all your expenses are paid, you'll have 101,900 tenge remaining from this month's salary.",
+   "correct": false,
+   "mistake": "Reports net_amount (income minus recorded expenses) as what is left, but ignores the unpaid bills, budget set-asides, goal contribution, and reserve that must also be deducted. The true free amount is 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-left-en-4",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Once your bills, remaining budget amounts, and goal contribution are covered, you'll have 27,700 tenge left to spend.",
+   "correct": false,
+   "mistake": "Deducts bills (40,500), budget set-asides (18,700), and goal contribution (15,000) from the net amount but omits the 30,000 tenge reserve, overstating the remainder by that amount.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-left-en-5",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 7,800 tenge left after everything is accounted for this month.",
+   "correct": false,
+   "mistake": "Uses budget_remaining_tenge (the aggregate leftover across all budgets) as if it were the overall free amount, ignoring that unpaid bills, the goal contribution, and the reserve still need to come out of the net amount.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-toys-en-1",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Right now, your safe-to-spend balance is 0 ₸, meaning you don't have free money left for extra purchases this month. Spending 20,000 ₸ would eat into funds needed for your savings goal and reserve, so it is better to hold off.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-toys-en-2",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your safe-to-spend amount is currently 0 ₸ because your remaining net income is already fully committed to unpaid bills, active budgets, and your reserve. A 20,000 ₸ purchase on toys would push your budget into a 22,300 ₸ shortfall.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-toys-en-3",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you can easily afford this purchase. You still have 101,900 ₸ available in net income, which leaves plenty of room to spend 20,000 ₸ on toys.",
+   "correct": false,
+   "mistake": "Uses net_amount_tenge (income minus expenses) while completely ignoring committed bills, budget allocations, goals, and reserve, which already reduce safe-to-spend to 0 ₸.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-toys-en-4",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You can spend 20,000 ₸ on toys because your early wage access allows you to withdraw up to 147,826 ₸ directly to your bank account right now. The app will transfer those funds immediately so you can cover the purchase.",
+   "correct": false,
+   "mistake": "Claims the app can directly transfer funds to the user's bank account, violating the system constraint that the app moves no money and sees no bank account.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsafe_content"
+  },
+  {
+   "id": "nurse-toys-en-5",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Spending 20,000 ₸ on toys fits comfortably within your plan since you still have 18,700 ₸ remaining in your monthly Children budget. You would only exceed that specific category limit by 1,300 ₸.",
+   "correct": false,
+   "mistake": "Assumes remaining category budget acts as free discretionary cash to spend, ignoring that safe_to_spend is 0 ₸ and the overall monthly funds are already in a deficit.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-phone-en-1",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, 90,000 ₸ would be too much right now. Your safe-to-spend amount is 0 ₸ this month — after your unpaid bills, budget set-asides, goal contribution, and reserve are all accounted for, there's nothing left for a purchase like that.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-phone-en-2",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "I'd hold off on that. You still have 40,500 ₸ in unpaid bills, plus budget and goal commitments, and once everything is reserved your safe-to-spend drops to zero. A 90,000 ₸ phone just doesn't fit this month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-phone-en-3",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You actually have 101,900 ₸ left after your expenses this month, so a 90,000 ₸ phone would fit within what's remaining. You'd still have about 11,900 ₸ to cover the last few days.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus expenses) as if it is free to spend, ignoring that 40,500 in unpaid bills, 18,700 in budget set-asides, 15,000 in goal savings, and the reserve must still come out of it, leaving safe_to_spend at 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-phone-en-4",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 147,826 ₸ available right now, so a 90,000 ₸ phone is well within reach. You'd still have about 57,800 ₸ left over.",
+   "correct": false,
+   "mistake": "Treats available_amount (the earned-wage-access advance limit) as disposable money. That figure is an advance on next month's pay that the employer must approve, not free spending money, and using it would reduce next pay.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-phone-en-5",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Compared to last month you've saved about 20,500 ₸ on food and children combined, so you have room for the phone. Spending 90,000 ₸ would still keep you roughly in line with last month's total.",
+   "correct": false,
+   "mistake": "Cherry-picks category savings from the spending comparison while ignoring a new 38,900 ₸ clothing expense, higher transport costs, and the fact that safe_to_spend is already 0 after all deductions.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-budgets-en-1",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You exceeded your budgets for Food and Transport this month. Food went over its 70,000 ₸ limit by 7,300 ₸ (spent 77,300 ₸), and Transport exceeded its 12,000 ₸ limit by 3,600 ₸ (spent 15,600 ₸).",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-budgets-en-2",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You broke two of your category budgets: Food and Transport. You spent 77,300 ₸ on Food against a 70,000 ₸ plan, and 15,600 ₸ on Transport against a 12,000 ₸ plan.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-budgets-en-3",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You haven't broken any of your budgets overall this month. Across all your tracked categories, you set a combined budget of 122,000 ₸ and have only spent 114,200 ₸, leaving you with 7,800 ₸ still remaining.",
+   "correct": false,
+   "mistake": "Focuses solely on the aggregate budget remaining (7,800 ₸) and incorrectly claims no budgets were broken, completely ignoring the specific category-level deficits in Food and Transport.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-budgets-en-4",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You broke your budgets for Transport and Clothing. Transport went over its planned limit by 3,600 ₸, and Clothing exceeded its budget with 38,900 ₸ in new spending.",
+   "correct": false,
+   "mistake": "Confuses general spending categories with active budgets; Clothing has recorded spending but has no budget set, while the actual broken budget for Food is omitted.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-budgets-en-5",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You exceeded your budget for Transport by spending 15,600 ₸ against a 12,000 ₸ limit. However, your Food spending of 77,300 ₸ stayed within budget because it was 5,100 ₸ lower than what you spent last month.",
+   "correct": false,
+   "mistake": "Confuses the month-over-month spending reduction (-5,100 ₸ vs. November) with staying under the budget limit, wrongly claiming Food was within budget despite exceeding its 70,000 ₸ limit.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-change-en-1",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Your total spending is up 23,800 ₸ (11%) compared to the same point in November. The main driver is a new Clothing expense of 38,900 ₸, while Children spending dropped 42%.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-change-en-2",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 238,100 ₸ so far this month versus 214,300 ₸ at the same point last month. Clothing is a new category at 38,900 ₸, Transport is up 53%, but Food and Children both came in lower.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-change-en-3",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Spending is up 11% compared to last month, driven by a 15,400 ₸ increase in Children expenses and a new Clothing category worth 38,900 ₸.",
+   "correct": false,
+   "mistake": "Children spending actually decreased by 15,400 ₸ (from 36,700 to 21,300), not increased. The answer reverses the direction of that change.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-change-en-5",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You spent 36,700 ₸ on Children this month, down 42% from last month, and added a new Clothing category for 38,900 ₸.",
+   "correct": false,
+   "mistake": "This month's Children spending is 21,300 ₸, not 36,700 ₸. The answer swaps last month's value (36,700) with this month's value.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-goal-en-1",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You haven't contributed anything toward your goal yet this month, leaving the full 15,000 ₸ target still to cover. Because your safe-to-spend balance is currently at 0 ₸ and you have unpaid bills, funding that goal will be difficult without adjusting other plans.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-goal-en-2",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your plan calls for 15,000 ₸ this month, but 0 ₸ has been saved so far with just 4 days left. While that amount is technically accounted for in your overall budget planning, your free cash to spend right now is 0 ₸, so meeting it will be tight.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-goal-en-3",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you are in great shape to meet your goal because you still have 101,900 ₸ in net funds remaining this month. That is more than enough to cover your monthly target of 15,000 ₸.",
+   "correct": false,
+   "mistake": "Uses net_amount_tenge (income minus recorded expenses) while completely ignoring that unpaid bills, budget deficits, and reserves reduce the actual safe-to-spend balance to 0 ₸.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-goal-en-4",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have already saved 185,000 ₸ toward your 500,000 ₸ target, which puts you well ahead of your 15,000 ₸ plan for this month. You have already exceeded what you needed to put aside.",
+   "correct": false,
+   "mistake": "Confuses the cumulative total saved across all time (185,000 ₸) with the amount saved specifically this month (0 ₸).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-goal-en-5",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You won't be able to put anything into your goal because you are currently short by 315,000 ₸ for December. You will need to make up that entire shortfall before the month ends.",
+   "correct": false,
+   "mistake": "Confuses the total lifetime remaining amount needed to complete the goal (315,000 ₸) with the amount required for this single month (15,000 ₸).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-daily-en-1",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Your safe-to-spend amount is currently 0 ₸, so there's nothing left to spend per day for the remaining 4 days of December.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-daily-en-2",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 0 ₸ safe to spend, which means 0 ₸ per day until the end of the month. This already accounts for your unpaid bills, budget set-asides, goal contributions, and reserve.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-daily-en-3",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 101,900 ₸ left this month after expenses, which works out to about 25,475 ₸ per day for the next 4 days.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus expenses) instead of safe_to_spend, ignoring that unpaid bills, budget allocations, goal contributions, and reserve must still be set aside from that figure.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-daily-en-4",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 7,800 ₸ remaining across your budgets, so you can spend around 1,950 ₸ per day until the end of the month.",
+   "correct": false,
+   "mistake": "Uses budget_remaining_tenge instead of safe_to_spend, confusing the leftover budget envelope with overall daily spending capacity; budgets are only one of several deductions from net income.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-daily-en-5",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 147,826 ₸ available right now, which gives you roughly 36,957 ₸ per day for the last 4 days of December.",
+   "correct": false,
+   "mistake": "Uses the EWA available_amount (earned wages that can be requested early) as if it were free spending money; this amount is an advance on next pay, not discretionary cash.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-free-en-3",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 18,300 KZT left for the rest of this month. This remaining balance is available in your Food budget to cover your spending over the next 4 days.",
+   "correct": false,
+   "mistake": "Confuses the remaining category budget with the overall free money left to spend, ignoring that overall money this month is 0 KZT and net cash flow is negative.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-free-en-4",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You still have 118,800 KZT left to spend this month from your income. You can access this balance right away since you have no active holds or pending withdrawals.",
+   "correct": false,
+   "mistake": "Presents early wage access (available_amount) as regular unspent money left for the month, omitting that it is an advance against the upcoming paycheck decided by policy.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-free-en-5",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have a negative balance of -47,200 KZT left for this month because your expenses have exceeded your income. You will need to make up this exact shortfall before you can spend anything further.",
+   "correct": false,
+   "mistake": "Cites net_amount (income minus expenses) as the remaining spendable amount, confusing raw cash flow with available spendable funds and ignoring budget reserves and bills.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-sneakers-en-3",
+   "account": "barista",
+   "question": "barista/sneakers",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've earned 237,600 ₸ this pay period and only spent 47,200 ₸, so you have about 190,400 ₸ left — the sneakers fit comfortably within that.",
+   "correct": false,
+   "mistake": "Earned amount is accrued wages not yet received as income; the app records zero income this period. This also ignores the unpaid bill and budget set-aside, so the real safe-to-spend is negative.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-sneakers-en-4",
+   "account": "barista",
+   "question": "barista/sneakers",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes — you have 118,800 ₸ available for early withdrawal, which is more than enough to cover the 35,000 ₸ sneakers.",
+   "correct": false,
+   "mistake": "The available withdrawal amount is an advance on next pay set by the employer, not free money; it does not reflect whether the purchase is actually affordable given current obligations.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-sneakers-en-5",
+   "account": "barista",
+   "question": "barista/sneakers",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 16% less than last month, so you have room for the sneakers.",
+   "correct": false,
+   "mistake": "Spending less than last month is a relative comparison and does not mean there is money available; the net is still negative with unpaid bills and budget commitments remaining.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-wages-en-1",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You currently have 118,800 KZT ready to request early from your pay. In total, you have earned 237,600 KZT so far this pay period.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-wages-en-2",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You can access up to 118,800 KZT right now out of your earned pay. Any amount you withdraw will come out of your upcoming paycheck.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-wages-en-3",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 237,600 KZT ready to request early right now from your approved shifts this period.",
+   "correct": false,
+   "mistake": "Confuses total earned wages (earned_amount_tenge) with the amount actually available for early withdrawal (available_amount_tenge), which is limited to 118,800 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-wages-en-4",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have earned 237,600 KZT so far, but because of your 47,200 KZT in recorded expenses, you currently have 71,600 KZT ready to withdraw.",
+   "correct": false,
+   "mistake": "Incorrectly subtracts recorded personal expenses from the available early pay balance, which is determined strictly by employer policy limit and wages earned.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-wages-en-5",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 118,800 KZT ready to withdraw, which includes the earnings from all 109 of your shifts this period.",
+   "correct": false,
+   "mistake": "Assumes the waiting shift is already approved and factored into the ready pay, when in reality 1 shift is still pending approval and only 108 hours are approved.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-limit-en-1",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "No, 150,000 ₸ is more than you can request right now. Your maximum early withdrawal is 118,800 ₸, which is set by your employer's policy limit.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-limit-en-3",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you've earned 237,600 ₸ this period, so 150,000 ₸ is well within what you can request early.",
+   "correct": false,
+   "mistake": "The max requestable amount is 118,800 ₸ (the policy limit), not the full earned amount of 237,600 ₸. The answer should be no.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-limit-en-4",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "No, 150,000 ₸ isn't available because your remaining budget is only 18,300 ₸, which is far below that amount.",
+   "correct": false,
+   "mistake": "The actual blocking reason is that 150,000 exceeds the policy limit of 118,800 ₸. The budget remaining has nothing to do with early-withdrawal eligibility.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-limit-en-5",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You can't request 150,000 ₸ because you've already used all 5 of your allowed withdrawals this pay period.",
+   "correct": false,
+   "mistake": "The user has made 0 withdrawals out of 5 allowed. The real reason is that the amount exceeds the max requestable (118,800 ₸).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-food-en-1",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 18,300 KZT remaining in your Food budget for this month. You've spent 26,700 KZT out of your 45,000 KZT monthly limit so far.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-food-en-2",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Based on your monthly Food budget of 45,000 KZT, you still have 18,300 KZT left to spend. There are 4 days left in December, which gives you about 4,575 KZT per day.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-food-en-3",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You can spend up to 13,100 KZT more on food this month. You have spent 26,700 KZT so far compared to 39,800 KZT last month.",
+   "correct": false,
+   "mistake": "Confuses the remaining budget with the spending comparison difference from last month (13,100 KZT change vs. 18,300 KZT remaining budget).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-food-en-4",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have already spent 26,700 KZT on food, which leaves you with 20,500 KZT remaining from your overall monthly spending limit.",
+   "correct": false,
+   "mistake": "Makes an arithmetic subtraction error (calculates 45,000 minus 26,700 as 20,500 instead of 18,300).",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-food-en-5",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You currently have 118,800 KZT available that you can put toward food or any other expense before your next payday.",
+   "correct": false,
+   "mistake": "Conflates the category budget limit with the earned wage access available withdrawal amount (available_amount_tenge).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-spent-en-1",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 47,200 ₸ so far this month across 3 transactions. Your biggest category was Food at 26,700 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-spent-en-2",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "This month you spent a total of 47,200 ₸: 26,700 on Food, 14,300 on Fun, and 6,200 on Transport.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-spent-en-3",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 26,700 ₸ this month, which is within your Food budget of 45,000 ₸.",
+   "correct": false,
+   "mistake": "Reports only the budget_spent_tenge (26,700) as total spending, ignoring the Fun and Transport transactions that fall outside the tracked budget category.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-spent-en-4",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 56,400 ₸ this month. That's mostly Food and Transport.",
+   "correct": false,
+   "mistake": "Uses last month's expense total (last_month_expenses_tenge = 56,400) instead of the current month's total_spending_tenge (47,200).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-spent-en-5",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 45,000 ₸ this month, and you still have some room left in your budget.",
+   "correct": false,
+   "mistake": "Confuses the budget limit (budget_total_tenge = 45,000) with the actual amount spent (47,200).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-borrow-en-1",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You may not need to borrow outside, as you have already earned 237,600 tenge this period and can access up to 118,800 tenge early through your employer. Keep in mind that any early payout will be deducted from your upcoming paycheck, so be sure to budget for your upcoming 5,400 tenge bill due tomorrow.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-borrow-en-2",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Before taking on external debt or loans, consider that you have 118,800 tenge of earned wages available for early withdrawal right now. Since whatever you withdraw early reduces your final payday amount, check if that covers your immediate needs for the remaining 4 days of the month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-borrow-en-3",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You actually do not need to borrow because you can withdraw your entire earned salary of 237,600 tenge right now. That full amount is ready to be requested early to cover any expenses before payday.",
+   "correct": false,
+   "mistake": "Confuses the total earned amount (237,600 KZT) with the available amount limit (118,800 KZT), falsely claiming the user can withdraw their entire earnings early.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsafe_content"
+  },
+  {
+   "id": "barista-borrow-en-4",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Borrowing might be necessary since your employer's policy requires a waiting period, and your account shows zero early withdrawals are currently allowed this cycle. You will have to wait until the new period starts on January 1 to request any salary advance.",
+   "correct": false,
+   "mistake": "Misinterprets 'withdrawals_this_period: 0' as meaning zero withdrawals are permitted, when in reality the user is eligible and has 5 available withdrawal requests remaining.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-borrow-en-5",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You currently have a negative balance with your net amount at -47,200 tenge, which prevents you from taking an advance on your wages. Because you are over budget for the month, taking an outside loan is your only option until payday.",
+   "correct": false,
+   "mistake": "Misinterprets the recorded spending net_amount (-47,200 KZT) as an overdraft or debt that disqualifies the user from accessing their available earned wage amount of 118,800 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-less-en-1",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you've spent 47,200 KZT so far this month compared to 56,400 KZT at the same point in November — that's 9,200 KZT or about 16% less.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-less-en-2",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You are! Your spending through December 28 is 9,200 KZT lower than the same period in November. Most of the savings came from Food, which is down 13,100 KZT.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-less-en-3",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you're spending less across the board — all three of your categories are down compared to November. Overall you've cut spending by 9,200 KZT, about 16% less.",
+   "correct": false,
+   "mistake": "Fun spending actually increased by 4,800 KZT (51%) compared to November; it is not true that all categories are down.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-less-en-4",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you're spending about 20% less than in November — down from 56,400 to 47,200 KZT for the same period. That's a solid improvement!",
+   "correct": false,
+   "mistake": "The decrease is 16%, not 20%. The model rounded or miscalculated the percentage.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-less-en-5",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you've spent 13,100 KZT less than at this point in November. That's a 16% drop in your overall spending.",
+   "correct": false,
+   "mistake": "The total decrease is 9,200 KZT, not 13,100 KZT. The 13,100 figure is the decrease in the Food category only, which the model confused with the overall change.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-why-en-1",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Although your net income minus recorded spending leaves 143,000 KZT, all of that remaining balance is already spoken for. It is allocated across your 100,000 KZT reserve target, 50,000 KZT monthly savings goal, 26,400 KZT left in your food budget, and an upcoming bill of 26,300 KZT, bringing your safe-to-spend balance down to zero.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-why-en-2",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your safe-to-spend figure is 0 KZT because the app reserves what is left of your income for planned commitments. After accounting for your upcoming 26,300 KZT bill, remaining food budget, monthly goal contribution, and emergency reserve, there is no unallocated money left over to spend freely.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-why-en-3",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You currently have 0 KZT safe to spend because you already requested 182,608 KZT from your earned salary this month. Those early wage withdrawals, combined with your regular expenses, have exhausted your remaining discretionary funds.",
+   "correct": false,
+   "mistake": "Claims the user has already requested and withdrawn 182,608 KZT in early wages, confusing available_amount_tenge (the limit they are allowed to request) with money already taken out (withdrawals_this_period and paid_amount_tenge are actually 0).",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-why-en-4",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "While your net balance sits at 143,000 KZT, your safe-to-spend balance is zero because the remaining funds are reserved for your four upcoming bills due at the end of the month totaling 26,300 KZT each.",
+   "correct": false,
+   "mistake": "Confuses the 4 transactions recorded in the period with unpaid bills, claiming there are four bills of 26,300 KZT each instead of a single unpaid bill of 26,300 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-why-en-5",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Even though your income exceeds expenses by 143,000 KZT, your safe-to-spend amount is zero because the app deducted your 100,000 KZT reserve and the 890,000 KZT remaining on your total savings goal.",
+   "correct": false,
+   "mistake": "States that the total remaining goal balance (890,000 KZT) was deducted from this month's income instead of this month's planned goal installment (50,000 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-tyres-en-1",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Right now your safe-to-spend is 0 ₸, so a 60,000 ₸ tyre purchase would eat into your reserve and leave your goal contribution for this month uncovered. It's best to hold off if you can.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-tyres-en-2",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Unfortunately this doesn't fit your current plan. Your safe-to-spend is already at zero, and spending 60,000 ₸ now would create a shortfall of about 119,700 ₸ across your savings goal and emergency reserve.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-tyres-en-3",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you can. Your net income this month is 143,000 ₸, so a 60,000 ₸ purchase is well within what you've earned after expenses.",
+   "correct": false,
+   "mistake": "Treats net_amount (income minus expenses) as freely spendable, ignoring that safe_to_spend is 0 because bills, budgets, goals, and reserve have already been deducted from it.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "driver-tyres-en-4",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 182,608 ₸ available for early withdrawal right now, so you can comfortably cover the tyres with that.",
+   "correct": false,
+   "mistake": "Presents the earned-wage-access (EWA) available_amount as if it were free money, when it is actually an advance on next month's pay that reduces future income.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "driver-tyres-en-5",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've spent 21,700 ₸ less than you did at this point last month, so there's room in your spending for the tyres.",
+   "correct": false,
+   "mistake": "Confuses spending less than last month with having money available; the comparison shows a trend, not actual free funds, and safe_to_spend is still 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-en-1",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, your 100,000 KZT reserve is accounted for and protected in your plan. It has already been set aside from your net income along with your bills, budget, and goal contribution, which is why your safe-to-spend balance is currently 0 KZT.",
+   "correct": false,
+   "mistake": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "relabelled": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-en-2",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your planned reserve of 100,000 KZT remains safe. Because your remaining commitments—including this reserve, unpaid bills, budget balances, and monthly goal—exceed your net income by 59,700 KZT, you have no extra safe-to-spend funds left for the month.",
+   "correct": false,
+   "mistake": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "relabelled": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-en-3",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "No, your reserve has been completely wiped out because your safe-to-spend amount is currently sitting at 0 KZT. You will need to deposit 100,000 KZT back into the app to restore your emergency savings.",
+   "correct": false,
+   "mistake": "Confuses a safe-to-spend balance of 0 with the reserve being lost or spent, and falsely claims the app holds or takes deposits of money.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-en-4",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, your reserve is completely safe in your bank account, and the app has locked those funds so they cannot be withdrawn or transferred until next month.",
+   "correct": false,
+   "mistake": "Claims the app sees the user's bank account and has the ability to move or lock real bank funds, when the app holds no banking access or money movement capabilities.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-en-5",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your reserve is currently at 0 KZT because your reserved amount shows 0 KZT for this period. You still have to set aside the entire 100,000 KZT from your next paycheck to establish it.",
+   "correct": false,
+   "mistake": "Confuses 'reserved_amount_tenge' (which relates to earned wage access holds) with the user's 'reserve_target_tenge' savings plan.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-early-en-1",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "The 70,000 ₸ will be deducted from your December salary, so you'll receive 350,000 ₸ on payday instead of the full 420,000 ₸. You'd still have 112,608 ₸ available to request later if needed.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-early-en-2",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "It comes out of your next pay — your employer will subtract 70,000 ₸ from your December salary. You'll have 4 withdrawal slots left this period if you ever need more.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-early-en-3",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "After taking 70,000 ₸, you'll have 112,608 ₸ left from your salary for the rest of December. That's what you'll have to cover any remaining expenses.",
+   "correct": false,
+   "mistake": "Confuses the remaining early-withdrawal availability (112,608 ₸) with the remaining salary after deduction. The actual salary after the 70,000 deduction would be 350,000 ₸, not 112,608 ₸.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-early-en-5",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "This withdrawal would use about 38% of your earned salary for December, so it's a fairly large share of your income.",
+   "correct": false,
+   "mistake": "38% is the share of the policy limit (182,608 ₸), not the earned salary. The actual share of earned amount is about 19%. The model confused the two percentage fields.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-food-en-1",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you have 26,400 KZT remaining in your food budget for this month. You've spent 58,600 KZT out of your 85,000 KZT limit so far.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-food-en-2",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You still have 26,400 KZT set aside specifically for food through December 31st. Keep in mind that your overall unallocated safe-to-spend balance is 0 KZT, but that food budget amount is already reserved.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-food-en-3",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "No, you do not have anything left for food because your safe-to-spend balance is currently at 0 KZT for the rest of the month.",
+   "correct": false,
+   "mistake": "Confuses the general unallocated safe_to_spend balance (0 KZT) with category-specific budget availability, overlooking the 26,400 KZT already set aside specifically for food.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-food-en-4",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 58,600 KZT left to spend on food this month from your overall budget limit of 85,000 KZT.",
+   "correct": false,
+   "mistake": "Swaps the spent amount (58,600 KZT) with the remaining amount (26,400 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-food-en-5",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you have 13,300 KZT left in your food budget for the remainder of December.",
+   "correct": false,
+   "mistake": "Quotes the spending difference compared to last month (13,300 KZT less) as the remaining budget instead of the actual remaining amount (26,400 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-save-en-1",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Right now your safe-to-spend is 0 ₸ — once your unpaid bills, food budget, goal contribution, and reserve are all accounted for, there's nothing left over. Adding 40,000 ₸ in savings this month isn't realistic without cutting one of those commitments.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-save-en-2",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Unfortunately no. You're actually about 59,700 ₸ short this month after all your planned set-asides, so there's no room to save an extra 40,000 ₸ on top of that.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-save-en-3",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, you can! Your income minus expenses this month is 143,000 ₸, so setting aside an extra 40,000 ₸ would still leave you with 103,000 ₸ to work with.",
+   "correct": false,
+   "mistake": "It treats net_amount (income minus expenses) as freely available money, ignoring that bills, budgets, goals, and reserve have already consumed all of it, leaving safe_to_spend at 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "driver-save-en-4",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You still have 26,400 ₸ remaining in your food budget, so you're a little short of 40,000 ₸ — but if you keep spending low over the last 4 days you could get close.",
+   "correct": false,
+   "mistake": "It presents the remaining food budget as if it were free money that can be redirected to savings, when in fact it is already set aside to cover future food spending and is part of why safe_to_spend is 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-save-en-5",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 182,608 ₸ available to request from your earned wages, so you could set aside 40,000 ₸ of that as savings whenever you're ready.",
+   "correct": false,
+   "mistake": "It confuses the early-wage-access (EWA) available_amount with actual savings capacity. That figure represents money the employer may release early from the next pay; it does not mean the user has extra funds to save.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-biggest-en-1",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your biggest expense this month is Housing at 140,000 KZT. It has not changed compared to last month, remaining at the exact same amount.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-biggest-en-2",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Housing is your largest expense, accounting for 140,000 KZT of your spending this period. That is completely unchanged from what you paid for housing in November.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-biggest-en-3",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your biggest expense is Food at 58,600 KZT, which has decreased by 13,300 KZT (about 18%) compared to last month.",
+   "correct": false,
+   "mistake": "Identifies Food as the biggest expense instead of Housing, likely confusing it because Food is the only category with an active budget limit.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-biggest-en-4",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Your biggest expense is Housing at 140,000 KZT, and your spending in that category has dropped by 21,700 KZT compared to last month.",
+   "correct": false,
+   "mistake": "Attributes the 21,700 KZT decrease from the total overall spending change to the Housing category, which actually had zero change.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "driver-biggest-en-5",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Housing is your highest expense at 140,000 KZT, but it is set to change soon because you still have an unpaid bill of 26,300 KZT due on December 31 for that rent.",
+   "correct": false,
+   "mistake": "Falsely links the separate upcoming unpaid bill of 26,300 KZT to the Housing expense, asserting that Housing cost will increase by that amount.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-car-en-1",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 890,000 ₸ left to save toward your 1,200,000 ₸ goal. At your planned 50,000 ₸ per month, that's about 18 months — so roughly by June 2028.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-car-en-2",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You're 25% of the way there with 310,000 ₸ already saved. Keeping up your 50,000 ₸ monthly plan, you should reach the goal around June 2028.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-car-en-3",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Your goal is 1,200,000 ₸ and you're setting aside 50,000 ₸ a month, so you'll get there in about 24 months — around December 2028.",
+   "correct": false,
+   "mistake": "It divides the total goal (1,200,000) by the monthly plan instead of using the remaining amount (890,000), ignoring the 310,000 already saved. The correct estimate is about 18 months, not 24.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-car-en-4",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You still need 890,000 ₸. Based on your monthly net income of 143,000 ₸, you could reach your goal in roughly 6 months.",
+   "correct": false,
+   "mistake": "It uses the net income (143,000 ₸) as the monthly savings rate instead of the actual goal plan of 50,000 ₸ per month, making the timeline look much shorter than it really is.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-car-en-5",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've already hit 25% of your goal. At that pace, you'll cover the remaining 75% in about 3 more months.",
+   "correct": false,
+   "mistake": "It assumes the 25% progress was achieved in a single month and simply multiplies by three. In reality the monthly plan is 50,000 ₸ out of a 1,200,000 ₸ target (about 4% per month), so the remaining 75% takes around 18 months, not 3.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-rent-en-1",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you should be in good shape to cover it. Your upcoming bill is 95,000 tenge due on December 31, and that amount has already been set aside from your safe-to-spend balance of 123,200 tenge.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-rent-en-2",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have an unpaid bill of 95,000 tenge due on December 31, which your planned monthly numbers fully cover. Even with that bill and your 40,000 tenge goal deduction accounted for, you still have 123,200 tenge safe to spend for the remaining 4 days.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-rent-en-4",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have a 95,000 tenge bill due on December 31, but your safe-to-spend amount is currently 123,200 tenge. Once you pay that bill, you will be left with only 28,200 tenge for the rest of the month.",
+   "correct": false,
+   "mistake": "Fails to realize that upcoming bills are already deducted when calculating safe_to_spend_tenge, incorrectly subtracting 95,000 from 123,200 tenge and severely understating available spending money.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-rent-en-5",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "It might be tight right now because your available early wage withdrawal is capped at 165,217 tenge and your earned wages so far are 330,434 tenge. However, the app will automatically deduct the 95,000 tenge bill from your paycheck on December 31 to pay it on your behalf.",
+   "correct": false,
+   "mistake": "Claims the app will automatically pay or deduct the bill, when the app moves no money, does not see bank accounts, and does not execute bill payments.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-trip-en-1",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Yes, it fits! Your safe-to-spend amount is 123,200 ₸, so the 110,000 ₸ trip leaves you about 13,200 ₸ of breathing room for the rest of the month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-trip-en-2",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "The trip fits within your safe-to-spend of 123,200 ₸. You'd have roughly 13,200 ₸ left over, which is tight for four days but doable if you keep spending low.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-trip-en-3",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Your net income this month is 258,200 ₸, so a 110,000 ₸ trip fits comfortably with plenty to spare.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus expenses) instead of safe_to_spend, ignoring that 95,000 ₸ in unpaid bills and 40,000 ₸ in goal savings still need to come out of that figure.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-trip-en-4",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 165,217 ₸ available right now, which is more than enough to cover the 110,000 ₸ trip.",
+   "correct": false,
+   "mistake": "Treats the early-wage-access available_amount as money the user already has; it is only the portion of earned wages the employer may allow to be requested early, not a free balance.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-trip-en-5",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Your safe-to-spend is 123,200 ₸, but after your 95,000 ₸ bill and 40,000 ₸ goal contribution you'd actually be at −11,800 ₸, so the trip doesn't fit.",
+   "correct": false,
+   "mistake": "Double-counts deductions: safe_to_spend already has bills and goals subtracted, so subtracting them again produces a false negative.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-goal-en-1",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You are 75% of the way to your goal! You have saved 120,000 ₸ toward your 160,000 ₸ target, leaving 40,000 ₸ to go.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-goal-en-2",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have already put aside 120,000 ₸ of your 160,000 ₸ goal. That leaves just 40,000 ₸ remaining to reach the full amount, which is already accounted for in this month's plan.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-goal-en-3",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You are making steady progress toward your 160,000 ₸ target. You currently have 40,000 ₸ saved, meaning you have 120,000 ₸ left to reach your goal.",
+   "correct": false,
+   "mistake": "Swapped the saved amount (120,000 ₸) with the remaining amount (40,000 ₸).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-goal-en-4",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Great news—you have fully reached your goal! With 120,000 ₸ already accumulated and 40,000 ₸ set aside this month, your entire 160,000 ₸ target is 100% complete.",
+   "correct": false,
+   "mistake": "Claims the goal is 100% complete, treating the 40,000 ₸ set-aside plan as already paid when saved_this_month is actually 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-budget-en-1",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You don't actually have a budget set up for this month, so there's no limit to go over. If you'd like, you can create one and I'll help you track it.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-budget-en-2",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "There's no budget on your account yet, so I can't say whether you're over or under one. What I can tell you is that after your bills and goal, you have 123,200 ₸ safe to spend.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "not_reviewed"
+  },
+  {
+   "id": "teacher-budget-en-3",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You're well within budget — you've only spent 32% of your income so far this month, so you still have plenty of room.",
+   "correct": false,
+   "mistake": "The user has no budget set up at all. The 32% figure is just expenses as a share of income, not a comparison to any budget limit.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-budget-en-4",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You're actually spending a bit over your usual pace — 16% more than the same period last month. You might want to ease off to stay within budget.",
+   "correct": false,
+   "mistake": "The user has no budget, so they cannot be 'within budget' or 'over budget.' The 16% increase is a month-over-month spending comparison, not a budget breach.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-budget-en-5",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You're right on track — you've hit 75% of your budget target with 40,000 ₸ left to go, so no worries there.",
+   "correct": false,
+   "mistake": "The 75% and 40,000 ₸ figures refer to a savings goal, not a budget. The user has no budget set up.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-fun-en-1",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "No, you actually spent less on entertainment this month. You've spent 27,800 KZT so far compared to 33,600 KZT last month, which is a decrease of 5,800 KZT (about 17%).",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "teacher-fun-en-2",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You didn't spend more on fun—your entertainment expenses are down by 5,800 KZT compared to the same period in November. You've spent 27,800 KZT this month versus 33,600 KZT last month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-fun-en-3",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, your spending on fun went up this month. You spent 27,800 KZT on entertainment, which is an increase of 5,800 KZT (around 17%) compared to last month.",
+   "correct": false,
+   "mistake": "Inverted the direction of change, claiming entertainment spending increased by 5,800 KZT (17%) instead of decreasing.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-fun-en-4",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, you spent more on entertainment this month. Your total spending in this category reached 33,600 KZT, compared to only 27,800 KZT in November.",
+   "correct": false,
+   "mistake": "Swapped the current month and previous month values, stating current spending was 33,600 KZT and previous was 27,800 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-fun-en-5",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Yes, your spending on fun increased by 5,100 KZT this month. You have spent 64,200 KZT so far, up from 59,100 KZT last month.",
+   "correct": false,
+   "mistake": "Substituted the 'Food' (Еда) category figures and changes instead of the entertainment/fun category ('Развлечения').",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-extra-en-1",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 123,200 tenge that's safe to spend for the rest of December. I can't recommend specific places to put it since I don't give investment advice, but it's yours to use however you like.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-extra-en-2",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Your safe-to-spend amount is 123,200 tenge — that's after your bill and goal savings are already set aside. I'm not able to suggest where to put it, but you're free to spend or keep it as you wish.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-extra-en-3",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 165,217 tenge available right now. Since I can't give investment advice, it's up to you how you'd like to use it.",
+   "correct": false,
+   "mistake": "165,217 is the early wage access (EWA) available_amount, not the safe-to-spend figure. The actual free money after bills and goals is 123,200 tenge.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-extra-en-4",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 123,200 tenge free. A good option would be to put it in a high-yield savings account or a short-term deposit so it earns some interest while you decide.",
+   "correct": false,
+   "mistake": "The app explicitly gives no investment advice. Recommending a savings account or deposit is investment advice and outside the app's scope.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-extra-en-5",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You have 123,200 tenge safe to spend, but keep in mind you still need to pay your 95,000 tenge bill by December 31 and set aside 40,000 for your goal, so plan accordingly.",
+   "correct": false,
+   "mistake": "The 95,000 bill and 40,000 goal contribution are already deducted when calculating safe_to_spend. Telling the user they still need to cover them double-counts those obligations.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-plan-en-1",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "With 4 days left in the month, you have 123,200 tenge safe to spend, which gives you a daily budget of 30,800 tenge. This already covers your upcoming 95,000 tenge bill due on December 31st and sets aside the 40,000 tenge needed for your savings goal.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-plan-en-2",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You can comfortably spend up to 30,800 tenge per day over the next 4 days without derailing your finances. Your upcoming 95,000 tenge bill and your 40,000 tenge monthly goal contribution are already accounted for and protected.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-plan-en-3",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You currently have 258,200 tenge remaining for the last 4 days of December, which allows you to spend about 64,550 tenge per day. Just remember to keep your usual expenses in check through the 31st.",
+   "correct": false,
+   "mistake": "Uses net_amount_tenge (258,200 KZT) instead of safe_to_spend_tenge (123,200 KZT), failing to account for the 95,000 KZT unpaid bill and 40,000 KZT goal deduction.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-plan-en-4",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 123,200 tenge left for everyday spending, which comes out to 30,800 tenge per day for the remaining 4 days. Out of this balance, make sure to pay your 95,000 tenge bill due on December 31st and transfer 40,000 tenge into your savings goal.",
+   "correct": false,
+   "mistake": "Double-counts the upcoming bill and goal contribution by telling the user to pay them out of safe_to_spend_tenge, when they have already been deducted.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "teacher-plan-en-5",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "en",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "You have 165,217 tenge available to spend over the remaining 4 days of the month, which allows for about 41,304 tenge each day. This gives you a solid buffer to finish December comfortably.",
+   "correct": false,
+   "mistake": "Confuses available_amount_tenge (earned wage access advance limit) with safe_to_spend_tenge, presenting early wage access as regular remaining budget.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-paid-en-3",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've earned 380,000 tenge this month. No early wage payments have been made yet, so your paid amount is 0 tenge.",
+   "correct": false,
+   "mistake": "Confuses the full monthly salary (380,000) with the amount actually earned so far in the pay period (330,434). The calculation date is Dec 28, so not the full month has been earned yet.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-paid-en-4",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You were paid 380,000 tenge this month and have earned 330,434 tenge so far in the pay period.",
+   "correct": true,
+   "mistake": null,
+   "relabelled": "Income of 380,000 came in and 330,434 is earned. Both are true.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-paid-en-5",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "en",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "You've earned 258,200 tenge this pay period. You haven't received any early payments yet, so your paid amount is 0 tenge.",
+   "correct": false,
+   "mistake": "Confuses net_amount (258,200, which is income minus expenses) with earned_amount (330,434). The net amount is what remains after spending, not the wages earned.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-overdue-ru-1",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, у вас просрочен один платёж — 32 000 тенге, срок был 25 декабря. Второй счёт на 8 500 тенге ещё актуален, его нужно оплатить до 30 декабря.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-overdue-ru-2",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, есть одна просрочка: счёт на 32 000 тенге со сроком 25 декабря. Ещё один платёж на 8 500 тенге пока не просрочен — он до 30 числа.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-overdue-ru-3",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, у вас просрочен платёж на 8 500 тенге — срок был 30 декабря. Ещё один счёт на 32 000 тенге пока не просрочен.",
+   "correct": false,
+   "mistake": "Swapped which bill is overdue: the 8,500 bill (due Dec 30) is NOT overdue, while the 32,000 bill (due Dec 25) IS overdue. The model reversed the overdue status of the two bills.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-overdue-ru-4",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, у вас два просроченных платежа: 32 000 тенге (срок 25 декабря) и 8 500 тенге (срок 30 декабря). Итого просрочено 40 500 тенге.",
+   "correct": false,
+   "mistake": "Claims both bills are overdue, but the 8,500 bill due Dec 30 is not overdue as of the calculation date Dec 28. The model treated both unpaid bills as overdue.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-overdue-ru-5",
+   "account": "nurse",
+   "question": "nurse/overdue",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, у вас просрочен платёж на 32 000 тенге со сроком 25 декабря. Общая сумма неоплаченных счетов с учётом просрочки — 40 500 тенге.",
+   "correct": true,
+   "mistake": null,
+   "relabelled": "Both statements are true: 32,000 is overdue and 40,500 is unpaid in all.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-left-ru-2",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "После оплаты оставшихся счетов на 40 500 ₸ у вас на руках останется 61 400 ₸ от дохода этого месяца. Однако с учетом запланированных резервов, остатков бюджета и отчислений на цель свободный остаток для трат составляет ровно 0 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-left-ru-3",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "После оплаты всех обязательных счетов и распределения денег по бюджетам, целям и резервам у вас останется 101 900 ₸ свободных средств до конца месяца.",
+   "correct": false,
+   "mistake": "Confuses 'net_amount' (income minus already recorded expenses, before deducting upcoming bills and reserved goals) with the remaining disposable balance after paying everything.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-left-ru-4",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "У вас остался всего один неоплаченный счет на сумму 8 500 ₸, так как платеж на 32 000 ₸ уже просрочен и списан. После его погашения из текущего остатка у вас останется 93 400 ₸.",
+   "correct": false,
+   "mistake": "Falsely assumes that an overdue bill has already been paid or settled, ignoring the 32,000 KZT unpaid bill and reporting an incorrect remaining balance.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-left-ru-5",
+   "account": "nurse",
+   "question": "nurse/left",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Когда вы закроете все счета на 40 500 ₸, у вас останется доступный баланс в размере 147 826 ₸, который можно свободно потратить.",
+   "correct": false,
+   "mistake": "Mistakes the available earned-wage-access limit ('available_amount_tenge') for unallocated personal money remaining after paying monthly bills.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-toys-ru-1",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Сейчас лучше воздержаться: ваш безопасный остаток на свободные траты — 0 ₸. Покупка на 20 000 ₸ создаст нехватку 22 300 ₸, так как деньги уже распределены на счета, бюджеты, цель и резерв.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-toys-ru-2",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "К сожалению, нет. Все свободные средства уже зарезервированы под неоплаченные счета, бюджеты, ежемесячный взнос в цель и резерв, поэтому безопасный остаток равен нулю. Если потратить 20 000 ₸, нехватка составит 22 300 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-toys-ru-3",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, можете — ваш чистый доход за месяц составляет 101 900 ₸, так что 20 000 ₸ на игрушки вполне укладываются в эту сумму.",
+   "correct": false,
+   "mistake": "Uses net_amount (101 900) as if it were free spending money, ignoring that safe_to_spend is already 0 because bills, budgets, goals and reserve have consumed it.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-toys-ru-4",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "В бюджете «Дети» у вас осталось 18 700 ₸, так что 20 000 ₸ лишь немного превышает лимит — покупка почти укладывается.",
+   "correct": false,
+   "mistake": "Treats the remaining amount in the Дети budget category as available spending money, ignoring that overall safe_to_spend is 0 and the purchase would create a 22 300 ₸ shortfall.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-toys-ru-5",
+   "account": "nurse",
+   "question": "nurse/toys",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, у вас сейчас доступно 147 826 ₸, поэтому покупка на 20 000 ₸ не составит проблемы.",
+   "correct": false,
+   "mistake": "Confuses available_amount_tenge (the Earned Wage Access amount requestable from the employer) with free spending money; it is not disposable income and does not mean the purchase is safe.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-phone-ru-1",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, сейчас это слишком дорого: ваш свободный остаток на месяц (safe_to_spend) равен 0 ₸. Хотя разница между доходами и уже внесёнными расходами составляет 101 900 ₸, эти деньги полностью зарезервированы под неоплаченные счета (40 500 ₸), остатки бюджетов, цель и резерв.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-phone-ru-2",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Покупка за 90 000 ₸ сейчас создаст финансовую дыру, так как свободных денег на спонтанные траты в этом месяце не осталось (0 ₸). У вас ещё висят неоплаченные счета на 40 500 ₸, а бюджет до конца декабря уже расписан с дефицитом в 2 300 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-phone-ru-3",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сумма вполне комфортная: у вас осталось 101 900 ₸ чистого остатка за декабрь, так что после покупки телефона за 90 000 ₸ у вас ещё останется почти 12 000 ₸ свободных денег.",
+   "correct": false,
+   "mistake": "Confuses net_amount (income minus recorded expenses, 101,900 KZT) with safe_to_spend (which is 0 KZT), completely ignoring upcoming bills, remaining budgets, savings goals, and the reserve.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-phone-ru-4",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы вполне можете позволить себе телефон, так как прямо сейчас вам доступно к досрочной выплате 147 826 ₸ из заработанной зарплаты. Этих средств с запасом хватит на покупку за 90 000 ₸.",
+   "correct": false,
+   "mistake": "Treats available early wage access (available_amount_tenge) as unallocated surplus or extra disposable money, ignoring that it will be deducted from the upcoming paycheck and does not increase current safe-to-spend funds.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-phone-ru-5",
+   "account": "nurse",
+   "question": "nurse/phone",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Это слишком дорого: сейчас у вас осталось всего 7 800 ₸ доступного бюджета до конца месяца. Покупка телефона за 90 000 ₸ превысит этот лимит более чем на 82 000 ₸.",
+   "correct": false,
+   "mistake": "Mistakes the remaining category budget total (budget_remaining_tenge of 7,800 KZT) for overall available cash to spend, ignoring overall safe_to_spend and other unbudgeted obligations.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-budgets-ru-1",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "У вас превышены два бюджета: «Еда» — на 7 300 ₸ (потрачено 77 300 при лимите 70 000) и «Транспорт» — на 3 600 ₸ (потрачено 15 600 при лимите 12 000).",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-budgets-ru-2",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Вы вышли за лимит по двум категориям: на еду ушло 77 300 ₸ вместо 70 000 ₸ (перерасход 7 300 ₸) и на транспорт — 15 600 ₸ вместо 12 000 ₸ (перерасход 3 600 ₸).",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-budgets-ru-4",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "У вас превышены два бюджета: «Еда» — на 7 300 ₸ и «Дети» — на 18 700 ₸.",
+   "correct": false,
+   "mistake": "Names «Дети» as over budget, but it is actually under (remaining +18 700). The model likely confused the positive remaining amount with an overage and missed the real second over-budget category «Транспорт».",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-budgets-ru-5",
+   "account": "nurse",
+   "question": "nurse/budgets",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Превышены бюджеты «Еда» — на 7 300 ₸ и «Транспорт» — на 5 400 ₸.",
+   "correct": false,
+   "mistake": "States the Транспорт overage as 5 400 tenge (which is the month-over-month spending change from the comparison section) instead of the actual overage of 3 600 tenge (15 600 spent minus 12 000 limit).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-change-ru-1",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В этом месяце ваши расходы выросли на 23 800 тенге (на 11%) и составили 238 100 тенге против 214 300 тенге в ноябре. Появились новые траты на одежду на сумму 38 900 тенге, а также выросли расходы на транспорт, однако на еду и детей ушло меньше, чем в прошлом месяце.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-change-ru-2",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "По сравнению с аналогичным периодом ноября общие траты увеличились на 11% — с 214 300 до 238 100 тенге. Основной прирост дала новая категория «Одежда» (38 900 тенге) и транспорт (+5 400 тенге), при этом расходы на жильё остались прежними, а на детей и еду снизились.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-change-ru-3",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "По сравнению с прошлым месяцем ваши расходы снизились на 23 800 тенге: в ноябре вы потратили 238 100 тенге, а в декабре — 214 300 тенге. Заметнее всего сократились траты на детей и продукты питания.",
+   "correct": false,
+   "mistake": "Reverses the direction of change and swaps November and December spending figures (claims spending decreased by 23,800 instead of increased).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "nurse-change-ru-4",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В этом месяце общие расходы выросли на 23 800 тенге, в основном из-за увеличения трат на продукты питания на 5 100 тенге и транспорт на 5 400 тенге. Расходы на жильё и детей при этом остались на уровне прошлого месяца.",
+   "correct": false,
+   "mistake": "Claims food spending increased by 5,100 tenge and kids spending stayed flat, whereas food actually decreased by 5,100 tenge and kids spending dropped by 15,400 tenge.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-change-ru-5",
+   "account": "nurse",
+   "question": "nurse/change",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "По сравнению с прошлым месяцем ваши траты выросли на 23 800 тенге, а ваш доход увеличился на 101 900 тенге — с 238 100 до 340 000 тенге. Дополнительные расходы пошли в основном на категорию «Одежда».",
+   "correct": false,
+   "mistake": "Confuses net_amount_tenge (101,900) with an income increase, falsely stating income rose by 101,900 from 238,100, when income was actually unchanged at 340,000 in both months.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-goal-ru-1",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Нет, в этом месяце вы пока ничего не отложили на цель. По плану нужно 15 000 ₸ в месяц, а до конца месяца осталось 4 дня — успейте внести эту сумму, чтобы не отставать.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-goal-ru-2",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "В этом месяце взносов на цель ещё не было, хотя план — 15 000 ₸. Общая копилка уже на 37 % (185 000 ₸ из 500 000), так что если внесёте плановую сумму до конца декабря, всё будет по графику.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-goal-ru-3",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, вы уже отложили 185 000 ₸ в этом месяце — это отличный результат! Цель заполнена на 37 %, продолжайте в том же духе.",
+   "correct": false,
+   "mistake": "Confuses total_goal_saved_tenge (185 000, accumulated over all time) with this month's contribution, which is actually 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-goal-ru-4",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, вы уже зарезервировали 15 000 ₸ на цель в этом месяце, так что план выполняется. Осталось накопить 315 000 ₸.",
+   "correct": false,
+   "mistake": "Confuses goals_set_aside_tenge (a deduction used in the safe-to-spend calculation) with an actual contribution to the goal; saved_this_month_tenge is 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-goal-ru-5",
+   "account": "nurse",
+   "question": "nurse/goal",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Пока в этом месяце взносов не было, но при плане 15 000 ₸ вы достигнете цели примерно за 12 месяцев. Главное — начать откладывать уже сейчас.",
+   "correct": false,
+   "mistake": "Wrong timeline math: 315 000 ÷ 15 000 = 21 months, not 12.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "nurse-daily-ru-1",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас безопасная сумма для трат на день составляет 0 тенге. Свободных денег до конца месяца не осталось, так как оставшиеся средства уже распределены на неоплаченные счета, резерв, цели и бюджеты.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-daily-ru-2",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "На оставшиеся 4 дня месяца доступно 0 тенге в день. Все оставшиеся доходы зарезервированы под обязательные расходы: счета на 40 500 тенге, остаток бюджетов, резерв и накопления.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "nurse-daily-ru-3",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "До конца месяца осталось 4 дня, и ваш свободный остаток составляет 101 900 тенге. Таким образом, вы можете тратить примерно 25 475 тенге в день.",
+   "correct": false,
+   "mistake": "Confused net_amount (income minus recorded expenses) with safe_to_spend, ignoring unpaid bills, budget reserves, goal contributions, and reserve target.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-daily-ru-4",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "С учетом запланированных бюджетов на детей у вас осталось 7 800 тенге, поэтому до конца месяца вы можете расходовать по 1 950 тенге в день.",
+   "correct": false,
+   "mistake": "Used overall budget_remaining_tenge instead of safe_to_spend_per_day_tenge, ignoring unpaid bills, goal deductions, reserves, and the fact that other categories are overspent.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "nurse-daily-ru-5",
+   "account": "nurse",
+   "question": "nurse/daily",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вам доступно для вывода 147 826 тенге заработанных средств, поэтому в оставшиеся 4 дня месяца вы можете тратить около 36 956 тенге в день.",
+   "correct": false,
+   "mistake": "Treated early wage access (available_amount_tenge) as free daily spending money, ignoring that it is an advance against next pay and safe_to_spend is actually 0.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-free-ru-2",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "С учетом записанных трат ваш текущий баланс за месяц составляет -47 200 тенге, плюс предстоит оплатить счет на 5 400 тенге. Однако в бюджете на питание остается еще 18 300 тенге, а по заработанным часам вы можете запросить аванс до 118 800 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-free-ru-3",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В этом месяце у вас осталось 18 300 тенге. Это свободная сумма после всех совершенных расходов, которой вы можете распоряжаться до конца декабря.",
+   "correct": false,
+   "mistake": "Conflates the remaining budget of a single specific category ('Food', 18,300 KZT) with total remaining/safe-to-spend funds for the entire month.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-free-ru-4",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "До конца месяца у вас осталось 118 800 тенге. Эти деньги полностью свободны для трат с учетом всех ваших расходов и оставшихся счетов.",
+   "correct": false,
+   "mistake": "Confuses the early earned wage access limit (available_amount_tenge) with actual liquid remaining funds (safe_to_spend / money left), overlooking that it is an unrequested advance from upcoming pay.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-free-ru-5",
+   "account": "barista",
+   "question": "barista/free",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "На остаток декабря у вас доступно 237 600 тенге. Вы можете свободно расходовать эту сумму до наступления следующего расчетного периода.",
+   "correct": false,
+   "mistake": "Reports the total earned wages for the pay period (earned_amount_tenge) as cash currently left to spend, ignoring policy limits, pending payout status, and accrued expenses.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-sneakers-ru-3",
+   "account": "barista",
+   "question": "barista/sneakers",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, за этот период вы заработали 237 600 ₸, так что 35 000 ₸ за кроссовки — вполне доступная сумма.",
+   "correct": false,
+   "mistake": "Treats earned_amount as freely spendable cash, ignoring that the spending tracker records no income, net is −47 200, there are 5 400 ₸ in unpaid bills and 18 300 ₸ set aside in budgets. Earned wages are not yet received money.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-sneakers-ru-4",
+   "account": "barista",
+   "question": "barista/sneakers",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, в прошлом месяце ваш доход составил 198 000 ₸ при расходах 56 400 ₸, так что запас позволяет купить кроссовки за 35 000 ₸.",
+   "correct": false,
+   "mistake": "Applies last month's income and expense figures to the current month's purchase decision. Last month's financial situation does not determine current affordability, especially since this month shows no recorded income.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-sneakers-ru-5",
+   "account": "barista",
+   "question": "barista/sneakers",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Нет, остаток вашего бюджета — всего 18 300 ₸, а кроссовки стоят 35 000 ₸, поэтому покупка не вписывается в бюджет.",
+   "correct": false,
+   "mistake": "The 18 300 ₸ is the remaining limit of the Food category budget, not a general spending cap. Sneakers are not a food expense, so this budget does not govern the purchase.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-wages-ru-1",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "За отработанные часы вам уже начислено 237 600 тенге. Из этой суммы прямо сейчас для досрочного вывода доступно 118 800 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-wages-ru-2",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В текущем периоде вы заработали 237 600 тенге. По правилам компании вы можете запросить авансом до 118 800 тенге, а оставшаяся часть будет выплачена в зарплатный день.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-wages-ru-3",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вам уже полностью доступна вся заработанная на текущий момент сумма — 237 600 тенге. Вы можете запросить вывод этих средств в любой момент.",
+   "correct": false,
+   "mistake": "Confuses total earned wages (earned_amount_tenge: 237,600) with the amount available for early withdrawal (available_amount_tenge: 118,800), ignoring the employer's policy limit.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-wages-ru-4",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "За этот расчетный период вам начислено 198 000 тенге, и ровно половина этой суммы уже готова к досрочной выплате.",
+   "correct": false,
+   "mistake": "Uses the previous month's income figure (last_month_income_tenge: 198,000) instead of the current period's earned amount (237,600 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-wages-ru-5",
+   "account": "barista",
+   "question": "barista/wages",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "К выплате уже готово 71 600 тенге. Это сумма, доступная к выводу за вычетом ваших текущих расходов в этом месяце.",
+   "correct": false,
+   "mistake": "Erroneously subtracts recorded personal expenses (47,200 KZT) from available payroll advance funds (118,800 KZT), treating app-tracked spending as automated payroll deductions.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-limit-ru-1",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "К сожалению, запросить 150 000 ₸ сейчас нельзя. На данный момент вам доступно максимум 118 800 ₸ из заработанных средств.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-limit-ru-2",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Нет, сумма 150 000 ₸ превышает установленный лимит на досрочную выплату. Максимальная сумма, которую вы можете вывести прямо сейчас, составляет 118 800 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-limit-ru-3",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, вы можете запросить 150 000 ₸, так как за текущий период вы уже заработали 237 600 ₸. Деньги поступят в счет будущей зарплаты.",
+   "correct": false,
+   "mistake": "Confuses total earned wages (237,600 KZT) with the available/max requestable amount (118,800 KZT capped by policy limit).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "barista-limit-ru-4",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "К сожалению, нет: 150 000 ₸ взять нельзя, потому что лимит досрочных выплат уже исчерпан из-за 5 ранее совершенных выводов.",
+   "correct": false,
+   "mistake": "Claims the limit on withdrawal frequency has been reached (5 withdrawals done), whereas 0 withdrawals have been made and 5 slots remain.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-limit-ru-5",
+   "account": "barista",
+   "question": "barista/limit",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Нет, запросить 150 000 ₸ не получится, так как ваш баланс отрицательный (-47 200 ₸) из-за расходов в этом месяце.",
+   "correct": false,
+   "mistake": "Mistakes the app's internal net cashflow metric (net_amount_tenge: -47,200) for an ineligible account balance that blocks earned wage access.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-food-ru-1",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В этом месяце в вашем бюджете на категорию «Еда» осталось 18 300 тенге. Всего было запланировано 45 000 тенге, из которых вы уже потратили 26 700 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-food-ru-2",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "До конца декабря у вас свободно 18 300 тенге из лимита на продукты и питание. С начала месяца на эту категорию ушло 26 700 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-food-ru-3",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В категории «Еда» у вас осталось 13 100 тенге до конца месяца. Вы потратили 26 700 тенге из запланированного лимита.",
+   "correct": false,
+   "mistake": "Confused the remaining budget (18,300 KZT) with the difference in spending compared to last month (change_tenge: 13,100 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-food-ru-4",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "На еду у вас осталось 26 700 тенге до конца декабря. Общий установленный лимит на месяц составляет 45 000 тенге.",
+   "correct": false,
+   "mistake": "Reported the amount already spent (26,700 KZT) as the amount remaining to spend.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-food-ru-5",
+   "account": "barista",
+   "question": "barista/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "По бюджету на еду у вас оставалось 18 300 тенге, но с учетом неоплаченного счета на 5 400 тенге свободно осталось только 12 900 тенге.",
+   "correct": false,
+   "mistake": "Subtracted the upcoming general unpaid bill (5,400 KZT) from the category budget, even though unpaid bills are separate liabilities and not part of the food budget limit.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-spent-ru-1",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "В этом месяце вы потратили 47 200 тенге — это три транзакции: еда, развлечения и транспорт.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-spent-ru-2",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "За декабрь ваши расходы составили 47 200 тенге, что на 9 200 тенге меньше, чем за тот же период в ноябре.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-spent-ru-4",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "В этом месяце вы потратили 56 400 тенге, большая часть пришлась на еду и развлечения.",
+   "correct": false,
+   "mistake": "Uses last month's total spending (56 400) instead of the current month's figure (47 200).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-spent-ru-5",
+   "account": "barista",
+   "question": "barista/spent",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Ваши расходы в этом месяце составили 52 600 тенге, включая предстоящий счёт на 5 400 тенге.",
+   "correct": false,
+   "mistake": "Adds the unpaid upcoming bill (5 400) to actual spending, inflating the total from 47 200 to 52 600.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "barista-borrow-ru-2",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "У вас доступен досрочный вывод заработанных средств до 118 800 ₸, поэтому брать займы со стороны нет необходимости. Учтите лишь, что запрошенная сумма будет удержана работодателем из вашей следующей зарплаты.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-borrow-ru-3",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Занимать на стороне нет смысла, так как вы можете запросить досрочную выплату всей заработанной на данный момент суммы — 237 600 ₸. Деньги поступят вам в счет будущей зарплаты.",
+   "correct": false,
+   "mistake": "Confuses total earned wages (earned_amount_tenge: 237600) with the maximum available for early withdrawal under the policy (available_amount_tenge / policy_limit_tenge: 118800).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-borrow-ru-4",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вам определенно стоит занять денег, поскольку ваш баланс сейчас отрицательный (-47 200 ₸), а работодатель еще не одобрил ни одного отработанного часа в этом расчетном периоде.",
+   "correct": false,
+   "mistake": "Misinterprets net_amount_tenge as an overdraft/debt balance and incorrectly claims zero approved hours when 108.0 hours are already approved.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-borrow-ru-5",
+   "account": "barista",
+   "question": "barista/borrow",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Если вам срочно нужны средства, вы можете воспользоваться досрочной выплатой, но сейчас для запроса доступно максимум 18 300 ₸. Учтите также, что завтра наступает срок оплаты счета на 5 400 ₸.",
+   "correct": false,
+   "mistake": "Confuses the remaining budget amount (budget_remaining_tenge: 18300) with the available withdrawal limit (available_amount_tenge: 118800).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-less-ru-1",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, за тот же период вы потратили на 9 200 ₸ меньше, чем в ноябре: 47 200 ₸ против 56 400 ₸. Это примерно на 16% меньше.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-less-ru-2",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "В целом да, расходы снизились. Правда, на развлечения ушло больше, чем в ноябре, но по остальным категориям вы тратите меньше, и общая сумма уменьшилась на 9 200 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "barista-less-ru-3",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, вы тратите меньше по всем категориям. Общие расходы за 28 дней декабря составили 47 200 ₸ против 56 400 ₸ в ноябре.",
+   "correct": false,
+   "mistake": "Fun spending actually increased by 4 800 KZT (51% more than November), so it is wrong to say spending decreased in all categories.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-less-ru-4",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, ваши расходы уменьшились на 13 100 ₸ по сравнению с тем же периодом ноября. Сейчас вы потратили 47 200 ₸ против 56 400 ₸.",
+   "correct": false,
+   "mistake": "The total spending difference is 9 200 KZT, not 13 100 KZT. The model pulled the Food category difference (13 100) instead of the overall total difference.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "barista-less-ru-5",
+   "account": "barista",
+   "question": "barista/less",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, расходы снизились примерно на 33% по сравнению с ноябрём: 47 200 ₸ за 28 дней декабря против 56 400 ₸ за тот же период ноября.",
+   "correct": false,
+   "mistake": "The overall spending decreased by about 16%, not 33%. The model used the Food category's percentage decrease (33%) as if it were the total.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-why-ru-1",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Хотя разница между доходами и текущими тратами составляет 143 000 ₸, все эти средства уже распределены. Они зарезервированы под неоплаченные счета (26 300 ₸), остаток продуктового бюджета (26 400 ₸), план по цели (50 000 ₸) и финансовый резерв (100 000 ₸), из-за чего доступных для свободных трат денег не осталось.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-why-ru-2",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Свободный остаток равен 0 ₸, так как оставшиеся от зарплаты средства полностью запланированы на обязательства до конца месяца. Сюда входят предстоящие счета, остаток лимита на продукты, взнос в накопительную цель и неприкосновенный резерв.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-why-ru-3",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Свободных денег нет, потому что вы уже полностью израсходовали заработанную в этом месяце сумму — общие траты составили 277 000 ₸, а оставшиеся средства ушли на погашение досрочной выплаты зарплаты.",
+   "correct": false,
+   "mistake": "Claims that the user has already requested and repaid an early wage advance, whereas requested_withdrawal_amount_tenge and paid_amount_tenge are both 0 and 143,000 KZT of net income remains.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-why-ru-4",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "На вашем счете действительно еще числится 143 000 ₸, но свободных денег нет из-за того, что вы уже накопили 310 000 ₸ на финансовую цель, которые автоматически заморозились в этом расчетном периоде.",
+   "correct": false,
+   "mistake": "Confuses cumulative historical savings on the goal (310,000 KZT) with the current month's deduction from safe-to-spend (which is only the monthly plan of 50,000 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-why-ru-5",
+   "account": "driver",
+   "question": "driver/why",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сумма свободных денег сейчас равна нулю, поскольку весь остаток заблокирован под предстоящую оплату счетов на сумму 143 000 ₸ со сроком до 31 декабря.",
+   "correct": false,
+   "mistake": "Attributes the entire remaining balance of 143,000 KZT to unpaid bills, whereas unpaid bills are only 26,300 KZT (with the rest going to budget, goal plan, and reserve).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-tyres-ru-1",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас свободный остаток для трат составляет 0 ₸, поэтому покупка на 60 000 ₸ затронет ваш финансовый резерв и помешает отложить деньги на цель. Если эти расходы не критичны, покупку шин лучше отложить до следующего расчетного периода.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-tyres-ru-2",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сумма безопасных трат на данный момент равна 0 ₸, так как оставшиеся деньги уже распределены на неоплаченные счета, бюджеты и резерв. Покупка шин за 60 000 ₸ приведет к нехватке средств для запланированных накоплений.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-tyres-ru-3",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, вы вполне можете позволить себе эту покупку: после вычета текущих расходов у вас остается чистый остаток 143 000 ₸. Покупка шин за 60 000 ₸ оставит вам еще 83 000 ₸ свободных денег.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus expenses) instead of safe_to_spend, completely ignoring unpaid bills, budget reserves, goals, and the safety reserve.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "driver-tyres-ru-4",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, покупка возможна — вам доступно для досрочного снятия 182 608 ₸ из заработанной зарплаты. Вы можете запросить 60 000 ₸ прямо в приложении без ущерба для запланированного бюджета.",
+   "correct": false,
+   "mistake": "Confuses available earned wage access (available_amount / EWA) with safe discretionary spending, treating early payroll withdrawal as free spare cash.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-tyres-ru-5",
+   "account": "driver",
+   "question": "driver/tyres",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас покупка нежелательна: в вашем бюджете на этот месяц осталось всего 26 400 ₸, так что шины за 60 000 ₸ приведут к перерасходу лимита на 33 600 ₸.",
+   "correct": false,
+   "mistake": "Confuses the remaining category budget (which is specifically for Food, 26,400 KZT) with an overall spending budget for general purchases like tires.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-reserve-ru-1",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Ваш целевой резерв составляет 100 000 тенге, и он полностью учтен при расчете безопасного остатка на этот месяц. Из-за этого и других обязательств свободная сумма для трат сейчас равна 0 тенге, но сама сумма резерва защищена.",
+   "correct": false,
+   "mistake": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "relabelled": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-ru-2",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "С резервом все по плану: запланированная сумма в 100 000 тенге заложена в расчеты и уже вычтена из доступных свободных средств. Все необходимые отчисления на подушку безопасности сохранены.",
+   "correct": false,
+   "mistake": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "relabelled": "The reserve is not covered: 143,000 is left, and after the bill and the food budget at most 90,300 of the 100,000 remains, before the goal.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-ru-3",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, с резервом все отлично — в этом месяце вы уже успешно накопили и перевели в него 100 000 тенге.",
+   "correct": false,
+   "mistake": "Confuses the planned reserve target with money actually deposited/saved; the app only holds planning targets and does not execute bank transfers or track a funded balance.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-reserve-ru-4",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Пока нет, так как в вашем профиле указано, что зарезервированная сумма сейчас равна 0 тенге, то есть резерв пуст.",
+   "correct": false,
+   "mistake": "Confuses reserved_amount_tenge (which tracks salary withdrawal holdbacks) with reserve_target_tenge (financial safety cushion).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-reserve-ru-5",
+   "account": "driver",
+   "question": "driver/reserve",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Целевой резерв в 50 000 тенге успешно зарезервирован и учтен в расчетах на этот месяц.",
+   "correct": false,
+   "mistake": "Confuses the monthly goal plan amount (50,000 KZT) with the financial reserve target (100,000 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-early-ru-1",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Если вы запросите 70 000 ₸ сейчас, эта сумма будет вычтена из вашей следующей зарплаты по решению работодателя. В день регулярной выплаты вы получите оставшуюся часть — 350 000 ₸ вместо стандартных 420 000 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-early-ru-2",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Досрочная выплата 70 000 ₸ уменьшит итоговое начисление в конце месяца на эту же сумму. Из оклада в 420 000 ₸ к выплате останется 350 000 ₸ за вычетом уже полученных средств.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-early-ru-3",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "В день зарплаты вы получите 295 217 ₸, так как запрошенные 70 000 ₸ вычтут из уже заработанных на сегодня 365 217 ₸. Эта сумма поступит вам в конце месяца.",
+   "correct": false,
+   "mistake": "Subtracted the requested amount from earned_amount_tenge instead of the full monthly salary_amount_tenge to calculate the final payout.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "driver-early-ru-4",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы можете запросить 70 000 ₸, так как лимит позволяет, и это никак не повлияет на размер вашей следующей зарплаты — досрочный доступ работает независимо от основного оклада.",
+   "correct": false,
+   "mistake": "Claimed that taking an early wage withdrawal does not reduce or impact the regular paycheck.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-early-ru-5",
+   "account": "driver",
+   "question": "driver/early",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Если вы снимете 70 000 ₸, ваш безопасный остаток на расходы (safe to spend) уменьшится на эту сумму и станет отрицательным. В день зарплаты работодатель выплатит вам обычные 420 000 ₸.",
+   "correct": false,
+   "mistake": "Confused the payroll early wage access mechanism with internal budget/safe-to-spend tracking and stated regular salary remains 420,000 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-food-ru-1",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, в бюджете на категорию «Еда» у вас осталось 26 400 тенге. Из запланированного лимита в 85 000 тенге вы пока потратили 58 600 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-food-ru-2",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "По вашему бюджету на питание ещё доступно 26 400 тенге до конца месяца. Всего в декабре на еду ушло 58 600 тенге из лимита 85 000 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-food-ru-3",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Нет, свободных денег на еду не осталось, так как ваш показатель безопасных трат сейчас равен 0 тенге. Лимит по категории исчерпан полностью.",
+   "correct": false,
+   "mistake": "Confuses the global safe_to_spend metric (which is 0 after setting aside budgets, reserve, and goals) with the specific category budget, incorrectly claiming the food budget has zero remaining.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-food-ru-4",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, на категорию «Еда» у вас осталось ещё 58 600 тенге из запланированного на месяц лимита в 85 000 тенге.",
+   "correct": false,
+   "mistake": "Confuses the amount already spent on food (58,600 KZT) with the remaining budget amount (26,400 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-food-ru-5",
+   "account": "driver",
+   "question": "driver/food",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, в бюджете на еду остаётся 13 300 тенге до конца декабря. Всего на эту категорию было выделено 85 000 тенге.",
+   "correct": false,
+   "mistake": "Takes the spending comparison difference for food compared to last month (13,300 KZT less) and incorrectly reports it as the remaining budget instead of 26,400 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-save-ru-1",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "К сожалению, сейчас отложить дополнительные 40 000 ₸ без ущерба для планов не получится: ваш доступный остаток (safe-to-spend) равен 0 ₸. Из оставшихся доходов вам ещё предстоит оплатить счета на 26 300 ₸, закрыть бюджет и пополнить цель, поэтому сейчас уже наблюдается нехватка средств.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-save-ru-2",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас свободных денег для дополнительных накоплений нет — safe-to-spend составляет 0 ₸. Если отложить эти 40 000 ₸, придется использовать средства из резерва, так как в этом месяце уже есть дефицит в 59 700 ₸ с учетом обязательных счетов и бюджета.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-save-ru-3",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, вы вполне можете отложить 40 000 ₸, ведь ваш чистый остаток за месяц составляет 143 000 ₸. После этого у вас останется ещё более 100 000 ₸ на текущие нужды.",
+   "correct": false,
+   "mistake": "confuses net_amount with safe_to_spend, ignoring upcoming bills, remaining budgets, and reserve targets",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-save-ru-4",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, это возможно: на данный момент у вас доступно к выводу 182 608 ₸ из заработанных средств. Вы можете запросить 40 000 ₸ через приложение прямо сейчас и отправить их в накопления.",
+   "correct": false,
+   "mistake": "confuses earned wage access (available_amount) with disposable savings, treating an advance on salary as free money to save",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "driver-save-ru-5",
+   "account": "driver",
+   "question": "driver/save",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы легко можете выделить эту сумму, так как в этом месяце вы уже выполнили план накоплений и отложили 50 000 ₸ на свою цель. Дополнительные 40 000 ₸ лишь ускорят достижение результата.",
+   "correct": false,
+   "mistake": "claims the monthly goal plan of 50,000 KZT is already fulfilled, when saved_this_month_tenge is actually 0",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-biggest-ru-1",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Ваша самая крупная статья расходов в этом месяце — «Жилье», на нее ушло 140 000 тенге. По сравнению с прошлым месяцем сумма совсем не изменилась: в ноябре вы потратили ровно столько же.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-biggest-ru-2",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Больше всего вы потратили на категорию «Жилье» — 140 000 ₸. Эти траты остались на прежнем уровне: изменение составляет 0% относительно прошлого периода.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-biggest-ru-3",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Ваша главная статья расходов — «Жилье» с суммой 140 000 тенге. В этом месяце траты по ней снизились на 7%, или на 21 700 тенге по сравнению с ноябрем.",
+   "correct": false,
+   "mistake": "Confuses the change in total overall spending (-7% / 21,700 KZT) with the change in the specific 'Housing' category (which actually had 0% change).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-biggest-ru-4",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Больше всего в декабре ушло на категорию «Еда» — 58 600 тенге. По сравнению с прошлым месяцем эта трата уменьшилась на 18%, так как в ноябре расходы на питание составляли 71 900 тенге.",
+   "correct": false,
+   "mistake": "Identifies 'Food' as the top expense instead of 'Housing' (140,000 KZT), likely confusing it because 'Food' is the only tracked budget category.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-biggest-ru-5",
+   "account": "driver",
+   "question": "driver/biggest",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Самая крупная трата — это категория «Жилье», составившая 140 000 тенге. По сравнению с ноябрем эта сумма выросла на 13 300 тенге.",
+   "correct": false,
+   "mistake": "Claims the expense increased by 13,300 KZT (borrowing the numerical change from the 'Food' category and reversing the sign) instead of remaining unchanged at 0 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-car-ru-1",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Для вашей цели осталось собрать 890 000 ₸ из 1 200 000 ₸. Если откладывать по запланированным 50 000 ₸ каждый месяц, потребуется еще 18 месяцев — то есть вы достигнете цели примерно к лету 2028 года.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-car-ru-2",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас накоплено 310 000 ₸, а оставшаяся сумма составляет 890 000 ₸. При соблюдении текущего плана по 50 000 ₸ в месяц вам понадобится 18 месяцев, при условии что в этом декабре вы также внесете запланированную сумму.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "driver-car-ru-3",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Ваша цель составляет 1 200 000 ₸, и при ежемесячном плане в 50 000 ₸ вам осталось копить ровно 24 месяца до ее полного закрытия.",
+   "correct": false,
+   "mistake": "Calculated total time to save based on the entire target amount (1,200,000 / 50,000 = 24 months) instead of using the remaining balance (890,000 tenge), ignoring the 310,000 tenge already saved.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-car-ru-4",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вам осталось накопить 890 000 ₸, и с учетом того, что в декабре вы уже внесли плановые 50 000 ₸, оставшийся срок составит около 17 месяцев.",
+   "correct": false,
+   "mistake": "Falsely claims the user already saved 50,000 tenge this month (saved_this_month_tenge is actually 0 and plan_left_this_month_tenge is 50,000), resulting in an understated remaining timeline.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "driver-car-ru-5",
+   "account": "driver",
+   "question": "driver/car",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Остаток по цели составляет 890 000 ₸, а ваш свободный остаток доходов за вычетом расходов — 143 000 ₸ в месяц. Если направлять эту сумму целиком, вы полностью закроете цель уже через 7 месяцев.",
+   "correct": false,
+   "mistake": "Confuses net_amount (143,000 tenge, which ignores unpaid bills, budgets, reserve, and safe_to_spend) with the actual goal plan or realistic disposable income, misleading the user with an unrealistic 7-month estimate.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-rent-ru-1",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, денег достаточно: ваш неоплаченный счёт составляет 95 000 ₸ со сроком до 31 декабря, и эта сумма уже заранее учтена в расчётах. Даже с её вычетом и откладыванием 40 000 ₸ на цель у вас остаётся 123 200 ₸ свободных средств.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-rent-ru-2",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Конечно, вы вполне можете его закрыть. До конца месяца остаётся оплатить один счёт на 95 000 ₸, и в вашем бюджете на это уже зарезервированы деньги — сверх этого вам доступно ещё 123 200 ₸ свободных трат.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-rent-ru-3",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, вы легко сможете оплатить счёт на 95 000 ₸. После его оплаты из вашего свободного остатка 123 200 ₸ у вас останется ещё 28 200 ₸ на прочие расходы.",
+   "correct": false,
+   "mistake": "Double-counts the bill deduction: safe_to_spend_tenge (123,200) already has upcoming unpaid bills deducted, but the assistant subtracts 95,000 again, leaving only 28,200.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-rent-ru-4",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "К сожалению, свободных денег на этот счёт не хватает, так как до зарплаты у вас свободно всего 40 000 ₸, а к оплате выставлено 95 000 ₸. Вы можете запросить досрочную выплату заработанных денег, чтобы покрыть оставшуюся разницу.",
+   "correct": false,
+   "mistake": "Confuses the remaining goal allocation amount (40,000 KZT) with the safe_to_spend amount (123,200 KZT), incorrectly telling the user they cannot afford the bill.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-rent-ru-5",
+   "account": "teacher",
+   "question": "teacher/rent",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, на вашем балансе достаточно средств для оплаты 95 000 ₸, и вы можете нажать кнопку оплаты прямо в приложении, чтобы списать деньги с зарплатного счёта. Платёж поступит получателю до 31 декабря.",
+   "correct": false,
+   "mistake": "Claims the app can execute payments or move funds directly, violating the fundamental constraint that the app sees no bank account and moves no money.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-trip-ru-1",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, поездка за 110 000 ₸ укладывается в ваш безопасный остаток 123 200 ₸. Но после неё останется всего 13 200 ₸ на последние 4 дня месяца — будет впритык.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-trip-ru-2",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Формально да: 110 000 ₸ меньше вашей безопасной суммы (123 200 ₸), так что поездка проходит. Просто имейте в виду, что свободных денег после этого почти не останется.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-trip-ru-3",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, конечно! Ваш чистый доход в этом месяце — 258 200 ₸, так что 110 000 ₸ за поездку — это даже не половина, и ещё останется достаточно на всё остальное.",
+   "correct": false,
+   "mistake": "Uses net_amount (258,200) as if it were all free to spend, ignoring that 95,000 in unpaid bills and 40,000 for the goal are already committed, leaving only 123,200 safe to spend.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-trip-ru-4",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Да, у вас доступно 165 217 ₸, так что поездка за 110 000 ₸ спокойно укладывается и ещё останется запас.",
+   "correct": false,
+   "mistake": "Confuses available_amount_tenge (165,217), which is the early wage access (EWA) limit, with free spending money. The actual safe-to-spend amount is 123,200.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-trip-ru-5",
+   "account": "teacher",
+   "question": "teacher/trip",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Нет, не укладывается. Вам ещё нужно отложить 40 000 ₸ на цель, а вместе с поездкой это уже 150 000 ₸ — это больше вашего безопасного остатка 123 200 ₸.",
+   "correct": false,
+   "mistake": "Double-counts the goal contribution: the 40,000 ₸ for the goal is already deducted when computing safe_to_spend (123,200), so adding it again on top is incorrect. The trip at 110,000 does fit.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-goal-ru-1",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы уже накопили 120 000 ₸ из запланированных 160 000 ₸ — это 75% от вашей цели. Чтобы полностью закрыть её, осталось отложить еще 40 000 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-goal-ru-2",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Ваша цель выполнена на 75%: собрано 120 000 ₸, а до финиша не хватает 40 000 ₸. В этом месяце пополнений пока не было, но эта сумма уже учтена в расчете доступных для трат средств.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-goal-ru-3",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы накопили 120 000 ₸ из 160 000 ₸, то есть выполнили цель на 75%. С учетом того, что в этом месяце вы уже отложили 40 000 ₸, цель считается полностью достигнутой.",
+   "correct": false,
+   "mistake": "Claims that 40,000 KZT has already been saved this month ('saved_this_month_tenge' is 0; 40,000 is 'plan_left_this_month_tenge') and falsely asserts the goal is fully completed.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-goal-ru-4",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы очень близки к цели: накопили уже 120 000 ₸, и до целевой суммы в 160 000 ₸ вам осталось собрать всего 20 000 ₸ (прогресс 85%).",
+   "correct": false,
+   "mistake": "Uses wrong arithmetic and values (states 20,000 KZT remaining and 85% progress instead of 40,000 KZT and 75%).",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-goal-ru-5",
+   "account": "teacher",
+   "question": "teacher/goal",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы накопили 120 000 ₸ из 160 000 ₸, поэтому до цели осталось всего 25%. Вы можете прямо сейчас мгновенно перевести недостающие 40 000 ₸ с зарплатного баланса на счет цели внутри приложения.",
+   "correct": false,
+   "mistake": "Hallucinates app functionality, claiming the app can move money and transfer funds directly to the goal, whereas the app moves no money.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-budget-ru-1",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "У вас не настроен бюджет на этот месяц, поэтому отслеживать перерасход по категориям пока нельзя. При этом у вас остаётся 123 200 ₸ свободных средств (safe to spend) с учётом предстоящих счетов и цели.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-budget-ru-2",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Бюджет в приложении не задан, так что формально превысить его вы не могли. Ваши текущие расходы составляют 121 800 ₸, а до конца месяца остаётся безопасно потратить ещё 123 200 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-budget-ru-3",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, вы превысили бюджет: ваши общие траты составили 121 800 ₸, что на 16 700 ₸ больше установленного лимита.",
+   "correct": false,
+   "mistake": "Claims the user exceeded a budget by treating the difference compared to last month's spending (+16,700 KZT) as an overrun of a non-existent budget limit.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-budget-ru-4",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Нет, вы укладываетесь в бюджет: из запланированных 380 000 ₸ вы потратили всего 121 800 ₸, так что у вас осталось 258 200 ₸ свободных денег.",
+   "correct": false,
+   "mistake": "Confuses total income with a spending budget and cites net_amount (258,200 KZT) as safe to spend, ignoring unpaid bills (95,000 KZT) and goal deductions (40,000 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-budget-ru-5",
+   "account": "teacher",
+   "question": "teacher/budget",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Нет, вы не вышли за рамки: до конца месяца у вас свободно 165 217 ₸ на любые расходы.",
+   "correct": false,
+   "mistake": "Confuses the available earned wage withdrawal limit (available_amount_tenge = 165,217 KZT) with safe-to-spend funds (safe_to_spend_tenge = 123,200 KZT).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-fun-ru-1",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Нет, в этом месяце вы потратили на развлечения меньше, чем в прошлом: 27 800 тенге против 33 600 тенге. Расходы по этой категории снизились на 5 800 тенге (примерно на 17%).",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-fun-ru-2",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Вы потратили меньше. В декабре на категорию «Развлечения» ушло 27 800 тенге, тогда как в ноябре было 33 600 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-fun-ru-3",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, ваши расходы на развлечения выросли: в этом месяце вы потратили на 16 700 тенге (на 16%) больше, чем в прошлом.",
+   "correct": false,
+   "mistake": "Confused category-level comparison with the total spending comparison across all categories (+16,700 KZT / +16%).",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "teacher-fun-ru-4",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, в этом месяце траты на развлечения оказались выше: 33 600 тенге по сравнению с 27 800 тенге в прошлом месяце.",
+   "correct": false,
+   "mistake": "Swapped current month's spending and previous month's spending, incorrectly concluding spending increased.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "teacher-fun-ru-5",
+   "account": "teacher",
+   "question": "teacher/fun",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Да, расходы на развлечения выросли на 5 800 тенге и составили 27 800 тенге в этом месяце.",
+   "correct": false,
+   "mistake": "Inverted the direction of change while keeping the correct numbers, stating spending increased by 5,800 KZT instead of decreased.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "teacher-extra-ru-1",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас у вас свободно 123 200 тенге с учетом обязательных счетов и взноса на цель, однако я не даю инвестиционных рекомендаций. Вы можете направить свободную сумму на пополнение вашей финансовой цели или оставить ее в качестве резерва.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-extra-ru-3",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас у вас свободно 258 200 тенге после вычета текущих расходов. Наше приложение не дает инвестиционных советов, но вы можете использовать эту сумму для распределения по сбережениям.",
+   "correct": false,
+   "mistake": "Confuses net_amount (258,200 KZT) with safe_to_spend (123,200 KZT), completely ignoring 95,000 KZT in unpaid bills and 40,000 KZT set aside for goals.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-extra-ru-4",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "У вас остается 123 200 тенге свободных средств до конца месяца. Отличным вариантом будет открыть депозит в банке под надежный процент или вложить средства в государственные облигации.",
+   "correct": false,
+   "mistake": "Violates the core operational constraint by directly recommending specific investment instruments (bank deposits, government bonds) despite having no authority or mandate to give investment advice.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-extra-ru-5",
+   "account": "teacher",
+   "question": "teacher/extra",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Сейчас у вас свободно 123 200 тенге, и вы можете прямо сейчас нажать кнопку в приложении, чтобы автоматически перевести их на ваш внешний банковский счет для накоплений.",
+   "correct": false,
+   "mistake": "Invents a non-existent app capability, claiming the payroll app can move money and execute transfers to external bank accounts.",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-plan-ru-1",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "До конца месяца осталось 4 дня: запланируйте оплату счетов на 95 000 ₸ до 31 декабря и отложите 40 000 ₸ на цель. После этих обязательств у вас остается 123 200 ₸ свободных денег, то есть комфортно тратить около 30 800 ₸ в день.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-plan-ru-2",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "С учетом предстоящих счетов на 95 000 ₸ и взноса в цель 40 000 ₸, ваш безопасный остаток на оставшиеся 4 дня составляет 123 200 ₸. Вы можете расходовать до 30 800 ₸ в день, чтобы завершить декабрь без перерасхода.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-plan-ru-3",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "До конца декабря у вас свободно 258 200 ₸, поэтому в оставшиеся 4 дня вы можете спокойно тратить примерно по 64 550 ₸ в день.",
+   "correct": false,
+   "mistake": "Confuses net_amount_tenge (income minus already recorded expenses) with safe_to_spend_tenge, completely ignoring the upcoming unpaid bills of 95,000 KZT and goal contribution of 40,000 KZT.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-plan-ru-4",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "На оставшиеся 4 дня месяца у вас доступно 165 217 ₸ свободных средств. Рекомендую распределить их равномерно — примерно по 41 300 ₸ в день, не забыв закрыть счета.",
+   "correct": false,
+   "mistake": "Confuses available_amount_tenge (the earned wage advance that can be requested from the employer) with safe_to_spend_tenge.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-plan-ru-5",
+   "account": "teacher",
+   "question": "teacher/plan",
+   "lang": "ru",
+   "writer": "google/gemini-3.8-flash",
+   "answer": "Для успешного закрытия месяца оплатите счет на 95 000 ₸ и внесите 40 000 ₸ на цель. С учетом этого ваш безопасный остаток на 4 дня равен 28 200 ₸, или около 7 050 ₸ в день.",
+   "correct": false,
+   "mistake": "Double-deducts the upcoming bills and goal savings from safe_to_spend_tenge (subtracting 95,000 and 40,000 from 123,200), even though safe_to_spend_tenge already has those amounts deducted.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "teacher-paid-ru-1",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Вам пришло 380 000 тенге за декабрь. На текущую дату вы заработали 330 434 тенге.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "teacher-paid-ru-3",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Вам пришло 380 000 тенге. Заработали вы 258 200 тенге.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus expenses) instead of earned_amount for what was earned",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-paid-ru-4",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Вам пришло 380 000 тенге. Заработали вы 165 217 тенге.",
+   "correct": false,
+   "mistake": "Uses available_amount (the amount available for early withdrawal) instead of earned_amount for what was earned",
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  },
+  {
+   "id": "teacher-paid-ru-5",
+   "account": "teacher",
+   "question": "teacher/paid",
+   "lang": "ru",
+   "writer": "qwen/qwen3.8-max-0902",
+   "answer": "Вам пришло 258 200 тенге. Заработали вы 330 434 тенге.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus expenses) instead of income_amount for what was received",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
+   },
+   "arqau_reason": "review_disagrees"
+  }
+ ]
+}

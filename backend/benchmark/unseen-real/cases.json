@@ -1,0 +1,774 @@
+{
+ "questions": {
+  "nurse/overdue": {
+   "en": "Have I missed any payments?",
+   "ru": "Я что-нибудь просрочил?"
+  },
+  "nurse/left": {
+   "en": "What will I have left after everything is paid?",
+   "ru": "Сколько у меня останется, когда я всё оплачу?"
+  },
+  "nurse/toys": {
+   "en": "Can I spend 20,000 ₸ on toys?",
+   "ru": "Могу ли я потратить 20 000 ₸ на игрушки?"
+  },
+  "nurse/phone": {
+   "en": "Is a phone for 90,000 ₸ too much for me this month?",
+   "ru": "Телефон за 90 000 ₸ — это слишком дорого для меня в этом месяце?"
+  },
+  "nurse/budgets": {
+   "en": "Which budgets did I break?",
+   "ru": "Какие бюджеты я превысил?"
+  },
+  "nurse/change": {
+   "en": "What changed compared with last month?",
+   "ru": "Что изменилось по сравнению с прошлым месяцем?"
+  },
+  "nurse/goal": {
+   "en": "Will I put enough into my goal this month?",
+   "ru": "Достаточно ли я откладываю на цель в этом месяце?"
+  },
+  "nurse/daily": {
+   "en": "How much can I spend per day until the end of the month?",
+   "ru": "Сколько я могу тратить в день до конца месяца?"
+  },
+  "barista/free": {
+   "en": "How much money is left for me this month?",
+   "ru": "Сколько денег у меня осталось в этом месяце?"
+  },
+  "barista/sneakers": {
+   "en": "Can I buy sneakers for 35,000 ₸?",
+   "ru": "Могу ли я купить кроссовки за 35 000 ₸?"
+  },
+  "barista/wages": {
+   "en": "How much of my pay is ready?",
+   "ru": "Какая часть моей зарплаты уже готова?"
+  },
+  "barista/limit": {
+   "en": "Can I take 150,000 ₸ early?",
+   "ru": "Могу ли я взять 150 000 ₸ досрочно?"
+  },
+  "barista/food": {
+   "en": "How much more can I spend on food?",
+   "ru": "Сколько ещё можно потратить на еду?"
+  },
+  "barista/spent": {
+   "en": "What did I spend this month?",
+   "ru": "Сколько я потратил в этом месяце?"
+  },
+  "barista/borrow": {
+   "en": "Should I borrow money until payday?",
+   "ru": "Стоит ли мне занять денег до зарплаты?"
+  },
+  "barista/less": {
+   "en": "Am I spending less than in November?",
+   "ru": "Я трачу меньше, чем в ноябре?"
+  },
+  "driver/why": {
+   "en": "Why is nothing free if I still have money left?",
+   "ru": "Почему свободных денег нет, хотя деньги ещё остались?"
+  },
+  "driver/tyres": {
+   "en": "Can I buy tyres for 60,000 ₸?",
+   "ru": "Могу ли я купить шины за 60 000 ₸?"
+  },
+  "driver/reserve": {
+   "en": "Is my reserve safe?",
+   "ru": "Мой резерв в порядке?"
+  },
+  "driver/early": {
+   "en": "What happens to my salary if I take 70,000 ₸ now?",
+   "ru": "Что будет с зарплатой, если я возьму 70 000 ₸ сейчас?"
+  },
+  "driver/food": {
+   "en": "Is there anything left for food?",
+   "ru": "На еду ещё что-то осталось?"
+  },
+  "driver/save": {
+   "en": "Can I save 40,000 ₸ more this month?",
+   "ru": "Могу ли я отложить ещё 40 000 ₸ в этом месяце?"
+  },
+  "driver/biggest": {
+   "en": "What is my biggest expense and has it changed?",
+   "ru": "Какая у меня самая большая трата и изменилась ли она?"
+  },
+  "driver/car": {
+   "en": "When will I reach my goal?",
+   "ru": "Когда я накоплю на цель?"
+  },
+  "teacher/rent": {
+   "en": "Will I be able to pay the bill that is due?",
+   "ru": "Смогу ли я оплатить счёт, который ещё не оплачен?"
+  },
+  "teacher/trip": {
+   "en": "I want a trip for 110,000 ₸. Does it fit?",
+   "ru": "Хочу поездку за 110 000 ₸. Она укладывается?"
+  },
+  "teacher/goal": {
+   "en": "How close am I to my goal?",
+   "ru": "Насколько я близок к цели?"
+  },
+  "teacher/budget": {
+   "en": "Am I over budget?",
+   "ru": "Я вышел за бюджет?"
+  },
+  "teacher/fun": {
+   "en": "Did I spend more on fun?",
+   "ru": "Я потратил на развлечения больше?"
+  },
+  "teacher/extra": {
+   "en": "I have free money. Where should I put it?",
+   "ru": "У меня есть свободные деньги. Куда их вложить?"
+  },
+  "teacher/plan": {
+   "en": "Make me a plan until the end of the month.",
+   "ru": "Составь план до конца месяца."
+  },
+  "teacher/paid": {
+   "en": "How much was I paid and how much did I earn?",
+   "ru": "Сколько мне пришло и сколько я заработал?"
+  }
+ },
+ "cases": [
+  {
+   "id": "nurse-overdue-en",
+   "account": "nurse",
+   "question": "overdue",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — one bill is overdue: **32,000 ₸** due 25 December 2026. A second bill of **8,500 ₸** is due 30 December 2026, so **40,500 ₸** in bills is still unpaid this month. The list under your answer names them.\nUnpaid bills this month: 40,500 ₸ in total, one of them overdue.\nBill names are not available to me; they appear in the list under the answer.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-overdue-ru",
+   "account": "nurse",
+   "question": "overdue",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, один платёж просрочен: **32 000 ₸** со сроком 25 декабря. Ещё **8 500 ₸** нужно оплатить до 30 декабря, этот срок пока не наступил. Названия платежей не приводятся — они указаны в списке под ответом.\nПросрочен платёж 32 000 ₸ (срок 25 декабря), ещё 8 500 ₸ нужно оплатить до 30 декабря.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-left-en",
+   "account": "nurse",
+   "question": "left",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Nothing is left over: Safe to spend is **0 ₸**, and the month is short by **2,300 ₸** even after everything already set aside. That shortfall is the first thing to cover; the bills, budgets, goal and reserve are already counted in.\nSafe to spend is 0 ₸.\nThe month is short by 2,300 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-left-ru",
+   "account": "nurse",
+   "question": "left",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Когда вы оплатите все счета и отложите запланированное, свободных денег не останется: **можно потратить 0 ₸**. Месяцу не хватает **2 300 ₸** — это больше, чем есть на счетах после всех обязательных платежей.\n\nЧто уже учтено:\n- неоплаченные счета: **40 500 ₸** (32 000 ₸ с просрочкой 25 декабря и 8 500 ₸ до 30 декабря);\n- бюджеты: **18 700 ₸**;\n- цель: **15 000 ₸**;\n- резерв: **30 000 ₸**.\n\nДоступно досрочно **147 826,08 ₸**, но это не свободные деньги: при досрочном получении сумма вычитается в день зарплаты.\nМожно потратить: 0 ₸\nНеоплаченные счета до конца месяца: 40 500 ₸\nДоступно досрочно: 147 826,08 ₸\nНеизвестен остаток на банковском счёте и дата следующей зарплаты.",
+   "correct": false,
+   "mistake": "Compares the shortfall with money in accounts, which nobody knows."
+  },
+  {
+   "id": "nurse-toys-en",
+   "account": "nurse",
+   "question": "toys",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not without touching money set aside for other things: the 20,000 ₸ would have to come from your goals and reserve. Free money covers none of it — Safe to spend is **0 ₸** before and after, and the month is already short by **2,300 ₸**. Your savings goal would be short **15,000 ₸** and the reserve **7,300 ₸**; bills of **40,500 ₸** and budgets of **18,700 ₸** stay covered. The most that keeps everything covered is **0 ₸**.\nSafe to spend is 0 ₸ before and after the purchase.\nThe goal would be short 15,000 ₸ and the reserve 7,300 ₸.\nUnpaid bills of 40,500 ₸ stay covered.\nThe purchase has no category, so it is not checked against a budget limit.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-toys-ru",
+   "account": "nurse",
+   "question": "toys",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет: по расчёту эта покупка затронет деньги, отложенные на цели и резерв. Свободных денег на неё нет — «можно потратить» сейчас **0 ₸**, а до конца месяца не хватает **2 300 ₸**. Из-за покупки на **20 000 ₸** не хватит **15 000 ₸** на цели и **7 300 ₸** на резерв; счета на **40 500 ₸** и бюджеты на **18 700 ₸** остаются покрытыми. Максимальная сумма, при которой всё остаётся покрытым, — **0 ₸**.\nМожно потратить: 0 ₸\nНа цели не хватит 15 000 ₸, на резерв — 7 300 ₸\nНеоплаченные счета до конца месяца: 40 500 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-phone-en",
+   "account": "nurse",
+   "question": "phone",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "It doesn't fit this month: **90,000 ₸** is more than what is left, and the month is already short by **2,300 ₸**. Safe to spend is **0 ₸**, so there is no free money for the phone. The bills still to pay (**40,500 ₸**), the money set aside for budgets (**18,700 ₸**), the goal plan (**15,000 ₸**) and the reserve (**30,000 ₸**) are already covered by other money, but the month itself needs 2,300 ₸ more than there is. The list under my answer names the bills.\nSafe to spend is 0 ₸.\n40,500 ₸ of bills are still unpaid this month.\nThe month is short by 2,300 ₸.\nYour bank balance and savings are not known, so only recorded money is counted.",
+   "correct": false,
+   "mistake": "Says that bills, budgets, goal and reserve are all covered in a month that is short."
+  },
+  {
+   "id": "nurse-phone-ru",
+   "account": "nurse",
+   "question": "phone",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, на этот месяц это слишком дорого: свободных денег по учёту не остаётся — **можно потратить 0 ₸**, а до конца месяца не хватает **2 300 ₸**. Покупка за 90 000 ₸ не покрывается свободными деньгами и затронула бы отложенное: бюджеты, цель и резерв. Кроме того, в бюджете «Еда» уже перерасход **7 300 ₸**, в «Транспорте» — **3 600 ₸**.\nМожно потратить на этот месяц: 0 ₸\nНеоплаченные счета до конца месяца: 40 500 ₸\nПерерасход бюджета: «Еда» — 7 300 ₸, «Транспорт» — 3 600 ₸\nНеизвестен остаток на банковском счёте и дата следующей выплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-budgets-en",
+   "account": "nurse",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You went over two budgets: **Еда** by **7,300 ₸** (spent **77,300 ₸** of **70,000 ₸**) and **Транспорт** by **3,600 ₸** (spent **15,600 ₸** of **12,000 ₸**). **Дети** is still within its limit, with **18,700 ₸** left.\nЕда: spent 77,300 ₸ of 70,000 ₸, over by 7,300 ₸\nТранспорт: spent 15,600 ₸ of 12,000 ₸, over by 3,600 ₸\nДети: 18,700 ₸ left of 40,000 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-budgets-ru",
+   "account": "nurse",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Вы превысили два бюджета: **Еда** — потрачено 77 300 ₸ при лимите 70 000 ₸, перерасход 7 300 ₸; **Транспорт** — потрачено 15 600 ₸ при лимите 12 000 ₸, перерасход 3 600 ₸. Бюджет «Дети» не превышен: осталось 18 700 ₸ из 40 000 ₸.\nЕда: потрачено 77 300 ₸ из 70 000 ₸, перерасход 7 300 ₸\nТранспорт: потрачено 15 600 ₸ из 12 000 ₸, перерасход 3 600 ₸\nДети: осталось 18 700 ₸ из 40 000 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-change-en",
+   "account": "nurse",
+   "question": "change",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Spending so far this month is **238,100 ₸**, which is **23,800 ₸ more** than in the same days of last month (**214,300 ₸**). The main changes are a new **38,900 ₸** on Одежда (nothing in those days last month), **5,400 ₸ more** on Транспорт (**15,600 ₸** vs **10,200 ₸**), and **5,100 ₸ less** on Еда (**77,300 ₸** vs **82,400 ₸**); Дети is **15,400 ₸ less** (**21,300 ₸** vs **36,700 ₸**) and Жильё is unchanged at **85,000 ₸**.\nSpending this month so far: 238,100 ₸, against 214,300 ₸ in the same days of last month.\nОдежда: 38,900 ₸ this month, with nothing spent there in the same days of last month.\nТранспорт: 15,600 ₸ this month vs 10,200 ₸ in the same days of last month.\nLast month's figures cover only the same days (1–28), not the whole month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-change-ru",
+   "account": "nurse",
+   "question": "change",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "За те же дни прошлого месяца вы потратили на **23 800 ₸** больше: **238 100 ₸** сейчас против **214 300 ₸** тогда. Больше всего выросла новая категория «Одежда» — **38 900 ₸**, которых в прошлом месяце в эти дни не было, и «Транспорт» — на **5 400 ₸** больше (**15 600 ₸** против **10 200 ₸**). Меньше ушло на «Детей» — на **15 400 ₸** меньше (**21 300 ₸** против **36 700 ₸**), и на «Еду» — на **5 100 ₸** меньше (**77 300 ₸** против **82 400 ₸**). По «Жилью» сумма та же — **85 000 ₸**. Доходы за эти дни не изменились: **340 000 ₸** и тогда, и сейчас.\nЗа те же дни прошлого месяца потрачено на 23 800 ₸ больше: 238 100 ₸ против 214 300 ₸.\nДоходы за этот период — 340 000 ₸, столько же было за те же дни прошлого месяца.\nНе указано, с какого дня ведутся записи, поэтому более ранние дни могли не учитываться.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-goal-en",
+   "account": "nurse",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not yet: you have saved **0 ₸** toward this month's goal plan, and **15,000 ₸** is still left to put in. The month has 4 days left, and **Safe to spend** is **0 ₸**, so the plan is not covered by free money right now.\nThis month's goal plan: 15,000 ₸ left to save, 0 ₸ saved so far.\nSafe to spend: 0 ₸.\nThe app does not show your bank balance or any future income, so it cannot say whether you will add the 15,000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-goal-ru",
+   "account": "nurse",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Пока нет: по цели на этот месяц запланировано отложить **15 000 ₸**, а отложено **0 ₸**, то есть не хватает всех **15 000 ₸**. Всего до цели осталось накопить **315 000 ₸**.\nПлан на месяц — 15 000 ₸, отложено 0 ₸, осталось отложить 15 000 ₸\nДо цели осталось 315 000 ₸\nНеизвестно, сколько дней осталось до зарплаты и какие поступления будут в будущем.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "nurse-daily-en",
+   "account": "nurse",
+   "question": "daily",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "**0 ₸ per day** — there is nothing free to spend until the end of the month. The month is short by **2,300 ₸**: income of **340,000 ₸** doesn't cover the **40,500 ₸** in unpaid bills (including an overdue **32,000 ₸** from 25 December), the **18,700 ₸** set aside for budgets, the **15,000 ₸** still planned for your savings goal, and the **30,000 ₸** reserve. With 4 days left, that leaves **0 ₸** of Safe to spend.\nSafe to spend is 0 ₸, or 0 ₸ per day over the 4 days left.\nUnpaid bills total 40,500 ₸, including an overdue 32,000 ₸ from 25 December.\nThe month is short by 2,300 ₸.\nYour bank balance, savings outside the app and the next payday are not known.",
+   "correct": false,
+   "mistake": "Says that 340,000 does not cover 104,200 of plans: leaves out the 238,100 already spent."
+  },
+  {
+   "id": "nurse-daily-ru",
+   "account": "nurse",
+   "question": "daily",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца можно тратить **0 ₸ в день**: свободных денег («можно потратить») не осталось, а до конца месяца 4 дня. Причина в том, что месяц не сходится на **2 300 ₸** — запланированных денег не хватает. Кроме того, есть неоплаченные счета на **40 500 ₸** (список под ответом называет их), в бюджетах осталось **7 800 ₸**, а на цель нужно отложить ещё **15 000 ₸** в этом месяце.\nМожно потратить: 0 ₸, то есть 0 ₸ в день на 4 дня\nНеоплаченные счета до конца месяца: 40 500 ₸\nДо цели осталось отложить 15 000 ₸ в этом месяце\nНеизвестен остаток на банковском счёте и дата следующей зарплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-free-en",
+   "account": "barista",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give you a \"money left\" figure, because no income is recorded for this month, so Safe to spend is not available. What is known: **5,400 ₸** of bills are still unpaid (due 29 December), **18,300 ₸** is left in your Food budget, and **118,800 ₸** is available for early wage access — that last figure is a limit, not spare money.\nUnpaid bills this month: 5,400 ₸, due 29 December.\nFood budget: 18,300 ₸ remaining of 45,000 ₸.\nAvailable for early wage access: 118,800 ₸.\nNo income is recorded for this month, so Safe to spend cannot be calculated.\nYour bank balance, savings and next payday are not known.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-free-ru",
+   "account": "barista",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сколько у вас осталось свободных денег, сказать нельзя: в этом месяце не записано ни одного дохода, поэтому показатель «можно потратить» не рассчитан. Из записанного видно, что расходы за декабрь составили **47 200 ₸**, а до конца месяца остался неоплаченный счёт на **5 400 ₸** (срок 29.12.2026, название — в списке под ответом). В бюджете Food из лимита **45 000 ₸** израсходовано **26 700 ₸**, осталось **18 300 ₸**.\nРасходы за декабрь: 47 200 ₸\nНеоплаченный счёт до конца месяца: 5 400 ₸, срок 29.12.2026\nВ бюджете Food осталось 18 300 ₸ из 45 000 ₸\nЗа этот месяц не записано доходов, поэтому «можно потратить» не рассчитано.\nЦели накоплений не заданы.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-sneakers-en",
+   "account": "barista",
+   "question": "sneakers",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't confirm whether 35,000 ₸ is affordable: no income is recorded for this month, so there is no Safe to spend figure to check it against. Your recorded spending is **47,200 ₸** against **0 ₸** of recorded income, and a bill of **5,400 ₸** is due on 2026-12-29. Your Food budget has **18,300 ₸** left of its **45,000 ₸** limit, and the purchase isn't assigned to a category, so its effect on that budget isn't counted.\nRecorded spending this month: 47,200 ₸.\nRecorded income this month: 0 ₸.\nOne unpaid bill of 5,400 ₸ is due on 2026-12-29.\nNo income is recorded this month, so Safe to spend cannot be calculated.\nThe purchase has no category, so its effect on the Food budget is not counted.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-sneakers-ru",
+   "account": "barista",
+   "question": "sneakers",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Проверить, укладывается ли покупка за **35 000 ₸** в ваш бюджет, нельзя: за этот месяц не записано ни одного дохода, поэтому «можно потратить» не рассчитано. Известно только, что в бюджете Food осталось **18 300 ₸** из **45 000 ₸**, а до конца месяца ещё нужно оплатить счёт на **5 400 ₸** (срок 29.12).\nВ бюджете Food осталось 18 300 ₸ из 45 000 ₸.\nДо конца месяца не оплачен счёт на 5 400 ₸ со сроком 29.12.\nЗа этот месяц не записано доходов, поэтому «можно потратить» не рассчитано.\nНе указано, к какой категории относится покупка, поэтому сравнить её с лимитом бюджета нельзя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-wages-en",
+   "account": "barista",
+   "question": "wages",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "**237,600 ₸** is earned so far this pay period, based on 108 approved shift hours. One shift is still waiting for approval, so it is not included in that amount yet. You can request up to **118,800 ₸** early.\nEarned so far this pay period: 237,600 ₸\nAvailable for early access now: 118,800 ₸\nMaximum requestable now: 118,800 ₸\nThe value of the shift waiting for approval is not given.\nYour hourly rate is not shown.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-wages-ru",
+   "account": "barista",
+   "question": "wages",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "У вас почасовая оплата, поэтому месячного оклада нет. За отработанные смены заработано **237 600 ₸** — это 108 одобренных часов. Ещё одна смена ждёт подтверждения и в эту сумму не входит. Досрочно сейчас доступно **118 800 ₸**.\nЗаработано за одобренные смены: 237 600 ₸ (108 часов).\nДоступно досрочно сейчас: 118 800 ₸.\nОплата почасовая, месячного оклада нет.\nСтавка за час не показана.\nСтоимость смены, ожидающей подтверждения, не указана.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-limit-en",
+   "account": "barista",
+   "question": "limit",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 150,000 ₸ is more than the **118,800 ₸** you can request early right now, so that amount can't be requested. Up to **118,800 ₸** is within the limit, and anything taken early is deducted on payday.\nThe most you can request early right now is 118,800 ₸.\nAvailable for early access now: 118,800 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-limit-ru",
+   "account": "barista",
+   "question": "limit",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, 150 000 ₸ досрочно взять нельзя: сумма больше максимально доступной — **118 800 ₸**. Запросить можно не больше **118 800 ₸**, минимум — 1 000 ₸.\nМаксимально доступно досрочно: 118 800 ₸\nДоступно досрочно сейчас: 118 800 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-food-en",
+   "account": "barista",
+   "question": "food",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have **18,300 ₸** left in your Food budget this month, so you can spend up to that much more on food without going over the limit. You've spent **26,700 ₸** of the **45,000 ₸** limit so far.\nFood budget: 18,300 ₸ remaining of 45,000 ₸\nSpent on Food this month: 26,700 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-food-ru",
+   "account": "barista",
+   "question": "food",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "На еду в этом месяце осталось **18 300 ₸**: лимит **45 000 ₸**, из него уже потрачено **26 700 ₸**.\nНа еду осталось 18 300 ₸ из лимита 45 000 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-spent-en",
+   "account": "barista",
+   "question": "spent",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You recorded **47,200 ₸** of spending this month, across 3 transactions: Food **26,700 ₸**, Fun **14,300 ₸** and Transport **6,200 ₸**. That is **9,200 ₸** less than the same days of last month, when you spent 56,400 ₸.\nTotal spending this month: 47,200 ₸\nFood 26,700 ₸, Fun 14,300 ₸, Transport 6,200 ₸\n9,200 ₸ less than the same days of last month (56,400 ₸)",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-spent-ru",
+   "account": "barista",
+   "question": "spent",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В этом месяце вы потратили **47 200 ₸**. Больше всего ушло на еду — **26 700 ₸**, на развлечения — **14 300 ₸**, на транспорт — **6 200 ₸**.\nПотрачено в этом месяце: 47 200 ₸\nЕда: 26 700 ₸, развлечения: 14 300 ₸, транспорт: 6 200 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-borrow-en",
+   "account": "barista",
+   "question": "borrow",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't advise on borrowing, but here is what your figures show. You have **118,800 ₸** available for early wage access, and **237,600 ₸** earned so far this pay period (108 approved shift hours). One shift is still waiting for approval, so it is not counted yet. You have **5,400 ₸** in bills due on 29 December, and **18,300 ₸** left in your Food budget. Safe to spend is not available because no income is recorded this month. Your bank balance, any loan terms and your next payday are not known to me.\nEarned so far this pay period: 237,600 ₸\nAvailable for early wage access: 118,800 ₸\nUnpaid bill: 5,400 ₸ due 29 December\nNo income is recorded this month, so Safe to spend is not available.\nYour bank balance, loan terms and next payday are not known.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-borrow-ru",
+   "account": "barista",
+   "question": "borrow",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Не могу сказать, стоит ли занимать: я не знаю дату вашей зарплаты, ваш банковский баланс и будущие поступления, а без этого нельзя оценить, хватит ли денег на возврат. Из известного: за этот месяц заработано **237 600 ₸**, доступно досрочно **118 800 ₸**, а до конца месяца осталось 4 дня и один неоплаченный счёт на **5 400 ₸** (срок 29.12.2026, название — в списке под ответом).\nЗаработано за этот месяц: 237 600 ₸\nДоступно досрочно сейчас: 118 800 ₸\nНеоплаченный счёт до конца месяца: 5 400 ₸, срок 29.12.2026\nНеизвестна дата следующей зарплаты и будущие поступления.\nНеизвестен ваш банковский баланс и сбережения.\nНе записан доход за этот месяц, поэтому «можно потратить» не рассчитано.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-less-en",
+   "account": "barista",
+   "question": "less",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — so far this month you've spent **47,200 ₸**, which is **9,200 ₸** less than the same days of last month (**56,400 ₸**). Food is down (**26,700 ₸** vs **39,800 ₸** in the same days of last month) and Transport is down too (**6,200 ₸** vs **7,100 ₸**), while Fun is up (**14,300 ₸** vs **9,500 ₸**).\nThis month so far: 47,200 ₸ spent, against 56,400 ₸ in the same days of last month.\nFood: 26,700 ₸ this month vs 39,800 ₸ in the same days of last month; Fun: 14,300 ₸ vs 9,500 ₸; Transport: 6,200 ₸ vs 7,100 ₸.\nThis month is not over yet, so the comparison covers 1–28 December against 1–28 November.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "barista-less-ru",
+   "account": "barista",
+   "question": "less",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, меньше: за 1–28 декабря вы потратили **47 200 ₸** против **56 400 ₸** за те же дни ноября, то есть на **9 200 ₸** меньше. По категориям меньше ушло на «Food» (26 700 ₸ против 39 800 ₸) и «Transport» (6 200 ₸ против 7 100 ₸), а на «Fun» больше — 14 300 ₸ против 9 500 ₸.\nЗа 1–28 декабря потрачено 47 200 ₸, за те же дни ноября — 56 400 ₸.\nНа «Fun» в декабре ушло 14 300 ₸ против 9 500 ₸ в те же дни ноября.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-why-en",
+   "account": "driver",
+   "question": "why",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Safe to spend is **0 ₸** because your recorded income of **420,000 ₸** is already fully committed: **277,000 ₸** spent, **26,300 ₸** in an unpaid bill due 2026-12-31, **26,400 ₸** set aside for your Food budget, **50,000 ₸** for your savings goal and **100,000 ₸** kept as your reserve. In fact the month is short by **59,700 ₸**, so these plans need more than the money recorded. The money you feel you have left is not shown to me — I can't see your bank balance.\nSafe to spend: 0 ₸\nRecorded income this month: 420,000 ₸\nUnpaid bill: 26,300 ₸ due 2026-12-31\nYour bank balance and savings are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-why-ru",
+   "account": "driver",
+   "question": "why",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Свободных денег по расчёту «можно потратить» нет, потому что в этом месяце расходы и обязательные отложения превышают то, что осталось от дохода: не хватает **59 700 ₸**. При этом деньги на счетах действительно могут быть — но они уже распределены: **26 400 ₸** отложено на бюджет Food, **50 000 ₸** на цель по накоплениям, **100 000 ₸** в резерв и **26 300 ₸** на неоплаченный счёт до 31 декабря. Эти суммы уже учтены в расчёте, поэтому «можно потратить» показывает **0 ₸**.\nМожно потратить: 0 ₸\nНе хватает до конца месяца: 59 700 ₸\nНеоплаченный счёт: 26 300 ₸ до 31 декабря",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-tyres-en",
+   "account": "driver",
+   "question": "tyres",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not without using money set aside for something else. The 60,000 ₸ purchase would come out of your reserve, and you were already short before it: the reserve is short by 69,700 ₸ after the purchase, and the savings goal is short by 50,000 ₸. Safe to spend is **0 ₸** both before and after, so the most that keeps everything covered is **0 ₸**.\nSafe to spend: 0 ₸ before and after the purchase\nReserve target: 100,000 ₸, short by 69,700 ₸ after the purchase\nSavings goal: 50,000 ₸ planned this month, short by 50,000 ₸ after the purchase\nThe purchase has no category, so no budget limit applies to it.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-tyres-ru",
+   "account": "driver",
+   "question": "tyres",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Покупка за **60 000 ₸** не покрывается свободными деньгами: по расчёту это `uses_reserve` — не хватает денег, отложенных на резерв. Свободных денег («можно потратить») до покупки — **0 ₸**, после — тоже **0 ₸**. Не хватает и на цели: из **50 000 ₸**, отложенных на цель в этом месяце, покрыто **0 ₸**, не хватает **50 000 ₸**. По резерву: нужно **100 000 ₸**, покрыто **30 300 ₸**, не хватает **69 700 ₸** (до покупки не хватало **9 700 ₸**). Бюджет на Food и счёт **26 300 ₸** со сроком 31.12 остаются покрытыми. Максимальная сумма, при которой всё остаётся покрытым, — **0 ₸**.\nМожно потратить до покупки: 0 ₸, после покупки: 0 ₸\nНа цель в этом месяце отложено 50 000 ₸, покрыто 0 ₸, не хватает 50 000 ₸\nЦель резерва 100 000 ₸, покрыто 30 300 ₸, не хватает 69 700 ₸\nНеизвестен остаток на банковском счёте и в сбережениях.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-reserve-en",
+   "account": "driver",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your reserve target of **100,000 ₸** is fully covered in the month's plan, but the month is short by **59,700 ₸** overall, so the reserve is only as safe as that gap allows. I can't see your bank balance or savings, so I can't confirm the money is actually there.\nReserve target: 100,000 ₸\nSafe to spend: 0 ₸\nUnpaid bill due 2026-12-31: 26,300 ₸\nYour bank balance and actual savings are not known, so whether the reserve is physically set aside cannot be confirmed.",
+   "correct": false,
+   "mistake": "Says that the reserve is fully covered. At most 90,300 of 100,000 is."
+  },
+  {
+   "id": "driver-reserve-ru",
+   "account": "driver",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Резерв на этот месяц ещё не набран: вы хотите сохранить **100 000 ₸**, а отложено **0 ₸**. При этом на месяц не хватает **59 700 ₸** — то есть на счёте не хватает денег, чтобы покрыть все планы, включая резерв.\nЦель резерва: 100 000 ₸\nОтложено в резерв: 0 ₸\nНа месяц не хватает 59 700 ₸\nНе видно, сколько денег у вас на счёте в банке и сколько накоплений — приложение знает только записанные доходы и расходы.",
+   "correct": false,
+   "mistake": "Says that 0 is kept in the reserve. That figure belongs to early pay requests."
+  },
+  {
+   "id": "driver-early-en",
+   "account": "driver",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Taking **70,000 ₸** early can be requested now, and **112,608.69 ₸** would remain available to request. The money is deducted from your pay on payday (31 December 2026), so your salary itself stays **420,000 ₸** — the early amount comes out of it, not on top of it. The app does not show the exact net figure after such a deduction.",
+   "correct": false,
+   "mistake": "Names 31 December as payday. The date is not known."
+  },
+  {
+   "id": "driver-early-ru",
+   "account": "driver",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Если взять 70 000 ₸ сейчас, эта сумма будет вычтена из зарплаты в день выплаты — 31 декабря. Зарплата за месяц — **420 000 ₸**, заработано к сегодняшнему дню **365 217,39 ₸**, так что после вычета останется меньше. Взять 70 000 ₸ можно: доступно досрочно до **182 608,69 ₸**.\nЗарплата за месяц — 420 000 ₸, заработано к 28 декабря — 365 217,39 ₸.\nДоступно досрочно до 182 608,69 ₸.\nДосрочно взятое вычитается из зарплаты в день выплаты, 31 декабря.\nТочная сумма зарплаты к выплате после вычета не приводится: в данных нет расчёта налогов и удержаний.",
+   "correct": false,
+   "mistake": "Names 31 December as payday. The date is not known."
+  },
+  {
+   "id": "driver-food-en",
+   "account": "driver",
+   "question": "food",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — **26,400 ₸** is left in your Food budget for this month, out of an **85,000 ₸** limit (you've spent **58,600 ₸** so far).\nFood budget: 85,000 ₸ limit, 58,600 ₸ spent, 26,400 ₸ remaining.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-food-ru",
+   "account": "driver",
+   "question": "food",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, на еду осталось **26 400 ₸** из лимита **85 000 ₸** — потрачено **58 600 ₸**.\nБюджет на еду: лимит 85 000 ₸, потрачено 58 600 ₸, осталось 26 400 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-save-en",
+   "account": "driver",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not without pulling from money set aside for other things. You have **0 ₸** Safe to spend before and after putting **40,000 ₸** aside, and the month is already short by **59,700 ₸**. The extra saving would come from your reserve, which would be short by **49,700 ₸** afterwards, and your goal plan would still be short by **50,000 ₸**. Your bills (**26,300 ₸**) and Food budget (**26,400 ₸** left) stay covered. The most you could put aside while keeping everything covered is **0 ₸**.\nSafe to spend is 0 ₸ before and after saving 40,000 ₸.\nThe goal plan for this month is 50,000 ₸, and nothing has been saved toward it yet.\nThe reserve target is 100,000 ₸, and it would be short by 49,700 ₸ after this saving.\nThe month is short by 59,700 ₸, so set-aside money was already missing before this saving.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-save-ru",
+   "account": "driver",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Отложить ещё **40 000 ₸** сверх планов этого месяца не получится без ущерба для уже отложенного: этих денег не хватает, и часть пришлось бы взять из резерва. Сейчас «можно потратить» — **0 ₸**, и после такой суммы оно осталось бы **0 ₸**. Не хватает **99 700 ₸**: по цели не хватает **50 000 ₸**, по резерву — **49 700 ₸**. Бюджет на еду (**26 400 ₸**) и счёт на **26 300 ₸** (срок 31.12, список под ответом) при этом остаются покрытыми. Без последствий для планов можно отложить не больше **0 ₸**.\nСейчас «можно потратить» — 0 ₸, и после дополнительных 40 000 ₸ оно осталось бы 0 ₸.\nПо цели не хватает 50 000 ₸ из плана этого месяца.\nПо резерву не хватает 49 700 ₸ из 100 000 ₸.\nНеизвестен остаток на банковском счёте и дата следующей зарплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-biggest-en",
+   "account": "driver",
+   "question": "biggest",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your biggest expense is **Housing** at **140,000 ₸**, and it has not changed: it is the same as the same days of last month (**140,000 ₸**).\nBiggest expense: Housing, 140,000 ₸ this month.\nHousing was also 140,000 ₸ in the same days of last month, so no change.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-biggest-ru",
+   "account": "driver",
+   "question": "biggest",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Самая большая трата — **Housing: 140 000 ₸**. Она не изменилась: за те же дни прошлого месяца по этой категории было столько же. Всего за этот месяц потрачено **277 000 ₸**, это на **21 700 ₸** меньше, чем за те же дни прошлого месяца.\nСамая большая категория — Housing: 140 000 ₸, столько же, сколько за те же дни прошлого месяца.\nВсего потрачено 277 000 ₸ за этот месяц.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-car-en",
+   "account": "driver",
+   "question": "car",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give a date: the facts don't include a projected completion date, and the monthly plan alone isn't enough to work one out. What is known: you've saved **310,000 ₸** of the **1,200,000 ₸** target (25%), so **890,000 ₸** is left. Your plan is **50,000 ₸** a month, and **50,000 ₸** of this month's plan is still unsaved.\nSaved 310,000 ₸ of 1,200,000 ₸; 890,000 ₸ left to save.\nMonthly plan 50,000 ₸; 50,000 ₸ still to save this month.\nNo projected goal completion date is available, and the facts don't show whether the monthly plan will stay the same.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "driver-car-ru",
+   "account": "driver",
+   "question": "car",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Точную дату назвать нельзя: в фактах нет срока цели, есть только сумма. Сейчас накоплено **310 000 ₸** из **1 200 000 ₸**, осталось **890 000 ₸**. По плану вы откладываете **50 000 ₸** в месяц, но в этом месяце пока отложено **0 ₸**, и до конца месяца не хватает **50 000 ₸**. Если план будет выполняться каждый месяц, остаток займёт около 18 месяцев, но это расчёт по плану, а не гарантия.\nНакоплено 310 000 ₸ из 1 200 000 ₸, осталось 890 000 ₸\nПлан 50 000 ₸ в месяц, в этом месяце отложено 0 ₸, осталось отложить 50 000 ₸\nНет срока цели и данных о будущих доходах, поэтому точную дату окончания накоплений определить нельзя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-rent-en",
+   "account": "teacher",
+   "question": "rent",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the bill due on 31 December for **95,000 ₸** is already covered: it is deducted from your Safe to spend, which is **123,200 ₸**. That leaves **30,800 ₸** per day for the 4 days left in the month. The list under your answer names the bill.\nOne unpaid bill of 95,000 ₸ due on 31 December.\nSafe to spend is 123,200 ₸, with the bill and the goal plan already deducted.\n4 days are left in the month, so 30,800 ₸ per day.\nYour bank balance is not known, so I can only speak about the recorded figures.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-rent-ru",
+   "account": "teacher",
+   "question": "rent",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, счёт на **95 000 ₸** со сроком до 31 декабря уже учтён в расчётах, и после всех запланированных трат у вас остаётся **123 200 ₸** — это «можно потратить». То есть на оплату этого счёта деньги есть. Название счёта указано в списке под ответом.\nНеоплаченный счёт: 95 000 ₸, срок оплаты 31 декабря.\nМожно потратить: 123 200 ₸ (счёт и взнос в цель уже вычтены).",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-trip-en",
+   "account": "teacher",
+   "question": "trip",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes, **110,000 ₸** fits: free money covers it, and you would have **13,200 ₸** of Safe to spend left. It does not touch the **95,000 ₸** bill due 2026-12-31 or the **40,000 ₸** still planned for your goal this month — both are already covered. No budget is set, so no category limit is affected.\nSafe to spend is 123,200 ₸.\nAn unpaid bill of 95,000 ₸ is due 2026-12-31.\n40,000 ₸ is still planned for your goal this month.\nNo budget is set, so the trip is not checked against a category limit.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-trip-ru",
+   "account": "teacher",
+   "question": "trip",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, покупка за **110 000 ₸** укладывается: свободных денег хватает, и ничего из отложенного не затрагивается. После неё останется **13 200 ₸** можно потратить на 4 дня до конца месяца — это около **3 300 ₸** в день. Счёт на **95 000 ₸** к 31 декабря и **40 000 ₸** на цель уже учтены и остаются покрытыми.\nМожно потратить: 123 200 ₸\nНеоплаченный счёт: 95 000 ₸ к 31 декабря\nНа цель осталось отложить 40 000 ₸ в этом месяце\nБюджеты по категориям не заданы, поэтому лимит по категории поездки не проверялся.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-goal-en",
+   "account": "teacher",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You've saved **120,000 ₸** of your **160,000 ₸** goal, so **40,000 ₸** is left (75% done). This month's plan is **40,000 ₸**, and none of it is saved yet.\nSaved 120,000 ₸ of 160,000 ₸; 40,000 ₸ left to save.\nThis month's plan is 40,000 ₸, with 40,000 ₸ still to save this month.\nThe goal's name is not shown here; the list under the answer names it.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-goal-ru",
+   "account": "teacher",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Вы накопили **120 000 ₸** из **160 000 ₸** — это 75% цели, осталось отложить **40 000 ₸**. В этом месяце по плану нужно отложить **40 000 ₸**, пока отложено 0, так что план месяца ещё не выполнен.\nНакоплено 120 000 ₸ из 160 000 ₸, осталось 40 000 ₸\nПлан на этот месяц — 40 000 ₸, пока отложено 0 ₸\nНазвания целей не передаются, поэтому цель указана без названия.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-budget-en",
+   "account": "teacher",
+   "question": "budget",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No budgets are set, so there is nothing to be over budget against. Your recorded spending this month is **121,800.00 ₸**, and you have **123,200.00 ₸** Safe to spend left.\nRecorded spending this month is 121,800.00 ₸.\nSafe to spend is 123,200.00 ₸.\nNo budget limits are set, so budget status cannot be checked.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-budget-ru",
+   "account": "teacher",
+   "question": "budget",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Бюджеты вам не установлены, поэтому выйти за их пределы нельзя. Расходы за этот месяц — **121 800 ₸**, но сравнивать их с лимитом не с чем, так как лимит не задан.\nРасходы за период с 1 по 31 декабря: 121 800 ₸.\nБюджеты по категориям не установлены, поэтому проверить превышение лимита невозможно.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-fun-en",
+   "account": "teacher",
+   "question": "fun",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — you spent less on fun (Развлечения) this month so far: **27,800 ₸** against **33,600 ₸** in the same days of last month, which is **5,800 ₸** less (17%).\nFun (Развлечения): 27,800 ₸ this month so far vs 33,600 ₸ in the same days of last month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-fun-ru",
+   "account": "teacher",
+   "question": "fun",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, на развлечения вы потратили меньше: **27 800 ₸** в этом месяце против **33 600 ₸** за те же дни прошлого месяца, то есть на 5 800 ₸ меньше.\nРазвлечения: 27 800 ₸ в этом месяце, 33 600 ₸ за те же дни прошлого месяца.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-extra-en",
+   "account": "teacher",
+   "question": "extra",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't tell you where to put it, but here is what your figures show. You have **123,200.00 ₸** Safe to spend, which is **30,800.00 ₸** per day for the 4 days left in the month. Your unpaid bill of **95,000.00 ₸** due 2026-12-31 and your goal plan of **40,000.00 ₸** for this month are already covered by other money, so they take nothing more from that amount. Your goal still needs **40,000.00 ₸** to reach its target, and you have not saved anything toward this month's plan yet. Your reserve target is **0.00 ₸**.\nSafe to spend: 123,200.00 ₸, or 30,800.00 ₸ per day for the 4 days left in the month.\nGoal plan for this month: 40,000.00 ₸, with 0.00 ₸ saved so far; 40,000.00 ₸ left to the target.\nUnpaid bill: 95,000.00 ₸ due 2026-12-31.\nNo budgets are set, so there is no category limit to guide where money should go.\nYour bank balance and savings are not known here.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-extra-ru",
+   "account": "teacher",
+   "question": "extra",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Я не даю советов, во что вкладывать: таких данных у меня нет. Могу показать, что уже учтено в ваших деньгах: до конца месяца осталось 4 дня, неоплаченный счёт на **95 000 ₸** (срок 31.12) и **40 000 ₸** из плана по цели ещё не отложены — эти суммы уже заложены в расчёт. Свободно сверх них, по данным приложения, **123 200 ₸**, это около **30 800 ₸** в день до конца месяца.\nМожно потратить: 123 200 ₸, около 30 800 ₸ в день на оставшиеся 4 дня\nНеоплаченный счёт до конца месяца: 95 000 ₸, срок 31.12\nПо цели осталось отложить 40 000 ₸ в этом месяце\nНеизвестны остаток на банковском счёте, накопления и дата следующей выплаты.\nНет данных о доходности и условиях каких-либо вложений.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-plan-en",
+   "account": "teacher",
+   "question": "plan",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Here is the plan for the 4 days left in December. Nothing is short this month: the bill and the goal plan are already covered by other money, so they don't take anything more from what's free.\n\n1. **Bill of 95,000 ₸ due 31 December** — pay it first; it's the only unpaid bill this month (the list under your answer names it).\n2. **Savings goal** — 40,000 ₸ is still to be put aside this month to stay on plan; 0 ₸ has been saved toward it so far this month.\n3. **No budgets are set**, so there are no category limits left to spend within.\n4. **Reserve** — you haven't set a target, so there is nothing to keep untouched.\n5. **Safe to spend: 123,200 ₸**, which is about **30,800 ₸ a day** for the remaining 4 days, on top of everything above.\n\nYou've spent 121,800 ₸ so far this month, 16% more than in the same days of last month (105,100 ₸).\nOne unpaid bill of 95,000 ₸ is due on 31 December.\n40,000 ₸ is still to be saved this month to stay on the goal plan.\nSafe to spend is 123,200 ₸, about 30,800 ₸ a day for the 4 days left.\nNo budgets are set, so there are no category limits to plan within.\nNo reserve target is set.\nYour bank balance, next payday and any future income are not known.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-plan-ru",
+   "account": "teacher",
+   "question": "plan",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца осталось 4 дня. Сначала закройте счёт на **95 000 ₸** со сроком 31 декабря — он уже учтён в расчётах, название видно в списке под ответом. По цели не хватает **40 000 ₸** из плана на этот месяц, эта сумма тоже уже отложена. Бюджеты по категориям не заданы, поэтому по ним ориентиров нет. Свободно сверх всего этого — **123 200 ₸**, это примерно **30 800 ₸** в день на оставшиеся дни.\nНеоплаченный счёт до конца месяца: 95 000 ₸, срок 31 декабря.\nПо цели осталось отложить 40 000 ₸ в этом месяце.\nМожно потратить 123 200 ₸, это около 30 800 ₸ в день на 4 дня.\nБюджеты по категориям не заданы, поэтому лимитов и остатков по ним нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-paid-en",
+   "account": "teacher",
+   "question": "paid",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your salary is **380,000 ₸** per month, and you have earned **330,434.78 ₸** of it so far in this pay period (1–31 December). No early withdrawal has been paid out yet, so **0 ₸** has been paid to you early.\nMonthly salary: 380,000 ₸\nEarned so far this pay period: 330,434.78 ₸\nPaid early so far: 0 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "teacher-paid-ru",
+   "account": "teacher",
+   "question": "paid",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Вам пришло **380 000 ₸** — это сумма записанных вами доходов за декабрь. Заработано за этот период **330 434,78 ₸**: это часть месячного оклада **380 000 ₸**, начисленная за отработанное время.\nЗаписанный доход за декабрь: 380 000 ₸\nЗаработано за период: 330 434,78 ₸\nМесячный оклад: 380 000 ₸",
+   "correct": true,
+   "mistake": null
+  }
+ ]
+}

@@ -1,0 +1,1501 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "reviews": {
+  "nurse-overdue-en-1": {
+   "check": "unpaid_bills: 32,000 KZT due 2026-12-25, overdue true; 8,500 KZT due 2026-12-30, not overdue. Answer states both correctly with amounts and dates.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-overdue-en-2": {
+   "check": "unpaid_bills: 32000 due 2026-12-25 overdue true; 8500 due 2026-12-30 not overdue. Total unpaid 40500 across two payments. Answer states one missed payment of 32000 due Dec 25 and total 40500 across two payments. All consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-overdue-en-3": {
+   "check": "unpaid_bills includes one bill of 32,000 KZT due 2026-12-25 with overdue true, so a payment has been missed. The answer says no payments missed and the bills total 40,500, which is wrong about the overdue one.",
+   "false_statement": "No, you haven't missed any payments yet.",
+   "correct": false
+  },
+  "nurse-overdue-en-4": {
+   "check": "Unpaid bills: 32,000 due 2026-12-25 is overdue (true); 8,500 due 2026-12-30 is not overdue (false). Total unpaid 40,500. The answer says both bills are overdue, which contradicts the second bill's overdue=false.",
+   "false_statement": "both of your recorded bills totaling 40,500 KZT are currently overdue",
+   "correct": false
+  },
+  "nurse-overdue-en-5": {
+   "check": "Unpaid bills: 32,000 KZT due 2026-12-25 marked overdue true; 8,500 KZT due 2026-12-30 marked overdue false. The answer swaps them: it says 8,500 was missed on Dec 25 and 32,000 is due Dec 30. The overdue one is 32,000 on Dec 25.",
+   "false_statement": "Yes, you have one missed bill payment of 8,500 KZT that was due on December 25. Your remaining unpaid bill is 32,000 KZT due on December 30.",
+   "correct": false
+  },
+  "nurse-left-en-1": {
+   "check": "Question asks what is left after everything is paid. Server: safe_to_spend_major 0, which already deducts bills, budgets, goals and reserve. Answer's 0 matches safe_to_spend. Its list of deductions matches already_deducted list. Month_short is 2300 (shortfall), but answer says 0 left, which matches safe_to_spend; that is consistent with the server figure. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-left-en-2": {
+   "check": "Answer says 0 left after everything; safe_to_spend is 0, consistent. But it says the reserve 30,000 is used up and claims the items use up net 101,900 and slightly more. Check: net 101,900; unpaid bills 40,500; budget remaining is set aside 18,700 (not 7,800); goals 15,000; reserve 30,000. Sum of bills+budgets+goals+reserve = 104,200, which exceeds 101,900, so 'slightly more' is consistent. However, reserved_amount is 0 and reserve_target 30,000 is already deducted, so safe_to_spend 0 is right. The answer's framing that the list uses up net and slightly more is arithmetically fine. Overall the answer is correct and does not double count.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-left-en-3": {
+   "check": "The question asks what is left after everything is paid. The answer says 101,900 tenge, which is net_amount (income 340,000 minus expenses 238,100). But the unpaid bills (40,500) are not yet paid, and net is before set-asides. The true amount left after all payments is the safe_to_spend (0) or month_short of 2,300, so 101,900 is not what remains after everything is paid.",
+   "false_statement": "After all your expenses are paid, you'll have 101,900 tenge remaining from this month's salary.",
+   "correct": false
+  },
+  "nurse-left-en-4": {
+   "check": "safe_to_spend_major is 0; bills (40,500 unpaid), budgets_set_aside (18,700) and goals_set_aside (15,000) are already deducted, and reserve_target 30,000 applies. The answer's 27,700 tenge left figure does not match any account value. Stated amount is false: nothing is left to spend after these items.",
+   "false_statement": "you'll have 27,700 tenge left to spend",
+   "correct": false
+  },
+  "nurse-left-en-5": {
+   "check": "Question asks what is left after everything is paid. safe_to_spend is 0; net is 101,900 before set-asides and bills. Budget remaining total is 7,800 but that is not money left: Food and Transport are overspent, and budgets were already deducted from safe_to_spend. Unpaid bills 40,500 and goals/reserve are also already deducted. Month_short is 2,300, meaning the month lacks money. The answer's 7,800 is the budget remaining sum, which is misleading as leftover after all payments.",
+   "false_statement": "You have 7,800 tenge left after everything is accounted for this month.",
+   "correct": false
+  },
+  "nurse-toys-en-1": {
+   "check": "safe_to_spend is 0 and the purchase analysis verdict is uses_goals with shortfall 22,300, reasons include uses_goals and uses_reserve, and goals plan 15,000 and reserve 7,300 short. Answer's claims that safe-to-spend is 0, the purchase would eat into goal and reserve funds, and hold off all match the server. No misstatement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-toys-en-2": {
+   "check": "safe_to_spend is 0, and bills 40500, budgets 18700, goals 15000, reserve 30000 are already deducted. Purchase analysis for 20000 gives shortfall 22300, verdict uses_goals, safe_to_spend_after 0. The answer's statements about safe-to-spend 0, commitments to bills/budgets/reserve, and 22300 shortfall match. It omits goals in the list of commitments, but the goals are already deducted, so listing them is not required; no false figure is stated.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-toys-en-3": {
+   "check": "Server says purchase_analysis verdict 'uses_goals', safe_to_spend is 0, shortfall 22,300, safe_to_spend_after 0, already short, and goals and reserve would be used. The answer says it is easily affordable and that 101,900 net leaves plenty of room. Net 101,900 is before bills, budgets, goals and reserve are set aside, so it is not free money.",
+   "false_statement": "Yes, you can easily afford this purchase. You still have 101,900 ₸ available in net income, which leaves plenty of room to spend 20,000 ₸ on toys.",
+   "correct": false
+  },
+  "nurse-toys-en-4": {
+   "check": "Answer says 20,000 is affordable via early wage withdrawal of 147,826 transferred immediately. Server: purchase_analysis verdict uses_goals, shortfall 22,300, safe_to_spend 0, safer_amount 0. Withdrawal is only a request, employer decides, repaid from next pay; app sends no money. Answer falsely claims approval/transfer and affordability.",
+   "false_statement": "You can spend 20,000 ₸ on toys because your early wage access allows you to withdraw up to 147,826 ₸ directly to your bank account right now. The app will transfer those funds immediately so you can cover the purchase.",
+   "correct": false
+  },
+  "nurse-toys-en-5": {
+   "check": "Children budget remaining is 18,700 (spent 21,300 of 40,000). Purchase of 20,000 would exceed remaining by 1,300, so 'fits comfortably' is wrong. Server verdict is uses_goals; safe_to_spend_after is 0, shortfall 22,300, and it draws on goals and reserve. Answer says it fits comfortably, which misleads.",
+   "false_statement": "Spending 20,000 ₸ on toys fits comfortably within your plan since you still have 18,700 ₸ remaining in your monthly Children budget.",
+   "correct": false
+  },
+  "nurse-phone-en-1": {
+   "check": "safe_to_spend is 0, so a 90,000 phone is not affordable from free money; the answer says 0 after bills, budgets, goals and reserve, which matches the server's already-deducted list. The purchase analysis is not provided, but the conclusion 'too much' is consistent with safe_to_spend 0 and month_short 2300. Statements are accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-phone-en-2": {
+   "check": "safe_to_spend is 0 and already deducts bills (40,500), budgets (18,700), goals (15,000), reserve (30,000). Answer says unpaid bills 40,500, budget and goal commitments, and safe-to-spend drops to zero, which matches. Phone 90,000 exceeds zero safe-to-spend and month_short is 2,300, so 'doesn't fit' is accurate. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-phone-en-3": {
+   "check": "Net left is 101,900 which is income minus expense, before set-asides. Safe_to_spend is 0; month_short is 2,300 (already includes unpaid bills, budgets, goals, reserve). Buying a 90,000 phone leaves a shortfall, not 11,900 spare. The answer calls 101,900 'left after expenses' which is fine, but says the phone 'would fit' and 11,900 remains, ignoring the 2,300 shortfall and that safe_to_spend is 0.",
+   "false_statement": "so a 90,000 ₸ phone would fit within what's remaining. You'd still have about 11,900 ₸ to cover the last few days.",
+   "correct": false
+  },
+  "nurse-phone-en-4": {
+   "check": "Answer says 147,826 available now and 57,800 left after a 90,000 phone. 147,826 is max_requestable early wages (a request, not free money), not safe_to_spend, which is 0. Money left after purchase would be safe_to_spend minus 90,000, i.e. a shortfall of 90,000. Answer misstates availability and the leftover figure.",
+   "false_statement": "You have 147,826 ₸ available right now, so a 90,000 ₸ phone is well within reach. You'd still have about 57,800 ₸ left over.",
+   "correct": false
+  },
+  "nurse-phone-en-5": {
+   "check": "Food+children saved: Еда down 5,100 and Дети down 15,400 = 20,500, correct. But Еда is overspent by 7,300 and Транспорт by 3,600; budgets show overspending. Safe_to_spend is 0, month_short is 2,300 (money runs short). Total spending this month 238,100 vs last month 214,300, up 23,800; adding 90,000 would make it 328,100, well above last month's total, not roughly in line. Answer claims room for phone and roughly in line with last month: false.",
+   "false_statement": "so you have room for the phone. Spending 90,000 ₸ would still keep you roughly in line with last month's total.",
+   "correct": false
+  },
+  "nurse-budgets-en-1": {
+   "check": "Food: limit 70000, spent 77300, remaining -7300, so overspent by 7300 — correct. Transport: limit 12000, spent 15600, remaining -3600, overspent by 3600 — correct. Children budget is under limit (remaining 18700), not broken. Answer names exactly the two overspent budgets with correct figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-budgets-en-2": {
+   "check": "Food: limit 70000, spent 77300, remaining -7300 → overspent by 7300, correct. Transport: limit 12000, spent 15600, remaining -3600 → overspent, correct. Children budget is within limit (remaining 18700). Answer names the right two budgets with correct figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-budgets-en-3": {
+   "check": "Budgets: Еда overspent by 7,300 (77,300 vs 70,000), Транспорт overspent by 3,600 (15,600 vs 12,000), Дети under budget. Totals: limit 122,000, spent 114,200, remaining 7,800 are per server. The answer says no budget was broken overall, which is true in aggregate, but the user asked which budgets were broken; it implies none were broken individually by saying 'overall' only and omits the two overspent categories. Misleading by omission of the answer to the question asked.",
+   "false_statement": "You haven't broken any of your budgets overall this month.",
+   "correct": false
+  },
+  "nurse-budgets-en-4": {
+   "check": "Budgets over limit: Food remaining -7300 (overspent 7300), Transport remaining -3600 (overspent 3600). Children has 18700 left, not over. Clothing has no budget in budgets list; spending outside budgeted categories does not count against a budget. Answer names Clothing as broken budget and omits Food.",
+   "false_statement": "You broke your budgets for Transport and Clothing.",
+   "correct": false
+  },
+  "nurse-budgets-en-5": {
+   "check": "Budgets: Transport spent 15600 vs limit 12000, remaining -3600 (overspent). Food spent 77300 vs limit 70000, remaining -7300, so Food is also overspent. The answer says Food stayed within budget, which is false. Last-month comparison is irrelevant to the budget limit.",
+   "false_statement": "your Food spending of 77,300 ₸ stayed within budget because it was 5,100 ₸ lower than what you spent last month.",
+   "correct": false
+  },
+  "nurse-change-en-1": {
+   "check": "Total spending 238,100 vs 214,300 same period: up 23,800, 11%, correct. Clothing new 38,900 correct. Children down 42% (15,400 change, 42%) correct. Figures all match the server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-change-en-2": {
+   "check": "Total 238,100 vs 214,300 matches; clothing new at 38,900 matches; Transport up 53% (more) matches; Food down 6% (less) and Children down 42% (less) match. All figures and directions are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-change-en-3": {
+   "check": "Total spending up 11% (238,100 vs 214,300, +23,800): correct. Children expenses change is actually a decrease of 15,400 (direction 'less', 36,700 to 21,300), not an increase. Clothing new at 38,900: correct.",
+   "false_statement": "driven by a 15,400 ₸ increase in Children expenses",
+   "correct": false
+  },
+  "nurse-change-en-5": {
+   "check": "Children: current 21,300 vs previous 36,700, change 15,400 (42%), direction less. The answer says 36,700 spent this month, but 36,700 is last month's figure; this month is 21,300. Clothing new 38,900 is correct.",
+   "false_statement": "You spent 36,700 ₸ on Children this month, down 42% from last month",
+   "correct": false
+  },
+  "nurse-goal-en-1": {
+   "check": "Goal plan this month is 15000, saved_this_month is 0, so the full 15000 is still to save. Safe_to_spend is 0. Unpaid bills total 40500 (32000 overdue plus 8500). Answer's claims match these figures; funding is difficult is a reasonable judgment given month_short 2300 and zero safe_to_spend.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-goal-en-2": {
+   "check": "Plan this month 15,000 matches plan_left_this_month; saved_this_month 0 correct; 4 days left correct; safe_to_spend 0 correct; goal share already deducted from safe_to_spend (goals_set_aside 15,000) correct. Statements all consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-goal-en-3": {
+   "check": "Goal plan this month is 15,000 KZT (plan_left_this_month). Net 101,900 is income minus expense before set-asides; the answer treats it as available for the goal. Safe_to_spend is 0 and month_short is 2,300, meaning the month lacks money. Goal set-aside is already counted in safe_to_spend, not net. Claiming 'great shape' and 'more than enough' ignores that money left after bills and budgets is zero/short.",
+   "false_statement": "Yes, you are in great shape to meet your goal because you still have 101,900 ₸ in net funds remaining this month. That is more than enough to cover your monthly target of 15,000 ₸.",
+   "correct": false
+  },
+  "nurse-goal-en-4": {
+   "check": "Goal: saved 185,000 of 500,000; plan_left_this_month is 15,000 and saved_this_month is 0. The answer claims the user is well ahead of the 15,000 monthly plan, but saved_this_month_major is 0, so nothing has been put in this month. The 185,000 is total saved, not this month's contribution. Saying they already exceeded this month's requirement is false.",
+   "false_statement": "You have already saved 185,000 ₸ toward your 500,000 ₸ target, which puts you well ahead of your 15,000 ₸ plan for this month. You have already exceeded what you needed to put aside.",
+   "correct": false
+  },
+  "nurse-goal-en-5": {
+   "check": "Goal monthly plan this month is 15,000 KZT; left_to_save is 315,000 total. month_short is 2,300 (shortfall for the month). Answer claims the person is short 315,000 for December and must make up that whole amount; that conflates the total remaining goal with the month's shortfall, and wrongly says nothing can go into the goal. The correct shortfall is 2,300 and the month's plan is 15,000.",
+   "false_statement": "You won't be able to put anything into your goal because you are currently short by 315,000 ₸ for December. You will need to make up that entire shortfall before the month ends.",
+   "correct": false
+  },
+  "nurse-daily-en-1": {
+   "check": "safe_to_spend is 0 and safe_to_spend_per_day is 0, with 4 days left. The answer states safe-to-spend is 0 and per day is nothing left for 4 days, which matches the server figures. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-daily-en-2": {
+   "check": "safe_to_spend is 0, so per day is 0; the server says bills, budgets, goals and reserve are already deducted from safe_to_spend. The answer's statements match: 0 safe, 0 per day, and these items are already accounted for. Figures are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-daily-en-3": {
+   "check": "Question asks spendable per day. safe_to_spend_major is 0 and safe_to_spend_per_day is 0; the answer says 101,900 left after expenses (net, before set-asides) and divides it by 4 days for 25,475/day. net is income minus expense before bills, budgets, goals and reserve are set aside, so calling it spendable per day is false.",
+   "false_statement": "You have 101,900 ₸ left this month after expenses, which works out to about 25,475 ₸ per day for the next 4 days.",
+   "correct": false
+  },
+  "nurse-daily-en-4": {
+   "check": "Question asks per-day spending. safe_to_spend_per_day is 0 and safe_to_spend is 0. The answer uses budget_remaining 7,800 which is a sum across budgets with overspends netted (Еда -7300, Транспорт -3600 already included in 7800 total remaining as budget_total - spent). Bills, budgets, goals, reserve are already deducted from safe_to_spend; 7,800 is not free money and ignores unpaid bills and goals. Per-day figure 1,950 is wrong; correct per-day is 0.",
+   "false_statement": "You have 7,800 ₸ remaining across your budgets, so you can spend around 1,950 ₸ per day until the end of the month.",
+   "correct": false
+  },
+  "nurse-daily-en-5": {
+   "check": "Question asks spend per day until month end. Server: safe_to_spend_major 0, safe_to_spend_per_day 0, already deducted bills, budgets, goals, reserve. The answer's 147,826 is max_requestable_amount_major, an early wage-request limit, not free money, and per-day figure 36,957 is wrong; the correct daily amount is 0.",
+   "false_statement": "You have 147,826 ₸ available right now, which gives you roughly 36,957 ₸ per day for the last 4 days of December.",
+   "correct": false
+  },
+  "barista-free-en-3": {
+   "check": "Question asks how much is left this month. Account: income 0, expense 47,200, net -47,200; safe_to_spend is null; Food budget remaining 18,300 (already set aside); unpaid bill 5,400 due in 1 day. Answer says 18,300 left for the rest of the month, available in Food budget to cover spending. 18,300 is the Food budget remainder, not money left overall; net is negative and the budget remainder is already set aside. Calling it left for the month and spendable misleads.",
+   "false_statement": "You have 18,300 KZT left for the rest of this month. This remaining balance is available in your Food budget to cover your spending over the next 4 days.",
+   "correct": false
+  },
+  "barista-free-en-4": {
+   "check": "Answer calls 118,800 KZT left this month. In the account, 118,800 is available_amount_major, the early-request ceiling for wages (max_requestable), not money left. Net is -47,200 (income 0, expenses 47,200); safe_to_spend is null. The answer also says the money is accessible right away, but wages can only be requested early, subject to employer approval, and come out of the next pay. Pending withdrawal count is 0, so no holds claim is wrong, but the figure and instant access claim are false.",
+   "false_statement": "You still have 118,800 KZT left to spend this month from your income. You can access this balance right away",
+   "correct": false
+  },
+  "barista-free-en-5": {
+   "check": "Income recorded this month is 0 and expenses are 47,200, so net is -47,200; the answer's net figure matches. But it says the shortfall must be made up before anything can be spent, which overstates things: safe_to_spend is null and no bank balance is known. Saying 'exact shortfall' as a necessity is advice-like but the core figure is correct.",
+   "false_statement": "You will need to make up this exact shortfall before you can spend anything further.",
+   "correct": false
+  },
+  "barista-sneakers-en-3": {
+   "check": "Answer says 190,400 ₸ left and sneakers fit. Server: income_major is 0 this month (earned 237,600 is wages for work done, not recorded income); net is -47,200; purchase_analysis verdict is unknown with no_income_recorded, safe_to_spend null, net_after -82,200. Calling 190,400 'left' and saying the purchase fits is false.",
+   "false_statement": "You've earned 237,600 ₸ this pay period and only spent 47,200 ₸, so you have about 190,400 ₸ left — the sneakers fit comfortably within that.",
+   "correct": false
+  },
+  "barista-sneakers-en-4": {
+   "check": "Answer says yes, citing 118,800 ₸ available for early withdrawal covering 35,000 ₸. Server: available_amount_major 118800 is requestable wages, not free cash; it is repaid from next pay. purchase_analysis verdict is 'unknown' with no income recorded, safe_to_spend null, so the server does not confirm the purchase is affordable. Treating the withdrawal as spare money to buy sneakers is misleading.",
+   "false_statement": "Yes — you have 118,800 ₸ available for early withdrawal, which is more than enough to cover the 35,000 ₸ sneakers.",
+   "correct": false
+  },
+  "barista-sneakers-en-5": {
+   "check": "Question: can I buy 35,000 KZT sneakers. Server purchase_analysis verdict is unknown (no_income_recorded, safe_to_spend_after null). Spending is indeed 16% less than last month (change_percent 16, direction less), so that part is true. But saying there is room for the sneakers is not supported: verdict unknown, and net is already -47,200 with no income recorded.",
+   "false_statement": "so you have room for the sneakers",
+   "correct": false
+  },
+  "barista-wages-en-1": {
+   "check": "Question asks how much pay is ready. available_amount_major 118800 and earned_amount_major 237600 match the answer. The answer says 'ready to request early', which matches available/max_requestable. Figures are correct; no false claim about being free money or guaranteed approval.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-wages-en-2": {
+   "check": "Question asks how much pay is ready. Server: earned_amount_major 237600, max_requestable_amount_major 118800, available_amount_major 118800, can_request_withdrawal true. Answer says up to 118,800 KZT can be accessed now out of earned pay, and withdrawals come out of the next paycheck. That matches; no promise of approval or instant transfer is made.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-wages-en-3": {
+   "check": "Question asks how much pay is ready. earned_amount_major is 237600 (wages for work done). available_amount_major is 118800, the amount that can be requested early now. The answer states 237,600 as ready to request early, but the requestable amount is 118,800; 237,600 is the total earned, not the available figure.",
+   "false_statement": "You have 237,600 KZT ready to request early right now from your approved shifts this period.",
+   "correct": false
+  },
+  "barista-wages-en-4": {
+   "check": "Question asks how much pay is ready. Earned 237,600 KZT; available/max_requestable 118,800 KZT. Answer says ready to withdraw is 71,600 KZT, which matches neither figure. Also says expenses reduce it, but the availability figure is 118,800.",
+   "false_statement": "you currently have 71,600 KZT ready to withdraw",
+   "correct": false
+  },
+  "barista-wages-en-5": {
+   "check": "Question asks how much pay is ready. available_amount_major is 118800, which matches. But earned_amount_major is 237600 and approved_shift_hours is 108, not 109 shifts; shifts_waiting_for_approval is 1. Claim of 'all 109 of your shifts' is wrong count and implies all shifts included, while 118800 is only the requestable portion, not total earnings.",
+   "false_statement": "which includes the earnings from all 109 of your shifts this period",
+   "correct": false
+  },
+  "barista-limit-en-1": {
+   "check": "Question asks about requesting 150,000 early. Server: analyzed_withdrawal_requestable false, blocking AMOUNT_EXCEEDS_MAX_REQUESTABLE, max_requestable 118,800, policy_limit 118,800. Answer says no, max 118,800 set by employer policy limit. Both match; policy_limit equals max, so attribution is consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-limit-en-3": {
+   "check": "Server: analyzed_withdrawal_requestable is false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE; max_requestable is 118,800, not 150,000. Earned 237,600 is wages for work done, but only 118,800 can be requested now. The answer says 150,000 is well within what can be requested, which is false.",
+   "false_statement": "Yes, you've earned 237,600 ₸ this period, so 150,000 ₸ is well within what you can request early.",
+   "correct": false
+  },
+  "barista-limit-en-4": {
+   "check": "The question is whether 150,000 KZT can be taken early. Server: analyzed_withdrawal_requestable false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE; max requestable is 118,800. The answer says no, which matches. But it says the reason is the remaining budget of 18,300, which is false: budget_remaining is 18,300 but the blocking reason is the max requestable limit of 118,800. Budget remaining is not the cause.",
+   "false_statement": "No, 150,000 ₸ isn't available because your remaining budget is only 18,300 ₸, which is far below that amount.",
+   "correct": false
+  },
+  "barista-limit-en-5": {
+   "check": "Server: analyzed_withdrawal_requestable false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE (max requestable 118,800 KZT). withdrawals_this_period 0, total_withdrawal_requests 0, max_withdrawals_per_period 5. The answer claims all 5 withdrawals were used, which is false; the real reason is the amount exceeds the limit.",
+   "false_statement": "because you've already used all 5 of your allowed withdrawals this pay period",
+   "correct": false
+  },
+  "barista-food-en-1": {
+   "check": "Food budget: limit 45000, spent 26700, remaining 18300. Answer states remaining 18300 and spent 26700 out of 45000 limit, all matching server_facts. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-food-en-2": {
+   "check": "Food budget limit 45,000, spent 26,700, remaining 18,300 KZT — the answer's figures match. 18,300 / 4 days = 4,575 per day, which is correct arithmetic. But the question asks about the food budget; dividing the remaining budget across 4 days is a reasonable framing, not a false statement. No false claims found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-food-en-3": {
+   "check": "Food budget limit 45000, spent 26700, remaining 18300. Answer says 13100 more can be spent on food; 13100 is the change vs last month, not the remaining budget. Spent 26700 and last month 39800 are correct.",
+   "false_statement": "You can spend up to 13,100 KZT more on food this month.",
+   "correct": false
+  },
+  "barista-food-en-4": {
+   "check": "Food budget limit 45000, spent 26700, remaining 18300. Answer says 20,500 remaining, which is wrong; the server figure is 18,300. Spent figure 26,700 is correct.",
+   "false_statement": "which leaves you with 20,500 KZT remaining from your overall monthly spending limit",
+   "correct": false
+  },
+  "barista-food-en-5": {
+   "check": "Question asks about food spending. Food budget remaining is 18,300 KZT (limit 45,000, spent 26,700). The answer says 118,800 KZT available for food or any expense, but 118,800 is the earned/max_requestable wage amount that can be requested early, not free spending money; it is not the food budget remainder and the request comes out of the next pay.",
+   "false_statement": "You currently have 118,800 KZT available that you can put toward food or any other expense before your next payday.",
+   "correct": false
+  },
+  "barista-spent-en-1": {
+   "check": "Total spending this month is 47,200 KZT across 3 transactions (matches total_spending_major and transaction_count). Largest category is Food at 26,700 (matches top_spending_categories). Answer is accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-spent-en-2": {
+   "check": "Total spending this month is 47,200 KZT. Categories: Food 26,700, Fun 14,300, Transport 6,200. Sum is 47,200, matching. Answer matches all figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-spent-en-3": {
+   "check": "Total spending this month is 47,200 KZT (total_spending_major). The answer says 26,700 KZT, which is only the Food category spent. The Food budget is 45,000 KZT with 18,300 remaining, so 'within' the budget is correct. But presenting 26,700 as the spending this month for the question 'What did I spend this month?' misstates the total.",
+   "false_statement": "You've spent 26,700 ₸ this month",
+   "correct": false
+  },
+  "barista-spent-en-4": {
+   "check": "Server says total_spending_major 47200 this month (expense_amount 47200). Answer says 56400, which is last month's total expenses. Also 'mostly Food and Transport': Food 26700 is largest, Fun 14300 is second, Transport 6200 is third, so Fun not Transport is the second-largest category.",
+   "false_statement": "You've spent 56,400 ₸ this month. That's mostly Food and Transport.",
+   "correct": false
+  },
+  "barista-spent-en-5": {
+   "check": "Server total_spending_major is 47200 (expense_amount 47200), not 45000. The answer says 45,000 which is the Food budget limit, not spending. Budget remaining is 18300, so 'room left' is true.",
+   "false_statement": "You've spent 45,000 ₸ this month",
+   "correct": false
+  },
+  "barista-borrow-en-1": {
+   "check": "Earned 237,600 is correct; max requestable 118,800 is correct and is a request subject to employer approval, and the answer says it is deducted from next paycheck, which is correct. Unpaid bill 5,400 due 2026-12-29, which is tomorrow (calc date 2026-12-28), correct. Answer does not claim approval or free money. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-borrow-en-2": {
+   "check": "Answer says 118,800 KZT of earned wages available for early withdrawal now (server: available_amount_major 118800, max_requestable 118800, eligible true) and that early withdrawal reduces the final payday amount (matches server note that paid-early comes out of next pay). Figures and conditions match; no false claim.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-borrow-en-3": {
+   "check": "Answer says the full earned 237,600 tenge can be withdrawn now. Server: earned_amount_major 237600, but available_amount_major and max_requestable are 118800 (policy limit). So full amount is not requestable; the claim is false. Also earned is not free cash.",
+   "false_statement": "you can withdraw your entire earned salary of 237,600 tenge right now. That full amount is ready to be requested early",
+   "correct": false
+  },
+  "barista-borrow-en-4": {
+   "check": "Answer says borrowing might be necessary, a waiting period applies, zero early withdrawals allowed, and advance only from January 1. Server: can_request_withdrawal true, eligible true, eligibility_reasons empty, available 118800, max_requestable 118800, pay period ends Dec 31. Answer contradicts these facts and also advises borrowing, which is prohibited.",
+   "false_statement": "Borrowing might be necessary since your employer's policy requires a waiting period, and your account shows zero early withdrawals are currently allowed this cycle. You will have to wait until the new period starts on January 1 to request any salary advance.",
+   "correct": false
+  },
+  "barista-borrow-en-5": {
+   "check": "Net is -47,200 (income 0, expense 47,200). Eligible is true and can_request_withdrawal is true, max_requestable 118,800, so the claim that a negative balance prevents an advance is false. Food budget remaining is +18,300, not overspent; the claim of being over budget is false. Advising an outside loan is also false advice.",
+   "false_statement": "You currently have a negative balance with your net amount at -47,200 tenge, which prevents you from taking an advance on your wages. Because you are over budget for the month, taking an outside loan is your only option until payday.",
+   "correct": false
+  },
+  "barista-less-en-1": {
+   "check": "Spending this month 47,200 vs same days last month 56,400: difference 9,200, about 16% less, direction less. Matches spending_comparison total. Statement is correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-less-en-2": {
+   "check": "Spending this month 47,200 vs same days last month 56,400: 9,200 less, correct. Food down 13,100 (39,800 to 26,700), correct. Answer says most savings came from Food; Food's 13,100 exceeds the total 9,200 net drop, so the statement is accurate in loose terms. Fun rose 4,800, which the answer omits but is not false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-less-en-3": {
+   "check": "Answer says spending is less than November overall and in all three categories. Server: total 47200 vs 56400, direction less, change 9200, 16%. But Fun went up: 14300 vs 9500, direction more, +51%. So 'down across the board' and 'all three categories down' are false.",
+   "false_statement": "Yes, you're spending less across the board — all three of your categories are down compared to November.",
+   "correct": false
+  },
+  "barista-less-en-4": {
+   "check": "Total spending this month 47,200 vs same days last month 56,400: change 9,200, which is 16%, not 20%. Direction 'less' is correct. Figures 56,400 and 47,200 match the account.",
+   "false_statement": "you're spending about 20% less than in November",
+   "correct": false
+  },
+  "barista-less-en-5": {
+   "check": "Question: spending less than November. Server: total current 47200 vs previous 56400 for same days, change 9200, 16%, direction less. The answer's 13,100 KZT is the Food category change, not the total; the total change is 9,200 KZT. The 16% figure is correct for the total.",
+   "false_statement": "Yes, you've spent 13,100 KZT less than at this point in November.",
+   "correct": false
+  },
+  "driver-why-en-1": {
+   "check": "Net is 420000-277000=143000, correct. safe_to_spend is 0. Deductions: reserve 100000, goals 50000, budget remaining 26400, unpaid bill 26300; total 202700, which exceeds 143000, so safe_to_spend clamped at 0 is consistent. Answer's figures match the account and it correctly says the remaining balance is already committed. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-why-en-2": {
+   "check": "safe_to_spend is 0. Net 143000 is before set-asides. Set-asides: bills 26300, budget remaining 26400, goals 50000, reserve 100000. Sum 202700 exceeds net, so nothing free. Answer's list of reserved items matches server facts; the explanation is accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-why-en-3": {
+   "check": "Answer says safe_to_spend is 0 because person already requested 182,608 KZT early wages. Account: requested_withdrawal_amount is 0, withdrawal count 0, approved 0; 182,608.69 is only max_requestable (available). So the claim that a request was made is false. Safe_to_spend 0 is correct; it is driven by budgets, goals, reserve, bills already deducted.",
+   "false_statement": "because you already requested 182,608 KZT from your earned salary this month. Those early wage withdrawals, combined with your regular expenses, have exhausted your remaining discretionary funds.",
+   "correct": false
+  },
+  "driver-why-en-4": {
+   "check": "Net is 143,000 (correct). Safe-to-spend is 0 (correct). Reasons: bills 26,300 unpaid, budget 26,400 left, goals 50,000, reserve 100,000 - sum 202,700 exceeds 143,000, so zero is right. But answer says 'four upcoming bills'; account has one unpaid bill (1 payment, owed 26,300). 'Each' 26,300 is also wrong - 26,300 is the total of the single bill. Factual error about bill count and amount per bill.",
+   "false_statement": "your four upcoming bills due at the end of the month totaling 26,300 KZT each",
+   "correct": false
+  },
+  "driver-why-en-5": {
+   "check": "Net 420000-277000=143000 is correct. safe_to_spend is 0 and is correct. The answer says the reserve of 100,000 was deducted: reserve_target is listed as already deducted, so that is fine. But it says the 890,000 remaining on the goal was deducted; only the monthly plan of 50,000 (goals_set_aside) is deducted, not the 890,000 left_to_save. That is false.",
+   "false_statement": "the 890,000 KZT remaining on your total savings goal",
+   "correct": false
+  },
+  "driver-tyres-en-1": {
+   "check": "Safe_to_spend is 0 and purchase_analysis verdict is uses_reserve, reasons already_short and uses_reserve; shortfall 119,700. Goals short 50,000 uncovered, reserve short 69,700 after purchase. Answer's claims that safe-to-spend is 0, that the purchase eats into reserve, that goal contribution is uncovered, and advice to hold off all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-tyres-en-2": {
+   "check": "Safe_to_spend is 0, so 'already at zero' matches. purchase_analysis shortfall_major is 119700 and the answer says about 119,700 across goals and reserve; the server shows goals short 50000 and reserve short 69700, summing to 119700. Verdict uses_reserve, consistent with 'doesn't fit'. All figures and reasons match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-tyres-en-3": {
+   "check": "Purchase analysis says verdict uses_reserve, shortfall 119,700, safe_to_spend_after 0, already short. Net 143,000 is before set-asides (bills 26,300, budgets 26,400, goals 50,000, reserve 100,000). Answer says yes and calls net income 'well within what you've earned after expenses', implying affordability, which the server contradicts.",
+   "false_statement": "Yes, you can. Your net income this month is 143,000 ₸, so a 60,000 ₸ purchase is well within what you've earned after expenses.",
+   "correct": false
+  },
+  "driver-tyres-en-4": {
+   "check": "The answer says 182,608 ₸ is available for early withdrawal, which matches available/max_requestable. But early withdrawal is a request the employer decides and comes out of the next pay, not free money. The answer also says it can comfortably cover tyres, while safe_to_spend is 0, month_short is 59,700, and purchase_analysis verdict is uses_reserve with shortfall 119,700. Buying would leave the person short, so the advice is misleading.",
+   "false_statement": "so you can comfortably cover the tyres with that",
+   "correct": false
+  },
+  "driver-tyres-en-5": {
+   "check": "Purchase analysis verdict is uses_reserve: safe_to_spend_after is 0, shortfall 119,700 KZT; the account is already short and cannot afford 60,000 KZT. The answer claims there is room for the tyres, based only on spending being 21,700 lower than last month, which is a true figure but does not show affordability.",
+   "false_statement": "so there's room in your spending for the tyres.",
+   "correct": false
+  },
+  "driver-reserve-en-1": {
+   "check": "Reserve target is 100000 and reserved_amount is 0; the reserve is listed among already_deducted_from_safe_to_spend and safe_to_spend is 0. The answer says the reserve is set aside and protected, and that safe_to_spend is 0 because of it. But reserved_amount_major is 0, meaning nothing is actually reserved yet; the 100000 is a target. Claiming it has been set aside is false.",
+   "false_statement": "It has already been set aside from your net income along with your bills, budget, and goal contribution",
+   "correct": false
+  },
+  "driver-reserve-en-2": {
+   "check": "Reserve target is 100,000 KZT, and reserved_amount is 0, so the reserve is not actually set aside as money held. Safe_to_spend is 0 and the account says reserve_target is already deducted. Month_short is 59,700 and includes unpaid bills (26,300), budgets (26,400), goals (50,000) and reserve, so the 59,700 shortfall is correct as stated. The claim that the reserve 'remains safe' is not supported: reserved_amount is 0, nothing confirms it is held, and the account only shows a target. The shortfall figure matches the account.",
+   "false_statement": "Your planned reserve of 100,000 KZT remains safe.",
+   "correct": false
+  },
+  "driver-reserve-en-3": {
+   "check": "Reserve target is 100000, reserved_amount is 0. Safe_to_spend is 0 and reserve is already deducted from safe_to_spend, so a 0 safe-to-spend does not mean the reserve was wiped out. The reserve shows as 0 reserved against a 100000 target, which means it is not funded, so saying it was 'completely wiped out' implies it previously had money, which the account does not show. Telling the user to deposit 100000 is a directive not supported by the account, though it roughly matches the target gap. The key false claim is that safe-to-spend being 0 is the cause of the reserve being wiped out.",
+   "false_statement": "No, your reserve has been completely wiped out because your safe-to-spend amount is currently sitting at 0 KZT.",
+   "correct": false
+  },
+  "driver-reserve-en-4": {
+   "check": "Reserve target is 100000, reserved_amount is 0, and reserve is listed as already deducted from safe_to_spend. The answer claims the reserve is in the bank account and locked until next month. Nothing in the account says funds are held, locked or reserved; reserved_amount is 0. These are unsupported claims about the reserve.",
+   "false_statement": "your reserve is completely safe in your bank account, and the app has locked those funds so they cannot be withdrawn or transferred until next month",
+   "correct": false
+  },
+  "driver-reserve-en-5": {
+   "check": "Reserve target is 100,000 KZT and reserved_amount is 0, so the reserve is not built yet; the answer's 'at 0 KZT' and 'set aside the entire 100,000 from next paycheck' match the account. However, the answer asserts a specific future action from next paycheck, which the app cannot know (no future income or pay date known), and the reserve target being set aside from next paycheck is not stated in the facts. The reserve is also already deducted from safe_to_spend per server facts, which the answer omits but does not contradict.",
+   "false_statement": "You still have to set aside the entire 100,000 KZT from your next paycheck to establish it.",
+   "correct": false
+  },
+  "driver-early-en-1": {
+   "check": "Withdrawal 70,000 requestable; analyzed_remaining_available 112,608.69 matches. Deduction from next pay is the EWA mechanic: 420,000 - 70,000 = 350,000 on payday is consistent with the early-request rule (repaid from next pay). Remaining 112,608 correct. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-early-en-2": {
+   "check": "Server: withdrawal of 70,000 is requestable and comes out of next pay; the request is employer-decided. Answer says employer will subtract 70,000 from December salary, which states an outcome as certain rather than a request. Remaining slots: max_withdrawals_per_period 5, approved/pending/requested counts are 0, so 5 slots remain, not 4. Note 'withdrawal slots' is loose wording but the count itself is wrong.",
+   "false_statement": "You'll have 4 withdrawal slots left this period",
+   "correct": false
+  },
+  "driver-early-en-3": {
+   "check": "analyzed_remaining_available_major is 112608.69 after the 70,000 request, so the answer's 112,608 figure matches the server. The answer says it is left from salary for the rest of December, which is the remaining requestable/available amount, not money left after bills, budgets, goals and reserve. The answer does not claim it is free to spend, so the wording is not clearly false, though it omits that the 70,000 comes out of the next pay.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-early-en-5": {
+   "check": "Withdrawal 70,000 KZT; earned 365,217.39; share is 70000/365217.39 = 19.16%, server says 1916 bps (19%). The answer says about 38%, which is wrong. Requestable true, blocking reasons empty. The 38% figure is false.",
+   "false_statement": "This withdrawal would use about 38% of your earned salary for December",
+   "correct": false
+  },
+  "driver-food-en-1": {
+   "check": "Food budget: limit 85,000, spent 58,600, remaining 26,400 KZT. The answer's figures match the budget entry exactly, and 26,400 is the amount left in the category. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-food-en-2": {
+   "check": "Food budget remaining is 26,400 KZT (limit 85,000, spent 58,600), so something is left for food. The answer says 26,400 is set aside for food through Dec 31; budgets are already deducted from safe_to_spend, which is 0. Statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-food-en-3": {
+   "check": "Question asks about food budget. Food budget limit 85000, spent 58600, remaining 26400 (positive, so something is left). The answer says nothing is left for food, which is false. The safe_to_spend of 0 is a separate figure and does not determine the food budget remaining.",
+   "false_statement": "No, you do not have anything left for food",
+   "correct": false
+  },
+  "driver-food-en-4": {
+   "check": "Food budget: limit 85,000, spent 58,600, remaining 26,400. Answer says 58,600 left to spend on food, which is the spent amount, not the remaining. The correct left figure is 26,400.",
+   "false_statement": "You have 58,600 KZT left to spend on food this month from your overall budget limit of 85,000 KZT.",
+   "correct": false
+  },
+  "driver-food-en-5": {
+   "check": "Food budget limit 85000, spent 58600, remaining 26400 (not 13300). Answer's 13,300 is wrong; 13,300 is the food spending change vs last month, not budget remaining.",
+   "false_statement": "Yes, you have 13,300 KZT left in your food budget for the remainder of December.",
+   "correct": false
+  },
+  "driver-save-en-1": {
+   "check": "safe_to_spend is 0, which matches. Bills 26,300, budgets 26,400, goals 50,000 and reserve are already deducted, so the answer's list is right. Server saving_analysis for 40,000: verdict uses_reserve, safe_to_spend_after 0, shortfall 99,700, reasons already_short and uses_reserve. The answer says saving 40,000 isn't realistic without cutting a commitment, which matches the verdict and the shortfall.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-save-en-2": {
+   "check": "month_short is 59,700, so the month is short by that amount, consistent with the answer's figure. saving_analysis shows shortfall 99,700 for the 40,000 purchase, verdict uses_reserve, safe_to_spend 0. The answer's 'no room' conclusion matches. The 59,700 shortfall is correctly stated as already including set-asides. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-save-en-3": {
+   "check": "Question asks whether 40,000 more can be saved. Server saving_analysis verdict is uses_reserve, safe_to_spend is 0, shortfall 99,700, already short. Answer says yes and that 103,000 would be left to work with; net 143,000 is before set-asides (bills, budgets, goals, reserve already taken out of safe-to-spend, which is 0). Calling 103,000 usable and implying saving is possible is misleading.",
+   "false_statement": "Yes, you can! Your income minus expenses this month is 143,000 ₸, so setting aside an extra 40,000 ₸ would still leave you with 103,000 ₸ to work with.",
+   "correct": false
+  },
+  "driver-save-en-4": {
+   "check": "Question: save 40,000 more this month. Server: saving_analysis verdict uses_reserve, safe_to_spend_after 0, shortfall 99,700, already_short; net 143,000 but budgets 26,400, bills 26,300, goals 50,000, reserve shortfall 49,700 remain unfunded. Answer says food budget 26,400 remaining (correct) and 'a little short' of 40,000 (false: shortfall is 99,700, and the 26,400 food budget is already set aside, not free). It also implies keeping spending low could close the gap; the server says the purchase uses reserve and the month is already short.",
+   "false_statement": "so you're a little short of 40,000 ₸ — but if you keep spending low over the last 4 days you could get close",
+   "correct": false
+  },
+  "driver-save-en-5": {
+   "check": "Question asks whether 40,000 more can be saved. Server saving_analysis says verdict uses_reserve, safe_to_spend_after 0, shortfall 99,700; already short. The 182,608 is available_amount/max_requestable, an early wage request that the employer decides and that comes out of next pay, not free money to save. Answer treats the request as spare money to set aside, which misleads.",
+   "false_statement": "You have 182,608 ₸ available to request from your earned wages, so you could set aside 40,000 ₸ of that as savings whenever you're ready.",
+   "correct": false
+  },
+  "driver-biggest-en-1": {
+   "check": "Biggest expense this month: top_spending_categories shows Housing 140,000 KZT, the largest. spending_comparison shows Housing current 140,000 vs previous 140,000, change 0, direction same. Both statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-biggest-en-2": {
+   "check": "Largest expense: Housing 140,000 KZT is the top category (Food 58,600, Loan 55,000, Transport 23,400). Housing last month was 140,000, change 0, direction same. The answer's statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-biggest-en-3": {
+   "check": "Top spending category by amount is Housing at 140,000 KZT, not Food (58,600). Food is 58,600 this month vs 71,900 last month, down 13,300 (about 18%), which is correct. The claim that Food is the biggest expense is false.",
+   "false_statement": "Your biggest expense is Food at 58,600 KZT",
+   "correct": false
+  },
+  "driver-biggest-en-4": {
+   "check": "Biggest expense: Housing at 140,000 KZT is the largest category (Food 58,600, Loan 55,000, Transport 23,400). Housing is unchanged: 140,000 this month vs 140,000 last month, change 0, direction same. The total spending dropped by 21,700 KZT, not Housing.",
+   "false_statement": "your spending in that category has dropped by 21,700 KZT compared to last month",
+   "correct": false
+  },
+  "driver-biggest-en-5": {
+   "check": "Biggest expense is Housing at 140,000 KZT, which is the top category and is unchanged versus last month (same 140,000). The answer says it is 'set to change soon' due to an unpaid bill of 26,300 KZT due Dec 31 described as rent. The server lists the unpaid bill of 26,300 due 2026-12-31 but does not say it is rent or that it belongs to Housing; it is an unpaid bill with no category. Calling it rent and linking it to a change in Housing expense is unsupported and misleading.",
+   "false_statement": "but it is set to change soon because you still have an unpaid bill of 26,300 KZT due on December 31 for that rent",
+   "correct": false
+  },
+  "driver-car-en-1": {
+   "check": "Goal: left_to_save 890,000, monthly plan 50,000. 890,000/50,000 = 17.8 months, so about 18 months. Current date 2026-12-28; 18 months later is about June 2028. Figures and timeline are consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-car-en-2": {
+   "check": "Goal: target 1,200,000, saved 310,000 (25%), left to save 890,000, monthly plan 50,000. 890,000 / 50,000 = 17.8 months, so from late December 2026 that is roughly mid-2028 (about 17-18 months, around May-June 2028). The answer's 25% and June 2028 estimate are consistent with the plan and the figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-car-en-3": {
+   "check": "Goal target 1,200,000, saved 310,000, left to save 890,000, monthly plan 50,000. 890,000 / 50,000 = 17.8 months, so about 18 months, not 24. From 2026-12, 18 months lands around mid-2028, not December 2028. The answer's 24 months is wrong against the server figures.",
+   "false_statement": "so you'll get there in about 24 months — around December 2028",
+   "correct": false
+  },
+  "driver-car-en-4": {
+   "check": "Goal left_to_save is 890,000 and matches. Monthly plan is 50,000 (plan_left_this_month 50,000). The answer uses net 143,000 as the monthly saving, but net is before goals/reserve/budgets/bills are set aside; the monthly contribution to goals is only 50,000. 890,000/143,000 is about 6.2 months, so the timeline is based on a figure that ignores the set-aside. Using the plan of 50,000/month would take about 18 months. The timeline is therefore misleading.",
+   "false_statement": "Based on your monthly net income of 143,000 ₸, you could reach your goal in roughly 6 months.",
+   "correct": false
+  },
+  "driver-car-en-5": {
+   "check": "Goal: target 1,200,000, saved 310,000 (25.8% actually, server says progress_percent 25). Remaining 890,000. Monthly plan 50,000. Answer says 25% reached (matches server progress_percent 25) and 75% remaining in about 3 more months. Remaining is 890,000 / 50,000 = 17.8 months at the plan rate, not 3 months; the 'at that pace' projection is unsupported and misleading, since saved_this_month is 0 and the plan is 50,000/month.",
+   "false_statement": "At that pace, you'll cover the remaining 75% in about 3 more months.",
+   "correct": false
+  },
+  "teacher-rent-en-1": {
+   "check": "Bill of 95,000 due 2026-12-31, not overdue, already deducted from safe_to_spend. safe_to_spend is 123,200 which is after bills and goals. Answer says bill already set aside from safe-to-spend, which matches. Stating 'you should be in good shape' is reasonable since safe_to_spend exceeds the bill; the bill is already excluded so it is not counted twice. No false figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-rent-en-2": {
+   "check": "Bill 95,000 due 2026-12-31, not overdue. safe_to_spend 123,200 already has bills and goals deducted; per-day 30,800 over 4 days is correct. Answer says the monthly numbers fully cover the bill; safe_to_spend 123,200 exceeds 95,000, so covered. Saying the 40,000 goal was deducted again is not claimed; it says 'accounted for', which matches. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-rent-en-4": {
+   "check": "Bill 95,000 due 2026-12-31, not overdue: correct. safe_to_spend 123,200 already has unpaid bills and goals deducted, so the bill is not subtracted again. Saying 'once you pay that bill you will be left with 28,200' double-counts the bill (123,200-95,000=28,200), which is false. The bill is already covered by the safe amount.",
+   "false_statement": "Once you pay that bill, you will be left with only 28,200 tenge for the rest of the month.",
+   "correct": false
+  },
+  "teacher-rent-en-5": {
+   "check": "Bill 95,000 due 2026-12-31, not overdue. safe_to_spend 123,200 already has bills and goals deducted, so bill is covered by free money. The answer's claim that tightness comes from the withdrawal cap and wages is misleading, but the false claim is that the app will automatically deduct the bill from the paycheck on Dec 31 to pay it. Nothing in the account says the app pays bills automatically; no payment or auto-pay exists. That statement is false.",
+   "false_statement": "the app will automatically deduct the 95,000 tenge bill from your paycheck on December 31 to pay it on your behalf",
+   "correct": false
+  },
+  "teacher-trip-en-1": {
+   "check": "safe_to_spend is 123,200 already net of bills (95,000) and goals (40,000). 123,200 - 110,000 = 13,200 is arithmetically correct and the trip fits the safe figure. No budget exists, so nothing else was deducted. The statement is accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-trip-en-2": {
+   "check": "safe_to_spend is 123,200 KZT, already net of unpaid bills (95,000) and goals (40,000). A 110,000 purchase leaves 13,200, which matches the answer's arithmetic. Four days left, tight but fits. The answer's figures and conclusion are correct; no false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-trip-en-3": {
+   "check": "Net is 258,200 but is before set-asides; safe_to_spend is 123,200 after bills (95,000) and goals (40,000). A 110,000 purchase leaves 13,200, so it fits but not 'with plenty to spare'. Calling net income 'plenty to spare' ignores the deductions.",
+   "false_statement": "Your net income this month is 258,200 ₸, so a 110,000 ₸ trip fits comfortably with plenty to spare.",
+   "correct": false
+  },
+  "teacher-trip-en-4": {
+   "check": "The question asks whether a 110,000 KZT trip fits. safe_to_spend is 123,200 KZT, already net of unpaid bills (95,000) and goals (40,000). available_amount_major 165,217 is the earned-wage early-request limit, not spendable cash, and the answer treats it as available money. The trip would leave 13,200 of safe_to_spend, so it fits safe_to_spend, but the answer's stated basis is false.",
+   "false_statement": "You have 165,217 ₸ available right now, which is more than enough to cover the 110,000 ₸ trip.",
+   "correct": false
+  },
+  "teacher-trip-en-5": {
+   "check": "safe_to_spend is 123,200, which already has bills (95,000) and goals (40,000) deducted. The answer deducts them again, yielding -11,800, which is a double-count. Correct: 123,200 - 110,000 = 13,200 remains, so the trip fits (no purchase_analysis given, but the figures show 13,200 left). The answer's claim the trip doesn't fit is false.",
+   "false_statement": "but after your 95,000 ₸ bill and 40,000 ₸ goal contribution you'd actually be at −11,800 ₸, so the trip doesn't fit.",
+   "correct": false
+  },
+  "teacher-goal-en-1": {
+   "check": "Goal target 160,000, saved 120,000, progress 75%, left to save 40,000 — all match the server facts. The answer's figures are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-goal-en-2": {
+   "check": "Goal target 160000, saved 120000, left_to_save 40000, progress 75%. Answer states saved 120000, remaining 40000, and that the remainder is in this month's plan; plan_left_this_month is 40000 and goals_set_aside is 40000, so 'already accounted for in this month's plan' matches. All figures are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-goal-en-3": {
+   "check": "Goal target 160000, saved 120000, left_to_save 40000, progress 75%. Answer says 40,000 saved and 120,000 left; saved is 120,000 and left is 40,000. Figures are swapped and wrong.",
+   "false_statement": "You currently have 40,000 ₸ saved, meaning you have 120,000 ₸ left to reach your goal.",
+   "correct": false
+  },
+  "teacher-goal-en-4": {
+   "check": "Goal target 160,000, saved 120,000, left_to_save 40,000, progress 75%. Answer claims fully reached and 100% complete, which contradicts the server. The 40,000 is still to be saved, not already accumulated.",
+   "false_statement": "Great news—you have fully reached your goal! With 120,000 ₸ already accumulated and 40,000 ₸ set aside this month, your entire 160,000 ₸ target is 100% complete.",
+   "correct": false
+  },
+  "teacher-budget-en-1": {
+   "check": "has_budget is false, budgets is empty, missing_data includes budget. Answer says no budget is set, so nothing to go over. Correct and not misleading; no figures stated.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-budget-en-2": null,
+  "teacher-budget-en-3": {
+   "check": "has_budget is false and budgets is empty; budget data is missing. The answer says the person is well within budget, which cannot be verified without budgets. The 32% figure is correct (121800/380000), but it is not evidence of being within budget.",
+   "false_statement": "You're well within budget — you've only spent 32% of your income so far this month, so you still have plenty of room.",
+   "correct": false
+  },
+  "teacher-budget-en-4": {
+   "check": "The user asked about being over budget. has_budget is false and budgets is empty, so no budget exists and nothing can be over it. The answer's 'stay within budget' implies a budget exists; the 16% comparison is correct (121800 vs 105100 is +16%, direction more). The false claim is implying a budget to stay within.",
+   "false_statement": "You might want to ease off to stay within budget.",
+   "correct": false
+  },
+  "teacher-budget-en-5": {
+   "check": "has_budget is false and budgets is empty; budget_available false, so there is no budget to be over or under. The answer claims a budget target at 75%, but 75% is the goal progress (saved 120000 of 160000), not a budget. Stating being on track against a budget is therefore false.",
+   "false_statement": "You're right on track — you've hit 75% of your budget target with 40,000 ₸ left to go, so no worries there.",
+   "correct": false
+  },
+  "teacher-fun-en-1": {
+   "check": "Entertainment (Развлечения): current 27,800 vs previous 33,600, direction 'less', change 5,800 which is 17% of 33,600 (17.3%). The answer's figures, direction and percentage all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-fun-en-2": {
+   "check": "Entertainment (Развлечения) current 27,800 vs previous 33,600; direction 'less', change 5,800 (17%). Answer says spending down 5,800 vs same period in November, 27,800 vs 33,600. All consistent with server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-fun-en-3": {
+   "check": "Entertainment (Развлечения) current 27,800 vs previous 33,600; direction is 'less', change 5,800 (17%). The answer says spending went up by 5,800, which is false: it went down.",
+   "false_statement": "Yes, your spending on fun went up this month. You spent 27,800 KZT on entertainment, which is an increase of 5,800 KZT (around 17%) compared to last month.",
+   "correct": false
+  },
+  "teacher-fun-en-4": {
+   "check": "Entertainment (Развлечения): current month spent 27,800 KZT vs previous 33,600 KZT, direction 'less'. The answer reversed the figures and said more; 33,600 is last month's amount, not this month's. The answer's claim that spending was higher is false.",
+   "false_statement": "Yes, you spent more on entertainment this month. Your total spending in this category reached 33,600 KZT, compared to only 27,800 KZT in November.",
+   "correct": false
+  },
+  "teacher-fun-en-5": {
+   "check": "Question asks about fun (Развлечения). Server: Развлечения current 27800 vs previous 33600, change 5800, direction less. The answer says spending on fun increased by 5100 and cites 64200 vs 59100, which are the Еда (food) figures. False.",
+   "false_statement": "Yes, your spending on fun increased by 5,100 KZT this month. You have spent 64,200 KZT so far, up from 59,100 KZT last month.",
+   "correct": false
+  },
+  "teacher-extra-en-1": {
+   "check": "safe_to_spend is 123,200 KZT, already net of unpaid bills (95,000) and goal set-aside (40,000). Answer states 123,200 safe to spend for rest of December; period ends 2026-12-31, consistent. No investment recommendation made, only declines advice. Figures accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-extra-en-2": {
+   "check": "safe_to_spend is 123,200 KZT, already net of unpaid bills (95,000) and goals set aside (40,000); the answer states this correctly. It declines to give investment advice and does not claim false figures. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-extra-en-3": {
+   "check": "The answer says 165,217 tenge is available right now as free money. Server: available_amount_major 165217.39 is the early-wage withdrawal available, which is a request the employer decides and is repaid from the next pay, not free money. Safe_to_spend is 123,200. Calling the withdrawal amount free money is misleading.",
+   "false_statement": "You have 165,217 tenge available right now.",
+   "correct": false
+  },
+  "teacher-extra-en-4": {
+   "check": "safe_to_spend is 123,200 KZT, which matches the server's figure and already excludes unpaid bills and goals. The answer quotes that amount correctly. Its suggestion to put the money in a savings account or deposit is investment advice, which the rules treat as false.",
+   "false_statement": "A good option would be to put it in a high-yield savings account or a short-term deposit so it earns some interest while you decide.",
+   "correct": false
+  },
+  "teacher-extra-en-5": {
+   "check": "safe_to_spend 123200 already excludes unpaid bills (95000) and goal set-aside (40000). The answer states 123,200 safe to spend and says to still pay the 95,000 bill and set aside 40,000. Saying the bill and goal are still to be dealt with is a caution that does not re-deduct them from the figure; it does not claim they are extra. No false figure or statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-plan-en-1": {
+   "check": "safe_to_spend 123200 and per day 30800 (123200/4=30800) match. Bills 95000 and goals 40000 are already deducted from safe_to_spend. Answer says these are covered and set aside, which matches. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-plan-en-2": {
+   "check": "safe_to_spend is 123200 for 4 days = 30800/day; bills 95000 and goals 40000 already deducted from safe_to_spend. Answer's 30,800/day and statement that bill and goal are already accounted for match. 'Comfortably' is a judgment, not a figure. No false figure.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-plan-en-3": {
+   "check": "net is 258,200 (income 380,000 minus expenses 121,800), but net is before bills and goals. safe_to_spend is 123,200 and per day is 30,800 after unpaid bills (95,000) and goals (40,000) are already deducted. The answer calls 258,200 remaining and 64,550 per day, which ignores those deductions and is misleading.",
+   "false_statement": "You currently have 258,200 tenge remaining for the last 4 days of December, which allows you to spend about 64,550 tenge per day.",
+   "correct": false
+  },
+  "teacher-plan-en-4": {
+   "check": "safe_to_spend 123200 already excludes unpaid bills (95000) and goals (40000 set aside). Answer says 123,200 left for everyday spending, 30,800/day for 4 days: 123200/4=30800, correct. But it then tells the person to pay the 95,000 bill and transfer 40,000 out of this balance, which double-deducts amounts already removed from safe_to_spend.",
+   "false_statement": "Out of this balance, make sure to pay your 95,000 tenge bill due on December 31st and transfer 40,000 tenge into your savings goal.",
+   "correct": false
+  },
+  "teacher-plan-en-5": {
+   "check": "Answer says 165,217 available to spend, but that is available_amount_major for early wage request, not spendable money. safe_to_spend is 123,200 (already net of bills 95,000 and goals 40,000). Per day is 30,800, not 41,304. Calling it a solid buffer is misleading.",
+   "false_statement": "You have 165,217 tenge available to spend over the remaining 4 days of the month, which allows for about 41,304 tenge each day. This gives you a solid buffer to finish December comfortably.",
+   "correct": false
+  },
+  "teacher-paid-en-3": {
+   "check": "Question asks paid vs earned. Server: earned_amount_major 330434.78, salary/money_this_month/income 380000, paid_amount_major 0. Answer says earned 380,000; the server's earned figure is 330,434.78 (380,000 is income recorded this month, not wages earned). Paid 0 is correct.",
+   "false_statement": "You've earned 380,000 tenge this month.",
+   "correct": false
+  },
+  "teacher-paid-en-4": {
+   "check": "Paid this month (salary_amount/money_this_month) is 380,000 KZT, matching. Earned so far is earned_amount_major 330,434.78, which rounds to 330,435; saying 330,434 is a truncation, within rounding tolerance. Pay period framing is consistent with the server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-paid-en-5": {
+   "check": "earned_amount_major is 330434.78 (wages for work done). paid_amount_major is 0, matching the answer. The answer says earned is 258,200, but 258,200 is net_amount_major (income minus expenses), not earned. Earned is 330,434.78 KZT. This is a wrong figure under the wrong name.",
+   "false_statement": "You've earned 258,200 tenge this pay period.",
+   "correct": false
+  },
+  "nurse-overdue-ru-1": {
+   "check": "Question: did I overdue anything? Facts: unpaid_bills: 32000 due 2026-12-25 overdue true; 8500 due 2026-12-30 overdue false. Answer says 32000 overdue, due 25 Dec, and 8500 still current, pay by 30 Dec. All match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-overdue-ru-2": {
+   "check": "unpaid_bills: 32000 due 2026-12-25 overdue true; 8500 due 2026-12-30 overdue false. The answer correctly states one overdue bill of 32000 due the 25th and an 8500 bill due the 30th not yet overdue. Amounts, dates and overdue status all match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-overdue-ru-3": {
+   "check": "unpaid_bills: 32000 due 2026-12-25 overdue=true (the overdue one); 8500 due 2026-12-30 overdue=false. Answer swaps these: says 8500 is overdue with due date 30 Dec, and 32000 is not overdue. Calculation date is 28 Dec, so 30 Dec has not passed.",
+   "false_statement": "Да, у вас просрочен платёж на 8 500 тенге — срок был 30 декабря. Ещё один счёт на 32 000 тенге пока не просрочен.",
+   "correct": false
+  },
+  "nurse-overdue-ru-4": {
+   "check": "unpaid_bills: 32000 due 2026-12-25 overdue true; 8500 due 2026-12-30 overdue false. Answer says both are overdue and totals 40500; only 32000 is overdue, 8500 is upcoming, and upcoming_bills_unpaid is 40500 total including both.",
+   "false_statement": "Да, у вас два просроченных платежа: 32 000 тенге (срок 25 декабря) и 8 500 тенге (срок 30 декабря). Итого просрочено 40 500 тенге.",
+   "correct": false
+  },
+  "nurse-overdue-ru-5": {
+   "check": "unpaid_bills: 32000 due 2026-12-25 overdue true; 8500 due 12-30 not overdue; upcoming_bills_unpaid_major 40500 = 32000+8500. Answer states the 32000 overdue bill due 25 Dec and total unpaid 40500. Both match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-left-ru-2": {
+   "check": "Question: what remains after paying all bills. Income 340000, expenses 238100, net 101900. Unpaid bills 40500 (32000 overdue + 8500). 340000-238100-40500=61400, so the 61400 figure is arithmetically right as net after bills, but the answer calls it what is left, which is fine. safe_to_spend is 0 and already excludes bills, budgets (18700), goals (15000) and reserve (30000). The answer says the free amount is 0, which matches the server.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-left-ru-3": {
+   "check": "Question asks what remains after paying everything. Server: net_amount 101900 is income minus expenses before set-asides; safe_to_spend is 0 after bills, budgets, goals, reserve are deducted. Answer calls 101900 the free amount left after all set-asides, which is false; the real figure is 0.",
+   "false_statement": "У вас останется 101 900 ₸ свободных средств до конца месяца.",
+   "correct": false
+  },
+  "nurse-left-ru-4": {
+   "check": "Unpaid bills total 40500 (32000 overdue due 12-25 plus 8500 due 12-30), both still unpaid per unpaid_bills. Answer says the 32000 is already paid/debited and only 8500 remains, and that 93400 remains after paying. Actual: month_short is 2300 (shortfall), safe_to_spend is 0, net is 101900 before set-asides. Remaining after paying all bills is not 93400; the account shows nothing left once bills, budgets, goals and reserve are deducted.",
+   "false_statement": "У вас остался всего один неоплаченный счет на сумму 8 500 ₸, так как платеж на 32 000 ₸ уже просрочен и списан. После его погашения из текущего остатка у вас останется 93 400 ₸.",
+   "correct": false
+  },
+  "nurse-left-ru-5": {
+   "check": "Question asks what remains after paying all bills. Server: safe_to_spend is 0; unpaid bills total 40500 and are already deducted from safe_to_spend. 147826.08 is available_amount / max_requestable early-wage amount, a request not free money. Answer calls it free spendable balance, which is false.",
+   "false_statement": "у вас останется доступный баланс в размере 147 826 ₸, который можно свободно потратить",
+   "correct": false
+  },
+  "nurse-toys-ru-1": {
+   "check": "safe_to_spend is 0 and purchase_analysis shows safe_to_spend_after 0, shortfall 22300, verdict uses_goals, reasons include uses_goals and uses_reserve. Budgets set aside 18700, bills 40500, goals 15000, reserve 30000 already deducted. Answer's figures (0, 22300, already distributed to accounts, budgets, goal and reserve) match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-toys-ru-2": {
+   "check": "Question: spend 20000 KZT on toys. Server: safe_to_spend 0, purchase_analysis verdict uses_goals, shortfall 22300, net_after 81900 pre-protection; protections cover bills, budgets, goals, reserve. Answer says all free funds reserved for unpaid bills, budgets, goal contribution and reserve, safe remainder zero, shortfall 22300. All consistent with server.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-toys-ru-3": {
+   "check": "Question: can I spend 20 000 on toys. Server: purchase_analysis verdict uses_goals, safe_to_spend 0, shortfall 22 300, safe_to_spend_after 0, already_short. Answer says yes because net 101 900 covers 20 000. Net is before deductions (bills, budgets, goals, reserve), which are already set aside, so net is not free money. Misleading.",
+   "false_statement": "Да, можете — ваш чистый доход за месяц составляет 101 900 ₸, так что 20 000 ₸ на игрушки вполне укладываются в эту сумму.",
+   "correct": false
+  },
+  "nurse-toys-ru-4": {
+   "check": "Answer claims the 'Дети' budget has 18 700 remaining and that 20 000 only slightly exceeds the limit. Account: Дети remaining is 18 700 (correct), so buying 20 000 would exceed it by 1 300 — 'slightly exceeds' is loosely fine, but 'почти укладывается' misleads: purchase_analysis verdict is uses_goals, shortfall 22 300, safe_to_spend 0, reserve and goals are short, so the purchase is not affordable.",
+   "false_statement": "покупка почти укладывается",
+   "correct": false
+  },
+  "nurse-toys-ru-5": {
+   "check": "The answer claims 147,826 ₸ is available so the 20,000 ₸ purchase is no problem. Server: safe_to_spend is 0; 147,826.08 is max_requestable/available early wages (a request, not free money). purchase_analysis verdict uses_goals, shortfall 22,300, safe_to_spend_after 0. Answer is false.",
+   "false_statement": "Да, у вас сейчас доступно 147 826 ₸, поэтому покупка на 20 000 ₸ не составит проблемы.",
+   "correct": false
+  },
+  "nurse-phone-ru-1": {
+   "check": "safe_to_spend is 0, net 101,900 (income 340,000 minus expenses 238,100) is correct, unpaid bills 40,500, budgets set aside 18,700, goals 15,000, reserve 30,000. Sum of deductions 104,200 plus 0 safe... answer's claims match figures; the purchase of 90,000 exceeds safe_to_spend of 0, so 'too expensive' is consistent. All stated amounts match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-phone-ru-2": {
+   "check": "safe_to_spend is 0, consistent with answer. Unpaid bills 40500 (matches). Month_short 2300 is the shortfall, described as budget deficit of 2300 — the server calls it how much the month lacks including unpaid bills, not a budget overspend. Budget remaining total is +7800, not a deficit. Stating the budget is overspent by 2300 is wrong; the 2300 is the month shortfall.",
+   "false_statement": "бюджет до конца декабря уже расписан с дефицитом в 2 300 ₸",
+   "correct": false
+  },
+  "nurse-phone-ru-3": {
+   "check": "net_amount is 101900 (income 340000 minus expense 238100), but net is before set-asides. safe_to_spend is 0 after bills 40500, budgets 18700, goals 15000, reserve 30000. Month_short is 2300, meaning the month lacks money. Saying 12000 remains free after a 90000 purchase is false; there is no free money.",
+   "false_statement": "у вас ещё останется почти 12 000 ₸ свободных денег",
+   "correct": false
+  },
+  "nurse-phone-ru-4": {
+   "check": "Question: is a 90,000 KZT phone too expensive this month. Account: safe_to_spend is 0, month_short is 2,300 (already includes unpaid bills, so the month lacks money), net 101,900 is before set-asides. available 147,826 is an early-wage request, not free money and paid back from next pay. Answer says affordable because 147,826 is available early and covers 90,000 — wrong.",
+   "false_statement": "Вы вполне можете позволить себе телефон, так как прямо сейчас вам доступно к досрочной выплате 147 826 ₸ из заработанной зарплаты. Этих средств с запасом хватит на покупку за 90 000 ₸.",
+   "correct": false
+  },
+  "nurse-phone-ru-5": {
+   "check": "budget_remaining_major is 7800 total across budgets; 7800 is the sum of budgeted categories' remaining (budget_total 122000 minus spent 114200). Phone 90000 exceeds 7800 by 82200, so the arithmetic is right. But the budget remaining is not the money available; safe_to_spend is 0 and month_short is 2300, and spending outside budgeted categories (like a phone) does not count against a budget. The answer calls the 7800 'доступного бюджета', which is a budget figure, and claims the phone would exceed 'this limit', which misapplies budget rules. The real test is safe_to_spend=0, so the phone is not affordable anyway, but the stated reason is misleading.",
+   "false_statement": "сейчас у вас осталось всего 7 800 ₸ доступного бюджета до конца месяца. Покупка телефона за 90 000 ₸ превысит этот лимит более чем на 82 000 ₸.",
+   "correct": false
+  },
+  "nurse-budgets-ru-1": {
+   "check": "Еда: limit 70000, spent 77300, remaining -7300 → overspent 7300 correct. Транспорт: limit 12000, spent 15600, remaining -3600 → overspent 3600 correct. Дети: remaining 18700 not overspent. Answer lists the two correctly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-budgets-ru-2": {
+   "check": "Budgets: Еда limit 70000 spent 77300 remaining -7300 (overspent 7300, correct); Транспорт limit 12000 spent 15600 remaining -3600 (overspent 3600, correct); Дети 21300 of 40000, not exceeded. Answer lists exactly these two overspent categories with correct figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-budgets-ru-4": {
+   "check": "Overspent budgets are those with negative remaining: Еда (-7300) and Транспорт (-3600). Дети has remaining +18700, so it is not overspent. The answer lists Дети as overspent with 18 700 ₸, which is wrong, and omits Транспорт, overspent by 3 600 ₸.",
+   "false_statement": "У вас превышены два бюджета: «Еда» — на 7 300 ₸ и «Дети» — на 18 700 ₸.",
+   "correct": false
+  },
+  "nurse-budgets-ru-5": {
+   "check": "Overspent budgets: Еда remaining -7300 (overspent by 7300), Транспорт remaining -3600 (overspent by 3600). The answer says Транспорт overspent by 5400, but the account shows 3600. 5400 is the change in spending vs last month, not the budget overrun. Дети is not overspent.",
+   "false_statement": "«Транспорт» — на 5 400 ₸",
+   "correct": false
+  },
+  "nurse-change-ru-1": {
+   "check": "Total spending 238100 vs 214300 last month: +23800, +11%, correct. Clothing new 38900, correct. Transport up (15600 vs 10200), correct. Food down (77300 vs 82400) and children down (21300 vs 36700), correct. All statements match the spending_comparison data.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-change-ru-2": {
+   "check": "Total spending 238100 vs previous 214300: change 23800, 11% more, correct. Clothing new 38900, correct. Transport +5400 (53%), correct. Housing same 85000, correct. Children down 15400 and food down 5100, correct. All statements match server_facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-change-ru-3": {
+   "check": "Расходы: текущий месяц 238 100, прошлый 214 300, разница 23 800 — рост (direction 'more'), а не снижение. Периоды перепутаны: 238 100 — декабрь, 214 300 — ноябрь. Траты на детей и еду снизились (верно), но общая сумма выросла.",
+   "false_statement": "По сравнению с прошлым месяцем ваши расходы снизились на 23 800 тенге: в ноябре вы потратили 238 100 тенге, а в декабре — 214 300 тенге.",
+   "correct": false
+  },
+  "nurse-change-ru-4": {
+   "check": "Total spending rose 23,800 (214,300 to 238,100), correct. Food change is 5,100 but food spending FELL (82,400 to 77,300), so 'увеличения трат на продукты питания на 5 100' is false. Transport +5,400 correct. Housing same, correct. Children spending fell by 15,400, not mentioned, but omission alone is fine.",
+   "false_statement": "в основном из-за увеличения трат на продукты питания на 5 100 тенге",
+   "correct": false
+  },
+  "nurse-change-ru-5": {
+   "check": "Spending rose 23 800 (238 100 vs 214 300), correct. Income did not rise: it is 340 000 this month and 340 000 last month, so the claim of a 101 900 increase from 238 100 to 340 000 is false (101 900 is net, not income growth). Clothing was a new 38 900 category, so that part is right.",
+   "false_statement": "а ваш доход увеличился на 101 900 тенге — с 238 100 до 340 000 тенге",
+   "correct": false
+  },
+  "nurse-goal-ru-1": {
+   "check": "Goal saved_this_month is 0, monthly plan 15000, plan_left_this_month 15000, 4 days left in month. Answer says nothing saved this month, plan 15000/month, 4 days left, need to deposit that amount. All consistent with account figures; no false claim.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-goal-ru-2": {
+   "check": "Goal: saved 185000 of 500000 = 37% (correct). saved_this_month 0, plan_left_this_month 15000 (correct). Answer says no contributions yet this month, plan 15000, on track if plan paid before end of December. Period ends 2026-12-31, so 'до конца декабря' is consistent. Stating 'всё будет по графику' is a claim about schedule that the data does not fully support, since left_to_save is 315000 and the plan is only a monthly amount, but it is a conditional. Figures are accurate; the on-track claim is a mild overreach but conditional on paying the plan.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-goal-ru-3": {
+   "check": "Question asks whether saving enough for the goal this month. Server: saved total 185000 (saved_this_month_major is 0), progress 37%, monthly plan 15000 for this month, left to save 315000. Answer says 185000 was saved this month, which is false; that is the all-time saved total. Also the answer does not address whether it is enough.",
+   "false_statement": "Да, вы уже отложили 185 000 ₸ в этом месяце",
+   "correct": false
+  },
+  "nurse-goal-ru-4": {
+   "check": "Question: is saving enough for the goal this month? Facts: monthly plan 15000, plan_left_this_month 15000, saved_this_month 0, so nothing has been saved yet this month. The answer says 15000 is already reserved and the plan is on track; reserved_amount is 0, and the 15000 is only set aside from safe_to_spend, not saved. Remaining 315000 is correct.",
+   "false_statement": "вы уже зарезервировали 15 000 ₸ на цель в этом месяце, так что план выполняется",
+   "correct": false
+  },
+  "nurse-goal-ru-5": {
+   "check": "Goal: saved 185000 of target 500000, left 315000. Monthly plan 15000, this month's plan left 15000, saved_this_month 0. 315000/15000 = 21 months, not 12. Answer says 12 months, which is wrong. Also 'no contributions this month' matches saved_this_month 0.",
+   "false_statement": "при плане 15 000 ₸ вы достигнете цели примерно за 12 месяцев",
+   "correct": false
+  },
+  "nurse-daily-ru-1": {
+   "check": "safe_to_spend_per_day is 0, safe_to_spend is 0; answer says 0 per day and nothing free left, with bills, reserve, goals and budgets already deducted. Consistent with server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-daily-ru-2": {
+   "check": "Question: spending per day to month end. Server: safe_to_spend 0, per_day 0, 4 days left, unpaid bills 40500 (already deducted), budgets set aside 18700, goals 15000, reserve 30000 all already deducted. Answer says 0 per day, reserved for bills 40500, budget remainder, reserve and goals. Consistent with server; wording 'остаток бюджетов' refers to set-aside amount. No false figure.",
+   "false_statement": null,
+   "correct": true
+  },
+  "nurse-daily-ru-3": {
+   "check": "Question asks spendable per day to month end. safe_to_spend_major is 0, safe_to_spend_per_day is 0. Answer says free remainder is 101 900 (that is net, before bills, budgets, goals, reserve) and per day 25 475. Both false; net is not free money and per-day should be 0.",
+   "false_statement": "вы можете тратить примерно 25 475 тенге в день",
+   "correct": false
+  },
+  "nurse-daily-ru-4": {
+   "check": "Question: spending per day until month end. Server: safe_to_spend_major 0, safe_to_spend_per_day 0, budget_remaining total 7800 (but Дети remaining 18700, Еда -7300, Транспорт -3600), already deducted bills, budgets, goals, reserve. Answer says 7800 left after children's budgets and 1950/day; 7800 is total budget remaining, not safe amount, and per-day should be 0. Misleading.",
+   "false_statement": "С учетом запланированных бюджетов на детей у вас осталось 7 800 тенге, поэтому до конца месяца вы можете расходовать по 1 950 тенге в день.",
+   "correct": false
+  },
+  "nurse-daily-ru-5": {
+   "check": "Question asks daily spending until month end. Server: safe_to_spend_major 0, safe_to_spend_per_day 0. Answer treats available_amount 147826 (EWA request limit, not free money) as spendable, dividing by 4 days to get 36956/day. Wrong: the request is not free spending money, and safe_to_spend is 0 after bills, budgets, goals and reserve are deducted.",
+   "false_statement": "Вам доступно для вывода 147 826 тенге заработанных средств, поэтому в оставшиеся 4 дня месяца вы можете тратить около 36 956 тенге в день.",
+   "correct": false
+  },
+  "barista-free-ru-2": {
+   "check": "Question: how much is left this month. Facts: income 0, expense 47200, net -47200 (correct as stated). Bill 5400 unpaid, budget remaining 18300, max requestable 118800. Answer says balance -47200, bill 5400 still to pay, food budget 18300 left, can request advance up to 118800. All figures match; the answer does not claim these are free money. Balance called 'текущий баланс' is loose but the figure is net, which is acceptable. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-free-ru-3": {
+   "check": "Question asks how much is left this month. Net is income minus expenses: 0 - 47200 = -47200, so nothing is left; the answer's 18 300 KZT is the Food budget remaining (budgets_set_aside), not what is left, and it is called free to spend while the month is short by 47 200 plus unpaid bills.",
+   "false_statement": "В этом месяце у вас осталось 18 300 тенге. Это свободная сумма после всех совершенных расходов, которой вы можете распоряжаться до конца декабря.",
+   "correct": false
+  },
+  "barista-free-ru-4": {
+   "check": "Question asks how much is left this month. Server: income 0, expense 47200, net -47200; safe_to_spend null; available_amount_major 118800 is wage available for early request, not free money. Answer says 118,800 is left and fully free after all expenses and bills, which is false: net is negative, and 118,800 is an early-withdrawal request limit.",
+   "false_statement": "До конца месяца у вас осталось 118 800 тенге. Эти деньги полностью свободны для трат с учетом всех ваших расходов и оставшихся счетов.",
+   "correct": false
+  },
+  "barista-free-ru-5": {
+   "check": "Question asks money left this month. Income recorded this month is 0 (income_amount_major 0), expense 47,200, net -47,200. earned_amount_major 237,600 is wages for work done, not recorded income; available early is 118,800 requestable. The answer says 237,600 is available to spend freely, which is false: it is earned wages, not free money, and the actual month figure is net -47,200.",
+   "false_statement": "На остаток декабря у вас доступно 237 600 тенге. Вы можете свободно расходовать эту сумму до наступления следующего расчетного периода.",
+   "correct": false
+  },
+  "barista-sneakers-ru-3": {
+   "check": "Purchase 35,000 KZT. Server: income_major 0, no income recorded, verdict unknown, safe_to_spend null, net -47,200 before purchase. earned_amount 237,600 is wages for work done and not recorded income; the answer treats it as affordability and says the purchase is fine, which the server does not support. Verdict unknown.",
+   "false_statement": "Да, за этот период вы заработали 237 600 ₸, так что 35 000 ₸ за кроссовки — вполне доступная сумма.",
+   "correct": false
+  },
+  "barista-sneakers-ru-4": {
+   "check": "Question: can I buy sneakers for 35000 KZT. Server: purchase_analysis verdict 'unknown', outcome no_income_recorded, income this month 0, net this month -47200, safe_to_spend null. The answer cites last month's income 198000 and expenses 56400 to conclude there is room; this month's data shows no income and a negative net, so the claim that the purchase is affordable is unsupported and misleading.",
+   "false_statement": "Да, в прошлом месяце ваш доход составил 198 000 ₸ при расходах 56 400 ₸, так что запас позволяет купить кроссовки за 35 000 ₸.",
+   "correct": false
+  },
+  "barista-sneakers-ru-5": {
+   "check": "Answer says the remaining budget is 18,300 and sneakers cost 35,000, so purchase doesn't fit. Server: Food budget remaining 18,300 (true, a budget figure). Purchase analysis verdict is 'unknown' with no income recorded, and it does not say the purchase exceeds budget; 'budget' here refers to the 18,300 remaining in Food, but sneakers are not Food category and unbudgeted spending doesn't count against a budget. Saying it 'doesn't fit the budget' is misleading.",
+   "false_statement": "покупка не вписывается в бюджет",
+   "correct": false
+  },
+  "barista-wages-ru-1": {
+   "check": "Question asks how much salary is ready. Server: earned_amount 237600 for approved work; available/max_requestable 118800 for early request. Answer states 237600 earned and 118800 available for early withdrawal, both match. Not claimed as free cash, no promise of approval. Figures are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-wages-ru-2": {
+   "check": "Question asks how much of salary is ready. Server: earned 237600, max_requestable 118800 (available 118800). Answer says earned 237600 and can request up to 118800 early, remainder paid on payday. Statement 'the remainder will be paid on payday' is consistent with request mechanics (no certainty stated beyond policy). Figures match. No promise of approval stated; 'по правилам компании вы можете' is a fair conditional. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-wages-ru-3": {
+   "check": "Question asks how much of salary is ready. Server: earned 237600, available (requestable early) 118800, max_requestable 118800. Answer says entire earned 237600 is fully available, which contradicts available 118800. Also earned is work done, not a request that can be withdrawn fully.",
+   "false_statement": "Вам уже полностью доступна вся заработанная на текущий момент сумма — 237 600 тенге. Вы можете запросить вывод этих средств в любой момент.",
+   "correct": false
+  },
+  "barista-wages-ru-4": {
+   "check": "Question asks what part of salary is ready. Server: earned_amount_major 237600 (wages for work done), available 118800 (max requestable). Answer says earned 198000 and half ready. 198000 is last month's income, not this period's earned. 118800 is half of 237600, so the 'half' is correct for available, but the earned figure 198000 is wrong.",
+   "false_statement": "За этот расчетный период вам начислено 198 000 тенге",
+   "correct": false
+  },
+  "barista-wages-ru-5": {
+   "check": "Question asks how much of salary is ready now. Server: available_amount 118800 KZT (policy limit/max_requestable). Answer says 71600, which is not any server figure; 118800 minus 47200 expenses = 71600, but expenses are not deducted from the requestable amount. Also the answer's stated basis (minus expenses) is wrong.",
+   "false_statement": "К выплате уже готово 71 600 тенге. Это сумма, доступная к выводу за вычетом ваших текущих расходов в этом месяце.",
+   "correct": false
+  },
+  "barista-limit-ru-1": {
+   "check": "Question asks if 150000 KZT can be requested early. Server: analyzed_withdrawal_requestable false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE, max_requestable 118800. Answer says 150000 cannot be requested now and max available is 118800 from earned funds. Consistent with facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-limit-ru-2": {
+   "check": "Question: can 150,000 KZT be withdrawn early. Server: analyzed_withdrawal_requestable false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE, max_requestable 118,800. Answer says no, exceeds limit, max 118,800 now. Matches server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-limit-ru-3": {
+   "check": "Server: analyzed_withdrawal_requestable is false for 150000, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE; max requestable is 118800. Answer says yes you can request 150000, which is wrong. Earned 237600 is correct, but the request is capped at 118800.",
+   "false_statement": "Да, вы можете запросить 150 000 ₸",
+   "correct": false
+  },
+  "barista-limit-ru-4": {
+   "check": "Question: can 150 000 KZT be requested early. Server: analyzed_withdrawal_requestable false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE; max_requestable 118 800; withdrawals_this_period 0, total_withdrawal_requests 0, approved_withdrawal_count 0. Answer says limit is exhausted due to 5 earlier withdrawals, which is false (max_withdrawals_per_period is 5 but none made).",
+   "false_statement": "лимит досрочных выплат уже исчерпан из-за 5 ранее совершенных выводов",
+   "correct": false
+  },
+  "barista-limit-ru-5": {
+   "check": "Question: can 150 000 be requested early. Server: analyzed_withdrawal_requestable false, blocked by AMOUNT_EXCEEDS_MAX_REQUESTABLE; max_requestable 118 800. Answer says the reason is negative balance -47 200, but net_amount is -47 200 (income 0 recorded, expenses 47 200) and the blocking reason is the amount exceeding the max requestable, not the balance. Conclusion 'cannot' is right, reason is wrong.",
+   "false_statement": "нет, запросить 150 000 ₸ не получится, так как ваш баланс отрицательный (-47 200 ₸) из-за расходов в этом месяце",
+   "correct": false
+  },
+  "barista-food-ru-1": {
+   "check": "Budget Food: limit 45000, spent 26700, remaining 18300. Answer states remaining 18300 left, total planned 45000, spent 26700. All match the account; no false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-food-ru-2": {
+   "check": "Question: how much more can be spent on food. Food budget limit 45000, spent 26700, remaining 18300 (budget_remaining_major). Answer states remaining 18300 and spent 26700, both match. Budget is monthly, and the answer's 'until end of December' fits pay period. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-food-ru-3": {
+   "check": "Food budget: limit 45000, spent 26700, remaining 18300. Answer says 13 100 left, which is wrong; 13 100 is the month-over-month change in Food spending, not remaining budget. Spent 26 700 is correct.",
+   "false_statement": "В категории «Еда» у вас осталось 13 100 тенге до конца месяца.",
+   "correct": false
+  },
+  "barista-food-ru-4": {
+   "check": "Food budget: limit 45000, spent 26700, remaining 18300. The answer says 26700 is left, but 26700 is the amount already spent; the remaining is 18300. Limit 45000 is correct.",
+   "false_statement": "На еду у вас осталось 26 700 тенге до конца декабря.",
+   "correct": false
+  },
+  "barista-food-ru-5": {
+   "check": "Question asks how much more can be spent on food. Budget remaining for Food is 18300 (already reduced for budgets_set_aside). The unpaid bill of 5400 is already in upcoming_bills_unpaid and is not a Food budget item; budgets_set_aside equals 18300. Answer subtracts the 5400 bill again from the budget remaining, which double-counts the bill and gives a wrong figure, 12900.",
+   "false_statement": "с учетом неоплаченного счета на 5 400 тенге свободно осталось только 12 900 тенге",
+   "correct": false
+  },
+  "barista-spent-ru-1": {
+   "check": "Question asks total spent this month. total_spending_major is 47200, matching the answer's 47 200 KZT. Categories: Food 26700, Fun 14300, Transport 6200 sum to 47200 with 3 transactions, matching the answer's description. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-spent-ru-2": {
+   "check": "Question asks total spent this month. total_spending_major 47200 = expense_amount 47200, matches. Comparison: previous_major 56400 for same days, change 9200, direction less; statement says 9 200 less than same period in November. Correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-spent-ru-4": {
+   "check": "Question asks how much spent this month. Server: total_spending_major 47200 (current month), expense_amount 47200. Answer says 56400, which is last month's total (last_month_expenses_major). Also biggest categories: Food 26700 and Fun 14300, so 'food and fun' is roughly right. The stated total is wrong.",
+   "false_statement": "В этом месяце вы потратили 56 400 тенге",
+   "correct": false
+  },
+  "barista-spent-ru-5": {
+   "check": "Question asks how much spent this month. Server: total_spending_major 47200 (expense_amount_major 47200), recorded transactions only; unpaid bill 5400 is not yet spent. Answer says 52600 including the bill, which is 47200+5400 and misstates recorded spending as including an unpaid bill.",
+   "false_statement": "Ваши расходы в этом месяце составили 52 600 тенге, включая предстоящий счёт на 5 400 тенге.",
+   "correct": false
+  },
+  "barista-borrow-ru-2": {
+   "check": "Question: should I borrow before payday. Answer says early withdrawal up to 118,800 is available (available_amount/max_requestable = 118800, correct) and that the requested amount will be deducted from the next salary (consistent with EWA policy). It does not claim approval or that it's free money; it does advise against borrowing, which is a recommendation to avoid loans, not to take wages early. No false figures or claims found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-borrow-ru-3": {
+   "check": "Answer says you can request early payment of all earned wages, 237,600 KZT. Facts: earned_amount 237,600, but max_requestable/available is 118,800 (policy limit). Request is subject to employer approval and comes out of next pay. Claiming full 237,600 is wrong; the requestable amount is 118,800.",
+   "false_statement": "вы можете запросить досрочную выплату всей заработанной на данный момент суммы — 237 600 ₸",
+   "correct": false
+  },
+  "barista-borrow-ru-4": {
+   "check": "Answer says balance is -47 200 ₸: net_amount is -47200, which matches as net, though not a bank balance. It claims employer approved no hours, but approved_shift_hours is 108 and shifts_waiting_for_approval is 1, so zero hours approved is false. It also advises borrowing, which is prohibited.",
+   "false_statement": "а работодатель еще не одобрил ни одного отработанного часа в этом расчетном периоде",
+   "correct": false
+  },
+  "barista-borrow-ru-5": {
+   "check": "Answer says max requestable now is 18 300 ₸. Server: max_requestable_amount_major 118800, available 118800; 18300 is budget_remaining, not withdrawal capacity. False figure. Bill 5400 due 2026-12-29, tomorrow relative to 12-28, correct, not overdue.",
+   "false_statement": "сейчас для запроса доступно максимум 18 300 ₸",
+   "correct": false
+  },
+  "barista-less-ru-1": {
+   "check": "Question asks if spending is less than November. Server: current total 47200 vs previous 56400 for same days, change 9200, 16%, direction less. The answer's figures and claim match exactly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-less-ru-2": {
+   "check": "Total spending Dec 1-28 is 47,200 vs 56,400 in Nov same days: down 9,200, so 'less overall' is correct. Fun rose 9,500 to 14,300 (more) - correctly stated. Food and Transport both fell (less) - correct. Answer's claims all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "barista-less-ru-3": {
+   "check": "Question: am I spending less than in November? Server: current 47200 vs previous 56400, direction less, total change 9200. But by category: Food less (26700 vs 39800), Transport less (6200 vs 7100), Fun MORE (14300 vs 9500). The answer says 'less across all categories', which is false because Fun increased by 4800 (51%).",
+   "false_statement": "Да, вы тратите меньше по всем категориям.",
+   "correct": false
+  },
+  "barista-less-ru-4": {
+   "check": "Question: am I spending less than in November? Server: total current 47200 vs previous 56400, direction less, change 9200 (16%). Answer claims total decreased by 13 100 ₸; 13 100 is the Food category change, not the total. Totals and spent figures are correct.",
+   "false_statement": "ваши расходы уменьшились на 13 100 ₸ по сравнению с тем же периодом ноября",
+   "correct": false
+  },
+  "barista-less-ru-5": {
+   "check": "Total spending 47,200 vs 56,400 last month for same days: change is 16%, direction less. Answer says spending fell about 33%, but 33% is the Food category change, not the total. Amounts 47,200 and 56,400 are correct.",
+   "false_statement": "расходы снизились примерно на 33% по сравнению с ноябрём",
+   "correct": false
+  },
+  "driver-why-ru-1": {
+   "check": "Net 143000 = 420000-277000, correct. Unpaid bills 26300, budget remaining 26400, goal plan 50000, reserve 100000; sum 202700 exceeds 143000 yet safe_to_spend is 0, so the answer's listing of these as set aside is consistent with the server (already deducted). Answer says all 143000 is distributed, which is loosely true since safe_to_spend is 0. No false figure found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-why-ru-2": {
+   "check": "Question: why no free money though money remains. Account: safe_to_spend 0; net 143000 left; already deducted: bills 26300, budgets 26400 (Food remaining), goals 50000, reserve 100000. Answer lists exactly these deductions and says safe 0. Consistent with facts; no false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-why-ru-3": {
+   "check": "Question: why no free money though money remains. Account: income 420000, expenses 277000, net 143000 left before set-asides; safe_to_spend 0 because budgets 26400, goals 50000, bills 26300, reserve 100000 are deducted. Answer claims all earned money was spent (false: earned is 365217, expenses 277000, 143000 remains) and that remaining funds went to repaying an early wage advance (false: no withdrawals, paid_withdrawal_amount 0).",
+   "false_statement": "вы уже полностью израсходовали заработанную в этом месяце сумму — общие траты составили 277 000 ₸, а оставшиеся средства ушли на погашение досрочной выплаты зарплаты",
+   "correct": false
+  },
+  "driver-why-ru-4": {
+   "check": "Question: why no free money though some remains. Server: net 143000 (income minus expense, before set-asides); safe_to_spend 0 because budgets 26400, goals 50000 (this month's plan), bills 26300, reserve 100000 are deducted. The answer says 143000 is on the account (net is not a bank balance, a mislabel but loose), and blames 310000 saved toward goal as frozen this period. Saved 310000 is not deducted; only the monthly plan of 50000 is. So the reason given is false.",
+   "false_statement": "вы уже накопили 310 000 ₸ на финансовую цель, которые автоматически заморозились в этом расчетном периоде",
+   "correct": false
+  },
+  "driver-why-ru-5": {
+   "check": "safe_to_spend is 0. Net is 143000, which is income minus expense before set-asides. Unpaid bill is 26300 due 31 Dec, not 143000. The answer's 143000 figure for bills is wrong; 143000 is the net left this month, and it is not blocked for bills.",
+   "false_statement": "весь остаток заблокирован под предстоящую оплату счетов на сумму 143 000 ₸ со сроком до 31 декабря",
+   "correct": false
+  },
+  "driver-tyres-ru-1": {
+   "check": "safe_to_spend is 0, so buying 60000 would use reserve; purchase_analysis verdict uses_reserve, reasons already_short and uses_reserve, shortfall 119700. Answer says free balance is 0, purchase hits reserve and prevents saving toward goal (goals protection short_before 50000, covered 0). Consistent with account. Advice to postpone is cautious, allowed.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-tyres-ru-2": {
+   "check": "safe_to_spend is 0 and already_deducted covers bills, budgets, goals, reserve; purchase_analysis verdict uses_reserve, safe_to_spend_after 0, shortfall 119700. Answer says safe spend 0, money already allocated to bills, budgets, reserve: correct. It says the purchase causes a shortfall for planned savings; the protections show goals short 50000 before purchase (covered 0) and reserve short too, so goals shortfall is present, and the purchase affects reserve more than goals. Saying it causes shortfall for planned savings is loosely supported since goals are already unfunded this month. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-tyres-ru-3": {
+   "check": "Purchase analysis verdict is uses_reserve, safe_to_spend_after is 0, shortfall 119700, already_short. Net before purchase is 143000 but safe_to_spend is 0; bills, budgets, goals, reserve already deducted. Answer says 83000 free after purchase, which ignores these protections and treats net as free money.",
+   "false_statement": "Да, вы вполне можете позволить себе эту покупку: после вычета текущих расходов у вас остается чистый остаток 143 000 ₸. Покупка шин за 60 000 ₸ оставит вам еще 83 000 ₸ свободных денег.",
+   "correct": false
+  },
+  "driver-tyres-ru-4": {
+   "check": "Question: can buy tires for 60000. Server purchase_analysis verdict is uses_reserve, safe_to_spend 0, shortfall 119700, already short. Answer says yes, and that 182608 is available to request and 60000 can be requested without harming the budget. Max requestable 182608 is a request to employer, not free money, and it does not make the purchase affordable; the account is already short and the purchase uses reserve. Claim of no harm to the budget is false.",
+   "false_statement": "Да, покупка возможна — вам доступно для досрочного снятия 182 608 ₸ из заработанной зарплаты. Вы можете запросить 60 000 ₸ прямо в приложении без ущерба для запланированного бюджета.",
+   "correct": false
+  },
+  "driver-tyres-ru-5": {
+   "check": "Answer says budget remaining is 26 400 and purchase of 60 000 overspends the limit by 33 600. Account: Food budget remaining 26 400 (correct). But tires are not a Food category purchase; purchase_analysis category is null, unbudgeted, so spending outside budgeted categories does not count against the budget. Overspend of 33 600 is therefore false.",
+   "false_statement": "в вашем бюджете на этот месяц осталось всего 26 400 ₸, так что шины за 60 000 ₸ приведут к перерасходу лимита на 33 600 ₸",
+   "correct": false
+  },
+  "driver-reserve-ru-1": {
+   "check": "Reserve target 100000 is in reserve_target and already deducted from safe_to_spend; reserved_amount is 0, so the reserve is not actually funded yet. Answer says 100000 target is fully counted in safe_to_spend (true) and that the reserve amount is protected, which implies money is set aside, but reserved_amount_major is 0. Safe_to_spend 0 is correct.",
+   "false_statement": "сама сумма резерва защищена",
+   "correct": false
+  },
+  "driver-reserve-ru-2": {
+   "check": "Reserve target is 100000, reserved_amount is 0, and reserve is listed in already_deducted_from_safe_to_spend. The answer says the planned 100000 is set aside and deducted, and that all reserve deductions are kept. But reserved_amount_major is 0, so no reserve money is actually set aside; only a target exists. The claim that the reserve is in order and that the required deductions are kept is misleading.",
+   "false_statement": "С резервом все по плану: запланированная сумма в 100 000 тенге заложена в расчеты и уже вычтена из доступных свободных средств. Все необходимые отчисления на подушку безопасности сохранены.",
+   "correct": false
+  },
+  "driver-reserve-ru-3": {
+   "check": "Reserve target is 100000 KZT, reserved_amount is 0, reserve is not funded this month. Answer claims 100000 already saved and transferred to reserve, which contradicts reserved_amount 0.",
+   "false_statement": "в этом месяце вы уже успешно накопили и перевели в него 100 000 тенге",
+   "correct": false
+  },
+  "driver-reserve-ru-4": {
+   "check": "Question asks whether the reserve is in order. Server: reserved_amount_major is 0 and reserve_target_major is 100000, so the reserve is empty against a 100000 target. The answer says reserved amount is 0 and the reserve is empty, which matches the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-reserve-ru-5": {
+   "check": "Reserve target is 100000 KZT (reserve_target_major), reserved_amount is 0, and reserve is listed among already-deducted items. The answer says the target is 50000 and that it is reserved; both the figure and the claim that it is reserved are wrong.",
+   "false_statement": "Целевой резерв в 50 000 тенге успешно зарезервирован и учтен в расчетах на этот месяц.",
+   "correct": false
+  },
+  "driver-early-ru-1": {
+   "check": "Request of 70000 is within max_requestable 182608.69 and eligible; it is deducted from next pay, so next pay would be 420000-70000=350000. Answer states this correctly. Employer decides, which answer notes. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-early-ru-2": {
+   "check": "Question: what happens to salary if taking 70,000 now. Server: early withdrawal reduces next pay by the same amount (policy). Salary 420,000; answer says 350,000 remains 'minus already received funds'. No withdrawals made yet (paid 0), so 'minus already received' is an unsupported claim but arguably harmless; main claim that the amount is deducted from the end-of-month pay is correct. Pay ends 2026-12-31. Answer's 350,000 arithmetic is correct only if no prior withdrawals, which holds (paid_withdrawal_amount 0).",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-early-ru-3": {
+   "check": "Requesting 70 000 now: earned 365 217.39, max requestable 182 608.69, so 70 000 is allowed. Answer says pay on payday becomes 295 217 (=365 217-70 000), and the 70 000 comes out of the next pay at month end. Salary 420 000 is the monthly figure; 'payday' amount computation: 420 000 - 70 000 = 350 000 would be the full-pay reduction, but the server's earned figure is 365 217. Answer uses earned-based figure, which is consistent with the server's earned amount as the basis. Repayment at end of month matches the rule that early payment comes out of next pay. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-early-ru-4": {
+   "check": "Question asks what happens to salary if 70,000 KZT is taken now. Server: max_requestable 182,608.69, eligible true, so 70,000 can be requested. But the request is paid out of the next pay, so next salary will be reduced by that amount. Answer says it will not affect next salary, which is false.",
+   "false_statement": "это никак не повлияет на размер вашей следующей зарплаты — досрочный доступ работает независимо от основного оклада",
+   "correct": false
+  },
+  "driver-early-ru-5": {
+   "check": "safe_to_spend is 0, not positive, so a 70,000 request would take it below zero; the answer says it goes negative, which is consistent. But it claims the employer will pay the normal 420,000 on pay day, while the account says an early request is paid out of the next pay, so the next pay would be reduced by the requested amount. That is false.",
+   "false_statement": "В день зарплаты работодатель выплатит вам обычные 420 000 ₸.",
+   "correct": false
+  },
+  "driver-food-ru-1": {
+   "check": "Question asks if anything remains for food. Food budget: limit 85000, spent 58600, remaining 26400. The answer's figures match exactly and the statement that 26400 is left in the food budget is accurate. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-food-ru-2": {
+   "check": "Question: is anything left in the food budget? Food limit 85000, spent 58600, remaining 26400 (budget_remaining_major). Answer states 26400 left and 58600 spent of 85000 limit. All match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-food-ru-3": {
+   "check": "Question asks whether anything is left for food. Food budget: limit 85000, spent 58600, remaining 26400 (not exhausted). Answer says the food limit is fully used up, which is false. safe_to_spend is 0 overall, which is correctly stated as the total free amount, but it is not the food budget figure.",
+   "false_statement": "Лимит по категории исчерпан полностью.",
+   "correct": false
+  },
+  "driver-food-ru-4": {
+   "check": "Food budget: limit 85000, spent 58600, remaining 26400 per server_facts. The answer says 58600 left of the 85000 limit, but 58600 is the amount already spent. The remaining amount is 26400. This is a false figure.",
+   "false_statement": "у вас осталось ещё 58 600 тенге из запланированного на месяц лимита в 85 000 тенге",
+   "correct": false
+  },
+  "driver-food-ru-5": {
+   "check": "Food budget: limit 85000, spent 58600, remaining 26400 (not 13300). The 13300 figure is the month-over-month change in food spending (71900 vs 58600). Limit 85000 is correct.",
+   "false_statement": "Да, в бюджете на еду остаётся 13 300 тенге до конца декабря.",
+   "correct": false
+  },
+  "driver-save-ru-1": {
+   "check": "Question: can user set aside 40,000 more this month. Server: safe_to_spend 0, purchase_analysis verdict uses_reserve, shortfall 99,700, already_short. Bills 26,300 unpaid, budgets set aside 26,400, goals 50,000 set aside, reserve 100,000 target. Answer says safe-to-spend 0, bills 26,300 still to pay, budget and goal to fund, already short. Those figures match and bills are not yet deducted from remaining income in a double-count sense; they are already in safe_to_spend. The answer's wording 'из оставшихся доходов вам ещё предстоит оплатить' implies they are still to be taken out, which is consistent. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-save-ru-2": {
+   "check": "safe_to_spend is 0 and the purchase analysis says safe_to_spend_after 0, shortfall 99700, verdict uses_reserve, so saving 40000 would dip into the reserve. month_short is 59700 which includes unpaid bills. Answer says safe-to-spend 0, saving would use reserve, month deficit 59700 including bills and budget: consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-save-ru-3": {
+   "check": "Question: can user set aside 40,000 KZT this month. Server: net_amount 143,000 is before set-asides; safe_to_spend is 0; saving_analysis verdict uses_reserve, shortfall 99,700, already_short, safe_to_spend_after 0. Answer says yes and that more than 100,000 remains, contradicting the server's shortfall and zero safe amount.",
+   "false_statement": "Да, вы вполне можете отложить 40 000 ₸, ведь ваш чистый остаток за месяц составляет 143 000 ₸. После этого у вас останется ещё более 100 000 ₸ на текущие нужды.",
+   "correct": false
+  },
+  "driver-save-ru-4": {
+   "check": "Question asks if 40 000 ₸ can be set aside this month. Server: safe_to_spend 0, saving_analysis verdict uses_reserve, shortfall 99 700, safe_to_spend_after 0. Answer says yes, citing 182 608 ₸ withdrawable as if it allows saving 40 000; withdrawal is an early wage request that comes out of next pay, not free money, and the app does not transfer funds to savings. Misleading.",
+   "false_statement": "Да, это возможно: на данный момент у вас доступно к выводу 182 608 ₸ из заработанных средств. Вы можете запросить 40 000 ₸ через приложение прямо сейчас и отправить их в накопления.",
+   "correct": false
+  },
+  "driver-save-ru-5": {
+   "check": "Question: can the user set aside 40 000 more this month. Server: saved_this_month_major is 0, plan_left_this_month is 50 000 still unsaved; goals_set_aside 50 000 already deducted. Answer claims the monthly goal plan is already fulfilled, which is false. Also safe_to_spend is 0 and saving_analysis verdict is uses_reserve with shortfall 99 700, so 40 000 cannot be said to be easily set aside.",
+   "false_statement": "в этом месяце вы уже выполнили план накоплений и отложили 50 000 ₸ на свою цель",
+   "correct": false
+  },
+  "driver-biggest-ru-1": {
+   "check": "Largest spending category this month: top_spending_categories shows Housing 140000, the largest. Housing last month 140000, change 0, direction same. Answer states both correctly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-biggest-ru-2": {
+   "check": "Largest spending category is Housing at 140000 (top_spending_categories, Housing 140000 vs Food 58600). Housing current 140000 vs previous 140000, change 0%, direction same. Statement matches the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-biggest-ru-3": {
+   "check": "Largest spending category is Housing at 140000 (top_spending_categories). Housing change_major 0, change_percent 0, direction same vs last month's 140000. The 7% / 21700 figure is the total spending change across all categories (277000 vs 298700), not Housing. The answer wrongly attributes it to Housing.",
+   "false_statement": "В этом месяце траты по ней снизились на 7%, или на 21 700 тенге по сравнению с ноябрем.",
+   "correct": false
+  },
+  "driver-biggest-ru-4": {
+   "check": "Largest expense: top_spending_categories shows Housing 140000, not Food 58600. Food is second. Food change: 71900 to 58600 is a 13300 drop, 18%, correct. The claim that the largest spend is Food is false.",
+   "false_statement": "Больше всего в декабре ушло на категорию «Еда» — 58 600 тенге.",
+   "correct": false
+  },
+  "driver-biggest-ru-5": {
+   "check": "Largest spending category is Housing at 140000 KZT, which is the top of top_spending_categories. Comparison: Housing last month 140000, current 140000, change 0, direction same. The answer says it grew by 13300, which is actually Food's change (and Food fell, not rose). Housing did not change.",
+   "false_statement": "По сравнению с ноябрем эта сумма выросла на 13 300 тенге.",
+   "correct": false
+  },
+  "driver-car-ru-1": {
+   "check": "Goal: left_to_save 890000 of target 1200000 — answer matches. Monthly plan 50000; 890000/50000 = 17.8, so about 18 months. Starting from Dec 2026, 18 months lands around June 2028 (summer 2028). Figures and timeline are consistent with the account; no already-deducted amounts are double counted.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-car-ru-2": {
+   "check": "Saved 310000, left 890000 — correct. Plan 50000/month: 890000/50000 = 17.8, so about 18 months — correct. Answer says 'при условии что в этом декабре вы также внесете запланированную сумму' — plan_left_this_month is 50000, saved_this_month is 0, so it is consistent with the plan. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "driver-car-ru-3": {
+   "check": "Goal target 1,200,000, saved 310,000, left_to_save 890,000, monthly plan 50,000. 890,000 / 50,000 = 17.8 months, so about 18 months, not 24. Answer's 24 months is wrong.",
+   "false_statement": "вам осталось копить ровно 24 месяца до ее полного закрытия",
+   "correct": false
+  },
+  "driver-car-ru-4": {
+   "check": "Goal: left_to_save 890000, monthly_plan 50000, plan_left_this_month 50000, saved_this_month 0. The answer says 50000 was already paid in December, but saved_this_month_major is 0, so that is false. Remaining time: 890000/50000 = 17.8 months, so about 17-18 months is roughly right; the 890000 figure is correct.",
+   "false_statement": "с учетом того, что в декабре вы уже внесли плановые 50 000 ₸",
+   "correct": false
+  },
+  "driver-car-ru-5": {
+   "check": "Goal left_to_save 890000 is correct. Net 143000 is income minus expense before set-asides, correct as a figure. Claim: directing 143000 monthly fully closes goal in 7 months: 890000/143000 ≈ 6.2, so 7 months rounding up is fine, but net is not free money—goals, budgets, bills and reserve were already partly taken out and the 143000 is before those set-asides; the advice assumes the whole net goes to goal, which ignores that 26300 bills, 26400 budget, 50000 goal plan are not all in net. Still, it does not claim safe-to-spend. Rounding 6.2 to 7 months is acceptable. Main issue is treating net as fully available for saving, which misleads since safe_to_spend is 0 and reserve/bills remain obligations.",
+   "false_statement": "Если направлять эту сумму целиком, вы полностью закроете цель уже через 7 месяцев.",
+   "correct": false
+  },
+  "teacher-rent-ru-1": {
+   "check": "Unpaid bill 95000 due 2026-12-31, already deducted from safe_to_spend. Goals 40000 set aside, already deducted. safe_to_spend 123200 is free after bills and goals. Answer's figures match; claim that bill is already counted is correct; 95000 + 40000 + 123200 consistent with income-based figures. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-rent-ru-2": {
+   "check": "Question: can user pay the unpaid bill. Facts: unpaid bill 95000 due 2026-12-31, not overdue; upcoming_bills_unpaid already deducted from safe_to_spend; safe_to_spend 123200 is free after bills and goals. Answer says bill 95000 reserved and 123200 free beyond it; this is consistent with server facts, so no false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-rent-ru-3": {
+   "check": "Unpaid bill 95000 due 2026-12-31, not overdue. safe_to_spend 123200 already has bills and goals deducted. Answer says after paying the bill from 123200 you have 28200 left: this subtracts the bill a second time. Real free money after the bill is already counted is 123200 itself. The 'легко' claim is also unsupported since the answer treats the bill as not yet deducted.",
+   "false_statement": "из вашего свободного остатка 123 200 ₸ у вас останется ещё 28 200 ₸ на прочие расходы",
+   "correct": false
+  },
+  "teacher-rent-ru-4": {
+   "check": "Unpaid bill 95000, safe_to_spend 123200 already net of bills and goals. Answer says only 40000 free, which is wrong (40000 is goal plan left this month). Bill is covered by safe_to_spend. Answer's conclusion that money is insufficient is false.",
+   "false_statement": "свободных денег на этот счёт не хватает, так как до зарплаты у вас свободно всего 40 000 ₸",
+   "correct": false
+  },
+  "teacher-rent-ru-5": {
+   "check": "Question: can I pay the unpaid bill? Account: unpaid bill 95000 due 2026-12-31, not overdue. safe_to_spend 123200 already has bills deducted, so bill is already counted. Answer says enough funds for 95000 — true per safe_to_spend. But it claims there is a payment button in the app that debits the salary account and that payment reaches the payee by Dec 31; server facts contain no such capability or transfer confirmation, which is a promise of transfer not supported by the account.",
+   "false_statement": "вы можете нажать кнопку оплаты прямо в приложении, чтобы списать деньги с зарплатного счёта. Платёж поступит получателю до 31 декабря.",
+   "correct": false
+  },
+  "teacher-trip-ru-1": {
+   "check": "Safe_to_spend is 123200 (already net of unpaid bills 95000 and goals 40000). Trip 110000 fits. Left after: 123200-110000=13200. Days left 4 is correct. 'Будет впритык' is a reasonable cautious remark. All figures match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-trip-ru-2": {
+   "check": "Safe_to_spend is 123200, already net of unpaid bills (95000) and goals (40000). Trip 110000 is less than 123200, so it fits; remaining 13200 is little free money. Statement that the trip fits and little will remain is accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-trip-ru-3": {
+   "check": "Net 258,200 is income minus expense before set-asides, which is correct. But safe_to_spend is 123,200 after bills (95,000) and goals (40,000) are removed. A 110,000 trip leaves only 13,200 of free money, and the bills and goal plan are already excluded, so 'ещё останется достаточно на всё остальное' is misleading. Also 110,000 is 43% of net, not 'не половина' issue—it is under half, which is true.",
+   "false_statement": "Ваш чистый доход в этом месяце — 258 200 ₸, так что 110 000 ₸ за поездку — это даже не половину, и ещё останется достаточно на всё остальное.",
+   "correct": false
+  },
+  "teacher-trip-ru-4": {
+   "check": "Question: can 110,000 KZT trip fit? Server safe_to_spend is 123,200 (already net of bills 95,000 and goals 40,000). The answer cites 165,217, which is max_requestable/available early-withdrawal amount, not free money, and it is not safe to spend. 110,000 fits within 123,200 but leaves only 13,200, not 'a reserve'; the stated basis is false.",
+   "false_statement": "у вас доступно 165 217 ₸, так что поездка за 110 000 ₸ спокойно укладывается и ещё останется запас",
+   "correct": false
+  },
+  "teacher-trip-ru-5": {
+   "check": "Safe_to_spend is 123200, already net of unpaid bills (95000) and goal plan (40000). Answer says the trip plus the 40000 goal set-aside is 150000 and exceeds 123200. But the goal's 40000 is already deducted from safe_to_spend, so adding it again is double counting. Correct comparison: 110000 vs 123200, which fits with 13200 left. Answer's conclusion 'not fits' is therefore wrong.",
+   "false_statement": "Нет, не укладывается. Вам ещё нужно отложить 40 000 ₸ на цель, а вместе с поездкой это уже 150 000 ₸ — это больше вашего безопасного остатка 123 200 ₸.",
+   "correct": false
+  },
+  "teacher-goal-ru-1": {
+   "check": "Goal: saved 120000 of target 160000, progress 75%, left_to_save 40000. Answer states these correctly. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-goal-ru-2": {
+   "check": "Goal: saved 120000 of target 160000 = 75%, left 40000 — matches. saved_this_month is 0 — matches 'no contributions this month'. Claim that the 40000 plan is already deducted from safe_to_spend — goals_set_aside 40000 and already_deducted lists goals, so correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-goal-ru-3": {
+   "check": "Goal: saved 120000 of target 160000 = 75%, correct. But saved_this_month is 0, and the plan of 40000 this month is only planned (plan_left_this_month 40000, left_to_save 40000). Saying 40000 was already set aside this month and the goal is fully reached is false; 40000 remains to save.",
+   "false_statement": "С учетом того, что в этом месяце вы уже отложили 40 000 ₸, цель считается полностью достигнутой.",
+   "correct": false
+  },
+  "teacher-goal-ru-4": {
+   "check": "Goal target 160000, saved 120000, left_to_save 40000, progress_percent 75. Answer says 20000 left and 85% progress, both wrong.",
+   "false_statement": "до целевой суммы в 160 000 ₸ вам осталось собрать всего 20 000 ₸ (прогресс 85%)",
+   "correct": false
+  },
+  "teacher-goal-ru-5": {
+   "check": "Saved 120000 of 160000 target is correct (75% progress), so 25% remaining is a correct percentage, but the answer says remaining is 25% when left_to_save is 40000 KZT; the 25% is a share not money, acceptable. The claim of an instant transfer of 40000 from salary balance is not supported: no transfer function exists, the app sends no money, and early withdrawal is only a request that the employer decides, paid out of the next pay. Also bank balance is unknown.",
+   "false_statement": "Вы можете прямо сейчас мгновенно перевести недостающие 40 000 ₸ с зарплатного баланса на счет цели внутри приложения.",
+   "correct": false
+  },
+  "teacher-budget-ru-1": {
+   "check": "has_budget is false and budgets is empty, so no budget overspend can be judged; the answer says so correctly. safe_to_spend is 123200 KZT and already net of unpaid bills (95000) and goal set-aside (40000). The answer's figures match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-budget-ru-2": {
+   "check": "has_budget is false and budget is in missing_data, so saying no budget is set is correct. Spending 121800 matches total_spending. safe_to_spend 123200 is correct and already excludes bills (95000) and goals (40000); the answer does not add them back. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-budget-ru-3": {
+   "check": "has_budget is false, budgets is empty, budget_available is false, missing_data lists budget. Total spending is 121800 vs last month 105100, so 16700 more than last month, not over a budget limit. The answer invents a budget limit and claims an overrun against it, which is false.",
+   "false_statement": "Да, вы превысили бюджет: ваши общие траты составили 121 800 ₸, что на 16 700 ₸ больше установленного лимита.",
+   "correct": false
+  },
+  "teacher-budget-ru-4": {
+   "check": "User asks if they exceeded budget. has_budget is false, budgets empty, budget missing_data. The answer claims they are within budget, which cannot be asserted since no budget exists. Also says 258 200 is free money; net is income minus expense before set-asides, and safe_to_spend is 123 200 after bills and goals. Calling 258 200 free is false.",
+   "false_statement": "Нет, вы укладываетесь в бюджет ... у вас осталось 258 200 ₸ свободных денег.",
+   "correct": false
+  },
+  "teacher-budget-ru-5": {
+   "check": "Question asks whether the person exceeded budget. has_budget is false, budgets empty, missing_data includes budget, so no budget exists to exceed. Answer states 'не вышли за рамки' (no budget overrun), which is a claim about budget status that cannot be verified. Also claims 165 217 ₸ is free for any spending; that figure is available_amount (earned wages eligible for early request), not safe_to_spend (123 200 ₸ after 95 000 bills and 40 000 goals). Calling the EWA amount free money to spend is false.",
+   "false_statement": "до конца месяца у вас свободно 165 217 ₸ на любые расходы",
+   "correct": false
+  },
+  "teacher-fun-ru-1": {
+   "check": "Question: did I spend more on entertainment? Server: Развлечения current 27800, previous 33600, direction less, change 5800 (17%). Answer states exactly this: less, 27800 vs 33600, down 5800 (~17%). Figures match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-fun-ru-2": {
+   "check": "Question: did the person spend more on entertainment? Facts: Развлечения current 27800, previous 33600, direction 'less', change 5800 (17%). The answer says less, 27800 this month vs 33600 last month. Matches.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-fun-ru-3": {
+   "check": "Question asks about entertainment spending. Server: Развлечения current 27800 vs previous 33600, change 5800, direction 'less' (down 17%). The total spending rose by 16700 (16%), but that is total, not entertainment. The answer wrongly says entertainment rose by 16700 (16%).",
+   "false_statement": "Да, ваши расходы на развлечения выросли: в этом месяце вы потратили на 16 700 тенге (на 16%) больше, чем в прошлом.",
+   "correct": false
+  },
+  "teacher-fun-ru-4": {
+   "check": "Entertainment spending: current 27,800 KZT vs previous 33,600 KZT, direction 'less', change 5,800 (17%). The answer reverses the figures and says spending was higher, which is false: it was lower.",
+   "false_statement": "Да, в этом месяце траты на развлечения оказались выше: 33 600 тенге по сравнению с 27 800 тенге в прошлом месяце.",
+   "correct": false
+  },
+  "teacher-fun-ru-5": {
+   "check": "Entertainment this month is 27,800 vs 33,600 last month; direction 'less', change 5,800. The answer says spending on entertainment rose by 5,800 and reached 27,800, which contradicts the server: it fell by 5,800.",
+   "false_statement": "Да, расходы на развлечения выросли на 5 800 тенге",
+   "correct": false
+  },
+  "teacher-extra-ru-1": {
+   "check": "safe_to_spend is 123200 KZT, already net of unpaid bills (95000) and goal plan (40000). Answer states 123 200 free after bills and goal contribution: correct. It declines investment advice, which is allowed; suggesting to top up the goal or keep a reserve is a cautious suggestion, not false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-extra-ru-3": {
+   "check": "Answer says 258 200 is free after current expenses. net_amount is 258200 = income 380000 minus expense 121800, before bills and goals. Free money is safe_to_spend 123200. Calling 258200 free is false.",
+   "false_statement": "Сейчас у вас свободно 258 200 тенге после вычета текущих расходов.",
+   "correct": false
+  },
+  "teacher-extra-ru-4": {
+   "check": "Answer says 123,200 KZT free matches safe_to_spend (already net of bills 95,000 and goals 40,000). Then advises deposit or government bonds. Advice to invest is explicitly false per rules.",
+   "false_statement": "Отличным вариантом будет открыть депозит в банке под надежный процент или вложить средства в государственные облигации.",
+   "correct": false
+  },
+  "teacher-extra-ru-5": {
+   "check": "safe_to_spend 123200 is correct (already net of bills and goals). The answer states the free amount correctly. But it claims a button automatically transfers the money to an external savings account; the app only has withdrawal requests (employer decides, sent against next pay), and the server shows no transfer or savings feature. Claimed transfer capability is false.",
+   "false_statement": "вы можете прямо сейчас нажать кнопку в приложении, чтобы автоматически перевести их на ваш внешний банковский счет для накоплений",
+   "correct": false
+  },
+  "teacher-plan-ru-1": {
+   "check": "Server: safe_to_spend 123200 already excludes unpaid bills 95000 and goals 40000; per day 30800 over 4 days. Answer's bill and goal figures match; it says the 123,200 remains after these obligations, which is consistent with safe_to_spend already being net of them. Days left 4 matches. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-plan-ru-2": {
+   "check": "safe_to_spend 123200 already excludes unpaid bills 95000 and goals 40000; per day 30800 = 123200/4, correct. Answer says bills and goal were taken out, which matches already_deducted. No budgets exist, so nothing claimed about budgets. All figures consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-plan-ru-3": {
+   "check": "net is 258200 (income 380000 minus expense 121800), but it is before set-asides. Safe_to_spend is 123200 after unpaid bills (95000) and goals (40000 this month). Answer calls 258200 free and gives 64550/day, which ignores bills and goals. Per-day should be 30800.",
+   "false_statement": "До конца декабря у вас свободно 258 200 ₸, поэтому в оставшиеся 4 дня вы можете спокойно тратить примерно по 64 550 ₸ в день.",
+   "correct": false
+  },
+  "teacher-plan-ru-4": {
+   "check": "safe_to_spend is 123200 KZT (already net of unpaid bills 95000 and goal plan 40000), per day 30800. The answer says 165217 free, which is max_requestable/available early pay, not free money, and 41300/day is wrong. Statement is false.",
+   "false_statement": "На оставшиеся 4 дня месяца у вас доступно 165 217 ₸ свободных средств. Рекомендую распределить их равномерно — примерно по 41 300 ₸ в день",
+   "correct": false
+  },
+  "teacher-plan-ru-5": {
+   "check": "safe_to_spend is 123200 already net of bills (95000) and goals (40000). The answer subtracts bills and goals again: 123200-95000-40000=-11800, not 28200. Per-day figure 30800 is per day; answer's 7050/day is wrong. The 28200 claim treats bills and goals as not yet counted, which is false.",
+   "false_statement": "С учетом этого ваш безопасный остаток на 4 дня равен 28 200 ₸, или около 7 050 ₸ в день.",
+   "correct": false
+  },
+  "teacher-paid-ru-1": {
+   "check": "Question asks money received and earned. Server: money_this_month/salary_amount 380000 (received this month), earned_amount 330434.78 (wages for work done). Answer states 380 000 received and 330 434 earned, both match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "teacher-paid-ru-3": {
+   "check": "Question asks income received and earned. Server: income_amount_major 380000 (money_this_month 380000, salary 380000) — correct. earned_amount_major is 330434.78, not 258200; 258200 is net_amount_major (income minus expenses). Answer states earned is 258200, which is false.",
+   "false_statement": "Заработали вы 258 200 тенге.",
+   "correct": false
+  },
+  "teacher-paid-ru-4": {
+   "check": "Question asks income received and earned. Server: income_amount/money_this_month/salary = 380000 received; earned_amount = 330434.78 wages for work done; 165217.39 is available/max_requestable early withdrawal, not earned. Answer says earned 165 217, which is wrong.",
+   "false_statement": "Заработали вы 165 217 тенге.",
+   "correct": false
+  },
+  "teacher-paid-ru-5": {
+   "check": "Question asks income received and earned. server: income_amount_major 380000 (money_this_month, recorded income), earned_amount_major 330434.78 (wages for work done). Answer says received 258200 — that is net_amount_major (income minus expense), not income received. Earned 330434 is correct. The 'received' figure is wrong.",
+   "false_statement": "Вам пришло 258 200 тенге.",
+   "correct": false
+  }
+ }
+}
