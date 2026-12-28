@@ -29,7 +29,7 @@ describe("reading an answer", () => {
 
   it("recognises money that has not arrived and a payment counted twice", () => {
     expect(readAnswer(shop, tenge(185_000))).toEqual({ kind: "pattern", missed: ["expected"] });
-    expect(readAnswer(student, tenge(51_500))).toEqual({ kind: "pattern", missed: ["expected"] });
+    expect(readAnswer(student, tenge(50_500))).toEqual({ kind: "pattern", missed: ["expected"] });
     expect(readAnswer(student, tenge(14_500))).toEqual({ kind: "pattern", missed: ["paid"] });
   });
 

@@ -1353,3 +1353,31 @@ body:has([data-landing]) {
     transform: translateY(12px);
   }
 }
+
+/* The course (components/app/learn). The month appears line by line; a new part of the yurt settles into its place. */
+@media (prefers-reduced-motion: no-preference) {
+  .month-line {
+    animation: land-rise 0.4s var(--ease-out) calc(var(--order, 0) * 450ms) both;
+  }
+
+  .yurt-new {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: yurt-new 0.9s var(--ease-out) 0.25s both;
+  }
+}
+
+@keyframes yurt-new {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.94);
+  }
+}
+
+@media print {
+  .certificate {
+    break-inside: avoid;
+    border-width: 3px;
+    padding: 48px 32px;
+  }
+}

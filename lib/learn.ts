@@ -11,17 +11,22 @@ export const PLANS = ["bills", "budgets", "goals", "reserve"] as const;
 export type Idea = "spent" | (typeof PLANS)[number] | "expected" | "paid";
 export const IDEAS: Idea[] = ["spent", ...PLANS, "expected", "paid"];
 
-type Words = [en: string, ru: string];
+export type Words = [en: string, ru: string];
 export type Fact = {
   idea: Idea;
   amount: number;
   text: (sum: string) => Words;
   /** Why it is left out, where the general reason is not enough. */
   why?: Words;
+  /** How the fact reaches the learner on the phone, and what happens to it when the month plays out. */
+  story?: { icon: StoryIcon; from: Words; when: Words; what: Words; after?: Words };
 };
+export type StoryIcon = "phone" | "class" | "bus" | "bank" | "friend" | "family" | "goal" | "shield" | "club" | "game" | "job" | "gift";
 export type Situation = {
   id: string;
   title: Words;
+  /** What the learner would like to buy, and the scene around it. */
+  wish?: { icon: "sneakers" | "cinema" | "game" | "headphones" | "concert" | "gamepad" | "festival"; name: Words; price: number; scene: Words };
   /** Income of the month, or what is on the card now when spending is already inside it. */
   start: { amount: number; text: (sum: string) => Words; label: Words };
   facts: Fact[];
@@ -77,7 +82,7 @@ export const SITUATIONS: Situation[] = [
       { idea: "expected", amount: 2_500_000, text: (sum) => [`A friend promised to return ${sum} soon.`, `Друг обещает скоро вернуть ${sum}.`] },
       { idea: "budgets", amount: 1_250_000, text: (sum) => [`Food until the next income will take ${sum}.`, `На еду до следующего дохода уйдёт ${sum}.`] },
       { idea: "goals", amount: 900_000, text: (sum) => [`${sum} is planned for a language course.`, `${sum} запланировано на языковые курсы.`] },
-      { idea: "expected", amount: 3_000_000, text: (sum) => [`The employer may give ${sum} of the next pay early, if asked.`, `Работодатель может по просьбе выдать раньше ${sum} из следующей зарплаты.`],
+      { idea: "expected", amount: 2_900_000, text: (sum) => [`The employer may give ${sum} of the next pay early, if asked.`, `Работодатель может по просьбе выдать раньше ${sum} из следующей зарплаты.`],
         why: ["Early pay is not extra money: the next pay is smaller by the same amount.", "Досрочная выплата — не прибавка: следующая зарплата станет меньше на ту же сумму."] },
       { idea: "reserve", amount: 1_800_000, text: (sum) => [`${sum} is kept for emergencies.`, `${sum} хранится на непредвиденный случай.`] },
     ],
@@ -90,10 +95,11 @@ export const counted = (situation: Situation) => situation.facts.filter((fact) =
 export const leftOut = (situation: Situation) => situation.facts.filter((fact) => !counted(situation).includes(fact));
 export const freeAmount = (situation: Situation) => counted(situation).reduce((sum, fact) => sum - fact.amount, situation.start.amount);
 
-/** Every mistake that is recognised: any of the plans forgotten, together with at most one other slip. */
+/** Every mistake that is recognised: any of the plans forgotten, together with at most one other slip. Counting on all the money that has not arrived is one slip. */
 export function patterns(situation: Situation): { answer: number; missed: Fact[] }[] {
   const plans = situation.facts.filter(isPlan);
-  const slips: Fact[][] = [[], ...situation.facts.filter((fact) => !isPlan(fact)).map((fact) => [fact])];
+  const waiting = situation.facts.filter(({ idea }) => idea === "expected");
+  const slips: Fact[][] = [[], ...situation.facts.filter((fact) => !isPlan(fact)).map((fact) => [fact]), ...(waiting.length > 1 ? [waiting] : [])];
   const forgotten = Array.from({ length: 2 ** plans.length }, (_, mask) => plans.filter((_, bit) => mask & (1 << bit)));
   return forgotten.flatMap((plan) => slips.map((slip) => {
     const missed = [...plan, ...slip];

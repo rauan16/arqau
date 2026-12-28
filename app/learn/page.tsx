@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import LearnPractice from "@/components/app/learn/LearnPractice";
+import LearnLanding from "@/components/app/learn/LearnLanding";
 
-const description = "Work out how much of a month's money is really free. If your answer is off, see how it may have come out. No account needed.";
+const description = "Seven short stories about sneakers, friends and a first job. You decide, the month plays out, and you see what your answer missed. Free, no account.";
 
 export const metadata: Metadata = {
-  title: "Practice · ARQAU",
+  title: "ARQAU Practice: is the money really free?",
   description,
   openGraph: { title: "ARQAU Practice: beyond the right answer", description, type: "website" },
 };
 
 export default function Page() {
-  return <LearnPractice next="/demo" />;
+  return <LearnLanding />;
 }

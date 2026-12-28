@@ -1,5 +1,5 @@
-import LearnPractice from "@/components/app/learn/LearnPractice";
+import Course from "@/components/app/learn/Course";
 
 export default function LearnRoute() {
-  return <div className="mx-auto max-w-3xl"><LearnPractice next="/dashboard/what-if" /></div>;
+  return <div className="mx-auto max-w-6xl"><Course next="/dashboard/what-if" /></div>;
 }

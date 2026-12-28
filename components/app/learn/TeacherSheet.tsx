@@ -1,29 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { Printer } from "lucide-react";
+import { Link2, Printer } from "lucide-react";
 import { useText } from "@/lib/language-context";
 import { freeAmount, patterns, PLANS, readClass, type Situation, SITUATIONS } from "@/lib/learn";
 import { parseTenge } from "@/lib/money";
 import KeepLanguageLink from "../KeepLanguageLink";
 import { FILL } from "../tones";
-import { field, labelText, PageHeader, panel, smallButton } from "../ui";
+import { field, labelText, PageHeader, panel, smallButton, smallPrimary } from "../ui";
+import ClassResults from "./ClassResults";
 import { TONES, useAmount, useHints, useIdeas } from "./ideas";
 
 /** Twelve invented answers per situation, to show what the summary looks like. */
 const EXAMPLES: Record<string, number[]> = {
   waiter: [182_000, 94_500, 34_500, 182_000, 94_500, 119_500, 34_500, 94_500, 57_000, 182_000, 70_000, 34_500],
   shop: [185_000, 30_000, 149_000, 70_000, 185_000, 30_000, 70_000, 225_000, 45_000, 30_000, 100_000, 70_000],
-  student: [51_500, 96_000, 21_500, 39_500, 46_500, 21_500, 14_500, 39_500, 51_500, 21_500, 96_000, 60_000],
+  student: [50_500, 96_000, 21_500, 39_500, 46_500, 21_500, 14_500, 39_500, 50_500, 21_500, 96_000, 60_000],
 };
 
-/** For a teacher without accounts or devices for the class: read a situation aloud, collect numbers, see the ideas behind them. */
+/** For a teacher: a lesson with the course and its codes, and a paper exercise for a class without devices. */
 export default function TeacherSheet() {
   const tx = useText();
   const fmt = useAmount();
   const ideas = useIdeas();
   const [chosen, setChosen] = useState(0);
   const [typed, setTyped] = useState("");
+  const [copied, setCopied] = useState(false);
   const situation = SITUATIONS[chosen];
   const lines = typed.split(/[\n;]+/).map((line) => line.trim()).filter(Boolean);
   const answers = lines.map((line) => (/^0+$/.test(line) ? 0 : parseTenge(line))).filter((amount) => amount !== null);
@@ -35,11 +37,29 @@ export default function TeacherSheet() {
     tx("Start the discussion with the question for the most common one.", "Начните обсуждение с вопроса к самой частой."),
   ];
 
+  const lesson: [string, string][] = [
+    [tx("Before", "До урока"), tx("Send the link to the course. Learners need a phone and about 15 minutes, no account.", "Отправьте ссылку на курс. Ученикам нужен телефон и примерно 15 минут, аккаунт не нужен.")],
+    [tx("Alone", "Самостоятельно"), tx("A check without hints, seven stories, a check again. Everyone gets a code.", "Проверка без подсказок, семь историй, снова проверка. Каждый получает код.")],
+    [tx("Together", "Вместе"), tx("Collect the codes in a chat, paste them below, and talk about the idea that is still missed most.", "Соберите коды в чате, вставьте их ниже и обсудите идею, которую упускают чаще всего.")],
+  ];
+
   return (
     <div className="space-y-6">
-      <PageHeader title={tx("Five minutes with a class", "Пять минут с классом")} text={tx("One number from each student shows what the class has not understood yet. No accounts, names or devices for students.", "Одно число от каждого ученика показывает, что класс ещё не понял. Без аккаунтов, имён и устройств у учеников.")}>
-        <button type="button" onClick={() => window.print()} className={`${smallButton} print:hidden`}><Printer size={16} /> {tx("Print", "Распечатать")}</button>
-      </PageHeader>
+      <PageHeader title={tx("One lesson with a class", "Один урок с классом")} text={tx("See what a class understood about money before and after, without collecting a single name.", "Узнайте, что класс понимал о деньгах до и после, не собирая ни одного имени.")} />
+      <ol className="grid gap-x-8 gap-y-4 text-body sm:grid-cols-3 print:hidden">
+        {lesson.map(([name, text]) => <li key={name} className="border-t-2 border-orange pt-3"><b className="block text-lead">{name}</b>{text}</li>)}
+      </ol>
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
+        <button type="button" className={smallPrimary} onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/learn/course`); setCopied(true); } catch { setCopied(false); } }}><Link2 size={16} /> {copied ? tx("Copied", "Скопировано") : tx("Copy the link for the class", "Скопировать ссылку для класса")}</button>
+        <KeepLanguageLink href="/learn/course" className={smallButton}>{tx("Try the course first", "Сначала пройти самому")}</KeepLanguageLink>
+      </div>
+      <div className="print:hidden"><ClassResults /></div>
+
+      <div className="pt-6">
+        <PageHeader title={tx("No devices? Five minutes on paper", "Нет устройств? Пять минут на бумаге")} text={tx("One number from each student shows what the class has not understood yet.", "Одно число от каждого ученика показывает, что класс ещё не понял.")}>
+          <button type="button" onClick={() => window.print()} className={`${smallButton} print:hidden`}><Printer size={16} /> {tx("Print", "Распечатать")}</button>
+        </PageHeader>
+      </div>
       <ol className="grid gap-x-8 gap-y-2 text-body sm:grid-cols-2">
         {steps.map((step, index) => <li key={index} className="flex gap-3"><b className="text-orange-dark numbers">{index + 1}</b>{step}</li>)}
       </ol>
@@ -87,8 +107,7 @@ export default function TeacherSheet() {
 
       <AnswerKey situation={situation} />
       <p className="text-label text-ink-soft">
-        {tx("A number shows how an answer may have come out. It does not prove what a student was thinking, so ask.", "Число показывает, как мог получиться ответ, но не доказывает, о чём думал ученик. Поэтому спрашивайте.")}{" "}
-        <KeepLanguageLink href="/learn" className="font-semibold text-orange-dark underline print:hidden">{tx("Open the practice", "Открыть практику")}</KeepLanguageLink>
+        {tx("A number shows how an answer may have come out. It does not prove what a student was thinking, so ask.", "Число показывает, как мог получиться ответ, но не доказывает, о чём думал ученик. Поэтому спрашивайте.")}
       </p>
     </div>
   );

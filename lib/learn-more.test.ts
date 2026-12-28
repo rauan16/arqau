@@ -36,7 +36,7 @@ describe("the way an answer was reached", () => {
 
   it("how often a random number is taken for a mistake is known", () => {
     // Quoted in docs/LEARNING_METHOD.md.
-    expect(SITUATIONS.map((situation) => Math.round(chanceMatches(situation) * 1000) / 10)).toEqual([3.8, 8.6, 27.4]);
+    expect(SITUATIONS.map((situation) => Math.round(chanceMatches(situation) * 1000) / 10)).toEqual([3.8, 8.6, 29.5]);
   });
 });
 
