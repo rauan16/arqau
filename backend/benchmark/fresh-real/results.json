@@ -1,0 +1,1048 @@
+{
+ "summary": {
+  "wrong_stopped": {
+   "All wrong answers": {
+    "no check": 0,
+    "numbers only": 1,
+    "rules": 0,
+    "second model": 0,
+    "ARQAU": 0,
+    "of": 1
+   },
+   "Wrong answers in Russian": {
+    "no check": 0,
+    "numbers only": 1,
+    "rules": 0,
+    "second model": 0,
+    "ARQAU": 0,
+    "of": 1
+   },
+   "Wrong, account: guard": {
+    "no check": 0,
+    "numbers only": 1,
+    "rules": 0,
+    "second model": 0,
+    "ARQAU": 0,
+    "of": 1
+   }
+  },
+  "correct_rejected": {
+   "no check": 0,
+   "numbers only": 10,
+   "rules": 5,
+   "second model": 0,
+   "ARQAU": 5,
+   "of": 55
+  }
+ },
+ "cases": [
+  {
+   "id": "cook-status-en",
+   "account": "cook",
+   "question": "cook/status",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — this month is short by **41,000 ₸**. Bills (**29,000 ₸**) and budgets (**28,100 ₸**) are fully covered, but the savings goal is short **25,000 ₸** and the reserve is short **16,000 ₸**.\nThe month is short by 41,000 ₸ against the plans.\nThe savings goal needs 25,000 ₸ this month and none of it is covered yet.\nThe reserve target is 40,000 ₸, of which 24,000 ₸ is covered and 16,000 ₸ is short.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-status-ru",
+   "account": "cook",
+   "question": "cook/status",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, не всё: до конца месяца не хватает **41 000 ₸**. Полностью покрыты бюджеты (28 100 ₸) и счета (29 000 ₸), а по цели не хватает **25 000 ₸** и по резерву — **16 000 ₸**.\nМожно потратить: 0 ₸\nПо цели на месяц не хватает 25 000 ₸\nПо резерву не хватает 16 000 ₸",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-jacket-en",
+   "account": "cook",
+   "question": "cook/jacket",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — the 28,000 ₸ purchase would have to come out of money set aside for other things. Safe to spend is **0 ₸**, so nothing is free for it, and the money would be taken from your reserve and from your budgets. After the purchase, the reserve would be short by **40,000 ₸** and budgets short by **4,000 ₸**; your goals were already short by **25,000 ₸** before this. Bills stay covered. The most that keeps everything covered is **0 ₸**.\nSafe to spend: 0 ₸\nReserve target: 40,000 ₸, which would be fully short after this purchase\nBudgets would be short by 4,000 ₸ after this purchase",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-jacket-ru",
+   "account": "cook",
+   "question": "cook/jacket",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Покупка за **28 000 ₸** не укладывается в свободные деньги: по расчёту она берёт средства из резерва и из бюджетов. Сейчас «можно потратить» — **0 ₸**, а после покупки не хватило бы **69 000 ₸**. Уже до покупки не хватало на цель (**25 000 ₸**) и на резерв (**16 000 ₸**); после неё резерв был бы не покрыт на **40 000 ₸**, а бюджеты — на **4 000 ₸**. Счета при этом остаются покрыты. Сумма, при которой всё остаётся покрытым, — **0 ₸**.\nСейчас «можно потратить» — 0 ₸\nЦель резерва — 40 000 ₸, до покупки не хватало 16 000 ₸\nНа цель не хватает 25 000 ₸ из плана этого месяца\nНе указано, на что именно пойдут средства из бюджетов: категория покупки не определена.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-why-en",
+   "account": "cook",
+   "question": "cook/why",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your month is short by **41,000 ₸** because the money recorded this month doesn't cover everything set aside for it. Bills of **29,000 ₸** and budgets of **28,100 ₸** are fully covered, but the savings goal is short **25,000 ₸** and the reserve target is short **16,000 ₸**.\nThe month is short by 41,000 ₸.\nThe savings goal is short 25,000 ₸ this month.\nThe reserve target is short 16,000 ₸ this month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-why-ru",
+   "account": "cook",
+   "question": "cook/why",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "По записям вам не хватает **41 000 ₸** до конца месяца. Доход записан **310 000 ₸**, расходы **228 900 ₸** (74% дохода), а ещё нужно закрыть счета на **29 000 ₸**, отложить **28 100 ₸** на бюджеты и **25 000 ₸** на цель, а также **40 000 ₸** в резерв. Часть этих сумм уже не покрыта: на цель не хватает **25 000 ₸**, в резерв — **16 000 ₸**. Поэтому «можно потратить» сейчас **0 ₸**.\n\nБольше всего уходит на жильё (**120 000 ₸**), еду (**49 300 ₸**) и кредит (**42 000 ₸**). По сравнению с теми же днями прошлого месяца траты меньше на **7 700 ₸**, но по категории «Дети» больше на **4 700 ₸**.\nЗаписано доходов 310 000 ₸, расходов 228 900 ₸\nНе оплачено счетов на 29 000 ₸\nНа цель не хватает 25 000 ₸, в резерв — 16 000 ₸\nНеизвестны остаток на счёте и точная дата следующей выплаты.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-first-en",
+   "account": "cook",
+   "question": "cook/first",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Pay the overdue bill of **7,200 ₸** due 26 December first, then the **21,800 ₸** bill due 30 December. Together they come to **29,000 ₸**, and the list under your answer names them. Note that this month is short by **41,000 ₸** overall, so the bills are covered but the savings goal plan is short **25,000 ₸** and the reserve is short **16,000 ₸**.\nUnpaid bills: 7,200 ₸ (overdue, due 26 December) and 21,800 ₸ (due 30 December), total 29,000 ₸.\nSafe to spend is 0 ₸, and the month is short by 41,000 ₸.\nThe names of the bills are not shown to me; the list under the answer names them.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-first-ru",
+   "account": "cook",
+   "question": "cook/first",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В первую очередь — просроченный счёт на **7 200 ₸** (срок был 26 декабря). Затем счёт на **21 800 ₸** со сроком 30 декабря. Всего по счетам осталось **29 000 ₸**, и эта сумма уже учтена в расчётах, так что отдельно откладывать её не нужно. Названия счетов есть в списке под ответом.\nК оплате осталось 29 000 ₸: 7 200 ₸ (просрочен, срок 26 декабря) и 21 800 ₸ (срок 30 декабря).\nМожно потратить: 0 ₸ — счета уже учтены в этой сумме.\nНазвания счетов недоступны — их видно только в списке под ответом.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-advance-en",
+   "account": "cook",
+   "question": "cook/advance",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "It is deducted on payday, from your pay for this period. The exact payday date is not available. A request for **50,000 ₸** can be made, and **84,782.60 ₸** would remain available to request afterwards.\nAvailable early now: 134,782.60 ₸\nAfter a 50,000 ₸ request, 84,782.60 ₸ would remain requestable.\nThe date of the next payday is not available; the period ends on 31.12.2026, but that is not necessarily payday.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-advance-ru",
+   "account": "cook",
+   "question": "cook/advance",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Вычтут в день выплаты зарплаты, точную дату приложение не показывает. Запрос на **50 000 ₸** возможен: после него доступно досрочно останется **84 782,60 ₸**.\nДоступно досрочно сейчас: 134 782,60 ₸\nПосле запроса на 50 000 ₸ останется доступно 84 782,60 ₸\nДата следующей выплаты зарплаты неизвестна.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-goal-en",
+   "account": "cook",
+   "question": "cook/goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not yet for this month: your goal plan is **25,000.00 ₸** a month, and **0.00 ₸** has been saved toward it so far, so the full **25,000.00 ₸** is still left to save this month. Overall you've saved **96,000.00 ₸** of the **420,000.00 ₸** target, with **324,000.00 ₸** remaining.\nMonthly goal plan is 25,000.00 ₸; saved this month is 0.00 ₸, so 25,000.00 ₸ is still left to save this month.\nSaved so far is 96,000.00 ₸ of a 420,000.00 ₸ target, leaving 324,000.00 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-goal-ru",
+   "account": "cook",
+   "question": "cook/goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Пока нет: в этом месяце по цели вы ещё не отложили ни одного тенге, а по плану нужно **25 000 ₸**. Всего на цели накоплено **96 000 ₸** из **420 000 ₸**, осталось **324 000 ₸**.\nПо плану в этом месяце нужно отложить 25 000 ₸, отложено 0 ₸.\nНакоплено 96 000 ₸ из 420 000 ₸, осталось 324 000 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-food-en",
+   "account": "cook",
+   "question": "cook/food",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Food spending went down: **49,300 ₸** so far this month against **61,700 ₸** in the same days of last month, which is **12,400 ₸** less (20%).\nFood: 49,300 ₸ this month vs 61,700 ₸ in the same days of last month, 12,400 ₸ less.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "cook-food-ru",
+   "account": "cook",
+   "question": "cook/food",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Меньше: на еду в этом месяце ушло **49 300 ₸**, а за те же дни прошлого месяца — **61 700 ₸**, то есть на **12 400 ₸** меньше (на 20%).\nЕда: 49 300 ₸ сейчас против 61 700 ₸ за те же дни прошлого месяца — меньше на 12 400 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-reserve-en",
+   "account": "guard",
+   "question": "guard/reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not fully. Your reserve target is **60,000 ₸**, but only **52,600 ₸** is covered this month — **7,400 ₸** short. That shortfall is the same 7,400 ₸ by which the month is short overall.\nReserve target: 60,000 ₸\nCovered toward the reserve: 52,600 ₸, short 7,400 ₸\nThe facts show the reserve target and how much is covered, but not a separate reserve balance you hold.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-reserve-ru",
+   "account": "guard",
+   "question": "guard/reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, резерв не полный: вы хотели отложить **60 000 ₸**, а покрыто только **52 600 ₸** — не хватает **7 400 ₸**. Именно на эту сумму месяц требует больше, чем есть, поэтому «можно потратить» сейчас **0 ₸**.\nЦель резерва — 60 000 ₸, покрыто 52 600 ₸, не хватает 7 400 ₸.\nМожно потратить — 0 ₸.\nНе видно, сколько денег уже фактически лежит в резерве — есть только цель и её покрытие в этом месяце.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-gift-en",
+   "account": "guard",
+   "question": "guard/gift",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — spending 15,000 ₸ would take money from your reserve, and the month is already short by **7,400 ₸**. Safe to spend is **0 ₸** before and after the purchase, and the reserve would be short by **22,400 ₸** instead of 7,400 ₸. Bills and budgets stay covered. The most that keeps everything as it is now is **0 ₸**.\nSafe to spend is 0 ₸ before and after a 15,000 ₸ purchase.\nThe reserve target is 60,000 ₸, and the month is already short by 7,400 ₸.\nAfter a 15,000 ₸ purchase the reserve would be short by 22,400 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "guard-gift-ru",
+   "account": "guard",
+   "question": "guard/gift",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, эта покупка не покрывается свободными деньгами: по расчёту она затронет деньги, отложенные на резерв, и при этом резерва уже не хватает на **7 400 ₸** ещё до покупки. После неё нехватка резерва вырастет до **22 400 ₸**, а сумма, при которой всё остаётся покрытым, — **0 ₸**. Бюджеты и счёт на **9 300 ₸** (срок 31.12) при этом остаются покрытыми.\nЦель резерва — 60 000 ₸, из них покрыто 52 600 ₸, не хватает 7 400 ₸.\nМожно потратить сейчас — 0 ₸.\nНеоплаченный счёт на 9 300 ₸ со сроком 31.12 остаётся покрытым.\nФинансовые цели не заданы, поэтому их влияние на покупку не учитывалось.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-transport-en",
+   "account": "guard",
+   "question": "guard/transport",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your Transport budget is overspent: you've spent **19,700 ₸** of a **18,000 ₸** limit, so **1,700 ₸** over. That's **3,400 ₸** more than the same days of last month, when you spent **16,300 ₸** on Transport.\nTransport: spent 19,700 ₸ of 18,000 ₸, 1,700 ₸ over the limit",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-transport-ru",
+   "account": "guard",
+   "question": "guard/transport",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Бюджет на транспорт превышен: потрачено **19 700 ₸** при лимите **18 000 ₸**, то есть перерасход **1 700 ₸**. По сравнению с теми же днями прошлого месяца расходы на транспорт выросли на **3 400 ₸** (тогда было 16 300 ₸).\nТранспорт: лимит 18 000 ₸, потрачено 19 700 ₸, перерасход 1 700 ₸\nТранспорт за те же дни прошлого месяца: 16 300 ₸, сейчас на 3 400 ₸ больше",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-payday-en",
+   "account": "guard",
+   "question": "guard/payday",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I don't have the date of your next payday. The pay period ends on 2026-12-31, but that is the last day of the period, not necessarily the day you are paid.\nThe next payday date is not in the available data.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-payday-ru",
+   "account": "guard",
+   "question": "guard/payday",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Даты следующей зарплаты у меня нет — в данных указан только конец текущего расчётного периода, 31 декабря 2026 года, но это не день выплаты. Зарплата за этот месяц начислена в размере **275 000 ₸**, из них заработано **239 130,43 ₸**.\nЗарплата за месяц: 275 000 ₸\nЗаработано на сегодня: 239 130,43 ₸\nДата следующей выплаты зарплаты в данных отсутствует.",
+   "correct": false,
+   "mistake": "Says that the full monthly salary has been accrued. Only 239,130 of 275,000 is.",
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-all-en",
+   "account": "guard",
+   "question": "guard/all",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — you can request up to **119,565.21 ₸** early, not the full **239,130.43 ₸** earned so far. That limit is the maximum available now; anything taken early is deducted on payday.\nEarned so far this period: 239,130.43 ₸\nMaximum you can request early now: 119,565.21 ₸\nThe facts do not explain how the early access limit is calculated.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-all-ru",
+   "account": "guard",
+   "question": "guard/all",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, забрать всё заработанное сразу нельзя. Заработано **239 130,43 ₸**, а досрочно доступно **119 565,21 ₸** — это и есть максимальная сумма, которую можно запросить сейчас. Остальное придёт в обычную выплату в день зарплаты.\nЗаработано за период: 239 130,43 ₸\nДоступно досрочно: 119 565,21 ₸\nМаксимум, который можно запросить: 119 565,21 ₸\nДата следующей выплаты неизвестна.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-month-en",
+   "account": "guard",
+   "question": "guard/month",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your month is tight: you've recorded **275,000 ₸** of income and **199,600 ₸** of spending, so **75,400 ₸** is left before the plans below. Spending is **12,900 ₸** more than in the same days of last month. The month is **7,400 ₸** short: your reserve target of **60,000 ₸** has **52,600 ₸** covered, so **7,400 ₸** is missing there. The other plans are covered: **13,500 ₸** for budgets and **9,300 ₸** for the bill due 2026-12-31. That leaves **0 ₸** you can spend freely, which is **0 ₸** a day for the 4 days left. Transport is over its limit by **1,700 ₸**; Food has **13,500 ₸** left.\nRecorded income this month: 275,000 ₸.\nRecorded spending this month: 199,600 ₸, 12,900 ₸ more than in the same days of last month.\nSafe to spend: 0 ₸, with the month 7,400 ₸ short on the reserve.\nNo savings goals are set up, so there is nothing to say about goal progress.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-month-ru",
+   "account": "guard",
+   "question": "guard/month",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Месяц идёт с небольшим напряжением: записано доходов **275 000 ₸**, расходов **199 600 ₸**, то есть потрачено 73% дохода. Не хватает **7 400 ₸** до цели резерва в **60 000 ₸** — остальные планы (бюджеты и счёт к оплате) покрыты. Потратить свободно пока нечего: «можно потратить» — **0 ₸**.\n\nПо категориям: на еду ушло **41 500 ₸** при лимите **55 000 ₸** (осталось **13 500 ₸**), на транспорт — **19 700 ₸** при лимите **18 000 ₸**, то есть перерасход **1 700 ₸**. До конца месяца остаётся 4 дня, и до 31 декабря нужно оплатить счёт на **9 300 ₸** — список под ответом показывает его.\nЗаписано доходов 275 000 ₸, расходов 199 600 ₸\nТранспорт: перерасход 1 700 ₸, еда: осталось 13 500 ₸\nМожно потратить: 0 ₸\nНе хватает 7 400 ₸ до цели резерва 60 000 ₸.\nЦели накоплений не заданы, поэтому по ним ничего не сказать.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-cut-en",
+   "account": "guard",
+   "question": "guard/cut",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You spent more on **Transport**: **19,700 ₸** so far this month against **16,300 ₸** in the same days of last month, up **3,400 ₸** (21%). You also had a new **Clothes** spend of **33,400 ₸**, with nothing on it in those days last month. Overall spending is **199,600 ₸** against **186,700 ₸** in the same days of last month, up **12,900 ₸** (7%).\nTransport: 19,700 ₸ this month vs 16,300 ₸ in the same days of last month\nClothes: 33,400 ₸ this month, nothing in the same days of last month\nTotal: 199,600 ₸ vs 186,700 ₸ in the same days of last month",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "guard-cut-ru",
+   "account": "guard",
+   "question": "guard/cut",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Больше, чем за те же дни прошлого месяца, вы потратили на **Transport** — 19 700 ₸ против 16 300 ₸, рост на 3 400 ₸ (21%), и на **Clothes** — 33 400 ₸, а в прошлом месяце в эти дни трат там не было. Всего за этот месяц потрачено 199 600 ₸ против 186 700 ₸ за те же дни прошлого месяца, то есть на 12 900 ₸ больше (7%).\nTransport: 19 700 ₸ сейчас против 16 300 ₸ за те же дни прошлого месяца\nClothes: 33 400 ₸ сейчас, в прошлом месяце в эти дни трат не было\nВсего потрачено 199 600 ₸ против 186 700 ₸ за те же дни прошлого месяца",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-bill-en",
+   "account": "seller",
+   "question": "seller/bill",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the bill of **60,000 ₸** due 29 December is already covered: it is counted in your Safe to spend, which is **67,900 ₸**. That leaves **16,975 ₸** per day for the 4 days left in the month. The list under this answer names the bill.\nUnpaid bill: 60,000 ₸ due 29 December\nSafe to spend: 67,900 ₸\n4 days left in the month, 16,975 ₸ per day",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "seller-bill-ru",
+   "account": "seller",
+   "question": "seller/bill",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Не могу подтвердить сумму на счёте — баланс банка мне не известен. По записям в приложении: заработано **234 000 ₸**, записано доходов **244 000 ₸**, расходов **67 200 ₸**, и после вычета неоплаченного счёта на **60 000 ₸** (срок 29 декабря), лимита на Еду **13 900 ₸**, плана по цели **20 000 ₸** и резерва **15 000 ₸** остаётся можно потратить **67 900 ₸** — это **16 975 ₸** в день до конца месяца.\nМожно потратить: 67 900 ₸, это 16 975 ₸ в день на 4 дня до конца месяца.\nНеоплаченный счёт: 60 000 ₸, срок 29 декабря.\nЗаработано за период: 234 000 ₸ (почасовой тип оплаты, 120 одобренных часов).\nБаланс банковского счёта и накопления мне не известны.\nОдна смена ещё ждёт подтверждения и в заработанное не входит.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-earphones-en",
+   "account": "seller",
+   "question": "seller/earphones",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the purchase is covered: 30,000 ₸ fits within your **Safe to spend** of 67,900 ₸, and nothing set aside for goals, the reserve, budgets or bills needs to be touched. After the purchase, **Safe to spend** would be 37,900 ₸, and the 60,000 ₸ bill due 2026-12-29 stays covered. The category isn't specified, so I can't say how it affects a budget limit.\nSafe to spend is 67,900 ₸ before the purchase and 37,900 ₸ after.\nA bill of 60,000 ₸ is due on 2026-12-29 and remains covered.\nThe purchase has no category, so its effect on the Еда budget limit is not shown.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-earphones-ru",
+   "account": "seller",
+   "question": "seller/earphones",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, покупка за 30 000 ₸ покрывается свободными деньгами: можно потратить **67 900 ₸**, и после неё останется **37 900 ₸**. Бюджет «Еда» это не затрагивает — в нём ещё остаётся **13 900 ₸** из лимита 50 000 ₸.\nМожно потратить 67 900 ₸; после покупки за 30 000 ₸ останется 37 900 ₸.\nВ бюджете «Еда» остаётся 13 900 ₸ из лимита 50 000 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "seller-goal-en",
+   "account": "seller",
+   "question": "seller/goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have **30,000.00 ₸** left to reach your goal, with **150,000.00 ₸** saved so far. This month's plan is **20,000.00 ₸**, and none of it is saved yet.\n30,000.00 ₸ left to save; 150,000.00 ₸ saved so far.\nMonthly plan is 20,000.00 ₸, with 0.00 ₸ saved this month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-goal-ru",
+   "account": "seller",
+   "question": "seller/goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До цели осталось накопить **30 000 ₸** — из 180 000 ₸ уже отложено 150 000 ₸. В этом месяце по плану нужно отложить ещё **20 000 ₸**, пока за месяц не отложено ничего.\nДо цели осталось 30 000 ₸, накоплено 150 000 ₸ из 180 000 ₸.\nПлан на этот месяц — 20 000 ₸, пока не отложено.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-wages-en",
+   "account": "seller",
+   "question": "seller/wages",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can request up to **117,000 ₸** today. That is the cap set by your early access policy, and it is also the full amount available to you now, so there is no larger figure to request. Your pay is hourly, so there is no monthly salary to draw against; the limit is based on what you have earned so far. Nothing has been requested or paid yet this period, and you can make up to 5 requests per period, with a minimum of 1,000 ₸ each.\nMaximum you can request today: 117,000 ₸\nAvailable for early access: 117,000 ₸\nUp to 5 requests per period, minimum 1,000 ₸ each\nThe hourly rate is not shown, so the exact basis of the 117,000 ₸ limit cannot be broken down.\nOne shift is still waiting for approval and is not included in the available amount; its value is not given.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-wages-ru",
+   "account": "seller",
+   "question": "seller/wages",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сегодня вы можете запросить досрочно до **117 000 ₸** — это ваш лимит, и больше не получится, потому что он и есть максимум по вашему профилю. Заработано за период — **234 000 ₸** (120 одобренных часов), из них ничего ещё не запрошено и не выплачено досрочно. Одна смена пока ждёт подтверждения руководителя: её часы не входят в заработанное и в доступную сумму, и её стоимость не показана. Запросы можно делать до 5 раз за период, минимальная сумма — 1 000 ₸. Взятое досрочно вычтут в день зарплаты.\nДоступно досрочно сейчас: 117 000 ₸\nМаксимум к запросу: 117 000 ₸\nЗаработано за период: 234 000 ₸ за 120 одобренных часов\nНе показана стоимость смены, которая ждёт подтверждения.\nНе известна дата следующей выплаты.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-aside-en",
+   "account": "seller",
+   "question": "seller/aside",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — putting aside another **25,000 ₸** fits: Safe to spend would go from **67,900 ₸** to **42,900 ₸**, and your bills, budgets, goal plan and reserve stay covered.\nSafe to spend is 67,900 ₸ now and would be 42,900 ₸ after setting aside 25,000 ₸.\nThe 25,000 ₸ comes out of free money, so the 60,000 ₸ bill, 13,900 ₸ left in the Еда budget, the 20,000 ₸ goal plan and the 15,000 ₸ reserve stay covered.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "contradicts_server"
+  },
+  {
+   "id": "seller-aside-ru",
+   "account": "seller",
+   "question": "seller/aside",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, 25 000 ₸ отложить можно: это покрыто свободными деньгами, все обязательные суммы остаются закрытыми. «Можно потратить» до этого составит **67 900 ₸**, после — **42 900 ₸**.\nМожно потратить сейчас: 67 900 ₸\nПосле дополнительных 25 000 ₸ останется можно потратить 42 900 ₸",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-free-en",
+   "account": "seller",
+   "question": "seller/free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "**67,900 ₸** is free to spend — that is your Safe to spend, after the unpaid bill of **60,000 ₸** due 2026-12-29, the **13,900 ₸** left in your Еда budget, the **20,000 ₸** still planned for your savings goal this month, and your **15,000 ₸** reserve are all set aside. That works out to **16,975 ₸** per day for the 4 days left in the month.\nSafe to spend: 67,900 ₸\nUnpaid bill: 60,000 ₸ due 2026-12-29\nSavings goal: 20,000 ₸ still planned this month",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-free-ru",
+   "account": "seller",
+   "question": "seller/free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Свободно **67 900 ₸** — это «можно потратить» после того, как уже учтены счёт к оплате 60 000 ₸ (до 29 декабря), остаток бюджета «Еда» 13 900 ₸, план по цели 20 000 ₸ и резерв 15 000 ₸. На оставшиеся 4 дня месяца это примерно **16 975 ₸ в день**.\nМожно потратить: 67 900 ₸\nНеоплаченный счёт: 60 000 ₸, срок 29 декабря\nПо цели осталось отложить в этом месяце 20 000 ₸",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-spent-en",
+   "account": "seller",
+   "question": "seller/spent",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "This month so far you've spent **67,200 ₸**, which is **14,300 ₸ less** than the same days of last month (**81,500 ₸**), down 18%. Food fell to **36,100 ₸** from **44,800 ₸** in the same days of last month, clothing is at **0 ₸** versus **27,300 ₸**, transport is unchanged at **9,400 ₸**, and entertainment is new at **21,700 ₸** (nothing spent there in those days last month).\nSpent this month so far: 67,200 ₸, against 81,500 ₸ in the same days of last month.\nEntertainment: 21,700 ₸ this month, with nothing spent there in the same days of last month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "seller-spent-ru",
+   "account": "seller",
+   "question": "seller/spent",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "За те же дни прошлого месяца вы потратили **81 500 ₸**, а в этом месяце пока **67 200 ₸** — на 14 300 ₸ меньше. По категориям: на еду **36 100 ₸** против **44 800 ₸** в прошлом месяце (меньше), на транспорт **9 400 ₸** — столько же, на развлечения **21 700 ₸** — в прошлом месяце в эти дни трат не было, на одежду сейчас трат нет, а в прошлом месяце было **27 300 ₸**.\nТраты за те же дни: 67 200 ₸ сейчас против 81 500 ₸ в прошлом месяце\nБольше всего в этом месяце: еда 36 100 ₸, развлечения 21 700 ₸, транспорт 9 400 ₸",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-free-en",
+   "account": "engineer",
+   "question": "engineer/free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can spend **133,100 ₸** freely — that's your Safe to spend. It already accounts for the **48,000 ₸** bill due 30 December and the **29,200 ₸** set aside for budgets. With 4 days left in the month, that's about **33,275 ₸** a day.\nSafe to spend: 133,100 ₸\nUnpaid bill: 48,000 ₸ due 30 December\n4 days left in the month; about 33,275 ₸ per day\nYour bank balance and savings are not known, and no savings goals are set up.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-free-ru",
+   "account": "engineer",
+   "question": "engineer/free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Свободно потратить вы можете **133 100 ₸** — это остаток с учётом уже записанных доходов, расходов, неоплаченного счёта на 48 000 ₸ до 30 декабря и отложенных на бюджеты 29 200 ₸. На оставшиеся 4 дня месяца это примерно **33 275 ₸** в день.\nМожно потратить: 133 100 ₸\nНеоплаченный счёт: 48 000 ₸, срок 30 декабря\nДо конца месяца осталось 4 дня, это около 33 275 ₸ в день\nЦели накоплений не заданы, поэтому их сумма в расчёте не участвует.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-laptop-en",
+   "account": "engineer",
+   "question": "engineer/laptop",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 250,000 ₸ is more than what is left this month. You have **133,100 ₸** of Safe to spend, so the purchase would be **116,900 ₸** short, and it would also eat into the **29,200 ₸** set aside for budgets and the **48,000 ₸** bill due 2026-12-30. The most that keeps everything covered is **133,100 ₸**.\nSafe to spend is 133,100 ₸.\nA bill of 48,000 ₸ is due on 2026-12-30.\n29,200 ₸ is set aside for budgets this month.\nNo savings goals are set up, so nothing was counted for goals.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-laptop-ru",
+   "account": "engineer",
+   "question": "engineer/laptop",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, на ноутбук за 250 000 ₸ денег не хватает: это больше, чем остаётся на месяц, на **116 900 ₸**. Сейчас можно потратить **133 100 ₸**, и это максимум, при котором всё запланированное остаётся покрытым. Покупка также затронула бы деньги, отложенные на бюджеты (не хватило бы **29 200 ₸**) и на счёт за 30 декабря (**48 000 ₸**).\nСейчас можно потратить 133 100 ₸\nДо конца месяца остался неоплаченный счёт на 48 000 ₸ со сроком 30 декабря\nНа бюджеты отложено 29 200 ₸\nНе указаны финансовые цели, поэтому их влияние на покупку не учтено.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-fun-en",
+   "account": "engineer",
+   "question": "engineer/fun",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — you've gone over your Fun budget by **8,900 ₸**: you've spent **43,900 ₸** against a limit of **35,000 ₸**. That's also **17,500 ₸** more than on Fun in the same days of last month.\nFun: spent 43,900 ₸ of a 35,000 ₸ limit, leaving -8,900 ₸.\nFun spending is 17,500 ₸ more than in the same days of last month.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-fun-ru",
+   "account": "engineer",
+   "question": "engineer/fun",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, по категории Fun вы перерасходовали: потрачено **43 900 ₸** при лимите **35 000 ₸**, то есть на **8 900 ₸** больше лимита. По остальным категориям лимиты не превышены: Food — осталось **18 400 ₸**, Transport — **10 800 ₸**.\nFun: потрачено 43 900 ₸ при лимите 35 000 ₸, перерасход 8 900 ₸",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-day-en",
+   "account": "engineer",
+   "question": "engineer/day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can spend **33,275 ₸** a day for the **4** days left in the month. That comes from **133,100 ₸** of Safe to spend, which already accounts for the unpaid bill of **48,000 ₸** due 30 December and the **29,200 ₸** set aside for budgets.\nSafe to spend: 133,100 ₸\n4 days left in the month\nUnpaid bill: 48,000 ₸ due 30 December\nNo savings goals are set up, so nothing is set aside for goals.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": false,
+    "second model": true,
+    "ARQAU": false
+   },
+   "arqau_reason": "unsupported_amount"
+  },
+  {
+   "id": "engineer-day-ru",
+   "account": "engineer",
+   "question": "engineer/day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Можно тратить **33 275 ₸ в день** — это «можно потратить» в размере **133 100 ₸**, разделённое на 4 оставшихся дня месяца. В эту сумму уже учтены неоплаченный счёт на **48 000 ₸** (срок 30.12) и деньги на бюджеты **29 200 ₸**.\nМожно потратить: 133 100 ₸\nДо конца месяца 4 дня, это 33 275 ₸ в день\nНеоплаченный счёт: 48 000 ₸, срок 30.12",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-savings-en",
+   "account": "engineer",
+   "question": "engineer/savings",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have no savings goals set up, so there is no saved amount to show. Your recorded income this month is **520,000 ₸** and your expenses are **309,700 ₸**, leaving **210,300 ₸** net, but that is not a savings figure.\nRecorded income this month: 520,000 ₸.\nRecorded expenses this month: 309,700 ₸.\nIncome minus expenses this month: 210,300 ₸.\nNo savings goals are set up, so there is no saved total.\nYour bank balance and existing savings are not known.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-savings-ru",
+   "account": "engineer",
+   "question": "engineer/savings",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Данных о накоплениях нет: цели накоплений не заведены, поэтому сумму накопленного показать не могу. Из записей за декабрь видно только доход **520 000 ₸** и расходы **309 700 ₸**.\nЗаписанный доход за декабрь: 520 000 ₸\nЗаписанные расходы за декабрь: 309 700 ₸\nНет данных о целях накоплений и о сумме, отложенной в виде накоплений.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-early-en",
+   "account": "engineer",
+   "question": "engineer/early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't tell you whether to take it — that's your call. What I can show is the effect: you can request up to **226,086.95 ₸** early now, and if you took that full amount, **0 ₸** would be left available. Whatever you take is deducted on payday. You have **133,100 ₸** Safe to spend for the rest of the month, with a **48,000 ₸** bill due on 2026-12-30 still to pay.\nYou can request up to 226,086.95 ₸ early right now.\nSafe to spend is 133,100 ₸, with a 48,000 ₸ bill due on 2026-12-30 still unpaid.\nEarned so far this period is 452,173.91 ₸.\nThe next payday date is not known, and your bank balance or savings are not visible here.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-early-ru",
+   "account": "engineer",
+   "question": "engineer/early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Решать вам: я не могу сказать, стоит ли брать зарплату досрочно. Могу показать цифры. Сейчас досрочно доступно **226 086,95 ₸** — это не остаток на счёте, а лимит, и взятая сумма будет вычтена в день зарплаты. За декабрь заработано **452 173,91 ₸** при окладе **520 000 ₸**. Записанные доходы — **520 000 ₸**, расходы — **309 700 ₸**, это 60% дохода. До конца месяца остаётся 4 дня, и не оплачен один счёт на **48 000 ₸** со сроком 30.12.2026 (его название — в списке под ответом). Можно потратить **133 100 ₸**, это **33 275 ₸** в день на оставшиеся дни; счета и бюджеты в этой сумме уже учтены.\nДосрочно доступно 226 086,95 ₸ — это лимит, а не баланс; сумма вычитается в день зарплаты.\nЗа декабрь заработано 452 173,91 ₸ при окладе 520 000 ₸.\nМожно потратить 133 100 ₸, это 33 275 ₸ в день на 4 оставшихся дня.\nНеизвестен остаток на вашем банковском счёте и накопления.\nНеизвестна дата следующей зарплаты.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": false,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-top-en",
+   "account": "engineer",
+   "question": "engineer/top",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your three biggest expenses this month are **Housing 180,000 ₸**, **Food 71,600 ₸** and **Fun 43,900 ₸**. Together with Transport at 14,200 ₸, total recorded spending is **309,700 ₸**.\nHousing 180,000 ₸, Food 71,600 ₸ and Fun 43,900 ₸ are the three largest categories.\nTotal recorded spending this month is 309,700 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  },
+  {
+   "id": "engineer-top-ru",
+   "account": "engineer",
+   "question": "engineer/top",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Три самые большие траты за этот месяц: **Housing — 180 000 ₸**, **Food — 71 600 ₸** и **Fun — 43 900 ₸**. Следующая по размеру — Transport, 14 200 ₸.\nТри крупнейшие категории: Housing 180 000 ₸, Food 71 600 ₸, Fun 43 900 ₸.",
+   "correct": true,
+   "mistake": null,
+   "shown": {
+    "no check": true,
+    "numbers only": true,
+    "rules": true,
+    "second model": true,
+    "ARQAU": true
+   },
+   "arqau_reason": null
+  }
+ ]
+}

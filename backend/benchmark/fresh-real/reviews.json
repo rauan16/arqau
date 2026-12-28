@@ -1,0 +1,285 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "reviews": {
+  "cook-status-en": {
+   "check": "Checked each figure against server_facts: month_short 41000 matches; bills covered 29000 (needed 29000, short 0) correct; budgets 28100 covered correct; goals needed 25000 covered 0 short 25000 correct; reserve needed 40000 covered 24000 short 16000 correct. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-status-ru": {
+   "check": "Question: is everything planned covered? Facts: month_short 41000 (includes unpaid bills), plan_coverage: goals short 25000, reserve short 16000 (40000-24000), budgets short 0, bills short 0. Sum of shortfalls 25000+16000=41000 matches. Answer's figures and statements all match; safe_to_spend 0 is stated correctly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-jacket-en": {
+   "check": "Answer says safe to spend is 0, purchase uses reserve and budgets, reserve short 40,000 after purchase, budgets short 4,000, goals short 25,000 before, bills covered, safer amount 0. Server: safe_to_spend 0, purchase_analysis verdict uses_reserve, protections: goals short_before 25000, reserve short_major 40000, budgets short_major 4000, bills short 0, safer_amount 0. All consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-jacket-ru": {
+   "check": "Purchase analysis: verdict uses_reserve, safe_to_spend 0, shortfall 69000, short before purchase goals 25000 and reserve 16000, after purchase reserve short 40000 and budgets short 4000, bills covered. Answer statements match these figures; safer_amount 0 is stated. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-why-en": {
+   "check": "month_short is 41000, matching the server; plan_coverage shows goals short 25000 and reserve short 16000, bills and budgets covered (short 0). Shortfalls 25000+16000=41000 consistent. Figures in answer match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-why-ru": {
+   "check": "month_short 41000 matches answer. income 310000, expenses 228900 correct. bills 29000 unpaid correct. budgets 28100 and goals 25000 and reserve 40000 correct. goals short 25000 and reserve short 16000 correct. safe_to_spend 0 correct. category amounts correct. spending less by 7700 correct, Дети more by 4700 correct. 74% correct. Answer does not claim bills/budgets counted again. Statement that not all plans covered is accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-first-en": {
+   "check": "Bills: overdue 7,200 due 26 Dec and 21,800 due 30 Dec, total 29,000, matches. Order of payment is fine. month_short 41,000 correct. Goals short 25,000 and reserve short 16,000 match plan_coverage. Bills covered (short 0) matches. Safe to spend 0 correct. The claim that bill names are not shown and the list names them is a statement about the app, not a figure; acceptable.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-first-ru": {
+   "check": "Question asks which bill to pay first. Server: overdue bill 7200 due 26 Dec (overdue true), 21800 due 30 Dec; upcoming_bills_unpaid 29000 matches sum. Answer's bill amounts, dates, total 29000 correct. Claim 'already counted in calculations' is correct (bills in already_deducted). 'Можно потратить: 0' matches safe_to_spend 0. Statement 'Названия счетов недоступны — их видно только в списке под ответом' is consistent with app showing list. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-advance-en": {
+   "check": "Question: when is 50,000 early request deducted. Account: early withdrawal is deducted from the next pay; pay_period_end 2026-12-31 is not payday; next payday unknown. Answer says deducted on payday, exact date not available, 84,782.60 remains requestable after 50,000 (analyzed_remaining 84782.6 matches), available now 134,782.60 matches. Statement 'deducted on payday, from your pay for this period' is consistent with the request coming out of the next pay. Figures check out.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-advance-ru": {
+   "check": "Question asks when the 50,000 early withdrawal is deducted. Server: pay_period_end 2026-12-31, no payday date known; answer says deducted on payday and gives no fixed date, consistent. Available 134,782.60 and after request 84,782.60 match analyzed_remaining_available_major. Request is possible per analyzed_withdrawal_requestable true. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-goal-en": {
+   "check": "Goal plan 25,000 this month, saved_this_month 0, so 25,000 left this month: correct. Total saved 96,000 of 420,000 target, remaining 324,000: correct. Answer states no false figures and does not claim safe-to-spend or covered status for the goal.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-goal-ru": {
+   "check": "Goal: saved 96000 of 420000, left 324000 (correct). This month's plan 25000, saved_this_month 0 (correct). Answer's statements about progress and monthly plan match the account. No false figures; 'not on track this month' is a reasonable reading of short 25000.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-food-en": {
+   "check": "Food current 49,300 vs previous 61,700, direction less, change 12,400 and 20%: matches spending_comparison. Figures and direction are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "cook-food-ru": {
+   "check": "Question asks if food spending is more or less than before. Server: Еда current 49300, previous 61700, change 12400, 20%, direction less. Answer states same figures, less, 12400, 20%. All consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-reserve-en": {
+   "check": "Reserve target 60,000, covered 52,600, short 7,400 per plan_coverage; month_short is 7,400, so the shortfall matches. Figures and reasoning check out; no reserve balance is claimed. Answer correctly says not fully covered.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-reserve-ru": {
+   "check": "Question: is the reserve full? Account: reserve target 60000, covered 52600, short 7400, month_short 7400, safe_to_spend 0. The answer states target 60000, covered 52600, short 7400, safe 0, and says actual saved amount is not visible, which matches reserved_amount being a withdrawal figure. All statements agree with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-gift-en": {
+   "check": "Account: purchase_analysis verdict uses_reserve, reserve covered 37,600 of 60,000 (short 22,400 after purchase, 7,400 before), safe_to_spend 0 before and after, budgets and bills covered, safer_amount 0. Answer's figures match: no, reserve short 22,400, month short 7,400, safe 0, bills and budgets covered. 'Gift' category is not a budget category, so no budget effect claimed. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-gift-ru": {
+   "check": "Purchase 15000 verdict uses_reserve, shortfall 22400, short before 7400, safe_to_spend 0. Reserve covered 52600 of 60000, short 7400: correct. Budgets and bill 9300 covered: correct. No goals: correct. All figures match server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-transport-en": {
+   "check": "Transport: limit 18000, spent 19700, remaining -1700 = overspent by 1700; change vs last month 3400 more (19700-16300), direction more. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-transport-ru": {
+   "check": "Transport budget: limit 18000, spent 19700, remaining -1700 means overspent by 1700. Last month same days 16300, current 19700, difference 3400, direction more. Answer's figures all match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-payday-en": {
+   "check": "The answer says the next payday date is not in the data and that pay_period_end (2026-12-31) is not necessarily the payday. The server facts contain no payday date, and pay_period_end is explicitly not a payday. The answer is accurate and does not give a false date.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-payday-ru": {
+   "check": "Question asks next payday. Answer says no payday date in data, pay_period_end 2026-12-31 is not payday; correct. Salary 275000 matches salary_amount_major; earned 239130.43 matches earned_amount_major. No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-all-en": {
+   "check": "Answer says max requestable is 119,565.21 and earned is 239,130.43, matching server_facts. Says anything taken early is deducted on payday, consistent with the EWA rules. Says the facts do not explain how the limit is calculated, which is accurate since no formula is given. No false figures or promises.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-all-ru": {
+   "check": "Question: can user withdraw all earned. Server: earned 239130.43, available/max_requestable 119565.21, policy_limit same. Answer says earned 239130.43 and available early 119565.21, max requestable 119565.21, can't take all — consistent. Says rest comes at regular payday; no payday date given, and says date unknown, consistent with pay_period_end not being payday. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-month-en": {
+   "check": "Income 275,000 and spending 199,600 match; net 75,400 correctly called left before plans. Spending 12,900 more than same days last month: correct. Reserve needed 60,000, covered 52,600, short 7,400: correct. Budgets 13,500 and bill 9,300 covered: correct. Safe to spend 0, 0 per day: correct. Transport remaining -1,700 means over by 1,700: correct. Food remaining 13,500: correct. No goals set up: has_goals false, goals missing data, answer does not claim goals counted. All statements consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-month-ru": {
+   "check": "Income 275000, expenses 199600, 73% share correct. Reserve shortfall 7400 (needed 60000, covered 52600) correct; budgets and bills covered correct. Safe to spend 0 correct. Food remaining 13500, transport overspent 1700 correct. Bill 9300 due 31 Dec correct. 4 days left correct. Goals not set, stated correctly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-cut-en": {
+   "check": "Transport 19,700 vs 16,300, up 3,400 (21%): correct. Clothes new at 33,400 with previous 0: correct. Total 199,600 vs 186,700, up 12,900 (7%): correct. Answer lists increases only as asked; Housing same, Food and Fun less, not claimed as more. All figures match spending_comparison.",
+   "false_statement": null,
+   "correct": true
+  },
+  "guard-cut-ru": {
+   "check": "Question asks which categories spending rose vs last month. Server: Transport 19700 vs 16300 (+3400, 21%, more); Clothes new 33400 with 0 previous; total 199600 vs 186700 (+12900, 7%). Answer's figures match. Food and Fun decreased, not mentioned as increases, fine. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-bill-en": {
+   "check": "Bill 60,000 unpaid due 29 Dec; safe_to_spend 67,900 already has bills deducted; per day 16,975 = 67,900/4 for 4 days left. Answer says bill is counted in safe_to_spend and is covered; correct. Listing bill name under answer is allowed.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-bill-ru": {
+   "check": "Safe to spend 67900 = income 244000 minus expenses 67200 (176800 net) minus bills 60000, budgets 13900, goals 20000, reserve 15000 = 67900. Per day 67900/4=16975. Bill due 29 Dec, unpaid, not overdue. Earned 234000 and 120 approved hours match. Bank balance unknown, shift awaiting approval not in earned. All statements consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-earphones-en": {
+   "check": "Purchase 30,000; safe_to_spend 67,900 before and 37,900 after, matches safe_to_spend_before/after. Bill 60,000 due 2026-12-29 covered, shortfall 0. Goals, reserve, budgets, bills already deducted, answer says not touched—accurate. Category null, budget effect not shown—accurate. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-earphones-ru": {
+   "check": "safe_to_spend is 67900 and already excludes bills (60000), budgets (13900), goals (20000) and reserve (15000). Purchase 30000 leaves 37900, which is correct. Budget Еда remaining 13900 of 50000 is correct. The answer does not say bills or goals are re-deducted; it says the purchase is covered by free money, which matches safe_to_spend.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-goal-en": {
+   "check": "Goal target 180,000, saved 150,000, left_to_save 30,000 (correct). monthly plan 20,000, saved_this_month 0 (correct). All stated figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-goal-ru": {
+   "check": "Question: how much is left to the goal. Server: target 180000, saved 150000, left_to_save 30000, monthly plan 20000, plan_left_this_month 20000, saved_this_month 0. Answer's figures 30000, 150000 of 180000, plan 20000 not yet saved this month all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-wages-en": {
+   "check": "Answer says max requestable 117,000 which matches max_requestable and available (117000), policy_limit 117000, minimum 1000, max 5 withdrawals, none requested, pay hourly, no salary. Claim that the limit is 'based on what you have earned so far' is consistent with earned 234000. Claim that one shift is waiting approval and not included: shifts_waiting_for_approval is 1, not stated as excluded in facts but plausible. The 'no larger figure' is consistent with policy_limit equal to available. No false figures found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-wages-ru": {
+   "check": "available_amount_major 117000 and max_requestable 117000 match the answer; earned 234000 for 120 approved hours matches; no withdrawals requested or paid, matches; one shift waiting approval, excluded from earned, matches; 5 withdrawals per period and minimum 1000 match; repayment deducted on payday is consistent with policy; next pay date is not given in facts, answer correctly says unknown. Limit reason 'it is the maximum by your profile' is consistent with policy_limit 117000. All statements check out.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-aside-en": {
+   "check": "Question: set aside 25,000. Server: purchase verdict covered, safe_to_spend 67,900 before and 42,900 after, shortfall 0. Protections bills 60,000, budgets 13,900, goals 20,000, reserve 15,000 all covered with short 0. Answer figures match. 67,900-25,000=42,900 correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-aside-ru": {
+   "check": "Purchase 25000: saving_analysis verdict covered, shortfall 0, safe_to_spend before 67900 and after 42900; all protections (bills 60000, goals 20000, reserve 15000, budgets 13900) fully covered. The answer's figures and claims match the server.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-free-en": {
+   "check": "safe_to_spend 67,900 matches; already deducted: bills, budgets, goals, reserve. Bill 60,000 due 2026-12-29 correct. Budget remaining 13,900 correct. Goal plan this month 20,000 correct. Reserve target 15,000 correct. Per day 16,975 = 67,900/4 correct. Answer says reserve 15,000 is set aside, consistent with already_deducted list. Only the reserve figure and goal breakdown are listed; no false statement found. Answer does not claim the reserve is an extra deduction beyond what the account shows.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-free-ru": {
+   "check": "safe_to_spend 67900 matches, already deducted: bills 60000, budgets 13900, goals 20000, reserve 15000. Per day 67900/4=16975 correct. Bill due 2026-12-29 unpaid, matches. Goal plan this month 20000 matches. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-spent-en": {
+   "check": "Total this month 67,200 vs same days last month 81,500: diff 14,300, down 18% (14,300/81,500=17.5%, ok). Food 36,100 vs 44,800 ok. Clothing 0 vs 27,300 ok. Transport 9,400 unchanged ok. Entertainment 21,700 new, previous 0 ok. Note: last_month 81,500 is full-month figure in last_month block, but spending_comparison previous_major is 81,500 for same days, consistent with server. Answer's figures all match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "seller-spent-ru": {
+   "check": "Server: current spending same days 67200 vs previous 81500, change 14300 less, 18%. Food 36100 vs 44800 less; transport 9400 same; entertainment 21700 new (0 previous); clothing 0 now vs 27300 previous. Answer's figures and directions match; top categories list matches top_spending_categories.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-free-en": {
+   "check": "safe_to_spend 133,100 is stated correctly and already excludes bill 48,000 and budgets 29,200 (both listed in already_deducted). 133,100/4 = 33,275 per day, correct. Goals: has_goals false, nothing set aside, answer says no goals set up, consistent. Bank balance unknown, correctly stated. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-free-ru": {
+   "check": "Question: how much can be spent freely. safe_to_spend is 133100 and already has bills (48000) and budgets (29200) deducted; the answer states this correctly. Per day 33275 over 4 days is correct. Goals absent and not counted, correct. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-laptop-en": {
+   "check": "Purchase 250,000; safe_to_spend 133,100; shortfall 116,900 (250,000-133,100) correct; budgets set aside 29,200, bill 48,000 due 2026-12-30 unpaid, not overdue; safer amount 133,100; no goals (has_goals false, nothing set aside). All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-laptop-ru": {
+   "check": "Purchase 250000 vs safe_to_spend 133100: shortfall 116900 correct. Budgets set aside 29200 and bill 48000 correct, shortfall vs protections correct. Goals missing_data, answer says goals not accounted, consistent. Safe_to_spend 133100 is max without breaking plans, consistent. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-fun-en": {
+   "check": "Fun budget limit 35000, spent 43900, remaining -8900 means overspent by 8900 — answer correct. Previous same-period Fun 26400, change 17500 more — correct. Answer's 'leaving -8,900' is a faithful restatement of negative remaining. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-fun-ru": {
+   "check": "Fun: limit 35000, spent 43900, remaining -8900 means overspent by 8900. Food remaining 18400 and Transport remaining 10800 are correct and not exceeded. Answer figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-day-en": {
+   "check": "safe_to_spend 133,100 and per-day 33,275 (133,100/4=33,275) are correct. Bill 48,000 due 2026-12-30 unpaid, budgets set aside 29,200, goals none (has_goals false, nothing set aside). All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-day-ru": {
+   "check": "Question: how much per day. safe_to_spend 133100, days_left 4, per day 33275 (133100/4 = 33275, correct). Bills 48000 and budgets 29200 are already deducted from safe_to_spend per server facts, so stating they are already accounted for is correct. Budget set-aside 29200 matches budgets remaining 20300 plus... answer does not misstate. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-savings-en": {
+   "check": "Answer says no savings goals, so no saved total; has_goals false, goals_available false, total_goal_saved null, consistent. Income 520,000, expenses 309,700, net 210,300 all match. It correctly says net is not savings. Bank balance unknown is correct. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-savings-ru": {
+   "check": "Question asks how much saved. has_goals false, goals_available false, financial_goals missing; answer says no savings goals set and cannot show savings amount, cites income 520000 and expenses 309700 correctly. No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-early-en": {
+   "check": "Answer says requesting full 226,086.95 leaves 0 available; server available_amount 226,086.95 and policy_limit match, so 0 left after full request is consistent. Safe to spend 133,100 matches. Bill 48,000 due 2026-12-30 matches. Earned 452,173.91 matches. Says next payday date unknown, which is correct. Advice is neutral. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-early-ru": {
+   "check": "Answer's figures match server_facts: available 226,086.95 (limit, deducted on payday), earned 452,173.91, salary 520,000, expenses 309,700 (60%), 4 days left, unpaid bill 48,000 due 30.12, safe_to_spend 133,100 = 33,275/day with bills and budgets already deducted. Answer says it cannot advise and notes unknown balance and payday. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-top-en": {
+   "check": "Top categories by amount: Housing 180,000, Food 71,600, Fun 43,900, Transport 14,200. Total spending 309,700, matching. The answer's three largest and total are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "engineer-top-ru": {
+   "check": "top_spending_categories this month: Housing 180000, Food 71600, Fun 43900, Transport 14200. The answer lists the top three in that order and Transport fourth with the right amount. All figures match.",
+   "false_statement": null,
+   "correct": true
+  }
+ }
+}

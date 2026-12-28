@@ -151,7 +151,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q                   # backend
 ```
 
-**Do the AI answer checks work?** `python -m scripts.benchmark_checks`, run from `backend`, compares them with a simple baseline. It needs no key. See the [method and results](backend/benchmark/README.md).
+**Do the AI answer checks work?** In the first run on 300 unseen answers they stopped 185 of 188 wrong ones and held back 18 of 112 correct ones. `python -m scripts.benchmark_checks unseen`, run from `backend`, repeats the comparison with simpler checks and needs no key. See the [method and results](backend/benchmark/README.md).
 
 Tests never call a paid AI service. GitHub Actions runs them on pull requests and on `main`; the [backend workflow](.github/workflows/backend-tests.yml) shows the settings the backend tests expect.
 

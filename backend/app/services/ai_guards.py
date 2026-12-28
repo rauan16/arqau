@@ -85,7 +85,8 @@ def find_amounts(text: Optional[str]) -> list[Amount]:
                 break
 
         after = _UNIT_AFTER_RE.match(masked[end : end + 16])
-        before = _CURRENCY_BEFORE_RE.search(masked[max(0, match.start() - 8) : match.start()])
+        # "133,100 ₸", and "4 days left" on the next line: the sign belongs to the line above.
+        before = _CURRENCY_BEFORE_RE.search(masked[max(0, match.start() - 8) : match.start()].split("\n")[-1])
         unit = None
         for source in (after, before):
             if source:
@@ -542,6 +543,9 @@ def find_mislabelled_amount(
         if amount.is_year or amount.unit in ("minor", "other"):
             continue
         if amount.unit is None and amount.value < MIN_MONETARY_GUARD:
+            continue
+        # "Spending 15,000 ₸ would take money from your reserve" is a plan, not a record.
+        if re.search(r"\bspending\s+[*_₸]*$", text[: amount.start], re.I) and re.match(r"[\s*_₸]*(?:kzt|tenge)?[\s*_]*(?:\w+\s+){0,3}would\b", text[amount.end :], re.I):
             continue
         before = re.split(r"[.!?;\n](?=\s|$)", text[max(0, amount.start - 120) : amount.start])[-1]
         after = text[amount.end : amount.end + 60].split("\n")[0]  # the next line names its own amount

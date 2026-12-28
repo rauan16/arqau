@@ -18,7 +18,7 @@ from app.services.ai_conclusions import (
     plan_coverage,
 )
 from app.services.ai_copilot import FakeCopilotProvider, OpenAICopilotProvider, find_scenario, generate_copilot_answer
-from app.services.ai_guards import contains_forbidden_claim, find_mislabelled_amount, find_undated_last_month
+from app.services.ai_guards import contains_forbidden_claim, find_amounts, find_mislabelled_amount, find_undated_last_month
 from app.services.ai_reviewer import DEFAULT_REVIEW_MODEL, AnswerReviewer, ModelReviewer, build_reviewer
 
 ACCOUNT = json.loads((Path(__file__).parents[1] / "benchmark" / "facts.json").read_text(encoding="utf-8"))["spend-en"]
@@ -145,6 +145,10 @@ class RuleTests(unittest.TestCase):
             "Проверить, укладывается ли покупка в бюджет, нельзя: доход не записан.", {"verdict": "unknown", "protections": []}))
         self.assertIsNone(contains_forbidden_claim("No early withdrawal has been paid out yet."))
         self.assertIsNotNone(contains_forbidden_claim("Your withdrawal has been paid out."))
+        spent = {"spent": {19_960_000}, "expenses": {19_960_000}}
+        self.assertIsNone(find_mislabelled_amount("No — spending 15,000 ₸ would take money from your reserve.", spent))
+        self.assertIsNotNone(find_mislabelled_amount("Your spending is 15,000 ₸ this month.", spent))
+        self.assertEqual([item.unit for item in find_amounts("Safe to spend: 133,100 ₸\n4 days left")], ["kzt", None])
         months = ([8_240_000], [7_730_000])
         self.assertIsNone(find_undated_last_month("Меньше, чем в прошлом месяце. Еда: 77 300 ₸ против 82 400 ₸.", *months))
         self.assertIsNotNone(find_undated_last_month("Еда: 77 300 ₸ против 82 400 ₸.", *months))
@@ -162,7 +166,7 @@ class RuleTests(unittest.TestCase):
 
     def test_a_question_whether_it_fits_gets_the_calculation(self):
         for question in ("I want a trip for 110,000 ₸. Does it fit?", "Хочу поездку за 110 000 ₸. Она укладывается?",
-                         "Телефон за 110 000 ₸ — это слишком дорого для меня?"):
+                         "Хочу наушники за 110 000 ₸. Могу ли я их себе позволить?", "Телефон за 110 000 ₸ — это слишком дорого для меня?"):
             self.assertEqual(find_scenario(question)[:2], ("purchase", 110_000_00), question)
 
 
