@@ -6,6 +6,7 @@ import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import "@fontsource/fraunces/400-italic.css";
 import "@fontsource/fraunces/500-italic.css";
+import "@fontsource/sofia-sans-extra-condensed/900.css";
 import "./globals.css";
 import Providers from "./providers";
 

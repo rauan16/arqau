@@ -7,7 +7,8 @@ import { useText } from "@/lib/language-context";
 import { IDEAS, type Move, type Situation } from "@/lib/learn";
 import { PlayBar } from "./Battle";
 import { Message, MoveButtons, useSureNames } from "./Card";
-import { Dragon, Leopard, Steppe } from "./Creatures";
+import Arena, { CoinRain } from "./Arena";
+import { Dragon, Leopard } from "./Creatures";
 import { useAmount, useDragon, useIdeas } from "./ideas";
 import { play } from "./sounds";
 
@@ -42,18 +43,18 @@ export default function Trial({ situation, final = false, title, text, onDone, o
 
   return (
     <section aria-label={dragon.title}>
-      <PlayBar done={result ? total + 1 : Math.max(0, at)} total={total + 1} onLeave={onLeave} />
-      <div className="mt-3 grid items-start gap-x-10 gap-y-3 md:mt-5 md:grid-cols-2">
+      <PlayBar block="hero" done={result ? total + 1 : Math.max(0, at)} total={total + 1} onLeave={onLeave} />
+      <div className="play-field">
         <div>
-          <div className={`relative overflow-hidden rounded-[24px] bg-cream md:h-[380px] ${at < 0 || result ? "h-[200px]" : "h-[136px]"}`}>
-            <Steppe className="absolute inset-0 h-full w-full" />
-            <Leopard mood={result && final ? "happy" : "calm"} className={`absolute bottom-3 left-3 md:bottom-6 md:left-5 md:w-[120px] ${at < 0 || result ? "w-[84px]" : "w-[66px]"}`} />
-            <Dragon beaten={beaten} className={`absolute bottom-2 right-1 md:bottom-5 md:right-2 md:w-[370px] ${at < 0 || result ? "w-[222px]" : "w-[152px]"}`} />
-          </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-3 rounded-[20px] bg-near-black px-4 py-2 text-white md:mt-4 md:px-5 md:py-4"><span className="text-body text-white/75">{tx(...situation.start.label)}</span><span className="text-figure font-bold numbers">{fmt(situation.start.amount)}</span></div>
+          <Arena block="hero" word={dragon.big} className={`play-arena ${at < 0 || result ? "play-arena-tall" : ""}`}>
+            <Dragon alive first beaten={beaten} className="play-dragon" />
+            <div className="play-hero play-hero-small"><Leopard first mood={result && final ? "happy" : "calm"} className="w-full" /></div>
+            {result && final && <CoinRain count={16} />}
+          </Arena>
+          <div className="relative z-10 flex items-baseline justify-between gap-3 rounded-[20px] bg-near-black px-4 py-2 text-white md:px-6 md:py-4"><span className="text-body text-white/75">{tx(...situation.start.label)}</span><span className="text-figure font-bold numbers">{fmt(situation.start.amount)}</span></div>
         </div>
 
-        <div ref={talk} tabIndex={-1} className="scroll-my-4 outline-none">
+        <div ref={talk} tabIndex={-1} className="play-sheet scroll-my-4 outline-none">
           {at < 0 && (
             <div className="space-y-4">
               <h1 className="text-page font-bold tracking-[-0.025em]">{title}</h1>

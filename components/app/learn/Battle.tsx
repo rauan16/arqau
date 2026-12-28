@@ -6,7 +6,8 @@ import { HEARTS, judge, lieOf, newBattle, plan, starsOf, strike, suspects } from
 import { playMonth } from "@/lib/course";
 import { useText } from "@/lib/language-context";
 import { freeAmount, type Idea, type Move, type Situation } from "@/lib/learn";
-import { Leopard, Monster, Steppe } from "./Creatures";
+import Arena, { type Block, CoinRain } from "./Arena";
+import { Leopard, Monster, Thing } from "./Creatures";
 import { Message, MoveButtons, SplitBar, WISH_ICONS } from "./Card";
 import { TONES, useAmount, useIdeas } from "./ideas";
 import MonthPlay from "./MonthPlay";
@@ -24,16 +25,16 @@ export function Stars({ count, size = 18, className = "" }: { count: number; siz
 }
 
 /** The frame of everything that is played: a way out, how far it is, and the sound. */
-export function PlayBar({ done, total, onLeave, children }: { done: number; total: number; onLeave: () => void; children?: React.ReactNode }) {
+export function PlayBar({ block, done, total, onLeave, children }: { block: Block; done: number; total: number; onLeave: () => void; children?: React.ReactNode }) {
   const tx = useText();
   const [sound, toggleSound] = useSound();
   const Icon = sound ? Volume2 : VolumeX;
   return (
-    <div data-play className="flex items-center gap-3">
-      <button type="button" onClick={onLeave} aria-label={tx("Back to the map", "Назад к карте")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-cream-soft"><X size={24} /></button>
-      <div role="progressbar" aria-label={tx("Progress", "Ход боя")} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} className="h-4 flex-1 overflow-hidden rounded-full bg-cream-soft"><div className="h-full rounded-full bg-tone-green transition-[width] duration-500" style={{ width: `${Math.max(4, (done / total) * 100)}%` }} /></div>
+    <div data-play={block} data-block={block} className="play-bar flex items-center gap-2 md:gap-3">
+      <button type="button" onClick={onLeave} aria-label={tx("Back to the map", "Назад к карте")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-black/10"><X size={26} strokeWidth={2.6} /></button>
+      <div role="progressbar" aria-label={tx("Progress", "Ход боя")} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} className="h-4 flex-1 overflow-hidden rounded-full bg-black/20"><div className="h-full rounded-full bg-white transition-[width] duration-500" style={{ width: `${Math.max(4, (done / total) * 100)}%` }} /></div>
       {children}
-      <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label={tx("Sound", "Звук")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-cream-soft"><Icon size={20} /></button>
+      <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label={tx("Sound", "Звук")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-black/10"><Icon size={20} /></button>
     </div>
   );
 }
@@ -44,7 +45,7 @@ export default function Battle({ situation, idea, onWon, onLeave, onNext, reward
   const tx = useText();
   const fmt = useAmount();
   const ideas = useIdeas();
-  const { monster, lie: says, rule, name } = ideas[idea];
+  const { monster, big, lie: says, rule, name } = ideas[idea];
   const [battle, setBattle] = useState(() => newBattle(situation, idea));
   const [phase, setPhase] = useState<"intro" | "play" | "won" | "lost">("intro");
   /** The answer that was just given. The battle goes on when it has been read. */
@@ -99,24 +100,26 @@ export default function Battle({ situation, idea, onWon, onLeave, onNext, reward
   const strip = phase === "play" && blow?.kind !== "wish";
   return (
     <section aria-label={monster}>
-      <PlayBar done={total - battle.queue.length + (said?.right ? 1 : 0)} total={total} onLeave={onLeave}>
+      <PlayBar block={idea} done={total - battle.queue.length + (said?.right ? 1 : 0)} total={total} onLeave={onLeave}>
         <span role="img" aria-label={tx(`Hearts left: ${battle.hearts}`, `Осталось сердец: ${battle.hearts}`)} className="flex gap-0.5">
-          {Array.from({ length: HEARTS }, (_, index) => <Heart key={index} size={22} strokeWidth={2} aria-hidden="true" className={index < battle.hearts - (said?.right === false ? 1 : 0) ? "fill-tone-rose text-tone-rose" : "text-field-border"} />)}
+          {Array.from({ length: HEARTS }, (_, index) => <Heart key={index} size={22} strokeWidth={2} aria-hidden="true" className={index < battle.hearts - (said?.right === false ? 1 : 0) ? "fill-[#ff2e4d] text-white" : "opacity-40"} />)}
         </span>
       </PlayBar>
 
-      <div className="mt-3 grid items-start gap-x-10 gap-y-3 md:mt-5 md:grid-cols-2">
+      <div className="play-field">
         <div>
-          <div className="relative h-[136px] overflow-hidden rounded-[24px] bg-cream md:h-[330px]">
-            <Steppe className="absolute inset-0 h-full w-full" />
-            <div className="absolute bottom-3 left-3 w-[78px] md:bottom-6 md:left-6 md:w-[150px]"><div key={`hero-${step}`} className={said ? (said.right ? "hero-hop" : "hero-hurt") : ""}><Leopard mood={mood} className="w-full" /></div></div>
-            {phase !== "won" && <div className="absolute bottom-3 right-3 w-[98px] md:bottom-6 md:right-6 md:w-[205px]"><div key={`beast-${step}`} className={said ? (said.right ? (battle.queue.length === 1 ? "beast-gone" : "beast-hit") : "beast-bite") : "beast"}><Monster idea={idea} className="w-full" /></div></div>}
-            <p className="absolute left-3 right-3 top-2 text-center text-label font-bold md:top-5 md:text-lead">{monster}{situation.wish && <span className="font-medium text-ink-soft"> · {tx(...situation.title)}</span>}</p>
-            {said?.put && <p aria-hidden="true" className="coin absolute left-1/2 top-[38%] -translate-x-1/2 rounded-full bg-canvas px-3 py-1 text-body font-bold numbers">−{fmt(said.put)}</p>}
-            {battle.row >= 3 && phase === "play" && !said && <p className="pop absolute left-1/2 top-[38%] -translate-x-1/2 whitespace-nowrap rounded-full bg-orange px-3 py-1 text-label font-bold text-near-black">{tx(`${battle.row} in a row!`, `${battle.row} подряд!`)}</p>}
-          </div>
+          <Arena block={idea} word={said ? (said.right ? tx("POW!", "БАЦ!") : tx("CHOMP!", "КУСЬ!")).split("/") : phase === "won" ? tx("VIC/TORY!", "ПОБЕ/ДА!").split("/") : big} className={`play-arena ${phase === "play" ? "" : "play-arena-tall"} ${said?.right === false ? "arena-shake" : ""}`}>
+            <div className="play-hero"><div key={`hero-${step}`} className={said ? (said.right ? "hero-hop" : "hero-hurt") : phase === "won" ? "hero-joy" : ""}><Leopard first mood={mood} className="w-full" /></div></div>
+            {phase !== "won" && <div className="play-beast"><div key={`beast-${step}`} className={said ? (said.right ? (battle.queue.length === 1 ? "beast-gone" : "beast-hit") : "beast-bite") : "beast"}><Monster first idea={idea} mood={said ? (said.right ? "hurt" : "bite") : "calm"} className="w-full" /></div></div>}
+            {said?.right && <div aria-hidden="true" key={`shot-${step}`} className="shot"><Thing name="coin" className="w-full" /></div>}
+            {said?.right && <Sparks key={`sparks-${step}`} />}
+            {phase === "won" && <CoinRain />}
+            {situation.wish && phase === "intro" && <p className="absolute left-0 right-0 top-3 text-center text-label font-bold md:top-5 md:text-lead">{tx(...situation.title)}</p>}
+            {said?.put && <p aria-hidden="true" className="coin absolute left-1/2 top-[30%] z-10 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-body font-bold text-near-black numbers">−{fmt(said.put)}</p>}
+            {battle.row >= 3 && phase === "play" && !said && <p className="pop absolute left-[4%] top-[6%] z-10 whitespace-nowrap rounded-full bg-near-black px-3 py-1 text-label font-bold text-white">{tx(`${battle.row} in a row!`, `${battle.row} подряд!`)}</p>}
+          </Arena>
           {strip && (
-            <div className="mt-2.5 rounded-[20px] bg-near-black px-4 py-2.5 text-white md:mt-4 md:px-5 md:py-4">
+            <div className="relative z-10 rounded-[20px] bg-near-black px-4 py-2.5 text-white md:px-6 md:py-5">
               <p className="flex items-baseline justify-between gap-3 text-label text-white/75"><span>{tx(...situation.start.label)}</span><span className="numbers">{fmt(situation.start.amount)}</span></p>
               <SplitBar className="mt-1.5 max-md:h-3" parts={battle.aside.map((index) => ({ amount: situation.facts[index].amount, tone: TONES[situation.facts[index].idea] }))} free={looksFree} />
               <p className="mt-1 flex items-baseline justify-between gap-3 md:mt-2"><span className="text-body font-semibold">{blow?.kind === "card" ? tx("Looks free", "Кажется свободным") : tx("Free to spend", "Можно потратить")}</span><output className="text-figure font-bold tracking-[-0.02em] text-[var(--orange-light)] numbers">{fmt(looksFree)}</output></p>
@@ -124,7 +127,7 @@ export default function Battle({ situation, idea, onWon, onLeave, onNext, reward
           )}
         </div>
 
-        <div ref={talk} tabIndex={-1} className="scroll-my-4 outline-none">
+        <div ref={talk} tabIndex={-1} className="play-sheet scroll-my-4 outline-none">
           {phase === "intro" && (
             <div className="space-y-4">
               <Speech>{says}</Speech>
@@ -235,6 +238,11 @@ export default function Battle({ situation, idea, onWon, onLeave, onNext, reward
       </div>
     );
   }
+}
+
+/** What flies off when a blow lands. */
+function Sparks() {
+  return <div aria-hidden="true" className="sparks">{Array.from({ length: 10 }, (_, index) => <i key={index} style={{ "--turn": `${index * 36 + 9}deg`, "--far": 60 + (index % 3) * 26 } as React.CSSProperties} />)}</div>;
 }
 
 function Speech({ children }: { children: React.ReactNode }) {

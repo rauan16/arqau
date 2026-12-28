@@ -9,7 +9,8 @@ import { type Idea, IDEAS, type Situation } from "@/lib/learn";
 import { newSituation } from "@/lib/learnMore";
 import { Skeleton } from "../ui";
 import Battle, { type Won } from "./Battle";
-import { Dragon, Leopard, Steppe } from "./Creatures";
+import Arena from "./Arena";
+import { Dragon, Leopard } from "./Creatures";
 import Finish from "./Finish";
 import { useIdeas } from "./ideas";
 import Path, { type Stop } from "./Path";
@@ -108,12 +109,11 @@ function Start({ onStart }: { onStart: (age: Progress["age"], checks: boolean) =
   const ages: [Progress["age"], string][] = [[1, tx("Under 14", "До 14")], [2, "14–17"], [3, tx("18 or more", "18 и больше")], [0, tx("Rather not say", "Не скажу")]];
   const steps = [tx("Meet the dragon and try your strength.", "Встреть дракона и попробуй свои силы."), tx("Beat seven monsters. Each one guards a trick with money.", "Победи семь монстров. У каждого своя уловка с деньгами."), tx("Come back and beat the dragon.", "Вернись и победи дракона.")];
   return (
-    <section className="mx-auto grid max-w-5xl items-center gap-x-12 gap-y-6 md:grid-cols-2" aria-labelledby="start">
-      <div className="relative h-[230px] overflow-hidden rounded-[28px] bg-cream md:h-[430px]">
-        <Steppe className="absolute inset-0 h-full w-full" />
-        <Leopard className="absolute bottom-4 left-4 w-[88px] md:bottom-7 md:left-6 md:w-[140px]" />
-        <Dragon className="absolute bottom-2 right-1 w-[250px] md:bottom-6 md:right-2 md:w-[380px]" />
-      </div>
+    <section className="grid items-center gap-x-12 gap-y-6 md:grid-cols-[1.15fr_1fr]" aria-labelledby="start">
+      <Arena block="hero" word={tx("YOUR/PATH", "ТВОЙ/ПУТЬ").split("/")} className="h-[300px] rounded-[32px] md:h-[600px]">
+        <Dragon alive first className="absolute bottom-[4%] left-1/2 w-[112%] max-w-[400px] -translate-x-1/2 md:max-w-[620px]" />
+        <Leopard first className="absolute bottom-[3%] left-[3%] w-[25%] max-w-[170px]" />
+      </Arena>
       <div>
         <h1 id="start" className="text-page font-bold tracking-[-0.025em]">{tx("Your path is ready", "Твой путь готов")}</h1>
         <ol className="mt-4 space-y-3 text-lead">{steps.map((text, index) => <li key={text} className="flex gap-3"><b aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange text-body text-near-black">{index + 1}</b>{text}</li>)}</ol>

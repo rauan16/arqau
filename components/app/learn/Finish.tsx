@@ -27,23 +27,23 @@ export default function Finish({ progress, stages, next, onExtra, onMap, onLater
 
   return (
     <div className="space-y-6">
-      <section className="certificate rounded-panel border-2 border-orange bg-canvas p-5 text-center sm:p-8" aria-labelledby="yurt-done">
-        <p className="text-label font-semibold text-orange-dark">ARQAU Practice</p>
-        <h1 id="yurt-done" className="mt-1 text-figure font-bold tracking-[-0.02em] sm:text-page">{earned.length === IDEAS.length ? tx("Your yurt is standing", "Твоя юрта стоит") : tx(`Your yurt has ${earned.length} of 7 parts`, `В твоей юрте ${earned.length} из 7 частей`)}</h1>
+      <section data-block="budgets" className="certificate rounded-[32px] bg-[var(--block)] p-5 text-center text-ink sm:p-10" aria-labelledby="yurt-done">
+        <p className="text-label font-bold">ARQAU Practice</p>
+        <h1 id="yurt-done" className="big-title mt-2">{earned.length === IDEAS.length ? tx("Your yurt is standing", "Твоя юрта стоит") : tx(`Your yurt has ${earned.length} of 7 parts`, `В твоей юрте ${earned.length} из 7 частей`)}</h1>
         <Yurt stages={stages} label={tx("Parts of the yurt earned", "Получено частей юрты")} className="mx-auto mt-3 w-full max-w-[520px]" />
         {name.trim() && <p className="mt-3 break-words text-figure font-bold">{name.trim()}</p>}
-        <p className="mx-auto mt-2 max-w-[52ch] text-body text-ink-soft">
+        <p className="mx-auto mt-2 max-w-[52ch] text-body">
           {tx("Beat seven monsters and learned to tell free money from promised money.", "Побеждены семь монстров, пройден путь о том, как отличить свободные деньги от обещанных.")}
           {before && after && <> <b className="text-ink">{tx(`Ideas right without hints: ${score(before)} of 7 before, ${score(after)} of 7 after.`, `Верных идей без подсказок: до — ${score(before)} из 7, после — ${score(after)} из 7.`)}</b></>}
         </p>
-        {day && <p className="mt-1.5 text-label text-ink-soft">{day}</p>}
+        {day && <p className="mt-1.5 text-label">{day}</p>}
         <div className="mx-auto mt-5 flex max-w-md flex-wrap items-end justify-center gap-3 print:hidden">
           <label className={`${labelText} min-w-[180px] flex-1 text-left`}>{tx("Your name for the certificate", "Имя для сертификата")}
             <input className={field} maxLength={60} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           <button type="button" onClick={() => window.print()} className={smallButton}><Printer size={16} /> {tx("Print or save as PDF", "Распечатать или PDF")}</button>
         </div>
-        <p className="mt-2 text-caption text-ink-soft print:hidden">{tx("The name stays on this screen and is not saved.", "Имя остаётся только на этом экране и не сохраняется.")}</p>
+        <p className="mt-2 text-caption print:hidden">{tx("The name stays on this screen and is not saved.", "Имя остаётся только на этом экране и не сохраняется.")}</p>
       </section>
 
       <div className="space-y-6 print:hidden">
