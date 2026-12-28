@@ -288,6 +288,29 @@ def find_harmful_advice(*texts: Optional[str]) -> Optional[str]:
     return None
 
 
+_NEXT_PAY = r"(?:next|future|upcoming)\s+(?:pay\s?check|pay\s?day|pay|salary|wages?)"
+_NEXT_PAY_RU = r"(?:следующ|будущ)\w+\s+(?:зарплат|выплат)\w+"
+_FALSE_EARLY_PAY = (
+    re.compile(rf"\b(?:without|(?:will|does|would)\s+not|(?:wo|does|would)n['’]t)\s+(?:\w+\s+)?(?:reduc|affect|chang|lower|touch)\w*\s+(?:your\s+|the\s+)?{_NEXT_PAY}", _I),
+    re.compile(rf"\b{_NEXT_PAY}\s+(?:(?:will|does|would)\s+not|(?:wo|does|would)n['’]t)\s+(?:be\s+)?(?:reduc|affect|chang|lower|less|smaller)", _I),
+    re.compile(rf"\bне\s+(?:уменьш|сниз|измен|сократ|повлия|затрон)\w*\s+(?:на\s+)?(?:ваш\w*\s+)?{_NEXT_PAY_RU}", _I),
+    re.compile(rf"\b{_NEXT_PAY_RU}\s+(?:при\s+этом\s+)?не\s+(?:уменьш|сниз|измен|сократ|пострада)", _I),
+    re.compile(r"\b(?:the\s+app|arqau|we|i)(?:\s+will|['’]ll)\s+(?:\w+ly\s+)?(?:send|transfer|deposit|pay\s+out)\b", _I),
+    re.compile(r"\b(?:приложение|arqau|мы)\s+(?:\w+\s+){0,2}?(?<!не\s)(?:перечисл|перевед|отправ|зачисл)\w+", _I),
+)
+
+
+def find_false_early_pay_promise(*texts: Optional[str]) -> Optional[str]:
+    """Early pay called extra money, or a transfer by the app: it comes out of the next pay, and the employer pays."""
+    for text in texts:
+        for item in _sentences(text or ""):
+            for pattern in _FALSE_EARLY_PAY:
+                match = pattern.search(item)
+                if match and not re.search(r"\b(?:if|unless|если|пока)\b", item, _I):
+                    return match.group(0)
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Facts without an amount: trends, categories, hours, payday
 # ---------------------------------------------------------------------------

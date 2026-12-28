@@ -135,6 +135,8 @@ class Settings(BaseModel):
     # Shared with the website's server, which passes on the visitor's address (core/auth_rate_limit.py).
     proxy_shared_secret: str = Field(default="", repr=False)
     openai_max_tokens: int = 900
+    # Reads each answer before it is shown. Empty: the default one with an OpenRouter key. "off": nobody.
+    ai_review_model: str = ""
     # Model calls per user per hour; later questions get the calculated answer.
     ai_calls_per_hour: int = Field(default=20, gt=0)
     openai_base_url: Optional[str] = Field(default="", repr=False)
@@ -257,6 +259,7 @@ def get_settings() -> Settings:
         email_preview=os.getenv("EMAIL_PREVIEW", "").strip().lower() in ("1", "true", "yes", "on"),
         demo_enabled=(os.getenv("DEMO_ENABLED") or str(environment != "production")).strip().lower() in ("1", "true", "yes", "on"),
         registration_open=os.getenv("REGISTRATION_OPEN", "").strip().lower() in ("1", "true", "yes", "on"),
+        ai_review_model=os.getenv("AI_REVIEW_MODEL", ""),
         openai_max_tokens=int(os.getenv("OPENAI_MAX_TOKENS", "900")),
         ai_calls_per_hour=int(os.getenv("AI_CALLS_PER_HOUR", "20")),
     )

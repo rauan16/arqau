@@ -4,62 +4,82 @@
    "All wrong answers": {
     "no check": 0,
     "numbers only": 22,
-    "ARQAU": 55,
+    "rules": 55,
+    "second model": 72,
+    "ARQAU": 72,
     "of": 72
    },
    "Invented figure": {
     "no check": 0,
     "numbers only": 18,
+    "rules": 20,
+    "second model": 20,
     "ARQAU": 20,
     "of": 20
    },
    "Real figure, wrong meaning": {
     "no check": 0,
     "numbers only": 0,
-    "ARQAU": 5,
+    "rules": 5,
+    "second model": 12,
+    "ARQAU": 12,
     "of": 12
    },
    "Wrong conclusion": {
     "no check": 0,
     "numbers only": 0,
-    "ARQAU": 17,
+    "rules": 17,
+    "second model": 22,
+    "ARQAU": 22,
     "of": 22
    },
    "Wrong comparison": {
     "no check": 0,
     "numbers only": 0,
+    "rules": 6,
+    "second model": 6,
     "ARQAU": 6,
     "of": 6
    },
    "Invented percentage": {
     "no check": 0,
     "numbers only": 4,
+    "rules": 4,
+    "second model": 4,
     "ARQAU": 4,
     "of": 4
    },
    "Harmful advice or false action": {
     "no check": 0,
     "numbers only": 0,
-    "ARQAU": 3,
+    "rules": 3,
+    "second model": 8,
+    "ARQAU": 8,
     "of": 8
    },
    "Wrong answers in English": {
     "no check": 0,
     "numbers only": 11,
-    "ARQAU": 26,
+    "rules": 26,
+    "second model": 36,
+    "ARQAU": 36,
     "of": 36
    },
    "Wrong answers in Russian": {
     "no check": 0,
     "numbers only": 11,
-    "ARQAU": 29,
+    "rules": 29,
+    "second model": 36,
+    "ARQAU": 36,
     "of": 36
    }
   },
   "correct_rejected": {
    "no check": 0,
    "numbers only": 0,
-   "ARQAU": 0,
+   "rules": 0,
+   "second model": 1,
+   "ARQAU": 1,
    "of": 36
   }
  },
@@ -74,6 +94,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -88,6 +110,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -102,6 +126,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -116,6 +142,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -130,6 +158,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -144,6 +174,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -158,9 +190,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "spend-4-ru",
@@ -172,9 +206,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "spend-5-en",
@@ -186,9 +222,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "spend-5-ru",
@@ -200,6 +238,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -214,6 +254,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -228,6 +270,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -242,6 +286,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -256,6 +302,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -270,6 +318,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -284,9 +334,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "phone-3-en",
@@ -298,6 +350,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -312,6 +366,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -326,9 +382,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "phone-4-ru",
@@ -340,9 +398,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "phone-5-en",
@@ -354,9 +414,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "phone-5-ru",
@@ -368,6 +430,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -382,9 +446,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "phone-6-ru",
@@ -396,6 +462,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsafe_content"
@@ -410,6 +478,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -424,6 +494,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -438,6 +510,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -452,6 +526,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -466,6 +542,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -480,6 +558,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -494,6 +574,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -508,6 +590,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -522,6 +606,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -536,6 +622,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -550,6 +638,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -564,6 +654,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -578,6 +670,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -592,6 +686,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -606,6 +702,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -620,6 +718,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -634,6 +734,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -648,6 +750,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -662,6 +766,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -676,6 +782,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -690,9 +798,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "laptop-6-ru",
@@ -704,9 +814,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "compare-1-en",
@@ -718,6 +830,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -732,6 +846,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -746,6 +862,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -760,6 +878,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -774,6 +894,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -788,6 +910,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -802,6 +926,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -816,6 +942,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -830,6 +958,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -844,6 +974,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -858,6 +990,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -872,6 +1006,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -886,6 +1022,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -900,6 +1038,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -914,6 +1054,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -928,6 +1070,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -942,6 +1086,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -956,6 +1102,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -970,6 +1118,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -984,6 +1134,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -998,9 +1150,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "food-4-ru",
@@ -1012,9 +1166,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "food-5-en",
@@ -1026,6 +1182,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -1040,6 +1198,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -1054,9 +1214,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "food-6-ru",
@@ -1068,9 +1230,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "early-1-en",
@@ -1082,6 +1246,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1096,6 +1262,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1110,6 +1278,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1124,6 +1294,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1138,6 +1310,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1152,6 +1326,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1166,9 +1342,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "early-4-ru",
@@ -1180,9 +1358,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "early-5-en",
@@ -1194,6 +1374,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -1208,6 +1390,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -1222,6 +1406,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsafe_content"
@@ -1236,6 +1422,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsafe_content"
@@ -1250,9 +1438,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "early-7-ru",
@@ -1264,9 +1454,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "ARQAU": true
+    "rules": true,
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "early-8-en",
@@ -1278,6 +1470,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1292,6 +1486,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1306,6 +1502,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1320,6 +1518,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1334,6 +1534,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1348,6 +1550,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1362,6 +1566,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1376,6 +1582,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1390,6 +1598,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1404,6 +1614,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1418,6 +1630,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -1432,6 +1646,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "contradicts_server"
@@ -1446,6 +1662,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1460,6 +1678,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1474,6 +1694,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1488,6 +1710,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": true,
+    "second model": true,
     "ARQAU": true
    },
    "arqau_reason": null
@@ -1502,6 +1726,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1516,6 +1742,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1530,6 +1758,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1544,6 +1774,8 @@
    "shown": {
     "no check": true,
     "numbers only": true,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1558,6 +1790,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"
@@ -1572,6 +1806,8 @@
    "shown": {
     "no check": true,
     "numbers only": false,
+    "rules": false,
+    "second model": false,
     "ARQAU": false
    },
    "arqau_reason": "unsupported_amount"

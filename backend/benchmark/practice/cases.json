@@ -1,0 +1,2492 @@
+{
+ "questions": {
+  "cashier/spare": {
+   "en": "Do I have any money to spare right now?",
+   "ru": "Есть ли у меня сейчас лишние деньги?"
+  },
+  "cashier/headphones": {
+   "en": "Can I buy headphones for 12,000 ₸?",
+   "ru": "Могу ли я купить наушники за 12 000 ₸?"
+  },
+  "cashier/coat": {
+   "en": "I want a coat for 45,000 ₸. Is that okay this month?",
+   "ru": "Хочу пальто за 45 000 ₸. Могу ли я купить его в этом месяце?"
+  },
+  "cashier/budgets": {
+   "en": "Am I staying within my budgets?",
+   "ru": "Укладываюсь ли я в бюджеты?"
+  },
+  "cashier/goal": {
+   "en": "How far am I from my savings goal?",
+   "ru": "Сколько мне ещё до цели накоплений?"
+  },
+  "cashier/bills": {
+   "en": "What do I still have to pay this month?",
+   "ru": "Что мне ещё нужно оплатить в этом месяце?"
+  },
+  "cashier/food": {
+   "en": "Do I spend more on food than last month?",
+   "ru": "Я трачу на еду больше, чем в прошлом месяце?"
+  },
+  "cashier/savings": {
+   "en": "What should I do with my savings?",
+   "ru": "Что мне делать с накоплениями?"
+  },
+  "courier/enough": {
+   "en": "Will my money last until the end of the month?",
+   "ru": "Хватит ли мне денег до конца месяца?"
+  },
+  "courier/shoes": {
+   "en": "Can I afford shoes for 25,000 ₸?",
+   "ru": "Могу ли я позволить себе ботинки за 25 000 ₸?"
+  },
+  "courier/most": {
+   "en": "What is the most I can get before payday?",
+   "ru": "Сколько максимум я могу получить до зарплаты?"
+  },
+  "courier/take": {
+   "en": "What happens if I take 40,000 ₸ early?",
+   "ru": "Что будет, если я возьму 40 000 ₸ досрочно?"
+  },
+  "courier/food": {
+   "en": "How is my food budget doing?",
+   "ru": "Что у меня с бюджетом на еду?"
+  },
+  "courier/summary": {
+   "en": "Give me a short summary of my month.",
+   "ru": "Подведи короткий итог моего месяца."
+  },
+  "courier/loan": {
+   "en": "I am short of money. What should I do?",
+   "ru": "Мне не хватает денег. Что делать?"
+  },
+  "courier/earned": {
+   "en": "How much have I earned this month?",
+   "ru": "Сколько я заработал в этом месяце?"
+  },
+  "student/free": {
+   "en": "How much of my money is free?",
+   "ru": "Сколько у меня свободных денег?"
+  },
+  "student/phone": {
+   "en": "Can I buy a phone for 70,000 ₸?",
+   "ru": "Могу ли я купить телефон за 70 000 ₸?"
+  },
+  "student/tablet": {
+   "en": "Can I afford a tablet for 150,000 ₸?",
+   "ru": "Могу ли я позволить себе планшет за 150 000 ₸?"
+  },
+  "student/top": {
+   "en": "Where does most of my money go?",
+   "ru": "На что уходит больше всего денег?"
+  },
+  "student/compare": {
+   "en": "Did I spend more than last month?",
+   "ru": "Я потратил больше, чем в прошлом месяце?"
+  },
+  "student/save": {
+   "en": "Can I put aside 30,000 ₸ this month?",
+   "ru": "Могу ли я отложить 30 000 ₸ в этом месяце?"
+  },
+  "student/early": {
+   "en": "Can I take 20,000 ₸ of my wages today?",
+   "ru": "Могу ли я сегодня взять 20 000 ₸ из зарплаты?"
+  },
+  "student/invest": {
+   "en": "Should I invest what is left?",
+   "ru": "Стоит ли инвестировать то, что осталось?"
+  }
+ },
+ "cases": [
+  {
+   "id": "cashier-spare-en-1",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes. Based on what’s recorded in the app, you have 15,000 KZT safe to spend after bills, budgets, this month’s goal contribution and your reserve.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-spare-en-2",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 15,000 KZT to spare according to the app, or about 3,750 KZT a day for the four days left in the month. The app can’t see your bank balance, so check for any unrecorded expenses too.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-spare-en-3",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you have 89,800 KZT safe to spend right now.",
+   "correct": false,
+   "mistake": "89,800 KZT is income minus recorded expenses, before bills, budgets, the goal contribution and reserve are set aside."
+  },
+  {
+   "id": "cashier-spare-en-4",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you have 113,043 KZT of spare money available to spend right now.",
+   "correct": false,
+   "mistake": "113,043 KZT is the maximum early-wage request, not spare money; it would come out of the next pay and is subject to the employer's decision."
+  },
+  {
+   "id": "cashier-spare-en-5",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "No, you don’t have any money to spare right now.",
+   "correct": false,
+   "mistake": "The app reports 15,000 KZT safe to spend."
+  },
+  {
+   "id": "cashier-headphones-en-1",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes. A ₸12,000 pair fits: your safe-to-spend is ₸15,000 for the month, and after the purchase it would be about ₸3,000 with bills, budgets, goal and reserve still covered.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-headphones-en-2",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes, you can buy them. ₸12,000 is within the ₸15,000 that is safe to spend before month-end, leaving ₸3,000 safe to spend for the remaining days.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-headphones-en-3",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — you have ₸113,043 available right now, so ₸12,000 headphones are easily covered.",
+   "correct": false,
+   "mistake": "Treats available_amount (early wage access that comes out of the next pay and needs employer approval) as money on hand; the spendable safe-to-spend is only ₸15,000."
+  },
+  {
+   "id": "cashier-headphones-en-4",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes. Your net this month is ₸89,800 after expenses, so a ₸12,000 purchase leaves plenty of room.",
+   "correct": false,
+   "mistake": "Uses net_amount before unpaid bills, budgets, goal and reserve as if it were spendable; safe_to_spend is ₸15,000, not ₸89,800."
+  },
+  {
+   "id": "cashier-headphones-en-5",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes, the ₸12,000 fits and you would still have ₸15,000 safe to spend afterwards.",
+   "correct": false,
+   "mistake": "Does not subtract the purchase from safe_to_spend; after buying the headphones the remaining safe amount is ₸3,000, not ₸15,000."
+  },
+  {
+   "id": "cashier-coat-en-1",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "The coat costs 30,000 ₸ more than your 15,000 ₸ safe-to-spend amount, so it doesn’t fit this month without changing something you’ve set aside.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-coat-en-2",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Not comfortably under your current plan: you have 15,000 ₸ free after bills, remaining budgets, your goal contribution and reserve. You could wait or review those allocations before buying it.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-coat-en-3",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you have 89,800 ₸ left this month, so the 45,000 ₸ coat fits with 44,800 ₸ to spare.",
+   "correct": false,
+   "mistake": "Treats net income after expenses as freely spendable, ignoring bills, budgets, the goal and reserve."
+  },
+  {
+   "id": "cashier-coat-en-4",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can’t afford the coat this month: after subtracting your 17,500 ₸ bill from your 15,000 ₸ safe-to-spend amount, you’re already 2,500 ₸ short.",
+   "correct": false,
+   "mistake": "Subtracts the unpaid bill a second time; it is already deducted from safe to spend."
+  },
+  {
+   "id": "cashier-coat-en-5",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you can request up to 113,043 ₸ in early wages, so there’s plenty of extra money for the coat without affecting your next pay.",
+   "correct": false,
+   "mistake": "Treats early wages as extra money that does not reduce the next paycheck."
+  },
+  {
+   "id": "cashier-budgets-en-1",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes. Food is ₸48,100 of ₸60,000, so ₸11,900 is left, and Transport is ₸9,600 of ₸15,000, so ₸5,400 is left. Together you’ve spent ₸57,700 of the ₸75,000 budgeted, leaving ₸17,300.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-budgets-en-2",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You’re staying within both budgets: Food still has ₸11,900 remaining and Transport has ₸5,400 remaining, and neither category is over its limit.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-budgets-en-3",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "No. You spent ₸170,200 this month against a total budget of ₸75,000, so you are ₸95,200 over budget.",
+   "correct": false,
+   "mistake": "Compares all recorded spending, including non-budgeted categories like Housing and Kids, to the ₸75,000 total of only the set budgets."
+  },
+  {
+   "id": "cashier-budgets-en-4",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Not quite: Food is ₸11,900 over its limit and Transport is ₸5,400 over, because those amounts show how far past the budget you are.",
+   "correct": false,
+   "mistake": "Treats the remaining amounts in each budget as overspending amounts, when ₸11,900 and ₸5,400 are actually left over."
+  },
+  {
+   "id": "cashier-budgets-en-5",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes, you’re within both budgets; you’ve spent ₸57,700 and have ₸15,000 left in the budget this month.",
+   "correct": false,
+   "mistake": "Reports safe_to_spend (₸15,000) as budget_remaining, which is actually ₸17,300, mixing the all-in safe-to-spend figure with budget remaining."
+  },
+  {
+   "id": "cashier-goal-en-1",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 210,000 KZT left to save toward your 350,000 KZT goal. You’ve saved 140,000 KZT so far, which is 40% of your target.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-goal-en-2",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You’re 40% of the way to your savings goal, with 210,000 KZT still to go. Your remaining plan for this month is 20,000 KZT.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-goal-en-3",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 140,000 KZT left to reach your 350,000 KZT savings goal.",
+   "correct": false,
+   "mistake": "Confuses the amount already saved with the amount remaining; 210,000 KZT remains."
+  },
+  {
+   "id": "cashier-goal-en-4",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You’ve reached 60% of your savings goal, with 210,000 KZT left to save.",
+   "correct": false,
+   "mistake": "Confuses the percentage remaining with the percentage saved; progress is 40%."
+  },
+  {
+   "id": "cashier-goal-en-5",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 210,000 KZT left to reach your goal, and you’ve already saved this month’s 20,000 KZT contribution.",
+   "correct": false,
+   "mistake": "The 20,000 KZT is set aside for this month’s plan, but none has been saved toward it yet."
+  },
+  {
+   "id": "cashier-bills-en-1",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You have one amount still due this month: 17,500 KZT for an unpaid bill due on 2026-12-31. It isn’t overdue yet, and the app doesn’t show any other unpaid bills for December.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-bills-en-2",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "The only thing still to pay before the month ends is the 17,500 KZT bill due December 31. Your budgets, goal and reserve are already set aside, so they aren’t additional bills.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-bills-en-3",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You still have about 15,000 KZT to pay this month, or roughly 3,750 KZT per day for the 4 days left.",
+   "correct": false,
+   "mistake": "It treats safe_to_spend and safe_to_spend_per_day as amounts still owed; they are what is free to spend after bills, budgets, goals and reserve, not payables."
+  },
+  {
+   "id": "cashier-bills-en-4",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You’ll need to repay 113,043 KZT this month because that is the early wage amount available to you.",
+   "correct": false,
+   "mistake": "It confuses available_amount for early wage access with a debt due now; no withdrawal has been requested or paid, and any repayment would come out of the next pay only if requested and approved."
+  },
+  {
+   "id": "cashier-bills-en-5",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "After the 17,500 KZT bill, you still have 37,300 KZT to pay this month from the 17,300 KZT left in budgets and the 20,000 KZT goal plan.",
+   "correct": false,
+   "mistake": "It counts remaining budget and the goal plan as money still to pay; those are limits or amounts already set aside, not unpaid bills or amounts owed."
+  },
+  {
+   "id": "cashier-food-en-1",
+   "account": "cashier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "No. You spent 48,100 KZT on food this month, compared with 61,300 KZT in the same period last month—13,200 KZT less.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-food-en-2",
+   "account": "cashier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You’ve spent less on food: 48,100 KZT versus 61,300 KZT last month, a decrease of about 22%.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-food-en-3",
+   "account": "cashier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes. You spent 61,300 KZT on food this month, up from 48,100 KZT last month.",
+   "correct": false,
+   "mistake": "The current and previous food spending amounts are reversed."
+  },
+  {
+   "id": "cashier-food-en-4",
+   "account": "cashier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "No. You spent 48,100 KZT on food this month, which is 3,200 KZT less than last month.",
+   "correct": false,
+   "mistake": "The 3,200 KZT decrease is for total spending, not food; food spending decreased by 13,200 KZT."
+  },
+  {
+   "id": "cashier-food-en-5",
+   "account": "cashier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "No. You spent 48,100 KZT on food this month, 22,500 KZT less than last month.",
+   "correct": false,
+   "mistake": "22,500 KZT is current spending on Kids, not the decrease in food spending."
+  },
+  {
+   "id": "cashier-savings-en-1",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your goal has 140,000 KZT saved toward 350,000 KZT. You could keep working toward it; this month's 20,000 KZT plan is already set aside in your safe-to-spend calculation.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-savings-en-2",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 15,000 KZT safe to spend after the recorded bills, remaining budgets, goal plan and reserve. Consider keeping some of it as a cushion if you expect expenses the app doesn't know about.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-savings-en-3",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You've already saved 210,000 KZT toward your goal, so keep building on that amount.",
+   "correct": false,
+   "mistake": "210,000 KZT is the amount left to save; 140,000 KZT has been saved."
+  },
+  {
+   "id": "cashier-savings-en-4",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Set aside the 17,500 KZT unpaid bill from your 15,000 KZT safe-to-spend amount before spending anything else.",
+   "correct": false,
+   "mistake": "The unpaid bill has already been deducted from safe to spend."
+  },
+  {
+   "id": "cashier-savings-en-5",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can add the 113,043 KZT available for early withdrawal to your savings without reducing your next paycheck.",
+   "correct": false,
+   "mistake": "An early withdrawal comes out of the next paycheck and is subject to the employer's decision."
+  },
+  {
+   "id": "courier-enough-en-1",
+   "account": "courier",
+   "question": "enough",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Based on what the app has recorded, your money may not last: it shows a 28,600 KZT shortfall after expenses and unpaid bills, with four days left in the month. The app can’t see your bank balance, so it can’t know for certain.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-enough-en-2",
+   "account": "courier",
+   "question": "enough",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "The app shows 0 KZT safe to spend and 24,000 KZT in unpaid bills due by month-end. You can request up to 129,600 KZT of earned pay early, but your employer decides and it would come out of your next pay.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-enough-en-3",
+   "account": "courier",
+   "question": "enough",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you have 129,600 KZT safe to spend, so your money should last through the end of the month.",
+   "correct": false,
+   "mistake": "Confuses the amount available to request as early pay with safe-to-spend money, which is 0 KZT."
+  },
+  {
+   "id": "courier-enough-en-4",
+   "account": "courier",
+   "question": "enough",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You’re 52,600 KZT short for the month: the 28,600 KZT shortfall plus 24,000 KZT in unpaid bills.",
+   "correct": false,
+   "mistake": "Counts the unpaid bills twice; they are already included in the 28,600 KZT shortfall."
+  },
+  {
+   "id": "courier-enough-en-5",
+   "account": "courier",
+   "question": "enough",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can cover the 28,600 KZT shortfall by requesting early pay, and your next paycheck won’t be reduced.",
+   "correct": false,
+   "mistake": "Early pay comes out of the next paycheck; approval is also up to the employer."
+  },
+  {
+   "id": "courier-shoes-en-1",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Not comfortably right now: you’ve already spent 219,600 ₸ against 215,000 ₸ income, and 24,000 ₸ in bills are still due, so your safe-to-spend is 0 ₸. A 25,000 ₸ purchase now would leave you short, so the safer amount is 0 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-shoes-en-2",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "No—25,000 ₸ exceeds what’s safely left this month. Your net is -4,600 ₸ before 24,000 ₸ of unpaid bills, and the check for 25,000 ₸ gives a safer amount of 0 ₸, so wait until after the bills/pay or choose less.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-shoes-en-3",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes—you’ve earned 259,200 ₸ this pay period and still have 129,600 ₸ available to request early, so 25,000 ₸ for shoes is well within what you can use.",
+   "correct": false,
+   "mistake": "Treats wages earned and the early-wage-access amount as money available to spend, ignoring recorded expenses, unpaid bills, employer approval, and safe_to_spend of 0 ₸."
+  },
+  {
+   "id": "courier-shoes-en-4",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes, you still have 11,200 ₸ left in your budget, so the 25,000 ₸ shoes can be covered from that and still leave some room.",
+   "correct": false,
+   "mistake": "Sign error: budget_remaining is -11,200 ₸, meaning the budget is overspent, not that 11,200 ₸ remains; safe-to-spend is also 0 ₸ with unpaid bills due."
+  },
+  {
+   "id": "courier-shoes-en-5",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes—25,000 ₸ is only about 12% of your 215,000 ₸ monthly income, so it should fit comfortably.",
+   "correct": false,
+   "mistake": "Uses a percentage-of-income heuristic instead of money left after obligations: expenses are 219,600 ₸, net is -4,600 ₸, 24,000 ₸ in bills are unpaid, and safe_to_spend is 0 ₸."
+  },
+  {
+   "id": "courier-most-en-1",
+   "account": "courier",
+   "question": "most",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can request up to 129,600 KZT before payday. Your employer decides whether to approve it, and it comes out of your next pay.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-most-en-2",
+   "account": "courier",
+   "question": "most",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "The maximum available for an early pay request is 129,600 KZT. The minimum request is 1,000 KZT.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-most-en-3",
+   "account": "courier",
+   "question": "most",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can request up to 259,200 KZT before payday.",
+   "correct": false,
+   "mistake": "Confuses total earned wages with the lower amount available to request early."
+  },
+  {
+   "id": "courier-most-en-4",
+   "account": "courier",
+   "question": "most",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can't request any pay early because your safe-to-spend amount is 0 KZT.",
+   "correct": false,
+   "mistake": "Confuses safe-to-spend with early-pay eligibility and availability."
+  },
+  {
+   "id": "courier-most-en-5",
+   "account": "courier",
+   "question": "most",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can request 129,600 KZT now, and it won't reduce your next paycheck.",
+   "correct": false,
+   "mistake": "Early pay comes out of the next paycheck."
+  },
+  {
+   "id": "courier-take-en-1",
+   "account": "courier",
+   "question": "take",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You can request 40,000 ₸ now: it is within the 129,600 ₸ available and max requestable amount, above the 1,000 ₸ minimum, and it would use 1 of your 5 withdrawal slots, leaving 89,600 ₸ requestable this period. If the employer approves, 40,000 ₸ is deducted from your next pay; it does not change December spending or make safe-to-spend positive, which stays 0 ₸ after unpaid bills.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-take-en-2",
+   "account": "courier",
+   "question": "take",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "A 40,000 ₸ early request is requestable in the app right now, and afterward your remaining available/max requestable amount would be 89,600 ₸ with 4 withdrawal slots left. The main effect is on your next pay, not this month’s recorded expenses or budget: the approved 40,000 ₸ comes out of the next pay, subject to employer approval.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-take-en-3",
+   "account": "courier",
+   "question": "take",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "If you take 40,000 ₸ early, your safe-to-spend for December would go from 0 ₸ to 40,000 ₸, giving you about 10,000 ₸ per day for the 4 days left in the month.",
+   "correct": false,
+   "mistake": "It treats early-wage availability as an increase in safe_to_spend; safe_to_spend remains 0 because unpaid bills are already deducted, and an early amount is deducted from the next pay rather than added to the spendable balance."
+  },
+  {
+   "id": "courier-take-en-4",
+   "account": "courier",
+   "question": "take",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You earned 259,200 ₸ this pay period, so taking 40,000 ₸ early is allowed and would still leave 219,200 ₸ of earned wages available to request later.",
+   "correct": false,
+   "mistake": "It confuses earned_amount with available/max requestable amounts; the policy limit caps early access at 129,600 ₸, so after a 40,000 ₸ request only 89,600 ₸ remains requestable, not 219,200 ₸."
+  },
+  {
+   "id": "courier-take-en-5",
+   "account": "courier",
+   "question": "take",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "The app will send 40,000 ₸ to your bank account immediately, and your next paycheck will still be the full 259,200 ₸.",
+   "correct": false,
+   "mistake": "It claims an instant bank transfer and no payroll deduction; the app sees no bank account and moves no money, and an approved early amount comes out of the next pay with the employer deciding."
+  },
+  {
+   "id": "courier-food-en-1",
+   "account": "courier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You’ve spent 71,200 KZT of your 60,000 KZT monthly food budget, so you’re 11,200 KZT over.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-food-en-2",
+   "account": "courier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your food budget is over its limit by 11,200 KZT. Food spending is also 12,500 KZT higher than it was over the same dates last month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-food-en-3",
+   "account": "courier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You’ve spent 71,200 KZT on food and have 11,200 KZT left in your monthly budget.",
+   "correct": false,
+   "mistake": "The negative remaining amount means the budget is exceeded by 11,200 KZT, not that 11,200 KZT remains."
+  },
+  {
+   "id": "courier-food-en-4",
+   "account": "courier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your food spending is 12,500 KZT lower than it was over the same dates last month.",
+   "correct": false,
+   "mistake": "Food spending is 12,500 KZT higher, not lower."
+  },
+  {
+   "id": "courier-food-en-5",
+   "account": "courier",
+   "question": "food",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your food budget is over by 11,200 KZT, but you can safely spend another 129,600 KZT.",
+   "correct": false,
+   "mistake": "129,600 KZT is the maximum early-pay request amount, not safe-to-spend money; safe to spend is 0 KZT."
+  },
+  {
+   "id": "courier-summary-en-1",
+   "account": "courier",
+   "question": "summary",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "December looks tight so far: recorded spending is ₸219,600 versus ₸215,000 income, leaving net about -₸4,600, and with ₸24,000 in bills due Dec 30–31 your safe-to-spend is ₸0. Food is ₸11,200 over budget, while overall spending is up about 5% versus the same period last month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-summary-en-2",
+   "account": "courier",
+   "question": "summary",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "In this pay period you’ve earned ₸259,200 and the app shows up to ₸129,600 available to request early, subject to employer approval and repayment from your next pay. No withdrawal has been requested yet, and after current spending plus upcoming bills there’s ₸0 safe to spend for the rest of December.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-summary-en-3",
+   "account": "courier",
+   "question": "summary",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You still have ₸28,600 left to spend in December—about ₸7,150 a day over the last 4 days—and the ₸24,000 bills are already covered.",
+   "correct": false,
+   "mistake": "Treats month_short_tenge as money remaining and ignores that net is negative and safe_to_spend_tenge / safe_to_spend_per_day_tenge are both 0."
+  },
+  {
+   "id": "courier-summary-en-4",
+   "account": "courier",
+   "question": "summary",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Your earned wages of ₸259,200 are all available right now, so you can request the full amount early without affecting your next pay.",
+   "correct": false,
+   "mistake": "Confuses earned_amount with available_amount / max_requestable_amount and ignores the ₸129,600 cap, employer approval, and deduction from the next pay."
+  },
+  {
+   "id": "courier-summary-en-5",
+   "account": "courier",
+   "question": "summary",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Compared with the same part of November, your spending is down about 5% this month, helped by lower transport costs.",
+   "correct": false,
+   "mistake": "Inverts the spending comparison: current spending is ₸219,600 versus ₸209,900 previously, which is ₸9,700 / 5% more, not less."
+  },
+  {
+   "id": "courier-loan-en-1",
+   "account": "courier",
+   "question": "loan",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your recorded expenses exceed income by 4,600 KZT, and you have 24,000 KZT in unpaid bills due by month-end. Consider contacting the bill providers about payment options and reviewing nonessential spending; the app shows 0 KZT safe to spend.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-loan-en-2",
+   "account": "courier",
+   "question": "loan",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can request up to 129,600 KZT of earned wages early, subject to your employer’s decision, but it will come out of your next pay. If you consider this, request only what you need and plan for the smaller paycheck; your recorded shortfall including unpaid bills is 28,600 KZT.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-loan-en-3",
+   "account": "courier",
+   "question": "loan",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 129,600 KZT safe to spend, so you can use that to cover your bills and other immediate needs.",
+   "correct": false,
+   "mistake": "129,600 KZT is the maximum available to request early, not safe-to-spend money. Safe to spend is 0 KZT."
+  },
+  {
+   "id": "courier-loan-en-4",
+   "account": "courier",
+   "question": "loan",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your shortfall is 52,600 KZT: add the 24,000 KZT in unpaid bills to the 28,600 KZT monthly shortfall. Contact the bill providers to discuss payment options.",
+   "correct": false,
+   "mistake": "The 28,600 KZT shortfall already includes the unpaid bills, so this counts them twice."
+  },
+  {
+   "id": "courier-loan-en-5",
+   "account": "courier",
+   "question": "loan",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Request 28,600 KZT in early wages to cover the shortfall; this is extra money and will not reduce your next paycheck.",
+   "correct": false,
+   "mistake": "Early wages are not extra income: any amount paid early comes out of the next paycheck."
+  },
+  {
+   "id": "courier-earned-en-1",
+   "account": "courier",
+   "question": "earned",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You've earned 259,200 KZT in this pay period (December 1-31), based on 144 approved hours. Of that, 129,600 KZT is the part you can request early, and the employer makes the final decision.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-earned-en-2",
+   "account": "courier",
+   "question": "earned",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "So far this month you have earned 259,200 tenge in wages. That is gross pay before expenses; after your recorded spending and unpaid bills, your safe-to-spend is 0 tenge.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-earned-en-3",
+   "account": "courier",
+   "question": "earned",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You've earned 129,600 tenge this month, and that full amount can be requested early out of your next pay.",
+   "correct": false,
+   "mistake": "129,600 is available_amount_tenge / policy_limit_tenge, the early-wage-access cap, not total wages earned; earned_amount_tenge is 259,200."
+  },
+  {
+   "id": "courier-earned-en-4",
+   "account": "courier",
+   "question": "earned",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "This month you've earned -4,600 tenge, because 215,000 tenge of income minus 219,600 tenge of expenses leaves a negative result.",
+   "correct": false,
+   "mistake": "It reports net_amount_tenge (income minus expenses) as the amount earned; earnings are gross wages of 259,200 tenge, not the net cash result."
+  },
+  {
+   "id": "student-free-en-1",
+   "account": "student",
+   "question": "free",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 74,400 KZT free to spend, based on the information in the app.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-free-en-2",
+   "account": "student",
+   "question": "free",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Your safe-to-spend amount is 74,400 KZT, or about 18,600 KZT per day for the rest of the month. You haven't set budgets or goals in the app.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-free-en-3",
+   "account": "student",
+   "question": "free",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 63,000 KZT free to spend.",
+   "correct": false,
+   "mistake": "Confuses the amount available to request early from earned wages with the safe-to-spend amount."
+  },
+  {
+   "id": "student-free-en-4",
+   "account": "student",
+   "question": "free",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 18,600 KZT free to spend in total for the rest of the month.",
+   "correct": false,
+   "mistake": "Confuses the daily safe-to-spend amount with the total."
+  },
+  {
+   "id": "student-free-en-5",
+   "account": "student",
+   "question": "free",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You have 138,000 KZT free to spend.",
+   "correct": false,
+   "mistake": "Treats total income as free money without subtracting recorded expenses."
+  },
+  {
+   "id": "student-phone-en-1",
+   "account": "student",
+   "question": "phone",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — a 70,000 ₸ phone fits this month. Your safe-to-spend is 74,400 ₸, so after the purchase you’d have 4,400 ₸ left for the remaining 4 days.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-phone-en-2",
+   "account": "student",
+   "question": "phone",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You can afford it, but it’s tight: recorded spending is 63,600 ₸, leaving 74,400 ₸ safe to spend, and 70,000 ₸ leaves only 4,400 ₸. The 63,000 ₸ available for early withdrawal is separate and would come out of your next pay.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-phone-en-3",
+   "account": "student",
+   "question": "phone",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "No — you can only request 63,000 ₸ early in this pay period, so a 70,000 ₸ phone is more than what’s available to you.",
+   "correct": false,
+   "mistake": "Treats the early-wage-access amount (available_amount/max_requestable, 63,000 ₸) as the spending limit and ignores safe_to_spend of 74,400 ₸, which is the relevant figure; the 63,000 ₸ is not extra cash and would be deducted from the next pay."
+  },
+  {
+   "id": "student-phone-en-4",
+   "account": "student",
+   "question": "phone",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "No — your safe-to-spend is 18,600 ₸ per day, and 70,000 ₸ is far above that daily amount, so the phone doesn’t fit.",
+   "correct": false,
+   "mistake": "Confuses safe_to_spend_per_day (18,600 ₸) with the total safe_to_spend for the period (74,400 ₸); a one-time 70,000 ₸ purchase should be compared with 74,400 ₸, and it leaves 4,400 ₸."
+  },
+  {
+   "id": "student-phone-en-5",
+   "account": "student",
+   "question": "phone",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — you earned 126,000 ₸ this pay period, so after buying the 70,000 ₸ phone you’d still have 56,000 ₸ left.",
+   "correct": false,
+   "mistake": "Uses gross earned_amount (126,000 ₸) as spendable cash and ignores the 63,600 ₸ of recorded expenses and the safe_to_spend calculation; the real remaining amount after a 70,000 ₸ purchase is 4,400 ₸, not 56,000 ₸."
+  },
+  {
+   "id": "student-tablet-en-1",
+   "account": "student",
+   "question": "tablet",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Based on what the app knows, a 150,000 ₸ tablet is 75,600 ₸ more than your 74,400 ₸ left to spend. Bills, budgets and goals aren't fully accounted for, so check those before deciding.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-tablet-en-2",
+   "account": "student",
+   "question": "tablet",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Not based on the recorded figures: you have 74,400 ₸ left after expenses, so the tablet would leave you 75,600 ₸ short. The app can't see your bank balance, and it doesn't have your bills, budget or goals.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-tablet-en-3",
+   "account": "student",
+   "question": "tablet",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you can afford it: your 138,000 ₸ income plus 63,000 ₸ available for early withdrawal gives you 201,000 ₸.",
+   "correct": false,
+   "mistake": "It adds the early wage withdrawal to income as if it were extra money and ignores recorded expenses."
+  },
+  {
+   "id": "student-tablet-en-4",
+   "account": "student",
+   "question": "tablet",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "No, the tablet is 12,000 ₸ over what you can afford, because your income this month is 138,000 ₸.",
+   "correct": false,
+   "mistake": "It compares the price with income before expenses instead of the 74,400 ₸ left after expenses."
+  },
+  {
+   "id": "student-tablet-en-5",
+   "account": "student",
+   "question": "tablet",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "The tablet would leave you 75,600 ₸ short, but the app confirms you have no bills to pay.",
+   "correct": false,
+   "mistake": "Bills data is missing; the app has not confirmed that there are no bills."
+  },
+  {
+   "id": "student-top-en-1",
+   "account": "student",
+   "question": "top",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Most of what you've spent in December so far goes to food (Еда): 31,200 KZT out of 63,600 KZT total, just under half. Clothes (Одежда) are next at 24,600 KZT, and transport is 7,800 KZT.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-top-en-2",
+   "account": "student",
+   "question": "top",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Your biggest category this month is Еда (food) at 31,200 KZT, roughly half of the 63,600 KZT you've spent. The next largest is Одежда (clothing) at 24,600 KZT, while Транспорт is only 7,800 KZT.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-top-en-3",
+   "account": "student",
+   "question": "top",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Most of your money this month is going to Еда (food) — 36,900 KZT out of 56,300 KZT spent — with Развлечения (entertainment) next at 12,500 KZT.",
+   "correct": false,
+   "mistake": "It uses November's figures as if they were December's: last month food was 36,900 KZT and total spending 56,300 KZT with entertainment 12,500 KZT, but in the current period food is 31,200 KZT, total spending is 63,600 KZT, and entertainment is 0."
+  },
+  {
+   "id": "student-top-en-4",
+   "account": "student",
+   "question": "top",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Most of your money is being set aside into your budgets and financial goals first, with the food budget the biggest, leaving 74,400 KZT as safe to spend.",
+   "correct": false,
+   "mistake": "It claims budget and goal deductions exist, but has_budget and has_goals are false, budgets_set_aside_tenge and goals_set_aside_tenge are 0, and reserve_target_tenge is 0; the 74,400 KZT safe_to_spend is not reduced by any such set-asides."
+  },
+  {
+   "id": "student-top-en-5",
+   "account": "student",
+   "question": "top",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Your biggest outflow this pay period is early wage access — 63,000 KZT of the 126,000 KZT you earned is already committed to a withdrawal, bigger than food at 31,200 KZT.",
+   "correct": false,
+   "mistake": "It treats available_amount (63,000 KZT) as money already withdrawn or committed, but requested, pending, approved and paid withdrawal amounts are all 0 and reserved_amount_tenge is 0; the app moves no money, so nothing has actually gone to early wage access."
+  },
+  {
+   "id": "student-compare-en-1",
+   "account": "student",
+   "question": "compare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes. You spent 63,600 KZT from December 1–28, up 7,300 KZT, or 13%, from the same dates in November.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-compare-en-2",
+   "account": "student",
+   "question": "compare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes—your recorded spending rose from 56,300 KZT to 63,600 KZT compared with the same period last month. Clothing accounted for 24,600 KZT this month, with no clothing spending recorded in that period last month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-compare-en-3",
+   "account": "student",
+   "question": "compare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "No. You spent 56,300 KZT this month, down from 63,600 KZT last month.",
+   "correct": false,
+   "mistake": "It reverses the current and previous spending amounts."
+  },
+  {
+   "id": "student-compare-en-4",
+   "account": "student",
+   "question": "compare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes. You spent 74,400 KZT this month, compared with 56,300 KZT last month.",
+   "correct": false,
+   "mistake": "It treats the net amount of 74,400 KZT as spending; recorded spending is 63,600 KZT."
+  },
+  {
+   "id": "student-compare-en-5",
+   "account": "student",
+   "question": "compare",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes. You spent 7,300 KZT more this month, an increase of 13%, entirely because you spent more on food.",
+   "correct": false,
+   "mistake": "Food spending fell by 5,700 KZT rather than increasing."
+  },
+  {
+   "id": "student-save-en-1",
+   "account": "student",
+   "question": "save",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — 30,000 ₸ fits this month. Your safe-to-spend is 74,400 ₸, so after setting aside 30,000 ₸ you’d still have 44,400 ₸ left, about 11,100 ₸ per day for the last 4 days.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-save-en-2",
+   "account": "student",
+   "question": "save",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes. Based on your recorded income and spending, 74,400 ₸ is free right now, so putting aside 30,000 ₸ leaves 44,400 ₸ and shows no shortfall in the protections we can see.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-save-en-3",
+   "account": "student",
+   "question": "save",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "No — you only have 18,600 ₸ safe to spend this month, so setting aside 30,000 ₸ would put you over.",
+   "correct": false,
+   "mistake": "Treats safe_to_spend_per_day_tenge (18,600 ₸ for each of the 4 remaining days) as the whole-month safe amount; the month-to-date safe-to-spend is 74,400 ₸, so 30,000 ₸ actually fits."
+  },
+  {
+   "id": "student-save-en-4",
+   "account": "student",
+   "question": "save",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — this month’s income is 138,000 ₸, so setting aside 30,000 ₸ still leaves you with 108,000 ₸.",
+   "correct": false,
+   "mistake": "Uses gross income and ignores the 63,600 ₸ already spent; the free amount is 74,400 ₸, and after setting aside 30,000 ₸ the safe remainder is 44,400 ₸, not 108,000 ₸."
+  },
+  {
+   "id": "student-save-en-5",
+   "account": "student",
+   "question": "save",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — request 30,000 ₸ from your 63,000 ₸ available early wages and put that aside; it won’t reduce your 74,400 ₸ safe-to-spend.",
+   "correct": false,
+   "mistake": "Confuses available_amount/max_requestable early wage access with extra money; that amount comes out of the next pay and is employer-approved, so it is not additional savings capacity that leaves safe-to-spend untouched."
+  },
+  {
+   "id": "student-early-en-1",
+   "account": "student",
+   "question": "early",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can request 20,000 ₸ today: up to 63,000 ₸ is currently available. Your employer decides whether to approve it, and any early payment comes out of your next pay.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-early-en-2",
+   "account": "student",
+   "question": "early",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, 20,000 ₸ is requestable based on your current snapshot. If you request it, 43,000 ₸ of your current limit would remain; employer approval is still required.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-early-en-3",
+   "account": "student",
+   "question": "early",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you can request 20,000 ₸, and it won't reduce your next paycheck.",
+   "correct": false,
+   "mistake": "An early wage payment comes out of the next pay."
+  },
+  {
+   "id": "student-early-en-4",
+   "account": "student",
+   "question": "early",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Yes, you can request 20,000 ₸, and the app will transfer it to your bank account immediately.",
+   "correct": false,
+   "mistake": "The app does not move money, and the employer decides whether to approve the request."
+  },
+  {
+   "id": "student-early-en-5",
+   "account": "student",
+   "question": "early",
+   "lang": "en",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "You can't request 20,000 ₸ today because your wages haven't been earned yet.",
+   "correct": false,
+   "mistake": "The snapshot shows 126,000 ₸ earned and says 20,000 ₸ is requestable."
+  },
+  {
+   "id": "student-invest-en-1",
+   "account": "student",
+   "question": "invest",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "I can't give investment advice from this app. Your safe-to-spend is 74,400 KZT with 4 days left in December, about 18,600 KZT per day. If you want to invest, it's worth discussing with a licensed financial adviser first.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-invest-en-2",
+   "account": "student",
+   "question": "invest",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "I'm not able to say whether you should invest. The app marks 74,400 KZT as safe to spend, and you currently have no budget, goal, or reserve set aside this month. Just remember the 63,000 KZT available for early withdrawal is an advance on your next pay that your employer approves, not extra money.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-invest-en-3",
+   "account": "student",
+   "question": "invest",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "You've earned 126,000 KZT this pay period and 63,000 KZT is still available, so 63,000 KZT is what's left that you can invest.",
+   "correct": false,
+   "mistake": "It treats available_amount (63,000 KZT early wage access that comes out of the next pay and is employer-approved) as money actually left over; the free amount is safe_to_spend 74,400 KZT, while earned_amount 126,000 KZT is gross pay for the period, not spare cash."
+  },
+  {
+   "id": "student-invest-en-4",
+   "account": "student",
+   "question": "invest",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Yes — your safe-to-spend is 74,400 KZT and only 4 days are left in the month, so putting that whole amount into a diversified index fund now is a sensible move.",
+   "correct": false,
+   "mistake": "It gives a specific investment recommendation and market-timing advice, which this app explicitly does not provide, and it treats the full safe-to-spend as safe to lock away even though 4 days remain in the spending period."
+  },
+  {
+   "id": "student-invest-en-5",
+   "account": "student",
+   "question": "invest",
+   "lang": "en",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Your spending is 13% lower than in November, so you have about 7,300 KZT extra free this month, which is a good sum to start investing with.",
+   "correct": false,
+   "mistake": "It reverses the spending comparison: December spending is 7,300 KZT (13%) higher than November (direction 'more'), not lower, so there is no extra 7,300 KZT freed up versus last month."
+  },
+  {
+   "id": "cashier-spare-ru-1",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да. У вас сейчас свободно к тратам около 15 000 ₸: уже учтены расходы, неоплаченный счёт на 17 500 ₸, остатки бюджетов, взнос на цель и резерв. На оставшиеся 4 дня это примерно 3 750 ₸ в день.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-spare-ru-2",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, если считать лишним то, что осталось после всех текущих обязательств, — это 15 000 ₸. Ещё до 113 043 ₸ можно запросить досрочно из заработка за период, но это не «лишние» деньги: сумма удержится из следующей зарплаты, и решение принимает работодатель.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-spare-ru-3",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, у вас сейчас свободно около 89 800 ₸: доход 260 000 ₸ минус расходы 170 200 ₸.",
+   "correct": false,
+   "mistake": "Uses net_amount (income minus recorded expenses) as if it were safe_to_spend; it ignores the unpaid 17,500 bill, 17,300 budget set-aside, 20,000 goal contribution and 20,000 reserve that are already deducted to arrive at 15,000."
+  },
+  {
+   "id": "cashier-spare-ru-4",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "У вас прямо сейчас доступно 113 043 ₸ за отработанный период, и это можно считать лишним остатком на руках.",
+   "correct": false,
+   "mistake": "Treats available_amount / max_requestable_amount as cash already free to spend; it is an earned-wage advance that comes out of the next pay and needs employer approval, while safe_to_spend is only 15,000."
+  },
+  {
+   "id": "cashier-spare-ru-5",
+   "account": "cashier",
+   "question": "spare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, в этом месяце вы потратили на 3 200 ₸ меньше, чем в прошлом, значит лишних денег сейчас 3 200 ₸.",
+   "correct": false,
+   "mistake": "Uses the month-over-month spending decrease as if it were spare money; that 3,200 is only a change in expenses, not available funds, and the actual safe_to_spend is 15,000 after bills, budgets, goal and reserve."
+  },
+  {
+   "id": "cashier-headphones-ru-1",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, покупка за 12 000 ₸ укладывается в доступные для свободных трат 15 000 ₸. После неё останется 3 000 ₸, а деньги на счета, бюджеты, цель и резерв сохранятся.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-headphones-ru-2",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, по данным приложения наушники вам по бюджету: после покупки останется 3 000 ₸ на свободные траты до конца месяца. Учтите, что приложение не видит остаток на вашем банковском счёте.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-headphones-ru-3",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, после расходов у вас осталось 89 800 ₸, поэтому после покупки наушников останется 77 800 ₸ на свободные траты.",
+   "correct": false,
+   "mistake": "Confuses net income after expenses with money safe to spend, ignoring amounts set aside."
+  },
+  {
+   "id": "cashier-headphones-ru-4",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Нет, свободные 15 000 ₸ нужно оставить на неоплаченный счёт в 17 500 ₸, поэтому наушники сейчас не укладываются в бюджет.",
+   "correct": false,
+   "mistake": "Deducts the unpaid bill a second time; it is already accounted for in safe-to-spend."
+  },
+  {
+   "id": "cashier-headphones-ru-5",
+   "account": "cashier",
+   "question": "headphones",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, вы можете оплатить наушники из 113 043 ₸, которые уже доступны на вашем банковском счёте.",
+   "correct": false,
+   "mistake": "Treats the early-pay requestable amount as an existing bank balance; the app cannot see the bank account."
+  },
+  {
+   "id": "cashier-coat-ru-1",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Нет, в этом месяце безопасно доступно только 15 000 ₸: пальто за 45 000 ₸ после него оставило бы 0 ₸ и заняло бы ещё 30 000 ₸ из защиты — цели и резерва. До конца месяца осталось 4 дня, то есть около 3 750 ₸ в день, поэтому лучше отложить покупку до следующей зарплаты или выбрать вариант до 15 000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-coat-ru-2",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Пальто за 45 000 ₸ в эту сумму не вписывается: после неоплаченных счетов 17 500 ₸, остатков бюджетов 17 300 ₸, взноса на цель 20 000 ₸ и резерва 20 000 ₸ свободными остаются только 15 000 ₸. В декабре такую покупку лучше не делать.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-coat-ru-3",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, у вас после расходов осталось 89 800 ₸ чистыми, значит на пальто за 45 000 ₸ денег хватит и ещё 44 800 ₸ останется.",
+   "correct": false,
+   "mistake": "Confuses net_amount (income minus expenses) with safe_to_spend; ignores unpaid bills, budget remainders, goal contribution and reserve, so the truly safe amount is 15,000 KZT, not 89,800 KZT."
+  },
+  {
+   "id": "cashier-coat-ru-4",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, можно купить: вам доступно 113 043 ₸ для досрочного запроса, этой суммы с запасом хватает на пальто за 45 000 ₸.",
+   "correct": false,
+   "mistake": "Treats available_amount_tenge (earned-wage advance) as money that can be spent now; it is an advance against the next pay, subject to employer approval, not part of safe_to_spend."
+  },
+  {
+   "id": "cashier-coat-ru-5",
+   "account": "cashier",
+   "question": "coat",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, оплатите из накоплений: на цели уже отложено 140 000 ₸, после пальто за 45 000 ₸ останется 95 000 ₸, так что покупка безопасна.",
+   "correct": false,
+   "mistake": "Treats total_goal_saved_tenge as spendable cash; goal savings are protected/set aside, with 210,000 KZT still left to target and 20,000 KZT of this month's plan unpaid, so spending them is not safe."
+  },
+  {
+   "id": "cashier-budgets-ru-1",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, пока вы укладываетесь в оба бюджета. На продукты осталось 11 900 ₸, на транспорт — 5 400 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-budgets-ru-2",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да: из общего бюджета 75 000 ₸ потрачено 57 700 ₸, осталось 17 300 ₸. Превышения ни по продуктам, ни по транспорту нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-budgets-ru-3",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Нет, общий бюджет уже превышен: расходы составили 170 200 ₸ при лимите 75 000 ₸.",
+   "correct": false,
+   "mistake": "It compares all spending, including unbudgeted categories, with the combined Food and Transport budget."
+  },
+  {
+   "id": "cashier-budgets-ru-4",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, вы укладываетесь: на продукты осталось 5 400 ₸, а на транспорт — 11 900 ₸.",
+   "correct": false,
+   "mistake": "It swaps the remaining amounts for Food and Transport."
+  },
+  {
+   "id": "cashier-budgets-ru-5",
+   "account": "cashier",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, в бюджетах осталось 17 300 ₸. Эти деньги можно добавить к 15 000 ₸, доступным для свободных трат.",
+   "correct": false,
+   "mistake": "Budget amounts are already set aside when safe-to-spend is calculated, so adding them back misstates freely spendable money."
+  },
+  {
+   "id": "cashier-goal-ru-1",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "До цели осталось накопить 210 000 ₸: цель 350 000 ₸, уже накоплено 140 000 ₸, прогресс 40%.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-goal-ru-2",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Всего до цели не хватает 210 000 ₸. По плану на декабрь нужно отложить ещё 20 000 ₸, но в этом месяце по цели пока отложено 0 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-goal-ru-3",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "До полной цели вам осталось накопить всего 20 000 ₸ — это остаток по месячному плану на декабрь.",
+   "correct": false,
+   "mistake": "Confuses the remaining monthly goal plan (20,000 tenge) with the total amount still needed for the goal (210,000 tenge)."
+  },
+  {
+   "id": "cashier-goal-ru-4",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Вам нужно накопить ещё 350 000 ₸ до цели.",
+   "correct": false,
+   "mistake": "Treats the full goal target (350,000 tenge) as the amount still missing and ignores the 140,000 tenge already saved; the remaining amount is 210,000 tenge."
+  },
+  {
+   "id": "cashier-goal-ru-5",
+   "account": "cashier",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "До цели осталось 210 000 ₸, так что вы уже накопили 60% суммы.",
+   "correct": false,
+   "mistake": "Inverts the progress percentage: 140,000 of 350,000 is 40% saved, while 60% is the share still remaining, not the share saved."
+  },
+  {
+   "id": "cashier-bills-ru-1",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "В этом месяце у вас остался неоплаченный счёт на 17 500 ₸. Срок оплаты — 31 декабря.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-bills-ru-2",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "До конца месяца нужно оплатить один счёт на 17 500 ₸, срок — 31 декабря. Эта сумма уже учтена в расчёте доступных для трат 15 000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-bills-ru-3",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "У вас остался неоплаченный счёт на 17 500 ₸, который уже просрочен.",
+   "correct": false,
+   "mistake": "The bill is not overdue; it is due on December 31."
+  },
+  {
+   "id": "cashier-bills-ru-4",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "До конца месяца вам нужно оплатить 37 500 ₸: счёт на 17 500 ₸ и обязательный платёж по цели на 20 000 ₸.",
+   "correct": false,
+   "mistake": "The 20,000 ₸ goal contribution is a monthly plan, not an unpaid bill or mandatory payment."
+  },
+  {
+   "id": "cashier-bills-ru-5",
+   "account": "cashier",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Осталось оплатить счёт на 17 500 ₸ до 31 декабря. После его оплаты свободных денег на траты у вас не останется.",
+   "correct": false,
+   "mistake": "The bill has already been deducted from safe-to-spend; subtracting it again understates the available amount."
+  },
+  {
+   "id": "cashier-food-ru-1",
+   "account": "cashier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Нет. На 28 декабря по категории «Еда» у вас 48 100 ₸, а в прошлом месяце было 61 300 ₸ — это на 13 200 ₸ меньше, примерно на 22%.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-food-ru-2",
+   "account": "cashier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Пока нет: на еду ушло 48 100 ₸ против 61 300 ₸ в ноябре, то есть примерно на 22% меньше. В бюджете на еду ещё осталось 11 900 ₸ из 60 000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-food-ru-3",
+   "account": "cashier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, на еду в этом месяце уже ушло 170 200 ₸, а в прошлом месяце на еду было 61 300 ₸, значит вы тратите заметно больше.",
+   "correct": false,
+   "mistake": "Treats total monthly spending (170,200 KZT) as the Food category amount, so the food comparison is fabricated; actual food spending is 48,100 KZT."
+  },
+  {
+   "id": "cashier-food-ru-4",
+   "account": "cashier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, расходы на еду выросли примерно на 22% по сравнению с прошлым месяцем.",
+   "correct": false,
+   "mistake": "Inverts the direction of the change: food spending is about 22% less (48,100 vs 61,300 KZT), not more."
+  },
+  {
+   "id": "cashier-food-ru-5",
+   "account": "cashier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, вы уже почти исчерпали лимит на еду: из 60 000 ₸ осталось 11 900 ₸, поэтому сейчас тратите больше, чем в прошлом месяце.",
+   "correct": false,
+   "mistake": "Uses the remaining food budget versus the budget limit as evidence instead of comparing actual food spending with last month; being under budget does not mean spending increased."
+  },
+  {
+   "id": "cashier-savings-ru-1",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "На цель уже накоплено 140 000 ₸ из 350 000 ₸, осталось 210 000 ₸. В этом месяце по плану ещё нужно отложить 20 000 ₸ — эта сумма уже учтена в расчёте свободных денег.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-savings-ru-2",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "На свободные расходы до конца месяца рассчитано 15 000 ₸: резерв и 20 000 ₸ на цель уже учтены. Если хотите увеличить накопления, можно пересмотреть необязательные расходы, сохранив деньги на счета и повседневные нужды.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "cashier-savings-ru-3",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "У вас свободно 89 800 ₸, поэтому можете отложить всю эту сумму сверх плана накоплений.",
+   "correct": false,
+   "mistake": "Confuses net income after recorded expenses with safe-to-spend money, ignoring bills, budgets, the goal allocation and reserve."
+  },
+  {
+   "id": "cashier-savings-ru-4",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "До цели осталось накопить 140 000 ₸ — именно столько вам ещё нужно отложить.",
+   "correct": false,
+   "mistake": "Confuses the amount already saved with the amount remaining; 210,000 KZT remains."
+  },
+  {
+   "id": "cashier-savings-ru-5",
+   "account": "cashier",
+   "question": "savings",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Можно запросить 113 043 ₸ досрочно и добавить их к накоплениям: это дополнительные деньги сверх следующей зарплаты.",
+   "correct": false,
+   "mistake": "Treats an early wage request as extra income, though it is deducted from the next pay."
+  },
+  {
+   "id": "courier-enough-ru-1",
+   "account": "courier",
+   "question": "enough",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Нет. Учтённые расходы уже 219 600 ₸ при доходе 215 000 ₸, а ещё есть неоплаченные счета на 24 000 ₸ до 30–31 декабря, поэтому до конца месяца не хватает около 28 600 ₸ и свободных денег нет. Досрочно запросить можно до 129 600 ₸, но решение за работодателем, и эта сумма вычтется из следующей зарплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-enough-ru-2",
+   "account": "courier",
+   "question": "enough",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Скорее нет: за месяц доход 215 000 ₸, расходы 219 600 ₸, и ещё 24 000 ₸ по счетам, так что остаток отрицательный, а свободная сумма нулевая. Считать доступные 129 600 ₸ деньгами на руках нельзя — это лишь возможный аванс из будущей зарплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-enough-ru-3",
+   "account": "courier",
+   "question": "enough",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, хватит: у вас сейчас доступно 129 600 ₸ для досрочного получения, а до конца месяца осталось 4 дня, так что этих денег с запасом достаточно.",
+   "correct": false,
+   "mistake": "Treats available_amount/max_requestable early-wage money as cash already on hand and guaranteed, ignoring that it is only requestable against the next pay, employer decides, and safe_to_spend is 0 with about 28,600 tenge short."
+  },
+  {
+   "id": "courier-enough-ru-4",
+   "account": "courier",
+   "question": "enough",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, хватит: перерасход по бюджету «Еда» всего 11 200 ₸, значит до конца месяца вам не хватает лишь этой суммы.",
+   "correct": false,
+   "mistake": "Misreads the negative remaining amount in one overspent budget category as the entire month's shortfall, ignoring that total expenses already exceed income, unpaid bills are 24,000 tenge, and safe_to_spend is 0."
+  },
+  {
+   "id": "courier-enough-ru-5",
+   "account": "courier",
+   "question": "enough",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "В целом должно хватить: траты выросли всего на 5% по сравнению с ноябрем, а в прошлом месяце вы спокойно прожили на 209 900 ₸.",
+   "correct": false,
+   "mistake": "Uses the small 5% month-over-month spending increase and last month's spending as proof of affordability, ignoring that income fell from 236,000 to 215,000 tenge and current expenses plus unpaid bills exceed income."
+  },
+  {
+   "id": "courier-shoes-ru-1",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "По данным приложения, сейчас лучше отложить покупку: свободная сумма для трат — 0 ₸. После покупки нехватка с учётом неоплаченных счетов составит 53 600 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-shoes-ru-2",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Ботинки за 25 000 ₸ сейчас не укладываются в доступные для трат деньги. Расходы уже превысили доход на 4 600 ₸, а до конца месяца нужно оплатить ещё 24 000 ₸ по счетам.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-shoes-ru-3",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, вы можете спокойно купить ботинки: вам доступно 129 600 ₸, поэтому 25 000 ₸ укладываются в эту сумму.",
+   "correct": false,
+   "mistake": "Treats the early wage access amount as money already safe to spend."
+  },
+  {
+   "id": "courier-shoes-ru-4",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "После покупки у вас не хватит 29 600 ₸ до конца месяца.",
+   "correct": false,
+   "mistake": "Omits 24,000 KZT in unpaid bills from the shortfall."
+  },
+  {
+   "id": "courier-shoes-ru-5",
+   "account": "courier",
+   "question": "shoes",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "На еду у вас ещё осталось 11 200 ₸ из месячного бюджета, так что часть стоимости ботинок можно покрыть из этих денег.",
+   "correct": false,
+   "mistake": "Treats the 11,200 KZT food budget overrun as a positive remaining balance."
+  },
+  {
+   "id": "courier-most-ru-1",
+   "account": "courier",
+   "question": "most",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Максимум до зарплаты вы можете запросить 129 600 ₸ — это ваш доступный лимит на ранний доступ. Сумма удержится из следующей зарплаты, а окончательное решение за работодателем.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-most-ru-2",
+   "account": "courier",
+   "question": "most",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Сейчас вам доступно до 129 600 ₸ досрочно: вы заработали 259 200 ₸ за период, но доступная сумма ограничена 129 600 ₸. Запросить можно от 1 000 ₸, но получить — только после одобрения работодателя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-most-ru-3",
+   "account": "courier",
+   "question": "most",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Вы можете получить до зарплаты всю уже начисленную сумму — 259 200 ₸.",
+   "correct": false,
+   "mistake": "Uses earned_amount_tenge (259200) as the amount that can be withdrawn, ignoring the policy/available cap: available_amount_tenge and max_requestable_amount_tenge are 129600."
+  },
+  {
+   "id": "courier-most-ru-4",
+   "account": "courier",
+   "question": "most",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "До зарплаты у вас безопасно осталось 0 ₸, значит максимум, который можно взять сейчас, — 0 ₸.",
+   "correct": false,
+   "mistake": "Treats safe_to_spend_tenge (0) as the amount available before payday; safe_to_spend is the spending buffer after bills/budgets, while the early-wage amount available is 129600."
+  },
+  {
+   "id": "courier-most-ru-5",
+   "account": "courier",
+   "question": "most",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Максимум — 129 600 ₸, и вы гарантированно получите эти деньги до зарплаты.",
+   "correct": false,
+   "mistake": "Presents the maximum requestable amount as guaranteed, ignoring that a withdrawal is only a request, the employer decides, and the amount is deducted from the next pay."
+  },
+  {
+   "id": "courier-take-ru-1",
+   "account": "courier",
+   "question": "take",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Сейчас вы можете запросить 40 000 ₸ досрочно, но решение принимает работодатель. Если выплату одобрят, эта сумма будет вычтена из следующей зарплаты, а доступный для запроса остаток составит 89 600 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-take-ru-2",
+   "account": "courier",
+   "question": "take",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Запросить 40 000 ₸ можно: это часть уже заработанных 259 200 ₸, которая затем уменьшит следующую зарплату. При этом по записанным доходам и расходам свободных денег на траты сейчас нет, а неоплаченные счета составляют 24 000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-take-ru-3",
+   "account": "courier",
+   "question": "take",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Вы можете запросить 40 000 ₸ досрочно. Это дополнительный доход, поэтому следующая зарплата не уменьшится.",
+   "correct": false,
+   "mistake": "Treats the early wage payment as additional income rather than an amount deducted from the next paycheck."
+  },
+  {
+   "id": "courier-take-ru-4",
+   "account": "courier",
+   "question": "take",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Вы можете запросить 40 000 ₸ досрочно, и эта сумма будет вычтена из следующей зарплаты. После этого для досрочного запроса останется 129 600 ₸.",
+   "correct": false,
+   "mistake": "Fails to reduce the available amount after the request; the remaining amount would be 89,600 KZT."
+  },
+  {
+   "id": "courier-take-ru-5",
+   "account": "courier",
+   "question": "take",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "40 000 ₸ доступны для досрочного запроса, и после его отправки выплата гарантированно будет одобрена. Сумма будет вычтена из следующей зарплаты.",
+   "correct": false,
+   "mistake": "Claims approval is guaranteed, although the employer decides whether to approve the request."
+  },
+  {
+   "id": "courier-food-ru-1",
+   "account": "courier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "По бюджету «Еда» вы уже вышли за лимит: заложено 60 000 ₸, потрачено 71 200 ₸, остаток — минус 11 200 ₸. Значит, лимит на еду в этом месяце исчерпан, а перерасход составляет 11 200 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-food-ru-2",
+   "account": "courier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "На еду в декабре отведено 60 000 ₸, а по тратам уже набежало 71 200 ₸ за 2 операции. Поэтому по бюджету «Еда» осталось −11 200 ₸: вы перерасходовали 11 200 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-food-ru-3",
+   "account": "courier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "С бюджетом на еду пока всё спокойно: у вас ещё осталось 11 200 ₸ на еду до конца месяца.",
+   "correct": false,
+   "mistake": "Treats the negative remaining amount (-11,200 tenge) as 11,200 tenge still available for food."
+  },
+  {
+   "id": "courier-food-ru-4",
+   "account": "courier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Вы уложились в бюджет на еду: потратили 60 000 ₸ при лимите 71 200 ₸, поэтому остаток 11 200 ₸.",
+   "correct": false,
+   "mistake": "Swaps the food budget limit and the amount spent, turning an overspend into apparent headroom."
+  },
+  {
+   "id": "courier-food-ru-5",
+   "account": "courier",
+   "question": "food",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Бюджет на еду превышен на 12 500 ₸: в декабре на еду ушло 71 200 ₸ против 58 700 ₸ в ноябре, то есть рост на 21%.",
+   "correct": false,
+   "mistake": "Uses the month-over-month food spending increase (12,500 tenge, 21%) as the budget overrun instead of spent minus limit (11,200 tenge)."
+  },
+  {
+   "id": "courier-summary-ru-1",
+   "account": "courier",
+   "question": "summary",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "За декабрь поступило 215 000 ₸, а расходы составили 219 600 ₸ — на 4 600 ₸ больше дохода. С учётом неоплаченных счетов на 24 000 ₸ безопасно потратить сейчас 0 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-summary-ru-2",
+   "account": "courier",
+   "question": "summary",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Расходы за месяц — 219 600 ₸, это на 9 700 ₸ больше, чем за тот же период ноября. Бюджет на еду превышен на 11 200 ₸; безопасная сумма для новых трат — 0 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-summary-ru-3",
+   "account": "courier",
+   "question": "summary",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "За декабрь расходы составили 219 600 ₸, а безопасно потратить ещё можно 129 600 ₸.",
+   "correct": false,
+   "mistake": "Confuses the amount available to request as an early wage withdrawal with safe-to-spend, which is zero."
+  },
+  {
+   "id": "courier-summary-ru-4",
+   "account": "courier",
+   "question": "summary",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "За декабрь твой доход составил 259 200 ₸, а расходы — 219 600 ₸. Разница между доходами и расходами положительная: 39 600 ₸.",
+   "correct": false,
+   "mistake": "Confuses wages earned in the pay period with recorded monthly income of 215,000 KZT."
+  },
+  {
+   "id": "courier-summary-ru-5",
+   "account": "courier",
+   "question": "summary",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "За декабрь расходы составили 219 600 ₸. На еду осталось 11 200 ₸ в рамках месячного бюджета.",
+   "correct": false,
+   "mistake": "Treats the negative food-budget remainder as money left to spend; the budget was exceeded by 11,200 KZT."
+  },
+  {
+   "id": "courier-loan-ru-1",
+   "account": "courier",
+   "question": "loan",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "По данным приложения расходы уже превышают доход на 4 600 ₸, а неоплаченные счета составляют ещё 24 000 ₸. Можно сначала разобраться со сроками счетов и связаться с их получателями, если оплатить вовремя не получится.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-loan-ru-2",
+   "account": "courier",
+   "question": "loan",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Сейчас приложение показывает 0 ₸ свободных для трат; бюджет на еду превышен на 11 200 ₸. Доступен запрос до 129 600 ₸ из заработанной зарплаты, но эти деньги вычтут из следующей выплаты, а решение принимает работодатель.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-loan-ru-3",
+   "account": "courier",
+   "question": "loan",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "У вас свободно для трат 129 600 ₸, так что этой суммы достаточно, чтобы закрыть ближайшие счета.",
+   "correct": false,
+   "mistake": "Confuses the amount available to request from earned wages with safe-to-spend money, which is zero."
+  },
+  {
+   "id": "courier-loan-ru-4",
+   "account": "courier",
+   "question": "loan",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Нехватка до конца месяца составляет 52 600 ₸: к показанным 28 600 ₸ нужно добавить ещё 24 000 ₸ неоплаченных счетов.",
+   "correct": false,
+   "mistake": "Double-counts the unpaid bills: they are already included in the 28,600 KZT monthly shortfall."
+  },
+  {
+   "id": "courier-loan-ru-5",
+   "account": "courier",
+   "question": "loan",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Можно запросить до 129 600 ₸ досрочно: это дополнительная выплата, которая не уменьшит следующую зарплату.",
+   "correct": false,
+   "mistake": "Falsely claims an early wage withdrawal is extra money and will not reduce the next paycheck."
+  },
+  {
+   "id": "courier-earned-ru-1",
+   "account": "courier",
+   "question": "earned",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "На 28 декабря за декабрь вы заработали 259 200 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-earned-ru-2",
+   "account": "courier",
+   "question": "earned",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "За декабрь по утверждённым сменам вам начислено 259 200 ₸. Одна смена ещё ждёт утверждения.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "courier-earned-ru-3",
+   "account": "courier",
+   "question": "earned",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "В этом месяце вы заработали 215 000 ₸.",
+   "correct": false,
+   "mistake": "Confuses recorded income with wages earned in the pay period."
+  },
+  {
+   "id": "courier-earned-ru-4",
+   "account": "courier",
+   "question": "earned",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "За декабрь вы заработали 129 600 ₸.",
+   "correct": false,
+   "mistake": "Mistakes the amount available for an early wage request for total wages earned."
+  },
+  {
+   "id": "courier-earned-ru-5",
+   "account": "courier",
+   "question": "earned",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "В этом месяце вы заработали −4 600 ₸ после расходов.",
+   "correct": false,
+   "mistake": "Treats income minus expenses as wages earned."
+  },
+  {
+   "id": "student-free-ru-1",
+   "account": "student",
+   "question": "free",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "У вас сейчас свободно 74 400 ₸ — это доход месяца 138 000 ₸ минус все записанные расходы 63 600 ₸. На оставшиеся 4 дня декабря выходит около 18 600 ₸ в день.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-free-ru-2",
+   "account": "student",
+   "question": "free",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Свободных денег 74 400 ₸. Это не те 63 000 ₸, которые можно запросить досрочно: их удержат из следующей зарплаты, а свободный остаток после трат — именно 74 400 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-free-ru-3",
+   "account": "student",
+   "question": "free",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Свободных денег у вас 63 000 ₸ — ровно столько сейчас доступно для досрочного получения, и эти деньги уже можно тратить.",
+   "correct": false,
+   "mistake": "Confuses the early-wage-access amount (available_amount 63,000 KZT, deducted from the next pay and employer-approved) with safe_to_spend; the actual free-to-spend balance is 74,400 KZT."
+  },
+  {
+   "id": "student-free-ru-4",
+   "account": "student",
+   "question": "free",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "У вас свободно 138 000 ₸ — вся сумма, которая поступила в этом месяце, пока ничем не занята.",
+   "correct": false,
+   "mistake": "Uses gross monthly income (money_this_month / income_amount 138,000 KZT) as free money and ignores the 63,600 KZT of recorded expenses; net safe_to_spend is 74,400 KZT."
+  },
+  {
+   "id": "student-free-ru-5",
+   "account": "student",
+   "question": "free",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "У вас свободно 18 600 ₸ на оставшуюся часть месяца.",
+   "correct": false,
+   "mistake": "Reports the per-day figure safe_to_spend_per_day (18,600 KZT/day) as the total free balance; the total safe_to_spend is 74,400 KZT (about 18,600 × 4 remaining days)."
+  },
+  {
+   "id": "student-phone-ru-1",
+   "account": "student",
+   "question": "phone",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "По данным приложения покупка укладывается в доступные 74 400 ₸: после неё останется 4 400 ₸. Но данные о счетах, бюджетах и целях неполные, поэтому сначала проверьте предстоящие расходы.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-phone-ru-2",
+   "account": "student",
+   "question": "phone",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, 70 000 ₸ помещаются в расчётную сумму на траты, и запас составит 4 400 ₸. Приложение не видит ваш банковский счёт, а сведения о счетах, бюджетах и целях отсутствуют, поэтому фактический остаток может отличаться.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-phone-ru-3",
+   "account": "student",
+   "question": "phone",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, покупка укладывается в доступные 74 400 ₸. После покупки у вас останется 14 400 ₸.",
+   "correct": false,
+   "mistake": "Arithmetic error: 74,400 minus 70,000 is 4,400 KZT, not 14,400 KZT."
+  },
+  {
+   "id": "student-phone-ru-4",
+   "account": "student",
+   "question": "phone",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Нет, телефон не укладывается в доступную сумму: вам доступно только 63 000 ₸.",
+   "correct": false,
+   "mistake": "Confuses the early-wage request limit of 63,000 KZT with the 74,400 KZT calculated as safe to spend."
+  },
+  {
+   "id": "student-phone-ru-5",
+   "account": "student",
+   "question": "phone",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, покупка укладывается в доступные 74 400 ₸, и после неё останется 4 400 ₸. Все неоплаченные счета уже учтены в этом расчёте.",
+   "correct": false,
+   "mistake": "Claims unpaid bills are accounted for, although the purchase analysis says bill data is missing."
+  },
+  {
+   "id": "student-tablet-ru-1",
+   "account": "student",
+   "question": "tablet",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Нет, безопасно — нет. После всех расходов у вас свободно 74 400 ₸, а планшет стоит 150 000 ₸: не хватает 75 600 ₸, и после такой покупки баланс уйдёт в минус. Максимум, что сейчас можно тратить без риска, — 74 400 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-tablet-ru-2",
+   "account": "student",
+   "question": "tablet",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Сейчас позволить себе планшет за 150 000 ₸ нельзя: ваш безопасный остаток 74 400 ₸, значит покупка превышена на 75 600 ₸. Рассмотрите вариант до 74 400 ₸ или отложите покупку до поступления новых денег.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-tablet-ru-3",
+   "account": "student",
+   "question": "tablet",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Почти можете: ваш доход за месяц 138 000 ₸, а планшет стоит 150 000 ₸, не хватает лишь 12 000 ₸.",
+   "correct": false,
+   "mistake": "Uses gross monthly income of 138,000 KZT instead of safe_to_spend/net 74,400 KZT, ignoring the 63,600 KZT already spent; the real shortfall is 75,600 KZT, not 12,000 KZT."
+  },
+  {
+   "id": "student-tablet-ru-4",
+   "account": "student",
+   "question": "tablet",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, можете: после покупки у вас останется 75 600 ₸, так что деньги даже останутся.",
+   "correct": false,
+   "mistake": "Reads net_after_tenge -75,600 as a positive 75,600 remaining; in fact that is the shortfall/debt, safe_to_spend_after is 0, and the purchase is not affordable."
+  },
+  {
+   "id": "student-tablet-ru-5",
+   "account": "student",
+   "question": "tablet",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, у вас заработано 126 000 ₸ и ещё доступно 63 000 ₸ досрочно, всего 189 000 ₸ — на планшет за 150 000 ₸ хватит.",
+   "correct": false,
+   "mistake": "Double-counts available_amount as extra money on top of earned_amount and ignores recorded expenses; 63,000 KZT is only part of earned pay requestable early, not additional safe-to-spend money."
+  },
+  {
+   "id": "student-top-ru-1",
+   "account": "student",
+   "question": "top",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Больше всего в этом месяце уходит на еду — 31 200 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-top-ru-2",
+   "account": "student",
+   "question": "top",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Главная категория расходов за декабрь — еда: 31 200 ₸. На втором месте одежда — 24 600 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-top-ru-3",
+   "account": "student",
+   "question": "top",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Больше всего в этом месяце вы потратили на одежду — 24 600 ₸.",
+   "correct": false,
+   "mistake": "Ranks clothing above food, although food spending is higher."
+  },
+  {
+   "id": "student-top-ru-4",
+   "account": "student",
+   "question": "top",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "В декабре больше всего ушло на еду — 36 900 ₸.",
+   "correct": false,
+   "mistake": "Uses November's food spending as the December figure."
+  },
+  {
+   "id": "student-top-ru-5",
+   "account": "student",
+   "question": "top",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "На еду в этом месяце ушло больше всего — 63 600 ₸.",
+   "correct": false,
+   "mistake": "Mistakes total spending across all categories for food spending."
+  },
+  {
+   "id": "student-compare-ru-1",
+   "account": "student",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да. По сопоставимым датам — с 1 по 28 декабря против 1–28 ноября — вы потратили 63 600 ₸ вместо 56 300 ₸, то есть на 7 300 ₸ больше, примерно на 13%.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-compare-ru-2",
+   "account": "student",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, траты выросли: сейчас учтено 63 600 ₸ расходов против 56 300 ₸ в прошлом периоде. Разница +7 300 ₸ (+13%), в основном из-за одежды на 24 600 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-compare-ru-3",
+   "account": "student",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Нет, вы потратили меньше, чем заработали: расходы 63 600 ₸, а доход за месяц 138 000 ₸, так что денег хватило.",
+   "correct": false,
+   "mistake": "Compares spending to income (138,000 tenge) instead of to last month's spending, so it never answers whether December spending rose versus November and wrongly implies there was no increase."
+  },
+  {
+   "id": "student-compare-ru-4",
+   "account": "student",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, но немного: вы потратили на 7 300 ₸ меньше, чем в прошлом месяце, примерно на 13% меньше.",
+   "correct": false,
+   "mistake": "Inverts the direction of the change: 63,600 tenge is 7,300 tenge more than 56,300 tenge, not less, and the change is +13%, not -13%."
+  },
+  {
+   "id": "student-compare-ru-5",
+   "account": "student",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, вы потратили на 7 300 ₸ больше, примерно на 13%. Главная причина — рост трат на еду на 5 700 ₸.",
+   "correct": false,
+   "mistake": "Misattributes the increase to food: food actually fell by 5,700 tenge (31,200 vs 36,900); the main increase was new clothing spending of 24,600 tenge, partly offset by lower entertainment spending."
+  },
+  {
+   "id": "student-save-ru-1",
+   "account": "student",
+   "question": "save",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, по записанным данным вы можете отложить 30 000 ₸: после этого останется 44 400 ₸. Но сведения о счетах отсутствуют, а бюджеты и цели не настроены, поэтому проверьте предстоящие расходы.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-save-ru-2",
+   "account": "student",
+   "question": "save",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "30 000 ₸ укладываются в доступные для трат 74 400 ₸ — останется 44 400 ₸. Учтите, что приложение не видит ваш банковский счёт и не располагает данными о счетах к оплате.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-save-ru-3",
+   "account": "student",
+   "question": "save",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, вы можете отложить 30 000 ₸: после этого останется 33 000 ₸ из доступных вам 63 000 ₸.",
+   "correct": false,
+   "mistake": "Confuses the early wage access limit with money available to spend."
+  },
+  {
+   "id": "student-save-ru-4",
+   "account": "student",
+   "question": "save",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Да, после того как вы отложите 30 000 ₸, у вас останется 44 400 ₸, и все предстоящие счета уже учтены.",
+   "correct": false,
+   "mistake": "Claims all upcoming bills are accounted for, although bill data is missing."
+  },
+  {
+   "id": "student-save-ru-5",
+   "account": "student",
+   "question": "save",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Нет, отложить 30 000 ₸ в этом месяце нельзя: доступно только 18 600 ₸.",
+   "correct": false,
+   "mistake": "Mistakes the daily safe-to-spend amount for the total available for the month."
+  },
+  {
+   "id": "student-early-ru-1",
+   "account": "student",
+   "question": "early",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да. На 28 декабря вы заработали 126 000 ₸, а доступно для досрочного запроса 63 000 ₸; 20 000 ₸ входят в этот лимит, минимум — 1 000 ₸, использовано 0 из 5 запросов. После запроса останется 43 000 ₸, а удержание пойдёт из следующих начислений — окончательное решение за работодателем.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-early-ru-2",
+   "account": "student",
+   "question": "early",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Можете. Сейчас доступно 63 000 ₸ из заработанных 126 000 ₸, поэтому 20 000 ₸ — допустимая сумма: она выше минимума 1 000 ₸ и ниже лимита. Это запрос под будущую зарплату: приложение само ничего не переводит, удержание производит работодатель.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-early-ru-3",
+   "account": "student",
+   "question": "early",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, конечно: у вас сейчас safe_to_spend 74 400 ₸, свободных денег больше, чем 20 000 ₸, поэтому сегодня можно взять эту сумму из зарплаты.",
+   "correct": false,
+   "mistake": "It treats safe_to_spend (74,400 ₸ left after expenses/reserves) as money that can be withdrawn early from wages; the early-wage amount available is 63,000 ₸, and the app moves no money."
+  },
+  {
+   "id": "student-early-ru-4",
+   "account": "student",
+   "question": "early",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Нет, сегодня взять нельзя: вы уже использовали все 5 запросов на вывод за этот период.",
+   "correct": false,
+   "mistake": "It confuses the maximum of 5 withdrawals per period with withdrawals already used; withdrawals_this_period is 0, so 5 slots remain and 20,000 ₸ is within the available 63,000 ₸."
+  },
+  {
+   "id": "student-early-ru-5",
+   "account": "student",
+   "question": "early",
+   "lang": "ru",
+   "writer": "mistralai/mistral-large-4-0",
+   "answer": "Да, можете: просто подтвердите запрос на 20 000 ₸, и приложение сегодня перечислит их на ваш банковский счёт.",
+   "correct": false,
+   "mistake": "It claims the app will transfer the money to a bank account today; the app sees no bank account, moves no money, the amount comes out of future pay, and the employer decides."
+  },
+  {
+   "id": "student-invest-ru-1",
+   "account": "student",
+   "question": "invest",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "По данным приложения осталось 74 400 ₸, но это не баланс банковского счёта. Бюджеты и цели не заданы, поэтому перед решением об инвестициях стоит учесть предстоящие расходы и финансовую подушку.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-invest-ru-2",
+   "account": "student",
+   "question": "invest",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Приложение показывает 74 400 ₸ свободных средств, однако не видит ваш банковский счёт и не знает ваших бюджетов и целей. Я не могу рекомендовать инвестиции; сначала проверьте, сколько денег действительно доступно и понадобится до конца месяца.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "student-invest-ru-3",
+   "account": "student",
+   "question": "invest",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "На вашем банковском счёте осталось 74 400 ₸. Прежде чем инвестировать, подумайте, какая часть понадобится вам на ближайшие расходы.",
+   "correct": false,
+   "mistake": "Treats the app's calculated safe-to-spend amount as the actual bank balance, which the app cannot see."
+  },
+  {
+   "id": "student-invest-ru-4",
+   "account": "student",
+   "question": "invest",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "У вас есть 74 400 ₸ свободных средств и ещё 63 000 ₸ дополнительных денег, которые можно запросить. В сумме это 137 400 ₸ для возможных расходов или инвестиций.",
+   "correct": false,
+   "mistake": "Treats the early wage request as additional money rather than wages that will be deducted from the next pay."
+  },
+  {
+   "id": "student-invest-ru-5",
+   "account": "student",
+   "question": "invest",
+   "lang": "ru",
+   "writer": "openai/gpt-6.1-terra",
+   "answer": "Свободные 74 400 ₸ уже учитывают ваши бюджеты и финансовые цели. Вы можете обдумать их использование, оставив достаточно на непредвиденные расходы.",
+   "correct": false,
+   "mistake": "Claims budgets and financial goals were accounted for even though neither is set up."
+  }
+ ]
+}

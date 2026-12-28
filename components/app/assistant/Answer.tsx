@@ -160,9 +160,9 @@ function useReason(code: string | null) {
       return tx("You have used this hour's AI answers.", "Лимит ответов ИИ на этот час исчерпан.");
     case "provider_timeout":
       return tx("The AI took too long.", "ИИ отвечал слишком долго.");
-    case "contradicts_server":
+    case "contradicts_server": case "review_disagrees":
       return tx("The AI's answer did not match our calculation, so it is not shown.", "Ответ ИИ не совпал с нашим расчётом, поэтому мы его не показываем.");
-    case "malformed_response": case "schema_invalid": case "unsafe_content": case "unsupported_amount": case "provider_token_limit":
+    case "malformed_response": case "schema_invalid": case "unsafe_content": case "unsupported_amount": case "provider_token_limit": case "not_reviewed":
       return tx("The AI's answer did not pass our check, so it is not shown.", "Ответ ИИ не прошёл проверку, поэтому мы его не показываем.");
     default:
       return tx("The AI is not available right now.", "ИИ сейчас недоступен.");

@@ -448,6 +448,8 @@ _ADJECTIVES = rf"(?:(?:your|the|all|{_NOTED}|ваш\w*|всех|все)\s+)*"
 _REMAINDER_BEFORE_RE = re.compile(rf"\b(?P<word>after|minus|less|net\s+of|после|минус|за\s+вычетом)\s+{_ADJECTIVES}$", re.I)
 # "Income and expenses: X and Y" cannot be matched one by one.
 _PAIR_BEFORE_RE = re.compile(rf"\w\s*(?:\band\b|\bи\b|/|\bvs\b\.?)\s*{_ADJECTIVES}$", re.I)
+# "Expenses exceed income by X" names the difference.
+_EXCEEDS_RE = re.compile(rf"\b(?:exceed\w*|превы\w+)\s+{_ADJECTIVES}{_INCOME_NOUN}\s+(?:by|на)\s*[*_₸]*$", re.I)
 # "You spent 55% of your income: X" gives the part, not the income.
 _SHARE_BEFORE_RE = re.compile(rf"%\W*(?:of\s+)?{_ADJECTIVES}$", re.I)
 _IN_BUDGETS_RE = re.compile(r"\b(?:in|в)\s+(?:\w+\s+)?(?:budgets?|бюджет\w*)\b", re.I)
@@ -478,7 +480,7 @@ def labelled_amounts(source: Any) -> dict[str, set[int]]:
 
 
 _LAST_MONTH_RE = re.compile(
-    r"\b(?:last|previous|prior)\s+month|\bmonth\s+before|\b(?:прошл|предыдущ)\w+\s+месяц|\bмесяц\w*\s+(?:назад|ранее)|\bмесяцем\s+ранее",
+    r"\b(?:last|previous|prior)\s+(?:month|period)|\bmonth\s+before|\b(?:прошл|предыдущ)\w+\s+(?:месяц|период)|\bмесяц\w*\s+(?:назад|ранее)|\bмесяцем\s+ранее",
     re.I,
 )
 _MONTH_WORDS = (
@@ -538,6 +540,8 @@ def find_mislabelled_amount(
         if _SUPPOSED_RE.search(before) or _denies_amount(before, after):
             continue
         if _same_amount(amount, labels.get("last_month", ())) and _names_last_month(text, amount, last_month):
+            continue
+        if _EXCEEDS_RE.search(before):
             continue
         if _DIFFERENCE_AFTER_RE.search(after) and _same_amount(amount, labels.get("change", ())):
             continue

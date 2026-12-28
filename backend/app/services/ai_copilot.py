@@ -80,6 +80,7 @@ from app.services.ai_guards import (
     user_amounts_minor,
 )
 from app.services.ai_conclusions import (
+    find_false_early_pay_promise,
     already_deducted,
     category_amounts,
     find_advance_as_solution,
@@ -94,6 +95,7 @@ from app.services.ai_conclusions import (
     find_unfounded_affordability,
     find_wrong_category,
 )
+from app.services.ai_reviewer import REVIEW_SECONDS, AnswerReviewer, build_reviewer
 from app.services.copilot_text import (
     DISCLAIMERS,
     MAX_KEY_FACTS,
@@ -158,6 +160,10 @@ FALLBACK_UNSAFE_CONTENT = "unsafe_content"
 FALLBACK_UNSUPPORTED_AMOUNT = "unsupported_amount"
 # Real amounts, but the opposite conclusion of the server's calculation.
 FALLBACK_CONTRADICTION = "contradicts_server"
+# Another model read the answer next to the figures and found something false,
+FALLBACK_REVIEW_DISAGREES = "review_disagrees"
+# or did not say in time whether it is right. Such an answer is not shown either.
+FALLBACK_NOT_REVIEWED = "not_reviewed"
 FALLBACK_LOCAL_RATE_LIMIT = "local_rate_limit"
 FALLBACK_TOKEN_LIMIT = "provider_token_limit"
 
@@ -291,18 +297,13 @@ _OMIT_WHEN_EMPTY = frozenset({
 })
 
 
-def build_copilot_messages(
-    user_message: str, payload: dict[str, Any], previous_questions: Sequence[str] = ()
-) -> list[dict[str, str]]:
-    """Build the provider messages with a strict system/user separation.
+def facts_for_model(payload: dict[str, Any]) -> str:
+    """The sanitized facts as a model reads them.
 
-    The sanitized allow-listed facts (`payload`) and the untrusted user
-    question travel in the `user` role. The system prompt is a module-level
-    constant and never contains user-controlled text.
+    Every amount is already converted to KZT ("*_major"), so a model never handles
+    tiyin. Category names are user-written, hence neutralized.
     """
-    # The model sees every amount already converted to KZT ("*_major"), so it
-    # never handles tiyin. Category names are user-written, hence neutralized.
-    facts = _neutralize_delimiters(
+    return _neutralize_delimiters(
         json.dumps(
             _major_currency_presentation(
                 {key: value for key, value in payload.items() if value or key not in _OMIT_WHEN_EMPTY}
@@ -312,6 +313,18 @@ def build_copilot_messages(
             sort_keys=True,
         )
     )
+
+
+def build_copilot_messages(
+    user_message: str, payload: dict[str, Any], previous_questions: Sequence[str] = ()
+) -> list[dict[str, str]]:
+    """Build the provider messages with a strict system/user separation.
+
+    The sanitized allow-listed facts (`payload`) and the untrusted user
+    question travel in the `user` role. The system prompt is a module-level
+    constant and never contains user-controlled text.
+    """
+    facts = facts_for_model(payload)
     question = _neutralize_delimiters((user_message or "").strip())
     if len(question) > MAX_USER_MESSAGE_CHARS:
         question = question[:MAX_USER_MESSAGE_CHARS]
@@ -373,6 +386,9 @@ def _language_source(message: str, previous_questions: Sequence[str] = ()) -> st
 class CopilotProvider(ABC):
     """Abstract provider boundary so tests can substitute a deterministic fake."""
 
+    # The second model that reads an answer before it is shown, if there is one.
+    reviewer: Optional[AnswerReviewer] = None
+
     @property
     def name(self) -> Optional[str]:
         return None
@@ -421,6 +437,7 @@ class OpenAICopilotProvider(CopilotProvider):
         self._model = model
         self._timeout = timeout
         self._client: Optional[AsyncOpenAI] = None
+        self.reviewer = build_reviewer(self._api_key)
 
     @property
     def name(self) -> Optional[str]:
@@ -627,7 +644,9 @@ class FakeCopilotProvider(CopilotProvider):
         self,
         response: Optional[dict[str, Any]] = None,
         exc: Optional[BaseException] = None,
+        reviewer: Optional[AnswerReviewer] = None,
     ) -> None:
+        self.reviewer = reviewer
         self._response = response
         self._exc = exc
         self.last_payload: Optional[dict[str, Any]] = None
@@ -1562,6 +1581,7 @@ async def generate_copilot_answer(
         return fallback(FALLBACK_LOCAL_RATE_LIMIT)
 
     total_seconds = COPILOT_TOTAL_SECONDS if demo_id is None else DEMO_TOTAL_SECONDS
+    started = time.perf_counter()
     try:
         raw = await asyncio.wait_for(
             # Passed only when there are some, so simpler providers stay valid.
@@ -1729,7 +1749,7 @@ async def generate_copilot_answer(
         return fallback(FALLBACK_UNSAFE_CONTENT)
 
     # Suggestions are questions: "Is any return guaranteed?" promises nothing.
-    advice = find_harmful_advice(*visible_texts, *suggested) or find_guaranteed_return(*visible_texts)
+    advice = find_harmful_advice(*visible_texts, *suggested) or find_guaranteed_return(*visible_texts) or find_false_early_pay_promise(*visible_texts)
     if advice is None and asks_about_advance(user_message):
         advice = find_advance_as_solution(response_text)
     if advice is not None:
@@ -1811,6 +1831,26 @@ async def generate_copilot_answer(
         if problem is not None:
             logger.warning("AI copilot response rejected: %s; using fallback.", problem)
             return fallback(FALLBACK_UNSUPPORTED_AMOUNT)
+
+    # The rules above know only the mistakes somebody wrote a rule for. A second model
+    # reads the answer next to the same figures. The time for both together is limited.
+    if provider.reviewer is not None:
+        seconds = min(REVIEW_SECONDS, total_seconds - (time.perf_counter() - started))
+        try:
+            agrees = await asyncio.wait_for(
+                provider.reviewer.agrees(
+                    facts_for_model(payload),
+                    _neutralize_delimiters(asked),
+                    _neutralize_delimiters("\n".join(visible_texts)),
+                ),
+                max(seconds, 0),
+            )
+        except Exception as exc:  # noqa: BLE001 - no verdict, no answer
+            log_provider_error("copilot_review", exc, provider=provider_name, model=provider.reviewer.model)
+            return fallback(FALLBACK_NOT_REVIEWED)
+        if not agrees:
+            logger.warning("AI copilot response rejected by the second model; using fallback.")
+            return fallback(FALLBACK_REVIEW_DISAGREES)
 
     # Data limitations reported by the model are merged with the server-owned
     # missing-data facts, which can never be omitted by the provider.

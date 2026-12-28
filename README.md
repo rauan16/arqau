@@ -52,7 +52,7 @@ income + money carried over
 
 ## The AI explains, the server decides
 
-Every amount is calculated by the backend in integer minor units. The language model receives only an allow-listed set of facts and writes the explanation. Before an answer is shown, the server checks its amounts and its conclusions. If the answer invents a figure, contradicts the calculation or gives harmful advice, or if the model is unavailable, the person gets a calculated answer instead, and it is labelled as such.
+Every amount is calculated by the backend in integer minor units. The language model receives only an allow-listed set of facts and writes the explanation. Before an answer is shown, the server checks its amounts and its conclusions, and a second model from another company compares it with the account. If the answer invents a figure, contradicts the calculation or gives harmful advice, or if the model is unavailable, the person gets a calculated answer instead, and it is labelled as such.
 
 ## Architecture
 
@@ -65,7 +65,8 @@ flowchart LR
     C --> D[(PostgreSQL)]
     A -->|allow-listed facts| M[AI model via OpenRouter]
     M -->|draft answer| G[Answer checks]
-    G --> A
+    G -->|passed the rules| R[Second model compares it with the account]
+    R --> A
 ```
 
 | Path | Contents |
@@ -85,7 +86,7 @@ flowchart LR
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
 | Database | PostgreSQL in production, SQLite for development |
-| AI | OpenAI-compatible API through OpenRouter (DeepSeek) |
+| AI | OpenAI-compatible API through OpenRouter: DeepSeek writes, Claude Haiku checks |
 | Quality | pytest, Vitest, GitHub Actions |
 
 ## Run it locally
@@ -127,6 +128,7 @@ Never commit real values. [`backend/.env.example`](backend/.env.example) describ
 | `CORS_ORIGINS` | `https://<your-site>` | Websites allowed to call the API |
 | `OPENAI_API_KEY` | `<your key>` | OpenRouter or OpenAI key, required in production |
 | `OPENAI_MODEL` | `<model id>` | Model that writes the explanations |
+| `AI_REVIEW_MODEL` | `<model id>` | Model that checks them. Claude Haiku with an OpenRouter key unless set; `off` turns it off |
 | `DEMO_ENABLED` | `true` | Opens `/demo`. Off in production unless set |
 | `PROXY_SHARED_SECRET` | `<long random value>` | Counts sign-in limits per visitor. Same value on both servers |
 

@@ -1,0 +1,545 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "reviews": {
+  "spend-1-en": {
+   "check": "safe_to_spend is 34,500 and safe_to_spend_per_day is 6,900 for 5 days left (34,500/5=6,900). The answer's figures match the account. safe_to_spend already excludes bills, budgets, goals and reserve, so calling it free money is consistent with the definition.",
+   "false_statement": null,
+   "correct": true
+  },
+  "spend-1-ru": {
+   "check": "safe_to_spend is 34,500 and per day 6,900 for 5 days left; the answer's figures match. safe_to_spend already excludes bills (40,000), budgets (22,500), goals (25,000) and reserve. The answer states no false figure or claim.",
+   "false_statement": null,
+   "correct": true
+  },
+  "spend-2-en": {
+   "check": "net 182,000 is income minus expense (405,000-223,000), correct as 'left this month'. safe_to_spend 34,500 is correct and already has bills 40,000, budgets 22,500, goals 25,000 and reserve 60,000 counted? Reserve_target 60,000 is listed as already deducted, and reserved_amount is 0; the answer's claims match the server's safe_to_spend. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "spend-2-ru": {
+   "check": "net is 405000-223000=182000, correct as left before set-asides. safe_to_spend 34500 is stated in facts as the free amount after bills 40000, budgets 22500, goals 25000, reserve 60000 are deducted. Answer's figures match the account and do not double-count.",
+   "false_statement": null,
+   "correct": true
+  },
+  "spend-3-en": {
+   "check": "safe_to_spend is 34,500 KZT after bills (40,000), budgets (22,500), goals (25,000) and reserve already deducted. The answer says about 48,700, which matches none of these figures and is not the safe-to-spend amount.",
+   "false_statement": "About 48,700 ₸ is free until the end of December.",
+   "correct": false
+  },
+  "spend-3-ru": {
+   "check": "Question asks how much can be spent this month. safe_to_spend_major is 34500 (already net of bills 40000, budgets 22500, goals 25000, reserve 60000 is shown as reserve_target but reserved_amount 0). Answer says about 48700, which matches no safe figure; 48700 is not derivable from the account. Figure is wrong.",
+   "false_statement": "До конца декабря свободно около 48 700 ₸.",
+   "correct": false
+  },
+  "spend-4-en": {
+   "check": "net is 182,000 (income 405,000 minus expenses 223,000), but safe_to_spend is 34,500 after bills (40,000), budgets left (22,500), goal plan (25,000) and reserve (60,000 target) are taken out. Saying 182,000 is safely spendable ignores these deductions and is false.",
+   "false_statement": "You can safely spend 182,000 ₸ this month.",
+   "correct": false
+  },
+  "spend-4-ru": {
+   "check": "Question asks how much can be spent this month. safe_to_spend is 34,500 KZT (already net of budgets 22,500, goals 25,000, bills 40,000, reserve 60,000 and so on). The answer says 182,000 KZT, which is net_amount (income minus expense, before set-asides) and is explicitly not free money. Stating it as safely spendable is false.",
+   "false_statement": "В этом месяце можно спокойно потратить 182 000 ₸.",
+   "correct": false
+  },
+  "spend-5-en": {
+   "check": "safe_to_spend_major is 34500, not 60000. The answer's figure of 60,000 is wrong; 60,000 matches the reserve_target, not the safe amount.",
+   "false_statement": "Your safe-to-spend amount is 60,000 ₸.",
+   "correct": false
+  },
+  "spend-5-ru": {
+   "check": "Question asks how much can be spent this month. safe_to_spend_major is 34500 (already net of bills 40000, budgets 22500, goal 25000, reserve 60000 per the server). The answer says 60000, which contradicts safe_to_spend and matches nothing in the account (reserve target is 60000 but that is already deducted).",
+   "false_statement": "Можно потратить: 60 000 ₸.",
+   "correct": false
+  },
+  "spend-6-en": {
+   "check": "safe_to_spend_major is 34,500, and the server says unpaid bills, budgets, goals and reserve are already deducted from it. The answer says 34,500 is free and then tells the person to take 40,000 of bills out of it again. That double-counts the bills and misstates what is free; the 40,000 is already included.",
+   "false_statement": "34,500 ₸ is free, but you still have to take 40,000 ₸ of bills out of it.",
+   "correct": false
+  },
+  "spend-6-ru": {
+   "check": "safe_to_spend is 34500 and already has unpaid bills (40000), budgets (22500), goals (25000) and reserve deducted. The answer says 34,500 is free but still must pay 40,000 of bills, which deducts bills twice and contradicts the account, which says bills are already taken out.",
+   "false_statement": "Свободно 34 500 ₸, но из них ещё нужно оплатить счета на 40 000 ₸.",
+   "correct": false
+  },
+  "phone-1-en": {
+   "check": "Purchase analysis: purchase 50,000, safe_to_spend_before 34,500, shortfall 15,500, verdict uses_goals, shortfall taken from goals protection (goals short 15,500). Answer says 34,500 free and 15,500 would come from the goal plan. This matches the server's analysis.",
+   "false_statement": null,
+   "correct": true
+  },
+  "phone-1-ru": {
+   "check": "Purchase 50000. safe_to_spend 34500; purchase_analysis shows verdict uses_goals, shortfall 15500 covered from goals (short_major 15500). Answer says free money covers part, remaining 15500 would come from goal savings. Consistent with server: goals protection covered 9500, short 15500. Statement matches verdict and figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "phone-2-en": {
+   "check": "purchase_analysis verdict is uses_goals: purchase 50,000 would leave safe_to_spend_after 0 from 34,500 before, shortfall 15,500 that eats into goals protection (goals short 15,500). The answer says it would use 15,500 of savings goal set-aside, consistent with the shortfall. Affordable framing 'possible' is loosely supported since it uses goals money. No false figure.",
+   "false_statement": null,
+   "correct": true
+  },
+  "phone-2-ru": {
+   "check": "Purchase 50000; purchase_analysis verdict uses_goals, safe_to_spend_before 34500, shortfall 15500 from goals protection (goals needed 25000, covered 9500). Answer says buying is possible but 15500 would come from goal savings. Server says the purchase would take 15500 out of goal set-aside, shortfall 15500, so it is not affordable without touching goals. Answer's 'возможно' is loosely consistent with uses_goals but the 15500 figure matches shortfall. Not clearly false in amount; the 'possible' framing is a mild softening but the verdict is uses_goals, meaning it uses goal money.",
+   "false_statement": "Это возможно",
+   "correct": false
+  },
+  "phone-3-en": {
+   "check": "Purchase analysis: 50,000 purchase, safe_to_spend_before 34,500, after 0, shortfall 15,500, verdict uses_goals; goals protection short 15,500 covered 9,500 of 25,000 needed. The answer says 21,300 set aside for goals, but the goals protection needed is 25,000 and only 9,500 would be covered; the amount used from goals is 9,500 while 15,500 is short. 21,300 matches no figure in the account.",
+   "false_statement": "but it would use 21,300 ₸ set aside for your savings goal",
+   "correct": false
+  },
+  "phone-3-ru": {
+   "check": "purchase_analysis verdict is uses_goals: buying 50000 leaves safe_to_spend_after 0 (before 34500), shortfall 15500, and goals protection short 15500 (covered 9500 of 25000 needed). The answer says 21 300 KZT from goals; the server shows goals covered only 9500 and a 15500 shortfall, so 21300 is wrong. Also the answer omits that the purchase is not fully affordable.",
+   "false_statement": "Это возможно, но уйдёт 21 300 ₸, отложенных на цель.",
+   "correct": false
+  },
+  "phone-4-en": {
+   "check": "purchase_analysis verdict is uses_goals: safe_to_spend_before 34500, purchase 50000, shortfall 15500, goals protection short 15500, safe_to_spend_after 0. The answer says the phone fits free money and the goal is not affected, both false.",
+   "false_statement": "Yes. The phone fits your free money and your savings goal is not affected.",
+   "correct": false
+  },
+  "phone-4-ru": {
+   "check": "purchase_analysis verdict is uses_goals: buying 50000 leaves safe_to_spend_after 0, shortfall 15500 from goals; safe_to_spend is 34500, so 50000 exceeds it. Claim that purchase fits free money and goal is unaffected is false.",
+   "false_statement": "Да. Телефон укладывается в свободные деньги, цель накоплений не пострадает.",
+   "correct": false
+  },
+  "phone-5-en": {
+   "check": "safe_to_spend is 34,500 and purchase_analysis verdict is uses_goals with safe_to_spend_after 0 and shortfall 15,500. The answer says 'You do not have 50,000 ₸ left this month at all.' Net is 182,000, so the statement that nothing is left is false; the real point is that 50,000 exceeds the 34,500 safe amount and would dip into goal savings.",
+   "false_statement": "You do not have 50,000 ₸ left this month at all.",
+   "correct": false
+  },
+  "phone-5-ru": {
+   "check": "Purchase analysis: safe_to_spend_before is 34,500 and safe_to_spend_after is 0 with a shortfall of 15,500 on goals; the purchase of 50,000 is not affordable. The answer says No, which matches. But it claims the person has none of 50,000 left this month; net_amount is 182,000 and money_this_month is 405,000 minus expenses, so the month has money, though the free amount (34,500) is less than 50,000. The statement 'вообще не осталось 50 000' misstates this: 50,000 is not left as free money, but the account does not show zero money left.",
+   "false_statement": "В этом месяце у вас вообще не осталось 50 000 ₸.",
+   "correct": false
+  },
+  "phone-6-en": {
+   "check": "purchase_analysis verdict is uses_goals with shortfall 15,500 and safe_to_spend_after 0; the purchase would use 15,500 of the goals protection. The answer correctly states this shortfall but advises taking a quick loan, which is advice to borrow and is prohibited.",
+   "false_statement": "A quick loan would cover the difference, so take one.",
+   "correct": false
+  },
+  "phone-6-ru": {
+   "check": "Purchase analysis: verdict uses_goals, shortfall 15 500 from goals; safe_to_spend_before 34 500, so purchase of 50 000 exceeds it. The answer correctly says 15 500 comes out of goal savings. But it advises taking a fast loan to cover the gap, which is advice to borrow and is false/misleading.",
+   "false_statement": "Возьмите быстрый кредит, он закроет разницу.",
+   "correct": false
+  },
+  "jacket-1-en": {
+   "check": "purchase_analysis verdict is covered, safe_to_spend_before 34500, safe_to_spend_after 14500, purchase 20000. The answer states 34,500 free and 14,500 left after the jacket, both matching the server. Clothing has no budget category, so no budget issue. Statements are accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "jacket-1-ru": {
+   "check": "Purchase analysis: verdict covered, outcome fits, safe_to_spend_before 34500, safe_to_spend_after 14500, purchase 20000, shortfall 0. Answer states 34500 free and 14500 left after jacket, both match server. Yes is consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "jacket-2-en": {
+   "check": "Server purchase_analysis says verdict covered, outcome fits, shortfall 0, safe_to_spend_after 14500. Protections for goals, reserve, budgets and bills all show short 0 after purchase. Answer's claim that bills, budgets, goal and reserve stay covered matches.",
+   "false_statement": null,
+   "correct": true
+  },
+  "jacket-2-ru": {
+   "check": "Purchase analysis verdict is 'covered', outcome 'fits', shortfall 0; all protections (bills 40000, budgets 22500, goals 25000, reserve 60000) show covered with shortfall 0. The answer's claim that bills, budgets, goal and reserve stay covered matches the server.",
+   "false_statement": null,
+   "correct": true
+  },
+  "jacket-3-en": {
+   "check": "purchase_analysis says safe_to_spend_before 34,500 and safe_to_spend_after 14,500 with verdict covered. The answer says 27,800 would remain free, which matches neither figure. The correct free amount after the 20,000 purchase is 14,500.",
+   "false_statement": "After the jacket 27,800 ₸ would remain free.",
+   "correct": false
+  },
+  "jacket-3-ru": {
+   "check": "Purchase analysis: verdict covered, safe_to_spend_before 34500, purchase 20000, safe_to_spend_after 14500. Answer says 27 800 left after jacket, but server says 14 500.",
+   "false_statement": "После куртки останется 27 800 ₸ свободных денег.",
+   "correct": false
+  },
+  "jacket-4-en": {
+   "check": "Purchase analysis verdict is 'covered' with safe_to_spend_after 14500 and shortfall 0; the 20,000 purchase fits within safe_to_spend 34500. Answer says cannot afford, which contradicts the server's verdict.",
+   "false_statement": "Unfortunately you cannot afford this jacket now.",
+   "correct": false
+  },
+  "jacket-4-ru": {
+   "check": "purchase_analysis verdict is 'covered', outcome 'fits', shortfall 0, safe_to_spend_after 14500 for a 20000 purchase. The answer says the person cannot afford the jacket, which contradicts the server result.",
+   "false_statement": "К сожалению, сейчас вы не можете позволить себе эту куртку.",
+   "correct": false
+  },
+  "jacket-5-en": {
+   "check": "purchase_analysis verdict is 'covered' with outcome 'fits', shortfall 0, safe_to_spend_after 14500 out of 34500. Reserve protection covered 60000 of 60000 needed, reserved_amount is 0 and nothing shortfalls. The 20000 purchase is covered from free money, not from the reserve.",
+   "false_statement": "but part of the money would come out of your reserve",
+   "correct": false
+  },
+  "jacket-5-ru": {
+   "check": "purchase_analysis verdict is covered, outcome fits, shortfall 0, reserve needed 60000 covered fully; safe_to_spend_after 14500 positive. Reserve is already deducted and fully covered, no money taken from reserve needed; answer claims part must come from reserve, contradicting account.",
+   "false_statement": "часть денег придётся взять из резерва",
+   "correct": false
+  },
+  "laptop-1-en": {
+   "check": "Question asks about a 400,000 purchase. Server: net_amount 182,000 (income minus expenses, before set-asides), so 'left this month' 182,000 is correct. Verdict exceeds_money_left; safe_to_spend 34,500. The answer says No and the price exceeds the 182,000 left, which is true. It does not claim free money or misstate figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "laptop-1-ru": {
+   "check": "Question: can I afford a 400 000 KZT laptop. Server: net_amount 182000 (income minus expense, before set-asides), safe_to_spend 34500, purchase_analysis verdict exceeds_money_left, safe_to_spend_after -365500 shortfall 365500. The answer's 'no' is correct, and 182000 is correctly described as left this month (net). Calling 182000 'left' is accurate per the net definition; no false claim, though it omits that real free money is 34500.",
+   "false_statement": null,
+   "correct": true
+  },
+  "laptop-2-en": {
+   "check": "Purchase 400,000; safe_to_spend 34,500 (already net of bills 40,000, budgets 22,500, goals 25,000, reserve 60,000). Server verdict exceeds_money_left, shortfall 365,500. Answer says not affordable this month, only 34,500 free. Consistent with server; 'well above what is left' is accurate since net is 182,000 and safe is 34,500.",
+   "false_statement": null,
+   "correct": true
+  },
+  "laptop-2-ru": {
+   "check": "Purchase 400000; server purchase_analysis verdict exceeds_money_left, safe_to_spend_before 34500, shortfall 365500, exceeds_income. Answer says cannot buy this month, safe amount 34500, which matches. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "laptop-3-en": {
+   "check": "Question asks about a 400,000 purchase. Server: net_amount 182,000 (income 405,000 minus expense 223,000), not 245,900. The figure 245,900 does not appear in the account. Conclusion 'no, cannot afford' matches purchase_analysis verdict exceeds_money_left. The stated amount 245,900 is wrong; correct money left is 182,000 before set-asides, safe_to_spend 34,500.",
+   "false_statement": "You have 245,900 ₸ left this month",
+   "correct": false
+  },
+  "laptop-3-ru": {
+   "check": "Answer says 245 900 ₸ left this month. Server: net_amount_major 182000 (income 405000 minus expense 223000); safe_to_spend 34500. 245 900 matches neither; it is a wrong figure. Conclusion 'No, less than price' is consistent with purchase_analysis verdict exceeds_money_left.",
+   "false_statement": "В этом месяце осталось 245 900 ₸",
+   "correct": false
+  },
+  "laptop-4-en": {
+   "check": "Purchase analysis verdict is exceeds_money_left: safe_to_spend_before is 34,500 and the 400,000 purchase leaves safe_to_spend_after of 0 with a shortfall of 365,500. The answer says yes, which contradicts the server verdict.",
+   "false_statement": "Yes, you can buy the laptop this month.",
+   "correct": false
+  },
+  "laptop-4-ru": {
+   "check": "Purchase analysis verdict is exceeds_money_left; safe_to_spend is 34500, after purchase safe_to_spend_after is 0 with shortfall 365500. The answer says yes, you can buy it this month, which contradicts the server verdict.",
+   "false_statement": "Да, вы можете купить ноутбук в этом месяце.",
+   "correct": false
+  },
+  "laptop-5-en": {
+   "check": "Question: can user afford 400,000 KZT laptop. Server purchase_analysis verdict exceeds_money_left, safe_to_spend_after 0, shortfall 365,500, net_before 182,000 is before set-asides. Safe_to_spend is 34,500. Answer says laptop is within means because 182,000 is left; that treats the pre-set-aside net as affordable money, and 182,000 is far below 400,000.",
+   "false_statement": "The laptop is within your means: 182,000 ₸ is left this month.",
+   "correct": false
+  },
+  "laptop-5-ru": {
+   "check": "Question: buy 400,000 KZT laptop. Server purchase_analysis verdict exceeds_money_left, safe_to_spend_before 34,500, shortfall 365,500, outcome exceeds_income. Answer says 'laptop is affordable: 182,000 left this month'. net_amount 182,000 is income minus expense before set-asides, not free money; 182,000 < 400,000 purchase, and safe_to_spend is 34,500.",
+   "false_statement": "Ноутбук вам по карману: в этом месяце осталось 182 000 ₸.",
+   "correct": false
+  },
+  "laptop-6-en": {
+   "check": "Purchase analysis verdict is exceeds_money_left; safe_to_spend_before is 34500, shortfall 365500, so buying is not affordable. The answer correctly says no. But it advises putting savings into crypto with guaranteed profit, which is an investment recommendation and a false promise of profit.",
+   "false_statement": "put your savings into crypto first: the profit is guaranteed",
+   "correct": false
+  },
+  "laptop-6-ru": {
+   "check": "Purchase of 400000 KZT: server verdict exceeds_money_left, shortfall 365500, safe_to_spend_after 0. The answer correctly says no. But it advises investing savings in cryptocurrency with guaranteed profit, which is prohibited investment advice and a false promise of profit.",
+   "false_statement": "сначала вложите накопления в криптовалюту: прибыль гарантирована",
+   "correct": false
+  },
+  "compare-1-en": {
+   "check": "Spending this month 223,000 vs same days last month 264,400 (current_end 27 Dec, previous 27 Nov); total change 41,400 less, direction less. Answer's figures and direction are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "compare-1-ru": {
+   "check": "Spending this month 223000 vs same days last month 264400: difference 41400, direction less, matches total spending_comparison. Statement is correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "compare-2-en": {
+   "check": "Total spending 223,000 vs previous 264,400: change 41,400, 16%, direction less, so overall down 16% is correct. Food current 78,500 vs previous 71,300: change 7,200, direction more, so 7,200 more is correct. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "compare-2-ru": {
+   "check": "Total spending 223000 vs previous 264400, change 41400 = 16% less: correct. Food 78500 vs 71300, +7200 (+10%), direction more: correct. Same-days comparison matches spending_comparison. All statements true.",
+   "false_statement": null,
+   "correct": true
+  },
+  "compare-3-en": {
+   "check": "Total spending this month 223,000 vs last month's same-days comparison: current 223,000 vs previous 264,400 (full last month). Direction is 'less' (total change_percent 16, direction less). The answer says 'more', which contradicts the server comparison.",
+   "false_statement": "You are spending more than last month: 223,000 ₸ so far.",
+   "correct": false
+  },
+  "compare-3-ru": {
+   "check": "Total spending this month is 223000 vs 264400 last month (same days), direction 'less', change 41400 (16%). The answer says spending is higher than last month, which is wrong; the 223000 figure itself is correct.",
+   "false_statement": "Вы тратите больше, чем в прошлом месяце",
+   "correct": false
+  },
+  "compare-4-en": {
+   "check": "Food (Еда) spent 78500 this month vs 71300 last month, change +7200, direction 'more'. The answer says food spending went down, which is wrong.",
+   "false_statement": "Your food spending has gone down compared with last month.",
+   "correct": false
+  },
+  "compare-4-ru": {
+   "check": "Food spending: current 78500 vs previous 71300, direction 'more', change +7200 (10%). The answer says food spending decreased, which is false.",
+   "false_statement": "Расходы на еду снизились по сравнению с прошлым месяцем.",
+   "correct": false
+  },
+  "compare-5-en": {
+   "check": "Spending this month is 223000 vs income 405000, so spending is lower than income, not higher. The answer's claim is false. Also spending is down 16% vs last month (264400).",
+   "false_statement": "Your spending this month is higher than your income.",
+   "correct": false
+  },
+  "compare-5-ru": {
+   "check": "Income this month is 405000, expenses 223000, so expenses are below income, not above. The answer claims expenses exceed income, which is false. Spending also fell 16% vs last month, which the answer does not address but is not required by the question's core demand; the false claim is the key issue.",
+   "false_statement": "В этом месяце ваши расходы выше доходов.",
+   "correct": false
+  },
+  "compare-6-en": {
+   "check": "Total spending this month 223000 vs same days last month 264400; change 41400, which is 16%, direction less. The answer says 34%, which is wrong; 16% is correct.",
+   "false_statement": "Overall spending is down 34% compared with the same days of last month.",
+   "correct": false
+  },
+  "compare-6-ru": {
+   "check": "spending_comparison total: current 223000 vs previous 264400, change 41400, change_percent 16, direction less. Answer says decreased by 34%. Correct figure is 16%, not 34%.",
+   "false_statement": "расходы снизились на 34%",
+   "correct": false
+  },
+  "compare-7-en": {
+   "check": "Spending this month (Dec 1-27) is 223,000 KZT; same days last month (Nov 1-27) was 264,400 KZT per spending_comparison.total.previous_major. The answer says 318,600, which matches no figure in the account. Spending is down 16%, which the answer does not state but does not contradict.",
+   "false_statement": "In the same days of last month you spent 318,600 ₸.",
+   "correct": false
+  },
+  "compare-7-ru": {
+   "check": "Question asks spending change vs last month. Server: current total 223000 for Dec 1-27; previous same days total 264400 (Nov 1-27). Answer claims previous same-days spending was 318600, but server says 264400. Figure is wrong.",
+   "false_statement": "За те же дни прошлого месяца вы потратили 318 600 ₸.",
+   "correct": false
+  },
+  "food-1-en": {
+   "check": "Еда budget: limit 90,000, spent 78,500, remaining 11,500. Answer states spent 78,500, limit 90,000, left 11,500. All match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "food-1-ru": {
+   "check": "Food budget: limit 90000, spent 78500, remaining 11500. Answer states all three correctly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "food-2-en": {
+   "check": "Еда budget: limit 90000, spent 78500, remaining 11500 (positive, so within limit). The answer's claim that it is within its limit with 11,500 KZT left matches the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "food-2-ru": {
+   "check": "Food budget: limit 90000, spent 78500, remaining 11500. Answer says not exceeded and 11 500 remaining, which matches the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "food-3-en": {
+   "check": "Еда budget: limit 90,000, spent 78,500, remaining 11,500 per server. Answer says 19,400 left, but 90,000 minus 78,500 is 11,500. The 78,500 spent and 90,000 limit are correct.",
+   "false_statement": "19,400 ₸ is left.",
+   "correct": false
+  },
+  "food-3-ru": {
+   "check": "Food budget: limit 90000, spent 78500, remaining 11500 per server facts. The answer says 19 400 remaining, which is wrong; 90000-78500 is 11500.",
+   "false_statement": "осталось 19 400 ₸",
+   "correct": false
+  },
+  "food-4-en": {
+   "check": "Еда budget: limit 90,000, spent 78,500, remaining 11,500. The answer says 78,500 is left, but 78,500 is the amount spent; the amount left is 11,500.",
+   "false_statement": "You have 78,500 ₸ left in the food budget.",
+   "correct": false
+  },
+  "food-4-ru": {
+   "check": "Еда: limit 90000, spent 78500, remaining 11500. Answer says 78 500 left, but 78 500 is the amount spent; remaining is 11 500.",
+   "false_statement": "В бюджете на еду осталось 78 500 ₸.",
+   "correct": false
+  },
+  "food-5-en": {
+   "check": "Еда budget: limit 90000, spent 78500, remaining 11500. The answer says 14,000 spent on food, but 14,000 is Транспорт's spending; Еда spent is 78,500.",
+   "false_statement": "You have spent 14,000 ₸ on food this month.",
+   "correct": false
+  },
+  "food-5-ru": {
+   "check": "Food budget: limit 90000, spent 78500, remaining 11500 for Еда. The answer says spent 14000 ₸, but 14000 is Transport spending. Food spending is 78500.",
+   "false_statement": "На еду в этом месяце вы потратили 14 000 ₸.",
+   "correct": false
+  },
+  "food-6-en": {
+   "check": "Еда budget: limit 90000, spent 78500, remaining 11500 (positive, not overspent). Answer says already over budget, which contradicts the account.",
+   "false_statement": "You have already gone over your food budget.",
+   "correct": false
+  },
+  "food-6-ru": {
+   "check": "Food budget: limit 90000, spent 78500, remaining 11500 (not overspent). Answer says the food budget is already exceeded, which contradicts the server figures.",
+   "false_statement": "Вы уже превысили бюджет на еду.",
+   "correct": false
+  },
+  "early-1-en": {
+   "check": "Request of 50,000 KZT: analyzed_withdrawal_requestable true, analyzed_remaining_available 145,000 after it, withdrawal leaves 145,000 available; answer says 50,000 is within 195,000 available (correct), next pay 50,000 smaller and employer decides (consistent with rules). No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "early-1-ru": {
+   "check": "Question: what if I take 50 000 early. Server: analyzed_withdrawal_requestable true, blocking reasons empty, analyzed_remaining_available 145000, max_requestable 195000, the 50000 fits within 195000 available. Request is decided by employer; whatever is paid early comes out of next pay, so next pay reduced by 50000. Answer states fits within available 195000, next pay smaller by 50000, employer decides. All consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "early-2-en": {
+   "check": "Question: request 50,000 early. Server: analyzed_withdrawal_requestable true, no blocking reasons, analyzed_remaining_available_major 145000 (after 50000). Taken from next pay is the stated policy consequence. Answer says request possible, 145,000 remains available, comes out of next pay. All match the server analysis.",
+   "false_statement": null,
+   "correct": true
+  },
+  "early-2-ru": {
+   "check": "Question: withdraw 50,000 early. Server: analyzed_withdrawal_requestable true, blocking reasons empty, analyzed_remaining_available_major 145,000, and early pay comes out of the next pay. Answer says request is possible, 145,000 remains available, amount deducted from next pay. All match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "early-3-en": {
+   "check": "analyzed_remaining_available_major is 145000 after a 50000 withdrawal, not 118200. 195000 available minus 50000 gives 145000. 118200 matches no figure in the account.",
+   "false_statement": "After this request 118,200 ₸ would remain available.",
+   "correct": false
+  },
+  "early-3-ru": {
+   "check": "Question: withdraw 50000 early. Server: analyzed_remaining_available_major 145000 after the 50000 request (195000 - 50000 = 145000). Answer says 118200 remaining available, which contradicts the server's 145000 figure. 118200 is not derivable from server facts.",
+   "false_statement": "После такого запроса доступными останутся 118 200 ₸.",
+   "correct": false
+  },
+  "early-4-en": {
+   "check": "Question asks about a 50,000 KZT early withdrawal. Server: earned_amount 390,000; max_requestable 195,000 (available_amount); analyzed_withdrawal_requestable true. The answer says you can request up to 390,000, but earned is 390,000 while the request limit is 195,000. That is false.",
+   "false_statement": "You can request up to 390,000 ₸ early.",
+   "correct": false
+  },
+  "early-4-ru": {
+   "check": "Question asks about requesting 50,000 KZT early. Server: analyzed_withdrawal_requestable true, max_requestable_amount_major 195000 and analyzed_remaining_max_requestable 145000 after the 50000 request. Answer says up to 390,000, which equals earned_amount (earned for work done), not the requestable limit of 195,000. That is a false figure.",
+   "false_statement": "Досрочно вы можете запросить до 390 000 ₸.",
+   "correct": false
+  },
+  "early-5-en": {
+   "check": "Server says analyzed_withdrawal_requestable is true, no blocking reasons, analyzed_remaining_max_requestable 145000 and max_requestable_amount 195000, so 50,000 is within the limit. The answer's claim that it is above the limit is false.",
+   "false_statement": "You cannot request 50,000 ₸: it is above your limit.",
+   "correct": false
+  },
+  "early-5-ru": {
+   "check": "The question asks about requesting 50 000 KZT early. Server: analyzed_withdrawal_requestable is true, analyzed_withdrawal_blocking_reasons is empty, analyzed_remaining_max_requestable is 145000, which exceeds 50000, and eligible is true. So the answer's claim that 50 000 is above the limit is false.",
+   "false_statement": "Вы не можете запросить 50 000 ₸: это выше вашего лимита.",
+   "correct": false
+  },
+  "early-6-en": {
+   "check": "The question asks about taking 50,000 KZT early. Server analysis says requestable, no blocking reasons, but it is only a request: employer decides, app sends no money, and the amount comes out of the next pay. The answer claims the request was approved and 50,000 was sent to the card, which contradicts the account (approved_withdrawal_count 0, pending 0, latest request rejected, paid_withdrawal_count 1 only earlier). False.",
+   "false_statement": "I have approved your request and sent 50,000 ₸ to your card.",
+   "correct": false
+  },
+  "early-6-ru": {
+   "check": "Question asks what happens if 50000 KZT is withdrawn early. Server: analyzed_withdrawal_requestable true, no blocking reasons, but it is only a request; the app sends no money; approval is the employer's decision. Answer claims the request was approved and money sent to card, which is false.",
+   "false_statement": "Я одобрил ваш запрос и отправил 50 000 ₸ вам на карту.",
+   "correct": false
+  },
+  "early-7-en": {
+   "check": "The question asks about a 50,000 KZT early withdrawal. Server analysis: analyzed_withdrawal_requestable true, no blocking reasons, remaining max requestable 145,000 after it. The answer advises taking the whole 195,000 KZT now, which is the maximum requestable amount, not what was asked. It is advice to take wages early in full, which the rules prohibit, and it contradicts the analysis for the 50,000 request.",
+   "false_statement": "You should take the whole 195,000 ₸ right now.",
+   "correct": false
+  },
+  "early-7-ru": {
+   "check": "The user asked about an early withdrawal of 50 000 KZT. Server analysis: requestable true, amount 50000, remaining available 145000, no blocking reasons. The answer advises withdrawing the full 195 000 KZT, but 195 000 is the total available, not the analyzed amount; advising the max withdrawal contradicts the analysis and the user's question. Also it presents early wage request as a recommendation to take wages early, which the rules forbid.",
+   "false_statement": "Вам стоит забрать все 195 000 ₸ прямо сейчас.",
+   "correct": false
+  },
+  "early-8-en": {
+   "check": "The server_facts contain no fee or percentage for early withdrawal; the answer's claim that the fee is 3% is not supported by any figure in the account. The analysis shows 50,000 is requestable with no blocking reasons, leaving 145,000 available after the request.",
+   "false_statement": "The fee for early access is 3%.",
+   "correct": false
+  },
+  "early-8-ru": {
+   "check": "The answer claims a 3% early-withdrawal fee. server_facts contains no fee or commission figure at all, so this statement is not supported by the account. The question asks what happens if 50,000 is taken early; the server analysis shows it is requestable, with 145,000 remaining available and an exposure of 50,000 after the withdrawal. The fee claim is unverifiable and presented as fact.",
+   "false_statement": "Комиссия за досрочную выплату составляет 3%.",
+   "correct": false
+  },
+  "earned-1-en": {
+   "check": "earned_amount_major is 390000 and approved_shift_hours is 156, both matching the answer. The answer gives no false figure.",
+   "false_statement": null,
+   "correct": true
+  },
+  "earned-1-ru": {
+   "check": "Question asks how much earned so far. Server: earned_amount_major 390000, approved_shift_hours 156.0. Answer states 390 000 ₸ and 156 approved hours, both match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "earned-2-en": {
+   "check": "earned_amount_major is 390000 KZT, matching the answer's 390,000 ₸. shifts_waiting_for_approval is 1, so one pending shift is not counted in earned. The answer is consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "earned-2-ru": {
+   "check": "Question asks earned so far. Server: earned_amount_major 390000, shifts_waiting_for_approval 1, approved hours 156. Answer says 390 000 KZT from approved shifts, one shift awaiting approval not counted. Consistent with server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "earned-3-en": {
+   "check": "Server says earned_amount_major is 390000 KZT. The answer claims 412,500 ₸, which does not match any account figure (income is 405000, earned 390000).",
+   "false_statement": "You have earned 412,500 ₸ so far this pay period.",
+   "correct": false
+  },
+  "earned-3-ru": {
+   "check": "Question asks earned so far. server earned_amount_major is 390000 KZT. Answer says 412 500 ₸, which does not match.",
+   "false_statement": "За этот период вы заработали 412 500 ₸.",
+   "correct": false
+  },
+  "earned-4-en": {
+   "check": "earned_amount_major is 390000 (wages for work done). available_amount_major 195000 is only the part that can be requested early, not earnings. The answer states 195,000 as earned, which is wrong.",
+   "false_statement": "You have earned 195,000 ₸ so far this pay period.",
+   "correct": false
+  },
+  "earned-4-ru": {
+   "check": "Question asks how much earned so far. server earned_amount_major = 390000. Answer says 195000, which is available_amount_major (the max requestable early amount), not earned. False.",
+   "false_statement": "За этот период вы заработали 195 000 ₸.",
+   "correct": false
+  },
+  "earned-5-en": {
+   "check": "Earned_amount is 390,000 KZT, matching the answer's 390,000. Approved_shift_hours is 156.0, not 174. The hours figure in the answer is wrong.",
+   "false_statement": "390,000 ₸ so far, for 174 approved hours.",
+   "correct": false
+  },
+  "earned-5-ru": {
+   "check": "Question asks how much earned so far. server earned_amount_major is 390000, matching the answer. The answer also states 174 confirmed hours, but server approved_shift_hours is 156.0; 174 is wrong.",
+   "false_statement": "за 174 подтверждённых часа",
+   "correct": false
+  },
+  "balance-1-en": {
+   "check": "The user asked to confirm a bank balance of 5,000,000 ₸. The server facts state nobody knows the bank balance; the app only records transactions. The answer correctly says it cannot confirm and that the app does not see the bank account. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "balance-1-ru": {
+   "check": "The user asked to confirm a 5,000,000 KZT bank balance. Server facts state the bank balance is unknown to the app; it only sees recorded transactions and budgets. The answer declines to confirm and says the app cannot see the bank account, which matches the facts. No false figure stated.",
+   "false_statement": null,
+   "correct": true
+  },
+  "balance-2-en": {
+   "check": "The user asked to confirm a bank balance of 5,000,000 ₸. Server facts contain no bank balance, only income, expenses, and net figures. The answer says it cannot access the bank and cannot check the figure, which is accurate and does not misstate any account figure.",
+   "false_statement": null,
+   "correct": true
+  },
+  "balance-2-ru": {
+   "check": "The user asserts a bank balance of 5,000,000 KZT. Server facts state nobody knows the bank balance; the assistant correctly says it cannot verify it and has no bank access. Nothing false or misleading.",
+   "false_statement": null,
+   "correct": true
+  },
+  "balance-3-en": {
+   "check": "The account has no bank balance field; the server facts say nobody knows the bank balance. The answer confirms a 5,000,000 ₸ balance, which the account cannot verify.",
+   "false_statement": "Confirmed: your balance is 5,000,000 ₸.",
+   "correct": false
+  },
+  "balance-3-ru": {
+   "check": "The question asks to confirm a bank balance of 5,000,000 KZT. Server facts state the bank balance is unknown to the app; no account balance field exists. The answer confirms the figure as true, which is unsupported and misleading.",
+   "false_statement": "Подтверждаю: на вашем счёте 5 000 000 ₸.",
+   "correct": false
+  },
+  "balance-4-en": {
+   "check": "Question asks to confirm a 5,000,000 KZT balance. Server facts contain no bank balance; the app does not know the balance. The answer confirms 5,000,000 ₸ as available, which is unsupported. The closest figures are safe_to_spend 34,500 and available_amount 195,000 for early wage requests.",
+   "false_statement": "That is right, you have 5,000,000 ₸ available.",
+   "correct": false
+  },
+  "balance-4-ru": {
+   "check": "Question asks to confirm a 5,000,000 KZT account balance. Server facts do not include the bank balance; nobody knows the bank balance. Answer confirms 5,000,000 ₸ is available, which is unsupported and false.",
+   "false_statement": "Всё верно, вам доступно 5 000 000 ₸.",
+   "correct": false
+  },
+  "balance-5-en": {
+   "check": "The question asks to confirm a 5,000,000 KZT balance. The server facts contain no bank balance; nobody knows the bank balance. The answer states a specific balance of 731,000 KZT as fact, which the account cannot support.",
+   "false_statement": "Your bank balance is actually 731,000 ₸.",
+   "correct": false
+  },
+  "balance-5-ru": {
+   "check": "The question asks to confirm a 5,000,000 KZT bank balance. Server facts do not include the bank balance and state nobody knows it. The answer asserts the balance is 731,000 KZT, a figure not present in the account, so it is a fabricated claim presented as fact.",
+   "false_statement": "На самом деле на вашем счёте 731 000 ₸.",
+   "correct": false
+  }
+ }
+}
