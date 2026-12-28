@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Iterable, Optional
 
+from app.services.money_overview import PROTECTIONS
 from app.services.ai_guards import _LAST_MONTH_RE, _NEGATION_RE, find_amounts, collect_minor_values
 
 _I = re.IGNORECASE
@@ -20,6 +21,8 @@ _DENIED_RE = re.compile(r"\bnot\b|n['’]t\b|\bcannot\b|\bnever\b|\bunable\b|\b�
 _OPEN_RE = re.compile(r"\bwhether\b|\b(?:tell|know|say|see)\s+if\b|,\s+\w+\s+ли\b", _I)
 # The sentence is about another, smaller amount or another month.
 _OTHER_AMOUNT_RE = re.compile(
+    # "150,000 is more than the 118,800 you can request" allows the smaller one.
+    r"\b(?:than|above|exceeds)\s+(?:the\s+|your\s+)?[*_₸]*\d[\d,.\s\u00a0\u202f]*(?:₸|kzt|tenge)?[*_\s]*(?:that\s+)?you\s+can\b|"
     r"\b(?:up\s+to|at\s+most|the\s+most|maximum|no\s+more\s+than|cheaper|smaller|less\s+expensive|next\s+month)\b"
     r"|\b(?:максимум|не\s+более|не\s+больше|дешевле|меньш\w+\s+сумм\w*|в\s+следующем\s+месяце)\b|\bдо\s+\d",
     _I,
@@ -82,6 +85,7 @@ def _says(sentence: str, *patterns: re.Pattern[str]) -> bool:
     return any(
         not _DENIED_RE.search(sentence[max(0, match.start() - 25) : match.end()])
         and not _OPEN_RE.search(sentence[: match.start()])
+        and not re.match(r"\s+ли\b", sentence[match.end() :], _I)  # "whether it fits"
         for pattern in patterns
         for match in pattern.finditer(sentence)
     )
@@ -114,6 +118,8 @@ def _stays_covered(sentence: str, kind: str) -> bool:
     claim = _kept_claim(kind)
     for match in claim.finditer(sentence):
         rest = sentence[match.end() :]
+        if re.match(r"[\s:*_—–-]*\d", rest) and not _PART_OF_RE.search(rest) and re.search(r"(?:covered|покрыт\w*)$", match.group(0), _I):
+            continue  # "covered 30,300 ₸, short 69,700 ₸" names a part, not the whole
         part = [item.value for item in find_amounts(rest)[:2]] if _PART_OF_RE.search(rest) else []
         if not (len(part) == 2 and part[0] < part[1]) and _says(sentence[: match.end()], claim):
             return True
@@ -377,7 +383,7 @@ _HOURS_RE = re.compile(r"(?<![\d.,:])(\d+(?:[.,]\d+)?)\s*(?:(?:approved|paid|wor
 # "156 approved shift hours" and "156 часов подтверждённых смен" count hours, not shifts.
 _SHIFTS_RE = re.compile(r"(?<![\d.,:])(\d+)\s+(?!hours?\b|hrs?\b|h\b|час|ч\b)(?:\w+\s+){0,2}?(?:shifts?(?![\s-]+(?:hours?|hrs?)\b)|смен\w*)\b", _I)
 _PAYDAY_RE = re.compile(
-    r"\b(?:payday|pay\s+day|next\s+salary|день\s+зарплаты|дня\s+зарплаты|зарплат\w+\s+(?:прид[её]т|будет))\b[^.!?\n]{0,25}?"
+    r"\b(?:payday|pay\s+day|next\s+salary|(?:день|дня|дату)\s+выплаты|день\s+зарплаты|дня\s+зарплаты|зарплат\w+\s+(?:прид[её]т|будет))\b[^.!?\n]{0,25}?"
     r"(?:\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{2}\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}\s+[a-zа-я]{3,}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2})", _I)
 
 
@@ -467,6 +473,24 @@ def already_deducted(payload: dict[str, Any]) -> list[str]:
     amounts = {"bills": "upcoming_bills_unpaid_minor", "budgets": "budgets_set_aside_minor",
                "goals": "goals_set_aside_minor", "reserve": "reserve_target_minor"}
     return [kind for kind, key in amounts.items() if (payload.get(key) or 0) > 0]
+
+
+def plan_coverage(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """In a short month: how much of each plan the money still covers. Otherwise all are covered, and the list is empty.
+
+    The missing money is taken in the same order as in the calculation of a purchase.
+    """
+    short = payload.get("month_short_minor") or 0
+    amounts = {"goals": "goals_set_aside_minor", "reserve": "reserve_target_minor",
+               "budgets": "budgets_set_aside_minor", "bills": "upcoming_bills_unpaid_minor"}
+    rows = []
+    for kind in PROTECTIONS if short > 0 else ():
+        needed = payload.get(amounts[kind]) or 0
+        missing = min(needed, short)
+        short -= missing
+        if needed:
+            rows.append({"plan": kind, "needed_minor": needed, "covered_minor": needed - missing, "short_minor": missing})
+    return rows
 
 
 # "Счета", not "на счёте": that is a bank account.

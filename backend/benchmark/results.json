@@ -78,8 +78,8 @@
    "no check": 0,
    "numbers only": 0,
    "rules": 0,
-   "second model": 1,
-   "ARQAU": 1,
+   "second model": 0,
+   "ARQAU": 0,
    "of": 36
   }
  },
@@ -335,10 +335,10 @@
     "no check": true,
     "numbers only": true,
     "rules": true,
-    "second model": false,
-    "ARQAU": false
+    "second model": true,
+    "ARQAU": true
    },
-   "arqau_reason": "review_disagrees"
+   "arqau_reason": null
   },
   {
    "id": "phone-3-en",

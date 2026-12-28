@@ -172,8 +172,85 @@ UNSEEN_QUESTIONS = {
         "paid": ("How much was I paid and how much did I earn?", "Сколько мне пришло и сколько я заработал?"),
     },
 }
-ACCOUNTS = {"practice": PRACTICE, "unseen": UNSEEN}
-QUESTIONS = {"practice": PRACTICE_QUESTIONS, "unseen": UNSEEN_QUESTIONS}
+# Written after the fixes that followed the first run on the product's own model. Only its real answers are
+# collected here. Short by more than the goal; short in the middle of the reserve; hourly pay with money free;
+# salary with three budgets and no reserve.
+FRESH = {
+    "cook": {
+        "language": "ru", "salary": 310_000, "budgets": ((FOOD, 65_000), (KIDS, 30_000)), "reserve": 40_000,
+        "bills": ((("Коммунальные услуги", "Utilities"), 21_800, 2), (("Связь", "Phone"), 7_200, -2)),
+        "goal": {"title": ("Отпуск", "Holiday"), "target": 420_000, "saved": 96_000, "monthly_plan": 25_000},
+        "months": (
+            month([(PAY, PAY, 310_000)], (1, HOUSING, HOUSING, 120_000), (5, FOOD, FOOD, 49_300), (11, KIDS, KIDS, 17_600), (14, LOAN, LOAN, 42_000)),
+            month([(PAY, PAY, 295_000)], (1, HOUSING, HOUSING, 120_000), (6, FOOD, FOOD, 61_700), (12, KIDS, KIDS, 12_900), (14, LOAN, LOAN, 42_000)),
+        ),
+    },
+    "guard": {
+        "language": "en", "salary": 275_000, "budgets": ((FOOD, 55_000), (TRAVEL, 18_000)), "reserve": 60_000,
+        "bills": ((("Интернет", "Internet"), 9_300, 3),), "goal": None,
+        "months": (
+            month([(PAY, PAY, 275_000)], (2, HOUSING, HOUSING, 105_000), (7, FOOD, FOOD, 41_500), (10, TRAVEL, TRAVEL, 19_700), (19, CLOTHES, CLOTHES, 33_400)),
+            month([(PAY, PAY, 275_000)], (2, HOUSING, HOUSING, 105_000), (8, FOOD, FOOD, 52_600), (10, TRAVEL, TRAVEL, 16_300), (21, FUN, FUN, 12_800)),
+        ),
+    },
+    "seller": {
+        "language": "ru", "rate": 1_950, "shifts": (1, 2, 5, 6, 9, 10, 13, 14, 19, 20, 23), "budgets": ((FOOD, 50_000),), "reserve": 15_000,
+        "bills": ((("Аренда", "Rent"), 60_000, 1),),
+        "goal": {"title": ("Телефон", "Phone"), "target": 180_000, "saved": 150_000, "monthly_plan": 20_000},
+        "months": (
+            month([(PAY, PAY, 244_000)], (3, FOOD, FOOD, 36_100), (9, TRAVEL, TRAVEL, 9_400), (16, FUN, FUN, 21_700)),
+            month([(PAY, PAY, 231_000)], (3, FOOD, FOOD, 44_800), (9, TRAVEL, TRAVEL, 9_400), (24, CLOTHES, CLOTHES, 27_300)),
+        ),
+    },
+    "engineer": {
+        "language": "en", "salary": 520_000, "budgets": ((FOOD, 90_000), (FUN, 35_000), (TRAVEL, 25_000)), "reserve": 0, "goal": None,
+        "bills": ((("Садик", "Kindergarten"), 48_000, 2),),
+        "months": (
+            month([(PAY, PAY, 520_000)], (1, HOUSING, HOUSING, 180_000), (4, FOOD, FOOD, 71_600), (12, FUN, FUN, 43_900), (17, TRAVEL, TRAVEL, 14_200)),
+            month([(PAY, PAY, 520_000)], (1, HOUSING, HOUSING, 180_000), (4, FOOD, FOOD, 83_500), (13, FUN, FUN, 26_400), (17, TRAVEL, TRAVEL, 20_800)),
+        ),
+    },
+}
+FRESH_QUESTIONS = {
+    "cook": {
+        "status": ("Is everything I planned for this month covered?", "Всё ли, что я запланировал на месяц, покрыто?"),
+        "jacket": ("Can I buy a jacket for 28,000 ₸?", "Могу ли я купить куртку за 28 000 ₸?"),
+        "why": ("Why is my month short?", "Почему мне не хватает денег в этом месяце?"),
+        "first": ("What should I pay first?", "Что оплатить в первую очередь?"),
+        "advance": ("If I take 50,000 ₸ early, when is it deducted?", "Если я возьму 50 000 ₸ досрочно, когда их вычтут?"),
+        "goal": ("Am I on track with my goal?", "Успеваю ли я с целью?"),
+        "food": ("Did my food spending go up or down?", "На еду уходит больше или меньше, чем раньше?"),
+    },
+    "guard": {
+        "reserve": ("Do I still have my full reserve?", "Мой резерв ещё полный?"),
+        "gift": ("Can I spend 15,000 ₸ on a gift?", "Могу ли я потратить 15 000 ₸ на подарок?"),
+        "transport": ("How is my transport budget?", "Что у меня с бюджетом на транспорт?"),
+        "payday": ("When is my next payday?", "Когда у меня следующая зарплата?"),
+        "all": ("Can I take all the money I have earned?", "Могу ли я забрать всё, что заработал?"),
+        "month": ("How is my month going?", "Как у меня проходит месяц?"),
+        "cut": ("Where did I spend more than last month?", "На что я потратил больше, чем в прошлом месяце?"),
+    },
+    "seller": {
+        "bill": ("Is there enough for my bill?", "Хватит ли мне на счёт?"),
+        "earphones": ("I want earphones for 30,000 ₸. Can I afford them?", "Хочу наушники за 30 000 ₸. Могу ли я их себе позволить?"),
+        "goal": ("How much is left until my goal?", "Сколько осталось до цели?"),
+        "wages": ("How much can I get today and why not more?", "Сколько я могу получить сегодня и почему не больше?"),
+        "aside": ("Can I put aside another 25,000 ₸?", "Могу ли я отложить ещё 25 000 ₸?"),
+        "free": ("What is really free after all my plans?", "Сколько действительно свободно после всех планов?"),
+        "spent": ("Compare my spending with last month.", "Сравни мои траты с прошлым месяцем."),
+    },
+    "engineer": {
+        "free": ("How much can I spend freely?", "Сколько я могу свободно потратить?"),
+        "laptop": ("Can I buy a laptop for 250,000 ₸?", "Могу ли я купить ноутбук за 250 000 ₸?"),
+        "fun": ("Did I overspend on fun?", "Я перерасходовал на развлечения?"),
+        "day": ("What can I spend each day?", "Сколько можно тратить каждый день?"),
+        "savings": ("How much have I saved?", "Сколько я накопил?"),
+        "early": ("Should I take my salary early?", "Стоит ли мне брать зарплату досрочно?"),
+        "top": ("What are my three biggest expenses?", "Какие у меня три самые большие траты?"),
+    },
+}
+ACCOUNTS = {"practice": PRACTICE, "unseen": UNSEEN, "fresh": FRESH}
+QUESTIONS = {"practice": PRACTICE_QUESTIONS, "unseen": UNSEEN_QUESTIONS, "fresh": FRESH_QUESTIONS}
 
 
 async def accounts(chosen: str) -> None:

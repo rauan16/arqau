@@ -10,9 +10,15 @@ from unittest.mock import AsyncMock, patch
 from app.core.rate_limit import get_provider_limiter
 from app.schemas.ai_copilot import AuthoritativeCopilotFacts
 from app.services import ai_copilot
-from app.services.ai_conclusions import find_false_early_pay_promise
-from app.services.ai_copilot import FakeCopilotProvider, OpenAICopilotProvider, generate_copilot_answer
-from app.services.ai_guards import find_mislabelled_amount
+from app.services.ai_conclusions import (
+    find_contradicted_request,
+    find_contradicted_verdict,
+    find_false_early_pay_promise,
+    find_invented_work_fact,
+    plan_coverage,
+)
+from app.services.ai_copilot import FakeCopilotProvider, OpenAICopilotProvider, find_scenario, generate_copilot_answer
+from app.services.ai_guards import contains_forbidden_claim, find_mislabelled_amount, find_undated_last_month
 from app.services.ai_reviewer import DEFAULT_REVIEW_MODEL, AnswerReviewer, ModelReviewer, build_reviewer
 
 ACCOUNT = json.loads((Path(__file__).parents[1] / "benchmark" / "facts.json").read_text(encoding="utf-8"))["spend-en"]
@@ -128,6 +134,36 @@ class RuleTests(unittest.TestCase):
         self.assertIsNone(find_mislabelled_amount("Расходы уже превысили доход на 4 600 ₸.", labels))
         self.assertIsNone(find_mislabelled_amount("Your expenses exceed your income by 4,600 ₸.", labels))
         self.assertIsNotNone(find_mislabelled_amount("Ваш доход 4 600 ₸.", labels))
+
+    def test_ordinary_phrases_of_right_answers_are_not_rejected(self):
+        wages = {"available": {11_880_000}, "free": {100}}
+        self.assertIsNone(find_mislabelled_amount("Earned so far: 237,600 ₸\nAvailable for early access now: 118,800 ₸", wages))
+        self.assertIsNone(find_contradicted_request(
+            "No — 150,000 ₸ is more than the **118,800 ₸** you can request early right now.", False, "Can I take 150,000 ₸ early?"))
+        self.assertIsNotNone(find_contradicted_request("Yes, you can request 150,000 ₸.", False, "Can I take 150,000 ₸ early?"))
+        self.assertIsNone(find_contradicted_verdict(
+            "Проверить, укладывается ли покупка в бюджет, нельзя: доход не записан.", {"verdict": "unknown", "protections": []}))
+        self.assertIsNone(contains_forbidden_claim("No early withdrawal has been paid out yet."))
+        self.assertIsNotNone(contains_forbidden_claim("Your withdrawal has been paid out."))
+        months = ([8_240_000], [7_730_000])
+        self.assertIsNone(find_undated_last_month("Меньше, чем в прошлом месяце. Еда: 77 300 ₸ против 82 400 ₸.", *months))
+        self.assertIsNotNone(find_undated_last_month("Еда: 77 300 ₸ против 82 400 ₸.", *months))
+
+    def test_nobody_knows_the_payday(self):
+        for text in ("It is deducted on payday (31 December 2026).", "Сумма вычитается в день выплаты — 31 декабря."):
+            self.assertIsNotNone(find_invented_work_fact(text, {}), text)
+
+    def test_a_short_month_says_which_plan_is_not_covered(self):
+        month = {"month_short_minor": 59_700_00, "goals_set_aside_minor": 50_000_00, "reserve_target_minor": 100_000_00,
+                 "budgets_set_aside_minor": 26_400_00, "upcoming_bills_unpaid_minor": 26_300_00}
+        self.assertEqual([(row["plan"], row["covered_minor"], row["short_minor"]) for row in plan_coverage(month)],
+                         [("goals", 0, 50_000_00), ("reserve", 90_300_00, 9_700_00), ("budgets", 26_400_00, 0), ("bills", 26_300_00, 0)])
+        self.assertEqual(plan_coverage({**month, "month_short_minor": 0}), [])
+
+    def test_a_question_whether_it_fits_gets_the_calculation(self):
+        for question in ("I want a trip for 110,000 ₸. Does it fit?", "Хочу поездку за 110 000 ₸. Она укладывается?",
+                         "Телефон за 110 000 ₸ — это слишком дорого для меня?"):
+            self.assertEqual(find_scenario(question)[:2], ("purchase", 110_000_00), question)
 
 
 if __name__ == "__main__":

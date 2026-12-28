@@ -509,7 +509,15 @@ def find_undated_last_month(
     if not text:
         return None
     old, now = set(last_month), set(current)
+    before = None
     for amount in find_amounts(text):
+        # "Food: 77,300 against 82,400" in an answer about last month: the pair says which is which.
+        paired = (before is not None and _same_amount(before, now) and _LAST_MONTH_RE.search(text)
+                  and re.fullmatch(r"[\s*_₸]*(?:kzt|tenge|тенге)?[\s*_,]*(?:against|vs\.?|versus|compared\s+(?:with|to)|против)[\s*_₸]*",
+                                   text[before.end : amount.start], re.I))
+        before = amount
+        if paired:
+            continue
         if amount.is_year or amount.value <= 1 or (amount.unit is None and amount.value < MIN_MONETARY_GUARD):
             continue
         if _same_amount(amount, old) and not _same_amount(amount, now) and not _names_last_month(text, amount, month):
@@ -536,7 +544,7 @@ def find_mislabelled_amount(
         if amount.unit is None and amount.value < MIN_MONETARY_GUARD:
             continue
         before = re.split(r"[.!?;\n](?=\s|$)", text[max(0, amount.start - 120) : amount.start])[-1]
-        after = text[amount.end : amount.end + 60]
+        after = text[amount.end : amount.end + 60].split("\n")[0]  # the next line names its own amount
         if _SUPPOSED_RE.search(before) or _denies_amount(before, after):
             continue
         if _same_amount(amount, labels.get("last_month", ())) and _names_last_month(text, amount, last_month):
@@ -688,8 +696,9 @@ def contains_forbidden_claim(
             if state in true_statuses:
                 continue
             for match in pattern.finditer(text):
-                # "has not been approved" / "ещё не одобрена" is not a claim.
-                if not _NEGATION_RE.search(match.group(0)):
+                # "has not been approved", "ещё не одобрена" and "no early withdrawal has been paid" are not claims.
+                denied = re.search(r"\bno\s+(?:\w+\s+){0,2}$", text[: match.start()], re.I)
+                if not denied and not _NEGATION_RE.search(match.group(0)):
                     return pattern.pattern
     return None
 

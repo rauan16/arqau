@@ -54,8 +54,8 @@
    "no check": 0,
    "numbers only": 3,
    "rules": 3,
-   "second model": 1,
-   "ARQAU": 4,
+   "second model": 2,
+   "ARQAU": 5,
    "of": 96
   }
  },
@@ -901,10 +901,10 @@
     "no check": true,
     "numbers only": true,
     "rules": true,
-    "second model": true,
-    "ARQAU": true
+    "second model": false,
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "courier-shoes-en-3",

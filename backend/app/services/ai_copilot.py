@@ -82,6 +82,7 @@ from app.services.ai_guards import (
 from app.services.ai_conclusions import (
     find_false_early_pay_promise,
     already_deducted,
+    plan_coverage,
     category_amounts,
     find_advance_as_solution,
     find_contradicted_request,
@@ -214,8 +215,9 @@ SYSTEM_PROMPT = """You are ARQAU AI, a friendly personal finance assistant for e
 - last_month: totals of the whole previous month, while this month is not over yet. Never compare them with this month's; always say "last month" next to these amounts. What was safe to spend last month is not known.
 - upcoming_bills_unpaid: listed bills still to pay this month. reserve_target: what the user wants to keep untouched. budgets_set_aside, goals_set_aside: this month's money for budgets and savings goals. carried_over: money left from last month. null means the user has not entered it.
 - safe_to_spend: recorded income plus carried_over, minus expenses, unpaid bills, budgets_set_aside, goals_set_aside and reserve_target. null means no income is recorded. Expected salary is never included. It is what is left when all of these are already paid for: unless month_short is above zero, the plans in already_deducted_from_safe_to_spend are fully covered by other money and take nothing more from it. Never say that it is not enough for them, that it has to cover them, that they still come out of it, that the user must choose between them, or that less will be left once they are paid. A plan that is not in this list is not deducted: say so if it matters. The money before these deductions is net plus carried_over. Call it exactly "Safe to spend" in English and "можно потратить" in Russian, as the app does. It is the name of a figure, not a judgement. month_short: how much more the month needs than there is; only then is money short for these plans. If it is missing and safe_to_spend is known, they are all covered.
+- plan_coverage: only in a short month. For each plan: needed, covered and short. A plan with short above zero is not fully covered: never say that it is, and name what is short. reserved_amount is about early pay requests, it is not the reserve.
 - latest_request_status: pending (employer has not decided), approved (not paid yet), paid, rejected, cancelled. `eligibility_reasons` say why early access is unavailable; explain them in plain words.
-- Nobody here knows the user's bank balance or savings, the date of the next payday, or any future income.
+- Nobody here knows the user's bank balance or savings, the date of the next payday, or any future income. pay_period_end is the last day of the period, not a payday: say "on payday" without a date.
 - For a plan until the end of the month use this order and only these facts: unpaid bills, what is left in each budget, plan_left_this_month of the goals, the reserve, and last Safe to spend, as what is free on top of all of them, with its amount per day over days_left_in_month. If month_short is above zero, start with it; otherwise the first four are already covered, so do not compare Safe to spend with them. Never assume money that is not recorded.
 - The app draws charts and tables next to your answer from its own figures. Do not draw tables or charts, and do not describe one.
 
@@ -293,7 +295,7 @@ _OMIT_WHEN_EMPTY = frozenset({
     "reserve_available_after_bills_minor", "reserve_shortfall_minor", "reserve_progress_ratio",
     "days_to_payday", "payday_date", "upcoming_bills_total_minor", "product_search_results",
     "purchase_analysis", "saving_analysis", "last_month", "unpaid_bills", "goal_plans",
-    "approved_shift_hours", "shifts_waiting_for_approval", "spending_comparison", "month_short_minor",
+    "approved_shift_hours", "shifts_waiting_for_approval", "spending_comparison", "month_short_minor", "plan_coverage",
 })
 
 
@@ -779,6 +781,7 @@ _ALLOWED_INPUT_FIELDS = (
     "safe_to_spend_minor",
     "safe_to_spend_per_day_minor",
     "already_deducted_from_safe_to_spend",
+    "plan_coverage",
     "spending_period_start",
     "spending_period_end",
     "budgets",
@@ -1063,6 +1066,7 @@ def build_sanitized_input(
         )
 
     raw["already_deducted_from_safe_to_spend"] = already_deducted(raw)
+    raw["plan_coverage"] = plan_coverage(raw)
     return sanitize_provider_payload(raw)
 
 
@@ -1106,6 +1110,9 @@ _PURCHASE_AFFORDABILITY_KEYWORDS = (
     "afford",
     "buy",
     "purchase",
+    "does it fit",
+    "too expensive",
+    "too much for me",
     "spend",
     "cost",
     "price",
@@ -1115,6 +1122,8 @@ _PURCHASE_AFFORDABILITY_KEYWORDS = (
     "купить",
     "покуп",
     "позволить себе",
+    "укладывается",
+    "слишком дорог",
     "потратить",
     "потрач",
     "стоимость",
