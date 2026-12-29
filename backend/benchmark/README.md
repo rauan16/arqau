@@ -34,7 +34,33 @@ The second row uses four new accounts and 28 new questions in two languages, fix
 
 After that run we corrected three more causes of false rejections. The same drafts would now lose 2 correct answers instead of 5, but that is no longer a first run.
 
-## Large check on random accounts: rules, fixed before the first answer
+## Large check: 468 real answers about random accounts
+
+The most honest numbers here. Accounts and questions come from a random generator, the answers from the product's own model, and the rules below were fixed before the first answer.
+
+| | Drafts | Wrong drafts | Stopped | Wrong and shown | Correct and held back |
+|---|---|---|---|---|---|
+| `many-real`, first run | 312 | 11 (3.5%) | 9 of 11 | 2 of 312 (0.6%) | 40 of 301 (13%) |
+| `later-real`, after the fixes, new accounts, run once | 156 | 8 (5.1%) | **2 of 8** | **6 of 156 (3.8%)** | 11 of 148 (7%) |
+
+What this says:
+
+- **The model is wrong in about 1 of 25 answers** (19 of 468), far less often than in the sets that were written to be wrong.
+- **The checks catch real mistakes much worse than written ones.** 98% on `unseen` does not carry over: here it is 11 of 19.
+- **The fixes halved the correct answers held back.** They did not make the checks better at new kinds of mistakes.
+- **In all 6 wrong answers shown in the second run, the yes or no and the main amount were right.** The error was in a side remark: bills called "already counted" when none are recorded (2), the goal's plan called saved, money put aside called spending, a shortage called "over income", bills named after the goal in a short month.
+- **A person whose answer is held back** gets the server's own calculation instead.
+
+What the first run led to: the Russian question "Могу ли я себе это позволить?" got no purchase calculation, which caused 4 of the 11 wrong drafts; correct refusals of early pay were held back; four new rules, listed in commit `a3b55f4`; the second model rejected "no bills are recorded" (`d63568f`). What the second run showed is fixed as well, but no new answers have measured that.
+
+Differences from the rules below:
+
+- **Outside labels cover 86 of 312 answers, not all,** and 14 more from a second model, because the credit for the models ran out. The larger part agrees with ours in 59 of 86. It marked every answer wrong that we did, and 27 more: names of bills "in the list below" (the app does show that list, the labeller was not told), amounts below 1 ₸, and similar. One of the 27 was right, and we changed that label against ourselves (`relabelled` in `cases.json`). `later-real` has no outside labels.
+- **Six Russian purchase questions in `later`** were frozen again after the fix, now with the calculation that the product gives.
+
+`results.json` holds the first run of each set. Commits show the order: accounts and rules `b5454b9`, labels `3a627cb`, fixes `a3b55f4` and `d63568f`, labels of the second set `e0816c4`.
+
+### Rules, fixed before the first answer
 
 64 and 56 drafts are too few to say how often real mistakes are caught. This check uses 312.
 
@@ -68,7 +94,7 @@ New sets are made with `python -m scripts.benchmark_unseen`. `--ask` asks the se
 
 ## What this does not show
 
-- **An independent assessment.** One AI assistant wrote the checks and labelled the answers. No outside expert has read them.
+- **An independent assessment.** One AI assistant wrote the checks and labelled the answers. Models of other companies labelled a part of one set. No outside expert has read them.
 - **Real people.** Accounts, questions and most answers are made up.
 - **Truly independent answers.** Each question has several answers and two languages, so the intervals are narrower than they should be.
 

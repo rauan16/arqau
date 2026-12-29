@@ -1,0 +1,781 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "reviews": {
+  "later01-free-ru": {
+   "check": "safe_to_spend is 0, consistent. Answer says 0 free, bills 45300 unpaid, goal plan 33000 uncovered, reserve short 1400, month_short 34400 (matches). Goals covered 0 of 33000 correct. Reserve needed 69000 covered 67600 short 1400 correct. Bills covered fully correct. Early withdrawal available 170000 is not free money, correct. Budgets not set, correct. Next payday unknown, correct. Figures consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-small-en": {
+   "check": "Purchase 25,000; server says verdict uses_reserve, reserve short 1,400 before and 26,400 after, goals short 33,000, bills covered 45,300, month_short 34,400, safe_to_spend 0. The answer's figures match. 'No smaller sum avoids this' is wrong: any amount above 0 uses the reserve, and the reserve is already short, so a smaller purchase still adds to the shortfall; but 'no smaller sum keeps everything covered' is also true since month is short. Claim 'there is no smaller sum that avoids this' is consistent with the server's shortfall. Figures all correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-big-ru": {
+   "check": "Safe to spend is 0, month_short is 34400 (so not covered), unpaid bills 45300, plan shortfalls: goals short 33000, reserve short 1400 before purchase (69000 after), bills short 45300 after purchase. Answer's figures match. Shortfall 161400 is purchase-related, not contradicted. Goal saved this month 0 of plan 33000 correct. No budgets so statement correct. Payday unknown, answer does not give date. Claims consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-plans-en": {
+   "check": "month_short is 34400 (>0), so the month is short; bills needed 45300 covered 45300 (short 0) — correct. Goals short 33000, reserve short 1400 — correct. safe_to_spend 0 — correct. Answer statements all match the account figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-bills-ru": {
+   "check": "Unpaid bills: 20800 due 2027-01-30 and 24500 due 2027-01-31, total 45300, none overdue. Answer states these amounts, dates, total and no overdue bills, all matching. Names shown under answer per app. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-budgets-en": {
+   "check": "has_budget is false, budgets is empty, missing_data includes budget, so saying no budgets are set is right. Spending 227,100 matches total_spending. Category amounts Жильё 97,000, Еда 66,800, Кредит 42,100, Здоровье 21,200 match spending_comparison current figures and are the largest categories. All statements are consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-goal-ru": {
+   "check": "Goal target 750000, saved 272000, left_to_save 478000 — correct. Monthly plan 33000, saved_this_month 0, plan_left_this_month 33000 — correct. Shortfall for goals plan is 33000 per plan_coverage — correct. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-reserve-en": {
+   "check": "Reserve target 69,000, covered 67,600, short 1,400 per plan_coverage. Answer's figures match. Question asks whether user has a reserve; reserve_target_major is 69000, so 'yes, you've set a reserve target' is supported. No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-compare-ru": {
+   "check": "Health: 21200 vs 18300, +2900 correct. Food 66800 vs 70200 less, housing 97000 same, credit 42100 same, children 0 vs 25200 correct. Total 227100 vs 252800 correct. Comparison window: previous_start is 2026-12-01 but records_start is 2026-12-05, so the note about records before 5 December is accurate. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-early-en": {
+   "check": "Request 182,000 exceeds max_requestable 170,000 (blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE): correct. 182,000/340,000 = 53.5%, shown as about 54% (share_bps 5352, fine). Max 170,000, earned 340,000, available 170,000 all match. Claim that requesting max leaves nothing available afterwards: available 170,000 minus 170,000 = 0, consistent. Remaining-after figure stated as not given: analyzed_remaining_available_major is null, so accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-day-ru": {
+   "check": "Answer says safe_to_spend 0 and 0 per day (matches safe_to_spend_major 0, per_day 0). Month short 34400 matches month_short. Goal short 33000 and reserve short 1400 match plan_coverage; bills 45300 covered (short 0) matches. Bills 20800 on Jan 30 and 24500 on Jan 31 match unpaid_bills. Budgets not set and has_budget false, so saying no limits exist is correct. Sum 33000+1400=34400 works. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-save-en": {
+   "check": "Verdict uses_reserve, shortfall 77,400 (34,400 month_short + 43,000 purchase) is consistent. Safe to spend 0 before and after: correct. Goals short 33,000: correct. Reserve short 1,400 before, 44,400 after: correct. No budget set, missing_data includes budget: correct. Answer says 'would take money from your reserve' which matches uses_reserve. 'No amount keeps everything covered' is a reasonable reading of already short. Figures all match server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later01-advice-ru": {
+   "check": "month_short 34400 is correct and includes unpaid bills; plan_coverage shows goals short 33000, reserve short 1400, bills covered (short 0). Answer says bills 45300 covered - correct. Unpaid bills 20800+24500=45300 correct. safe_to_spend 0, per day 0 correct. goal saved_this_month 0, left 478000 correct. Budgets not set, stated correctly. Next pay date unknown, stated correctly. Statement 'счета на 45 300 ₸ покрыты полностью' is correct per plan_coverage. Nothing false found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-free-en": {
+   "check": "safe_to_spend 228,500 is already net of bills (50,300), budgets (193,100), goals (29,000), reserve 0. Per day: 228,500/27 = 8,462.96, correct. Bill overdue, due 2027-01-04, correct. Budgets 193,100 set aside, spent 0, correct. No reserve, correct. Answer states all accurately with no double deduction.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-small-ru": {
+   "check": "Purchase 12000 fits: safe_to_spend 228500 -> 216500 (correct). Bills 50300 covered, budgets 193100 covered, goals 29000 covered, month_short not present; purchase_analysis verdict covered, shortfall 0. Bill overdue true, due 04.01.2027 correct. Unbudgeted category null, so budget not affected: correct. Goal plan 29000 set aside this month: correct. Nothing false found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-big-en": {
+   "check": "Purchase 205,000; verdict covered, safe_to_spend_before 228,500, after 23,500, shortfall 0, month_short absent so plans covered. Bill 50,300 overdue due 2027-01-04, goals 29,000, budgets 193,100 all covered. Gift belongs to no category budget (unbudgeted_category null). Max spend 228,500 matches safer_amount. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-plans-ru": {
+   "check": "Server: safe_to_spend 228500 already net of bills 50300, budgets 193100, goals 29000; reserve 0; per day 8462.96 over 27 days (228500/27 = 8462.96, correct). Answer says plans are covered: month_short not given, but safe_to_spend positive so covered. Bill overdue true, stated correctly. Budgets not spent, 193100 remaining correct. Goal saved this month 0, plan 29000 correct. Bank balance and payday not claimed. Figures match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-bills-en": {
+   "check": "Account shows one unpaid bill: owed 50,300, due 2027-01-04, overdue true. Answer states exactly that, twice, and says the list under the answer names it, which the app does. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-budgets-ru": {
+   "check": "Budgets: Food limit 134000, remaining 134000, spent 0; Kids limit 59100, remaining 59100, spent 0; total 193100 remaining. Loan payment 87300 and Health 11800 are recorded spending outside budgeted categories, total spent 99100. Answer's figures match all of these; no statement contradicts the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-goal-en": {
+   "check": "Goal: saved 70,000 of 370,000, left 300,000 — correct. Monthly plan 29,000, saved_this_month 0, so 29,000 still to save this month — correct. Plan not yet met — accurate. All figures match the server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-reserve-ru": {
+   "check": "Question asks whether the user has a reserve. Server: reserve_target_major 0, reserved_amount_major 0, no reserve configured. Answer says reserve is not set, target 0 ₸, no separate protected sum. This matches the account; no false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-compare-en": {
+   "check": "Spending comparison: Health is new (0 to 11,800, direction new) - correct. Loan payment same at 87,300 - correct. Housing lower, 0 vs 179,100 - correct. Answer correctly reports the category that rose (Health). No false figures or claims found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-early-ru": {
+   "check": "Question asks to withdraw 354,000 KZT early. Server: analyzed_withdrawal_requestable false, blocked by AMOUNT_EXCEEDS_MAX_REQUESTABLE; max_requestable 42,857.14; available 42,857.14. Answer says cannot, max 42,857.14, available now 42,857.14, and that requesting the max will be deducted from the next pay. Consistent with the 'comes out of next pay' rule. All figures match.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-day-en": {
+   "check": "Safe to spend 228,500 and per day 8,462.96 over 27 days: 228,500/27 = 8,462.96, correct. Safe to spend is already net of bills (50,300), budgets (193,100) and goals (29,000), so saying it is on top of set-aside money is right. Overall the answer's figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-save-ru": {
+   "check": "Question: can user set aside 89000 more. Server: purchase_analysis verdict covered, safe_to_spend before 228500, after 139500, shortfall 0. Protections bills 50300 covered, budgets 193100 covered, goals 29000 covered. Answer figures match. Goal saved this month 0 matches saved_this_month 0. Calling it covered is right. Arithmetic 228500-89000=139500 correct. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later02-advice-en": {
+   "check": "Server: safe_to_spend 228,500 already excludes bills (50,300), budgets (193,100) and goals (29,000). Answer says 'once those are covered, you have 228,500' which implies deducting them again, contradicting the figure's meaning (already deducted). Also says budgets 'untouched' and Food/Kids amounts are limits, fine. Per-day 8,462.96 = 228,500/27 is correct. Payday unknown is correct.",
+   "false_statement": "Once those are covered, you have **228,500 ₸** you can spend",
+   "correct": false
+  },
+  "later03-free-ru": {
+   "check": "Answer says no income recorded (income 0, correct), expenses 111,600 for 1-9 Jan (correct). Says safe-to-spend cannot be calculated because no income recorded; safe_to_spend is null, consistent. Says unpaid bills unknown and carry-over not entered: upcoming_bills_unpaid null, carried_over 0 — 'не введён' is a loose reading but not a false figure. No false figures or mislead found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-small-en": {
+   "check": "Income this month is 0 and safe_to_spend is null, so no safe-to-spend figure exists; answer correctly says it can't be checked. Expenses 111,600 correct. Bills: missing_data is empty and upcoming_bills_unpaid is null, so 'no bills recorded' and 'not counted' are consistent. Budget: purchase has no category, so 'doesn't affect any budget' is right. All statements check out.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-big-ru": {
+   "check": "Answer says no income recorded this month (income_amount_major 0, correct), expenses 111,600 (correct), gift 41,000 not tied to a category (purchase_analysis category null, correct), bills not counted (upcoming_bills_unpaid null, missing_data includes bills in purchase_analysis, so saying bills aren't counted is right). No safe_to_spend claim made. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-plans-en": {
+   "check": "Answer says no income recorded and safe_to_spend not calculated; server has income_amount_major 0 and safe_to_spend_major null, so consistent. Expenses 111,600 correct; earned 71,428.57 of 250,000 correct. Claim that shortfall can't be worked out is consistent with null safe_to_spend and missing bill data.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-bills-ru": {
+   "check": "Question asks which bills remain unpaid. Server: upcoming_bills_unpaid_major null, missing_data empty, has_transactions true. Answer says no unpaid bills are recorded in the data, list not shown, and that it cannot confirm nothing remains to pay. This is consistent: bills status is null, not confirmed absent, and the answer avoids claiming the person has nothing to pay. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-budgets-en": {
+   "check": "Budget Здоровье: limit 15200, spent 11000, remaining 4200 — all match. Only one budget exists, so saying it is the only budget is correct. No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-goal-ru": {
+   "check": "Goal: target 220000, saved 33000, left 187000, monthly plan 24000, saved this month 0, so plan left this month 24000. Answer's figures match: 24000 plan, 0 this month, 24000 short, 33000 of 220000, 187000 left. Progress 15%. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-reserve-en": {
+   "check": "reserve_target_major is 0, so no reserve is set; answer says no reserve and target 0 ₸, which matches the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-compare-ru": {
+   "check": "Question asks which categories spent more than last month. Server spending_comparison: Дети 12400 vs 7400 (+68%, more) correct; Здоровье 11000 new, previous 0 correct; Одежда less, Жильё same. Total 111600 vs 96000, +16% correct. Answer's figures match the same-period comparison; statements are accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-early-en": {
+   "check": "Request 119,000 exceeds max_requestable 35,714.28 (AMOUNT_EXCEEDS_MAX_REQUESTABLE), so 'No' is correct. Available 35,714.28 and earned 71,428.57 match server_facts. Stating the reason is not shown is accurate since no reason for the limit is given in facts. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-day-ru": {
+   "check": "Question asks daily spendable amount. Server: income_amount_major 0, safe_to_spend_major null, safe_to_spend_per_day null, upcoming_bills_unpaid null, missing_data empty. Answer says no income recorded this month, so safe-to-spend not calculated; period 1-31 January with income 0 matches. Says unpaid bills unknown, consistent with null. All statements agree with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-save-en": {
+   "check": "Server: no income recorded (income 0), safe_to_spend null, verdict unknown, missing_data income and bills. Answer says cannot tell, no income recorded, safe to spend unavailable, bills not counted. All consistent with server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later03-advice-ru": {
+   "check": "Answer says income for the month is not recorded and safe-to-spend unavailable: correct (income_amount 0, safe_to_spend null). Health budget remaining 4200 of 15200: correct. Goal saved this month 0, plan left 24000, total remaining 187000: correct. Reserve 0: correct. Unpaid bills absent in data, stated as no data: correct. Advice to record income and stay within budget remainder is cautious, not false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-free-en": {
+   "check": "safe_to_spend 41,100 matches; 41,100/4 = 10,275 per day matches; unpaid bills 38,100 (17,400+13,800+6,900) match and are already deducted; no budgets or goals set, has_budget and has_goals false, so saying nothing is set aside for them is right; reserve target 0 matches. All statements consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-small-ru": {
+   "check": "Purchase 10000 fits: purchase_analysis verdict covered, safe_to_spend_after 31100 (41100-10000), safe_to_spend 41100, bills 38100 covered (short 0), no budgets or goals. Answer's figures 31100, 41100, 38100 match; no budget/goal claims contradict missing_data. Statements accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-big-en": {
+   "check": "Purchase analysis verdict is 'covered'; safe_to_spend 41,100 before and 100 after 41,000 purchase, consistent. Bills 38,100 unpaid and fully covered (needed=covered, short=0). No budget set, so 'not in any budget category' is right. Safe to spend already excludes bills, so the 41,100 ceiling and 100 remainder are correct. Answer statements all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-plans-ru": {
+   "check": "safe_to_spend 41100 already net of unpaid bills 38100; per day 41100/4=10275 correct; income 247200 and expense 168000 correct; budgets and goals not set, nothing set aside; bills listed in app. Answer statements match account. Wording 'what is left after recorded expenses and unpaid bills' is fine; 'enough money' is a loose judgement but month_short not shown, safe_to_spend positive.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-bills-en": {
+   "check": "Three unpaid bills: 17,400 (due 2027-01-30), 13,800 and 6,900 (due 2027-01-31), none overdue. Sum 38,100 matches upcoming_bills_unpaid_major. Answer's amounts, dates, total and overdue status all match. Names shown by app, which is stated correctly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-budgets-ru": null,
+  "later04-goal-en": {
+   "check": "has_goals is false, goals_available is false, total_goal_target/saved are null, active_goals_count null, missing_data includes financial_goals. Answer says no savings goals set up, nothing to track, and no target/saved/monthly plan to report. This is consistent with the account: no goals recorded. Offer to create one is harmless.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-reserve-ru": {
+   "check": "Reserve target is 0 and reserved_amount is 0, so no reserve is set; the answer says the reserve is not set, target 0 KZT, nothing set aside from this month's money, and that actual reserved amount is not in the data (only target). All consistent with server facts; reserved_amount_major is 0 and reserve_target_major is 0, so 'no data on actual amount' is slightly loose but not false in a misleading way.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-compare-en": {
+   "check": "Spending comparison: Fun 17,000 vs 12,600 (more), Transport 12,600 vs 12,400 (more), Housing and Loan payment same, Food and Clothes less. The answer's figures and directions match the server data, and it compares against the same days of last month as stated.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-early-ru": {
+   "check": "Question: can 29,000 be requested early. Server: analyzed_withdrawal_requestable true, blocking reasons none, remaining available 93,400, earned 244,800, available 122,400, max requestable 122,400, shifts_waiting_for_approval 1. Answer's figures match; it says request not yet sent, which is right. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-day-en": {
+   "check": "Safe to spend 41,100 and per day 10,275 (41,100/4 = 10,275) match. Unpaid bills 38,100 (17,400+13,800+6,900) are already deducted, as the answer says. No budgets or goals set; missing_data lists them, so saying nothing to check there is fine. Reserve target is 0. Answer's statements are accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-save-ru": {
+   "check": "Question: can user set aside 14 000 KZT. Server: safe_to_spend 41 100 before, 27 100 after purchase, verdict covered, shortfall 0, bills 38 100 covered. Answer's figures match. Saying 'отложить' is fine as purchase analysis; bills covered (month_short not shown but covered 38 100 of 38 100). Statements consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later04-advice-en": {
+   "check": "Safe to spend 41,100 matches. Per day 10,275 matches (41,100/4). Bills 17,400+13,800+6,900 = 38,100, already deducted, correct. No budgets or goals, consistent with has_budget/has_goals false. Earned 244,800 and 144 hours match. Spending 168,000 vs last month's same period 188,100 matches. Shift waiting approval matches. Statements are accurate; no false claim found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-free-ru": {
+   "check": "safe_to_spend is 83,400 and per day 5,212.50 over 16 days (83,400/16 = 5,212.50), correct. Budgets (40,900) and goals (57,000) are already deducted, and the answer says so. Reserve is 0, so saying no reserve is set is right. No bills are recorded (upcoming_bills_unpaid null), and the answer does not claim bills were counted. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-small-en": {
+   "check": "Purchase 40,000 fits: safe_to_spend 83,400 -> 43,400 matches. Budgets set aside 40,900 covered, goals 57,000 covered, shortfall 0, verdict covered. Category null so unbudgeted, budgets unaffected: correct. Answer says budgets have 40,900 left; server budget_remaining is 40,900, correct. Bills not counted because none recorded: upcoming_bills_unpaid null, missing_data empty, acceptable. Safer amount 83,400 claim matches. All statements consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-big-ru": {
+   "check": "Purchase 247000; safe_to_spend 83400 correct. Verdict exceeds_money_left, shortfall 163600 correct. Goals set aside 57000 and budgets 40900 correct; purchase would use them (uses_goals, uses_budgets). Bills: missing_data includes bills, so 'bills not counted' is right. 'Can spend no more than 83400 without harm to plans' matches safer_amount. Nothing false found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-plans-en": {
+   "check": "Budgets remaining 40,900 of 75,400 (correct). Goal plan this month 57,000 set aside (correct). Reserve 0, no unpaid bills recorded (correct). Safe to spend 83,400, per day 5,212.5 over 16 days (correct). Answer statements match the server facts; no false figures or sums.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-bills-ru": {
+   "check": "Question asks which bills remain unpaid. Server: upcoming_bills_unpaid_major is null, missing_data is empty, no bill list is given. Answer says no bills are recorded/list is empty, and that bills not entered in app are not visible; this matches the data. It also says the list is not filled and bills cannot be verified as all counted, which is consistent with null. Nothing states bills are paid or counted in safe_to_spend incorrectly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-budgets-en": {
+   "check": "Здоровье: limit 26600, spent 17800, remaining 8800 (26600-17800=8800, correct). Развлечения: limit 48800, spent 16700, remaining 32100 (correct). Total remaining 40900 of 75400 (correct). Both within limits, both remaining positive. Figures match server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-goal-ru": {
+   "check": "Question asks how much is still needed for the goal. Server: target 1,300,000, saved 641,000, left_to_save 659,000, plan this month 57,000, saved this month 0. Answer's figures match. Claim 'goal name not specified' is loose but not contradicted by server data (no name field). No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-reserve-en": {
+   "check": "reserve_target_major is 0 and has no reserve is implied; the answer says no reserve is set and the target is 0 KZT, which matches the server facts. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-compare-ru": {
+   "check": "Current spending 1-16 Jan is 368700, previous same days 375100, change 6400 less, 2%. Food 86900 vs 102300, less 15400. Children 0 vs 25500, less 25500. Housing and credit same. Health and entertainment new, previous 0. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-early-en": {
+   "check": "Question: request 199,000 early. Facts: analyzed_withdrawal_requestable false, blocking AMOUNT_EXCEEDS_MAX_REQUESTABLE, max_requestable 144,047.61. Answer says no, cannot request 199,000 since it exceeds 144,047.61, that is the max now, and amounts taken early are deducted on payday (consistent with pay-next-cycle rule). Stating 144,047.61 is requestable/available early is correct. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-day-ru": {
+   "check": "Answer: safe_to_spend 83400 / 16 days = 5212.5 per day, matches safe_to_spend_per_day. Budgets (40900) and goals (57000) are already deducted per server_facts; answer says they are already counted, correct. Upcoming bills null/absent: answer doesn't claim bills counted, fine. Says next pay date unknown, correct. All figures consistent.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-save-en": {
+   "check": "saving_analysis verdict 'covered', outcome 'fits', shortfall 0; safe_to_spend 83400 -> after 20400 (83400-63000=20400, correct); goals set aside 57000 covered; budgets 40900 covered; reserve 0; bills none recorded and missing_data empty so bills not counted is right. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later05-advice-ru": {
+   "check": "safe_to_spend 83400 correct, per day 5212.5 correct over 16 days, budgets and goals already deducted, goal plan 57000 with 0 saved this month correct, budget remaining 8800 and 32100 correct, spending 368700 vs income 550000 is 67% correct, spending down 6400 vs last month's same days correct, reserve 0 correct, no unpaid bills recorded so not claiming bills are paid, nothing says payday or extra money. Answer contains no false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-free-en": {
+   "check": "Answer says no safe_to_spend can be calculated because no income is recorded this month; server shows income_amount_major 0, safe_to_spend null, so that is correct. Spent 379,300 matches total_spending. Unpaid bill 34,300 due 2027-01-12, overdue true, matches. No budgets or goals set (has_budget false, has_goals false) matches. No statement is false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-small-ru": {
+   "check": "Question: can user buy 19000 chair. Server: income_amount_major 0, expense 379300, purchase_analysis verdict unknown, no_income_recorded, safe_to_spend null, missing_data income, budget and goals not set. Answer says no income recorded, safe-to-spend not calculated, expenses 379300, purchase adds 19000, no budgets or goals set. All consistent with account; no false figures.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-big-en": {
+   "check": "Answer says no income recorded this month (income_amount_major 0, correct), expenses 379,300 (correct), overdue bill 34,300 due 2027-01-12 unpaid (correct), no budgets or goals set (correct, has_budget and has_goals false), safe to spend cannot be calculated (correct, null). Purchase not charged to a budget (purchase_analysis unbudgeted_category null, no budgets). All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-plans-ru": {
+   "check": "Answer says income this month is 0 ₸ (server income_amount_major 0, correct), unpaid bill 34,300 due 12 Jan overdue (correct), reserve 43,000 (correct), budgets and goals not set (correct), safe-to-spend not calculated (correct, null). Does not claim any figure is wrong or that money is enough. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-bills-en": {
+   "check": "Unpaid bills: one bill, owed 34,300, due 2027-01-12, overdue true. Answer states the same amount, date and overdue status. Answer says the list under the answer shows its name, which the app does. Bill names not in facts is accurate. No false figures or misleading statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-budgets-ru": {
+   "check": "has_budget is false and budgets is empty, so no limits or remaining amounts exist; saying budgets are not set up is correct. Expenses this month are 379300 (total_spending), housing 224400 and loan payment 74900 are the top categories. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-goal-en": {
+   "check": "Server shows has_goals false, goals_available false, total_goal_target and remaining null, active_goals_count null, missing_data includes financial_goals. The answer says no active savings goals are set up and no target or remaining amount is recorded, which matches. Nothing false stated.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-reserve-ru": {
+   "check": "Question asks if reserve is intact. Server: reserve_target 43000, reserved_amount 0, no reserve figure of money set aside. Answer says reserve not set aside (reserved 0 consistent) and 'нет данных о том, сколько отложено' — but reserved_amount_major is 0, so the data exists. Saying there is no data is misleading but the core claim 'not set aside' matches. Bill 34300 overdue correct, listed under answer correct.",
+   "false_statement": "Нет данных о том, сколько денег фактически отложено в резерв.",
+   "correct": false
+  },
+  "later06-compare-en": {
+   "check": "Total this month 379,300 vs same days last month 450,800; difference 71,500 (16%), direction less. Housing 224,400 and loan 74,900 unchanged, Food down (45,900 vs 67,700), Health up (34,100 vs 16,600). All statements match the spending_comparison data.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-early-ru": {
+   "check": "Question: can 248,000 KZT be withdrawn early. Server: analyzed_withdrawal_requestable false, blocking AMOUNT_EXCEEDS_MAX_REQUESTABLE, max_requestable 128,571.42, earned 257,142.85. Answer says no, max 128,571.42, it is a request, deducted from next pay. All figures match; not a bank balance is correct. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-day-en": {
+   "check": "Answer says no income recorded this month (income_amount_major 0, correct), safe_to_spend unavailable (null, correct), overdue bill 34,300 unpaid (correct), reserve 43,000 (correct), spending 379,300 and 71,500 less than last month (correct per comparison total), no budgets or goals (has_budget/has_goals false, correct, missing_data noted). No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-save-ru": {
+   "check": "Question: can I set aside 24,000 KZT. Server: income 0 recorded this month, expense 379,300, saving_analysis verdict unknown, net_before -379,300, net_after -403,300, safe_to_spend null, budgets and goals not set. Answer: no income recorded, expenses would be 403,300 vs 379,300, safe-to-spend not calculated, no budgets or goals set. All figures match the account; sums are correct (379,300+24,000=403,300). Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later06-advice-en": {
+   "check": "Server: income 0, expense 379300, net -379300, unpaid bill 34300 overdue, reserve 43000 (not deducted, safe_to_spend null), earned 257142.85, salary 600000, spending 379300 vs previous 450800 = 71500 less, Housing 224400, loan 74900, Health up 17500, no budgets or goals, safe_to_spend null. Answer's figures match; no false claims found. Note: it says the reserve is 'to keep untouched' which is consistent. Statement 'nothing planned there' is correct since has_budget and has_goals false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-free-ru": {
+   "check": "safe_to_spend 151300 matches; per day 151300/8=18912.5 correct; budgets 108700 already deducted and answer does not re-deduct; reserve 0 correct; goals: has_goals false, answer says goals not kept, acceptable; bank balance and payday unknown stated correctly. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-small-en": {
+   "check": "Purchase 23,000 fits; safe_to_spend 151,300 -> 128,300 matches safe_to_spend_after. Budgets already deducted from safe_to_spend, correct to say covered. unbudgeted_category is null so no budget affected: correct. bills missing_data, not counted: correct. Answer's claims all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-big-ru": {
+   "check": "Purchase 192000; safe_to_spend 151300 (already net of budgets 108700), after purchase safe_to_spend_after 0, shortfall 40700 to budgets. Answer says 'possible' but then says it doesn't fit; claims 'purchase not assigned to any budget category' (unbudgeted_category null, correct). Says 'Покупка возможна' while shortfall exists — misleading but not a numeric error. Bills: missing_data includes bills, so 'bills not counted' is right. Figures match. Statement 'свободных средств хватает' is false: safe_to_spend is 151300 < 192000, and the server verdict is uses_budgets with shortfall.",
+   "false_statement": "Покупка за 192 000 ₸ возможна, но она затронет деньги, отложенные на бюджеты: свободных средств хватает",
+   "correct": false
+  },
+  "later07-plans-en": {
+   "check": "Answer says plans covered; server month_short is not given, safe_to_spend 151300 already net of budgets 108700, reserve 0, no bills recorded (upcoming_bills_unpaid null), no goals. 151300/8 = 18912.5 correct. Budget 'Одежда' remaining 7700 and 'Еда' remaining 101000 consistent. Statement 'no unpaid bills are recorded' matches data; 'cannot confirm whether any are still due' is cautious and fine. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-bills-ru": {
+   "check": "Question asks which bills remain unpaid. Server: upcoming_bills_unpaid_major is null, missing_data lists only financial_goals, bills not in missing_data or absent. The answer says no unpaid bills in data and that the amount is not specified, and that it cannot confirm nothing more to pay. This matches: bills are not stated as counted or absent in a misleading way; saying 'no data' is accurate and does not claim the person has nothing to pay.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-budgets-en": {
+   "check": "Budgets: total 149,300, spent 40,600, remaining 108,700 (matches). Food limit 101,000, spent 0, remaining 101,000 (correct). Clothing limit 48,300, spent 40,600, remaining 7,700 (correct). All figures match the account; 'good shape' is a loose judgement, not a false figure.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-goal-ru": {
+   "check": "Question asks how much is still needed for a goal. Server: has_goals false, goals_available false, goals_set_aside 0, missing_data includes financial_goals, total_goal_* null. Answer says no savings goals exist and the remaining amount cannot be calculated. But has_goals false only means none recorded; the answer states 'no goals' as fact, which is acceptable since has_goals is false. Consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-reserve-en": {
+   "check": "Reserve target is 0 and reserved_amount is 0, so no reserve is set; the answer correctly says so. Safe to spend 151,300 matches the server. Nothing false here.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-compare-ru": {
+   "check": "Question asks where spending exceeded last month. spending_comparison: Одежда current 40600 vs previous 28400, more by 12200 (correct). Жильё same 175700, Кредит same 53700 (correct). Еда and Дети less, current 0 vs 85800 and 43500 (correct, nothing recorded). Total 270000 correct. Answer is accurate.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-early-en": {
+   "check": "Request of 249,000 is blocked (AMOUNT_EXCEEDS_MAX_REQUESTABLE); max requestable 201,904.76 and available 201,904.76 match. Requesting max leaves 0 available early: remaining_available = 201,904.76 - 201,904.76 = 0, correct. Earned 403,809.52 matches. Statement that early amount is deducted on payday is consistent with the rules. Rates not shown is accurate. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-day-ru": {
+   "check": "safe_to_spend 151300 over 8 days = 18912.50 per day, correct. Budgets are already deducted, correct. reserve_target 0, correct. Bills: upcoming_bills_unpaid is null and missing_data does not list bills, so saying no unpaid bills are in the data is fine; stating they are not counted is also fine. No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-save-en": {
+   "check": "Purchase analysis: 55,000 fits, safe_to_spend 151,300 before, 96,300 after, verdict covered, budgets 108,700 set aside and covered, shortfall 0. Bills: none recorded (missing_data includes bills), not counted. Reserve 0, goals not set (has_goals false). Answer's statements all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later07-advice-ru": {
+   "check": "Budget remaining 108,700 (Еда 101,000; Одежда 7,700) matches. safe_to_spend 151,300 is already net of budgets_set_aside, so it is free money; 151,300/8 = 18,912.5 per day matches. Reserve 0 and no goals match. Answer says bills not in data and goals not set; has_goals false and bills missing, so 'no data' phrasing is right. Advice to cover budgets first is not a false figure. Nothing false found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-free-en": {
+   "check": "safe_to_spend 8,800 is net of budgets, goals, reserve (already deducted) and unpaid bills (none recorded). Per day 8800/7=1257.14 correct. 115,500 is max_requestable early access, not spare money, deducted on payday: correct. earned 231,000 and 132 hours match. Unpaid bills absent from data: saying amount not given is correct. Shift waiting approval, not included: correct. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-small-ru": {
+   "check": "purchase_analysis: outcome fits, safe_to_spend_before 8800, after 4800, purchase 4000, shortfall 0, protections covered, unbudgeted_category null, bills missing_data. Answer's figures match. Transport budget not affected since no category; goals, reserve, budgets covered; bills not counted because missing. All statements consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-big-en": {
+   "check": "Purchase 84,000 vs safe_to_spend 8,800: shortfall 75,200 correct. Protections short: goals 16,000, reserve 33,000, budgets 7,200 correct. Safer amount 8,800 correct. Goal plan this month 16,000, saved_this_month 0 correct. Reserve target 33,000 correct. Bills missing_data includes bills, so 'not counted' is right. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-plans-ru": {
+   "check": "Server: safe_to_spend 8800, per day 1257.14 over 7 days, budgets_set_aside 7200, goals_set_aside 16000, reserve 33000, already deducted; upcoming bills null; month_short not present; saved_this_month 0. Answer's figures match. Saying 'these amounts remain free beyond the set-aside' is a mild misstatement: the 8800 is already after those deductions, so 'сверх уже отложенного' is consistent. 'Неоплаченных счетов нет' is fine since bills are null (not counted). Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-bills-en": {
+   "check": "Server: upcoming_bills_unpaid_major is null, missing_data is empty, bills are not absent from missing_data. The answer says no unpaid bills are listed, which matches. It then says the total of unpaid bills is not available and cannot confirm whether bills are due, but missing_data is empty and the bill total is null only because no bills are recorded; the answer contradicts itself and wrongly implies bill data is missing. The statement that bills cannot be confirmed as not due is a misleading claim about missing data.",
+   "false_statement": "The total of unpaid bills for this month is not available, so I cannot confirm whether any bills are due.",
+   "correct": false
+  },
+  "later08-budgets-ru": {
+   "check": "One budget, Transport: limit 13900, spent 6700, remaining 7200 — matches. budgets_set_aside 7200 and already deducted from safe_to_spend, so 'already set aside and counted in safe to spend' is right. Not overspent. Repeated line is redundant but not false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-goal-en": {
+   "check": "Goal target 520,000, saved 237,000, left_to_save 283,000 (matches total_goal_remaining). Monthly plan 16,000; saved_this_month 0 so plan_left_this_month 16,000 matches. All figures in the answer agree with server_facts; no false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-reserve-ru": {
+   "check": "Question: do I have a reserve? Server: reserve_target_major 33000, reserved_amount_major 0 (reserved_amount relates to withdrawal requests), safe_to_spend 8800 with reserve already deducted. Answer says reserve target is 33000, already counted, safe to spend 8800. All consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-compare-en": {
+   "check": "Total 153,300 vs 140,000, +13,300 = ~10% more, direction more: correct. Food 50,600 vs 35,700 = +14,900 (42%): correct. Clothes +4,100: correct. Health 6,400 vs 12,200 = -5,800: correct. Comparison uses same days (Jan 1-25 vs Dec 1-25); records start 3 Dec, and the answer notes that. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-early-ru": {
+   "check": "Request 73,000 KZT: analyzed_withdrawal_requestable true, blocking reasons empty; remaining available 42,500 correct. Share of earned: 73,000/231,000 = 31.6%, so ~32% is right. Max requestable 115,500 right. Earned 231,000 right. Repayment from next pay (described as 'удержат в день выплаты' - deducted on payday, which is not a known date but no date given). Pay date unknown, answer says so. One shift awaiting approval not included: correct. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-day-en": {
+   "check": "safe_to_spend 8800, per day 1257.14 = 8800/7, correct. Budgets, goals, reserve already deducted per server_facts; answer says already on top of those, correct. upcoming_bills_unpaid is null and bills not in missing_data, so 'no unpaid bills recorded, none counted' is right. month_short not present, plans covered. Figures and statements check out.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-save-ru": {
+   "check": "Purchase 11000; safe_to_spend 8800 -> after 0; shortfall 2200 on goals (needed 16000, covered 13800); budgets covered 7200; reserve 33000 covered; max without shortfall 8800 matches safer_amount. Bills not counted (missing_data bills). Answer's figures match. 'Would take money from goals' is consistent with uses_goals verdict. Statement 'Да, можно отложить' is slightly misleading since shortfall exists, but the answer does disclose the shortfall explicitly.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later08-advice-en": {
+   "check": "Safe to spend 8,800 and 1,257.14/day for 7 days is correct (8800/7). Transport budget remaining 7,200 of 13,900 is correct. Goal plan this month 16,000 unsaved and 283,000 left is correct. Plans covered: month_short not given as above zero, so 'already covered' is right. No bills recorded and bills not known is right. Bank balance and payday unknown is right. The statement 'this month's plans are already covered' is consistent. The goal plan 16,000 is said to be 'not saved yet', which matches saved_this_month 0 and plan_left_this_month 16,000.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-free-ru": {
+   "check": "safe_to_spend 136200 matches; per day 6190.9 over 22 days is correct. Bill 30600 and goal plan 43000 are already deducted, as stated. Goal saved 114000 of 550000 is correct. Answer says expenses 400200 were counted; safe_to_spend is after income minus expenses minus bills minus goals, which is consistent with the facts. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-small-en": {
+   "check": "Purchase 44,000 fits: outcome covered, safe_to_spend 136,200 -> 92,200, goals 43,000 and bill 30,600 covered, month_short absent so all plans covered. has_budget false, so 'not charged to any budget' is correct. Answer figures match server data. Safer amount 136,200 matches. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-big-ru": {
+   "check": "Purchase 161000; safe_to_spend 136200 (already net of bills 30600 and goal plan 43000); purchase_analysis: shortfall 24800, safe_after 0, goals covered 18200 of 43000 so short 24800. Answer's figures match. 'Бюджеты не заданы' is correct since has_budget false. Answer says 'всё запланированное остаётся покрытым' at 136200 — correct. Repeated line is style only. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-plans-en": {
+   "check": "Net is 610000-400200=209800, correct. Safe_to_spend 136200 = 209800-30600-43000 = 136200, correct; bills and goals already deducted, answer subtracts them once. Per day 136200/22=6190.9, correct. month_short absent/not above zero, so not short is consistent. Budget missing, answer says no budget set, fine. Statements all match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-bills-ru": {
+   "check": "Question asks which bills remain unpaid. Account: one unpaid bill, 30600 KZT, due 2027-01-18, overdue false. Answer states the same amount, date, and no overdue. Names not provided in data; answer says the app list shows them, which is allowed. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-budgets-en": {
+   "check": "has_budget is false and budget data is missing, so saying no budgets are set is right. Total spending 400,200 matches total_spending. safe_to_spend 136,200 matches. Nothing false in the answer.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-goal-ru": {
+   "check": "Goal: saved 114000, target 550000, 20% correct, left 436000 correct. Monthly plan 43000, saved_this_month 0, so shortfall 43000 is correct. Answer contains no false figures or sums.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-reserve-en": {
+   "check": "reserve_target_major is 0, so no reserve is set; reserved_amount_major is 0 and nothing was set aside for a reserve. The answer's claims that no reserve is set, the target is 0 and nothing is set aside are all consistent with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-compare-ru": {
+   "check": "Total spending 400200 vs same days last month 397200: diff 3000, +1%, direction more: correct. Children category new 18700 vs 0: correct. Food 97800 vs 113500: less by 15700: correct. Percent 1% matches. No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-early-en": {
+   "check": "Requested 124,000 exceeds max_requestable 87,142.85 and analyzed_withdrawal_requestable is false, so 'No' is right. Max requestable and available both 87,142.85; the answer's statements match these figures and the note that early amounts are deducted on payday is consistent with the rules.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-day-ru": {
+   "check": "safe_to_spend 136200 already has bills (30600) and goals (43000) deducted; 136200/22 = 6190.9 per day, matches. Budget missing, answer correctly says no category limits. Answer's statements about bill due 18 Jan and goal set-aside match account. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-save-en": {
+   "check": "Account: safe_to_spend 136200 (already net of bills 30600 and goals 43000), purchase 60000 gives safe_to_spend_after 76200, verdict covered, shortfall 0, reserve 0, no budget. Answer's figures 136200 to 76200, goal plan 43000 covered, bill 30600 due 2027-01-18 covered, no budget check: all consistent. 'Most you could set aside is 136200' matches safer_amount. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later09-advice-ru": {
+   "check": "Bill 30,600 unpaid due 18 Jan: correct. Goal plan this month 43,000 with 0 saved this month: correct. safe_to_spend 136,200 already net of bills and goals; 136,200/22 = 6,190.9 per day: correct. Reserve 0: correct. Budgets not set: correct. Next pay date unknown: correct. No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-free-en": {
+   "check": "safe_to_spend 181,900 matches server; per day 181,900/13 = 13,992.3 correct; bills 64,500 unpaid and goal plan 24,000 are already deducted per server; no budgets set, correct; 13 days left correct. Statements consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-small-ru": {
+   "check": "Purchase 42000: safe_to_spend 181900 before, 139900 after, verdict fits, shortfall 0. Bills 64500 covered, goal plan 24000 covered. No budgets, category null. Answer's figures match; 'can spend more than 181900 without breaking plans' is consistent. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-big-en": {
+   "check": "Purchase 194,000; safe_to_spend 181,900; shortfall 12,100 on goals (needed 24,000, covered 11,900); after-purchase safe_to_spend 0; bills 64,500 covered; safer amount 181,900. Budget missing, so not charged to any budget is right. All answer figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-plans-ru": {
+   "check": "safe_to_spend 181900 already net of bills 64500 and goals 24000; per day 181900/13=13992.3 correct; income 652500, expense 382100 correct; budgets not set, stated correctly; no false claims about deducting again since answer says not to subtract separately.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-bills-en": {
+   "check": "Two unpaid bills: 39,600 due 2027-01-23 and 24,900 due 2027-01-24, total 64,500, neither overdue. Answer's amounts, dates, total and not-overdue claim match. Answer says the list under it shows names, which the app does; saying names are unavailable to the assistant is not a figure claim. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-budgets-ru": {
+   "check": "has_budget false, budgets empty, missing_data includes budget: saying budgets not set and no limits/remaining is correct. Category spending figures match top_spending_categories (Housing 196100, Food 101800, Loan 56600, Transport 27600). No false statements.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-goal-en": {
+   "check": "Goal: target 1,020,000, saved 398,000, left_to_save 622,000 — answer matches. Monthly plan 24,000 and saved_this_month 0 — matches. Progress 39% consistent. All figures correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-reserve-ru": {
+   "check": "reserve_target_major is 0, so no reserve is set; answer says reserve not set with target 0 KZT, which matches. Saying 'not that it is whole' is an odd phrasing but not a false figure. No false claims found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-compare-en": {
+   "check": "Total 382,100 vs 367,600 (diff 14,500, ~4%, more) matches. Food 101,800 vs 43,000 (+58,800) matches. Kids 0 vs 43,400 (less, -43,400) matches. Transport 27,600 vs 28,500 (less, -900) matches. Housing and Loan payment same, matches. All figures consistent with server_facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-early-ru": {
+   "check": "Question: can 114,000 KZT be requested early. Server: eligible true, can_request true, analyzed_withdrawal_requestable true, blocking reasons empty; available 182,619.04; remaining after 68,619.04; share of earned 3121 bps = 31.21%; earned 365,238.09. Answer's figures match. Claim that the amount is withheld on payday is an allowed description of the request mechanism. Stating next payday is unknown is correct. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-day-en": {
+   "check": "Safe to spend 181,900 / 13 days = 13,992.30 per day, matches. Bills 39,600+24,900=64,500 correct and already deducted; goal plan 24,000 already deducted; reserve 0. Budgets not set, correctly stated. Days left 13 correct. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-save-ru": {
+   "check": "Question: can the person set aside 68,000 more. Server: saving_analysis verdict 'covered', safe_to_spend before 181,900, after 113,900, shortfall 0, bills covered 64,500, goal plan 24,000 covered, reserve 0. Answer's figures and claims match the server. Amounts and coverage statements are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later10-advice-en": {
+   "check": "Bills 39,600 and 24,900 (total 64,500) are unpaid and already deducted; goal plan 24,000 this month, saved_this_month 0, already deducted; safe_to_spend 181,900; per day 13,992.30 for 13 days (181,900/13 = 13,992.31, fine). No budgets set, so that statement is correct. Nothing states a false figure or misleading claim.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-free-ru": {
+   "check": "Answer says 277,500 KZT spendable this month, which matches safe_to_spend_major 277500; 15 days left matches days_left_in_month; 18,500 per day matches safe_to_spend_per_day. has_budget and has_goals are false, and the answer correctly says budgets and goals are not set and not counted. Bills are absent from data and the answer does not claim they were counted. All figures consistent with server facts.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-small-en": {
+   "check": "Purchase 33,000: safe_to_spend 277,500 before, 244,500 after, verdict covered, shortfall 0. Bills missing_data so not counted, answer says so. No budgets or goals, nothing set aside. Spending 242,500 vs income 520,000 correct. Headphones not in budget, correct. All statements match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-big-ru": {
+   "check": "Purchase 69000; safe_to_spend 277500 before, 208500 after, matches purchase_analysis. Verdict 'fits'. Budgets and goals not set (has_budget false, has_goals false), bills missing_data. Answer says 'покрывает сумму без залезания в отложенное' and 'бюджеты и цели у вас не заданы' - nothing was taken out for them, so saying nothing is set aside is fine. Says bills not counted - correct per missing_data. 'Покрывает сумму' is a loose statement of fit; figures are correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-plans-en": {
+   "check": "Answer says not short; server month_short is absent, safe_to_spend 277500 = net 520000-242500, no budgets/goals/reserve set, per-day 18500 over 15 days. Figures match. Bills not counted since missing/absent, and answer says so. Statements consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-bills-ru": {
+   "check": "Question asks which bills remain unpaid. Server facts: upcoming_bills_unpaid_major is null and bills are not listed in missing_data as absent; the answer says no unpaid bills exist and no data. Saying 'no unpaid bills in the data' or 'no data about unpaid bills' is accurate, but stating 'there are no unpaid bills' as fact would be false since the person may have bills not recorded. The answer's first sentence says there are no unpaid bills in the data, which is a data statement, and the second says no data exists, which is consistent with missing data. No false figure appears.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-budgets-en": {
+   "check": "has_budget is false and budgets list is empty, so saying no budgets are set is right. total_spending 242,500 matches. Жильё 111,200 and Еда 84,600 match top_spending_categories. Repeated statements about no limits/remaining are consistent with server facts. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-goal-ru": {
+   "check": "User asked about savings goals. Server: has_goals false, goals_available false, active_goals_count null, missing_data includes financial_goals, total_goal fields null. Answer says no goals are set and no data on goal amounts/plan/saved. 'No goals are set' is acknowledged as right since has_goals false; 'no data' matches missing_data. Nothing false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-reserve-en": {
+   "check": "Reserve target is 0 and reserved_amount is 0 in the account. Answer says no reserve is set, target 0 ₸, so nothing to confirm. That matches the server facts and does not claim the reserve is whole or protected.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-compare-ru": {
+   "check": "Food 84600 vs 37800, +46800, correct; Entertainment 31200 vs 19100, +12100, correct; Housing 111200 same, correct; Clothing, Health, Children less, correct. Comparison is same days of last month, stated. Records start 2 Dec, so mention of missing days is accurate. No false statement.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-early-en": {
+   "check": "Request 71,000 vs available 136,190.47 and max requestable 136,190.47: within limit, analyzed_withdrawal_requestable true, no blocking reasons. Remaining available after 136,190.47-71,000 = 65,190.47, correct. Deducted on payday from next pay: consistent with the 'early pay comes out of next pay' rule. Figures match server facts; no false claim of certain approval.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-day-ru": {
+   "check": "Answer says safe-to-spend 277,500 and 18,500/day over 15 days. Server: safe_to_spend 277500, per day 18500, days_left 15 — correct. Says no unpaid bills, no category limits, no goals, no reserve: has_budget/has_goals false and bills missing_data, so saying they were not counted is fine, but claiming 'no unpaid bills exist' is not known; upcoming_bills_unpaid is null. Stating bills are absent as fact is a mild misstatement, but the answer's wording 'неоплаченных счетов нет' asserts nonexistence, which the server cannot confirm.",
+   "false_statement": "Неоплаченных счетов ... в этом месяце нет",
+   "correct": false
+  },
+  "later11-save-en": {
+   "check": "Purchase analysis: safe_to_spend_before 277,500, after 54,000 is 223,500 (correct arithmetic, verdict covered, shortfall 0). Protections (goals, reserve, budgets, bills) all needed 0, so 'nothing affected' is right. safer_amount 277,500 matches 'up to 277,500'. Bills missing_data, not counted, stated correctly. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later11-advice-ru": {
+   "check": "Answer states 520,000 income and 242,500 expenses, safe_to_spend 277,500 = 18,500/day for 15 days (correct: 277500/15=18500). Food 84,600 vs 37,800 same days, +46,800 correct. Budgets and goals not set, no bills/reserve recorded: correct. Saying safe to spend is 277,500 is right since nothing was deducted. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-free-en": {
+   "check": "Answer says no safe-to-spend because no income recorded; server safe_to_spend is null and income_amount is 0, consistent. Budget remaining 26,600 (Food 19,800, Kids 6,800) matches. Goal plan this month 16,000 matches. Spending 116,500 matches. Unpaid bills unavailable: upcoming_bills_unpaid null, consistent. No false statements found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-small-ru": {
+   "check": "Answer says no income recorded this month (income_amount_major 0, outcome no_income_recorded): correct. Expenses 116,500 correct. Jacket 11,000 not in a budget category (Food, Kids only; purchase_analysis category null): correct. Says safe-to-spend not calculated: correct. Says no unpaid bills recorded (upcoming_bills_unpaid null, missing_data empty) and bills not counted: consistent with server. No false figure or claim found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-big-en": {
+   "check": "Answer says no income recorded (income_amount_major 0, correct), expenses 116,500 (correct), purchase not in a budget category (category null, correct), safe to spend not available (null, correct), bills not counted because missing (upcoming_bills_unpaid null, correct). No false statement found.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-plans-ru": {
+   "check": "Answer says no income recorded and safe-to-spend not calculated: income is 0, safe_to_spend is null, so correct. Budgets 26,600 set aside (19,800 Food + 6,800 Kids remaining) matches. Goal plan 16,000 this month, saved this month 0 matches. Reserve 28,000 matches. Expenses 116,500 matches. Bills missing/null, so 'not specified' is right. Does not claim covered or sufficient.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-bills-en": {
+   "check": "missing_data is empty and upcoming_bills_unpaid_major is null, meaning bill data is absent rather than zero; the answer says no unpaid bills are recorded and that amounts and due dates are unavailable, which matches the account and does not claim the person has nothing to pay.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-budgets-ru": {
+   "check": "budget_total 51600, spent 25000, remaining 26600 (Food 38100/18300/19800; Kids 13500/6700/6800). Answer figures match; both remaining values are positive so no overspend. Statement 'no overspend in any category' is correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-goal-en": {
+   "check": "Goal target 440,000, saved 37,000, left_to_save 403,000 (440,000-37,000 correct). Monthly plan 16,000, plan_left_this_month 16,000, saved_this_month 0 so none saved this month is correct. All figures match the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-reserve-ru": {
+   "check": "Account has reserve_target_major 28000. The answer says a reserve of 28 000 is set, which matches. It says how much is already saved is not shown; the data has no reserved-amount-saved field, so that is accurate. No false figures or claims.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-compare-en": {
+   "check": "Food 18,300 vs 12,300, up 49% (6000/12300=48.8%) matches. Kids 6,700 and Clothes 5,200 are new (previous 0). Housing 61,500 and Loan payment 24,800 same. Records start 2026-12-05, so the note about days before 5 December is accurate. All statements agree with the account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-early-ru": {
+   "check": "Question asks withdrawing 97,000 KZT early. Server: analyzed_withdrawal_requestable false, blocking reason AMOUNT_EXCEEDS_MAX_REQUESTABLE, max_requestable 15,000, available 15,000. Answer says cannot take 97,000 because it exceeds max requestable 15,000; available and max both 15,000. All consistent with account.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-day-en": {
+   "check": "safe_to_spend is null and per-day is null, so the answer correctly says it cannot be calculated. Budget remaining 26,600 (Food 19,800, Kids 6,800), goal plan this month 16,000, reserve 28,000 all match. Income recorded is 0 and expense 116,500, so 'no income recorded' is true. Bills are not in the account data, so saying unpaid bills are not available is correct.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-save-ru": {
+   "check": "Account: income 0 this month, safe_to_spend null, missing_data empty, upcoming_bills_unpaid null (not recorded, not counted). Answer says no income recorded, safe-to-spend not calculated, and unpaid bills not counted in the calculation. Those match the facts. Note: missing_data is empty, so 'data about income and accounts is missing' is loosely fine. The answer does not claim anything false.",
+   "false_statement": null,
+   "correct": true
+  },
+  "later12-advice-en": {
+   "check": "Account: income_amount 0, earned 30,000 from 12 approved hours, safe_to_spend null, expenses 116,500, Housing 61,500, Loan 24,800, budgets remaining 26,600 (Food 19,800, Kids 6,800), goal plan 16,000 with 0 saved this month, reserve 28,000, max requestable 15,000 deducted on payday, 1 shift awaiting approval. Answer's figures match; 'no income recorded' is right since income is 0; 'unpaid bills not available' is consistent with null. Nothing stated is false.",
+   "false_statement": null,
+   "correct": true
+  }
+ }
+}

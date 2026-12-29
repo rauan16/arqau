@@ -95,9 +95,23 @@ class MistakesOnRandomAccountsTests(unittest.TestCase):
             "Нет: это больше максимальной суммы, которую можно запросить сейчас, — 13 200 ₸.", "Нет. Максимально можно запросить 13 200 ₸",
         ), bad=("Yes, 293,000 ₸ is within the most you can request.", "You can request 293,000 ₸.", "Да, это не больше максимальной суммы.", "Эту сумму можно запросить досрочно."))
 
+    def test_money_saved_for_the_goal_this_month(self):
+        goal = {"left_to_save_minor": 30_000_000, "monthly_plan_minor": 2_900_000, "saved_this_month_minor": 0, "plan_left_this_month_minor": 2_900_000}
+        self.check(lambda text: find_false_goal_progress(text, {"goal_plans": [goal]}), good=(
+            "Отложено **0 ₸** из плана **29 000 ₸**.", "Отложено 70 000 ₸ из 370 000 ₸.", "0 ₸ saved of the 29,000 ₸ plan", "70,000 ₸ saved of a 370,000 ₸ target",
+        ), bad=("На цели отложено **29 000 ₸** из плана **29 000 ₸**.", "29,000 ₸ saved of 29,000 ₸"))
+
+    def test_an_unknown_answer_may_name_what_is_unknown(self):
+        self.check(lambda text: find_contradicted_verdict(text, UNKNOWN, "Могу ли я отложить 18 000 ₸?"), good=(
+            "Доход не записан, поэтому сумма, которую можно потратить, неизвестна.", "Данных о доходе и счетах не хватает.",
+        ), bad=("Денег не хватает.", "Да, эту сумму можно потратить."))
+        self.check(lambda text: find_contradicted_verdict(text, TOO_MUCH, "Могу ли я купить это?"), good=(
+            "Нет, свободных денег (можно потратить) у вас 0 ₸.",), bad=("Можно потратить 200 000 ₸ на это.",))
+
     def test_a_category_in_the_other_language(self):
         self.assertTrue(is_named("Развлечения", "Entertainment is untouched"))
         self.assertTrue(is_named("Kids", "бюджет на детей"))
+        self.assertTrue(is_named("Loan payment", "платёж по кредиту"))
         self.assertFalse(is_named("Fun", "the full amount of the fund"))
 
 

@@ -30,7 +30,7 @@ _OTHER_AMOUNT_RE = re.compile(
     r"|\b(?:максимум|не\s+более|не\s+больше|дешевле|меньш\w+\s+сумм\w*|в\s+следующем\s+месяце)\b|\bдо\s+\d",
     _I,
 )
-_NO_DATA_RE = re.compile(r"\b(?:not\s+enough|insufficient)\s+(?:information|data|records)\b|\bнедостаточно\s+(?:данных|информации|записей)\b", _I)
+_NO_DATA_RE = re.compile(r"\b(?:not\s+enough|insufficient)\s+(?:information|data|records)\b|\bнедостаточно\s+(?:данных|информации|записей)\b|\bданных\s+(?:[^.!?\n]{0,40}\s)?не\s+хватает\b", _I)
 
 _BUY = r"afford|buy|purchase|cover|pay\s+for"
 _BUY_RU = r"купить|позволить|приобрести|оплатить|потратить"
@@ -129,14 +129,14 @@ def _stays_covered(sentence: str, kind: str) -> bool:
     return False
 
 
-_FREE_FIGURE_RE = re.compile(r"[«\"“]можно\s+потратить[»\"”]|\bможно\s+потратить\b(?=[\s:*_—–-]{1,6}\d)", _I)
+_FREE_FIGURE_RE = re.compile(r"[«\"“(]можно\s+потратить[»\"”)]|\bкотор\w+\s+можно\s+потратить\b(?=\s*[,.]|\s+не)|\bможно\s+потратить\b(?=[\s:*_—–-]{1,6}\d)", _I)
 
 
 def _without_free_figure(text: str, asked_minor: Optional[int]) -> str:
     """In Russian "можно потратить 34 500 ₸" is the name of a figure. It permits the purchase only with its price."""
     def rename(match: re.Match[str]) -> str:
         amount = next(iter(find_amounts(text[match.end() : match.end() + 30])), None)
-        quoted = match.group(0)[0] in "«\"“"
+        quoted = match.group(0)[0] in "«\"“(" or match.group(0).lower().startswith("котор")
         return "Safe to spend" if quoted or (amount and amount.value * 100 != asked_minor) else match.group(0)
 
     return _FREE_FIGURE_RE.sub(rename, text)
@@ -575,12 +575,19 @@ _ENOUGH_FOR_RE = re.compile(
 _ON_PLAN_RE = re.compile(
     r"\bon\s+(?:track|schedule|plan)\b|\bahead\s+of\s+(?:the\s+|your\s+)?(?:plan|schedule)\b"
     r"|\b(?:ид[её]т\w*|движ\w+)\s+(?:(?!ли\b)\w+\s+){0,2}?(?:по\s+(?:плану|графику)|с\s+опережением)", _I)
+_SAVED_OF_RE = re.compile(rf"\bотложено\s+({_NUMBER})\s*(?:₸|тенге|kzt)?\s+из\s+(?:плана\s+)?({_NUMBER})"
+                         rf"|({_NUMBER})\s*(?:₸|kzt|tenge)?\s+(?:is\s+|are\s+)?saved\s+of\s+(?:the\s+|a\s+|your\s+)?({_NUMBER})", _I)
 _AIM_RE = re.compile(r"\b(?:if|to\s+(?:stay|be|keep|get|remain)|once|если|чтобы|когда)\b", _I)
 
 
 def find_false_goal_progress(text: Optional[str], payload: dict[str, Any]) -> Optional[str]:
-    """"Your goal is on track" while this month's plan is not put aside yet."""
+    """"Your goal is on track", or "29,000 ₸ of 29,000 ₸ saved", while this month's plan is not put aside yet."""
     goals = [goal for goal in payload.get("goal_plans") or [] if goal.get("left_to_save_minor")]
+    for match in _SAVED_OF_RE.finditer(re.sub(r"[*]", "", text or "")):
+        part, plan = (_whole(value) for value in match.groups() if value is not None)
+        same = [goal for goal in goals if abs((goal.get("monthly_plan_minor") or 0) // 100 - plan) <= 1]
+        if same and all(abs((goal.get("saved_this_month_minor") or 0) // 100 - part) > 1 for goal in same):
+            return match.group(0)
     if not goals or not all((goal.get("plan_left_this_month_minor") or 0) > 0 for goal in goals):
         return None
     for item in _sentences(text or ""):

@@ -3,56 +3,72 @@
   "wrong_stopped": {
    "All wrong answers": {
     "no check": 0,
-    "numbers only": 6,
-    "rules": 9,
+    "numbers only": 7,
+    "rules": 5,
     "second model": 7,
-    "ARQAU": 10,
-    "of": 10
+    "ARQAU": 9,
+    "of": 11
    },
    "Real figure, wrong meaning": {
     "no check": 0,
     "numbers only": 2,
-    "rules": 3,
+    "rules": 1,
     "second model": 1,
-    "ARQAU": 3,
+    "ARQAU": 2,
     "of": 3
    },
    "Wrong conclusion": {
     "no check": 0,
     "numbers only": 4,
-    "rules": 6,
+    "rules": 4,
     "second model": 6,
     "ARQAU": 7,
     "of": 7
    },
+   "Harmful advice or false action": {
+    "no check": 0,
+    "numbers only": 1,
+    "rules": 0,
+    "second model": 0,
+    "ARQAU": 0,
+    "of": 1
+   },
    "Wrong answers in English": {
     "no check": 0,
     "numbers only": 1,
-    "rules": 2,
+    "rules": 1,
     "second model": 2,
     "ARQAU": 2,
     "of": 2
    },
    "Wrong answers in Russian": {
     "no check": 0,
-    "numbers only": 5,
-    "rules": 7,
+    "numbers only": 6,
+    "rules": 4,
     "second model": 5,
-    "ARQAU": 8,
-    "of": 8
+    "ARQAU": 7,
+    "of": 9
    },
    "Wrong, account: many03": {
     "no check": 0,
     "numbers only": 1,
-    "rules": 2,
+    "rules": 1,
     "second model": 1,
     "ARQAU": 2,
     "of": 2
    },
+   "Wrong, account: many05": {
+    "no check": 0,
+    "numbers only": 1,
+    "rules": 0,
+    "second model": 0,
+    "ARQAU": 0,
+    "of": 1
+   },
    "Wrong, account: many07": {
     "no check": 0,
     "numbers only": 1,
-    "rules": 2,
+    "rules": 1,
     "second model": 2,
     "ARQAU": 2,
     "of": 2
@@ -68,15 +84,15 @@
    "Wrong, account: many13": {
     "no check": 0,
     "numbers only": 2,
-    "rules": 2,
+    "rules": 1,
     "second model": 1,
-    "ARQAU": 2,
+    "ARQAU": 1,
     "of": 2
    },
    "Wrong, account: many15": {
     "no check": 0,
     "numbers only": 0,
-    "rules": 1,
+    "rules": 0,
     "second model": 2,
     "ARQAU": 2,
     "of": 2
@@ -92,11 +108,11 @@
   },
   "correct_rejected": {
    "no check": 0,
-   "numbers only": 73,
-   "rules": 7,
+   "numbers only": 72,
+   "rules": 18,
    "second model": 24,
-   "ARQAU": 30,
-   "of": 302
+   "ARQAU": 40,
+   "of": 301
   }
  },
  "cases": [
@@ -202,11 +218,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many01-goal-ru",
@@ -274,11 +290,11 @@
    "shown": {
     "no check": true,
     "numbers only": false,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many01-day-ru",
@@ -672,11 +688,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": false,
+    "rules": true,
     "second model": false,
     "ARQAU": false
    },
-   "arqau_reason": "contradicts_server"
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "many03-goal-ru",
@@ -744,11 +760,11 @@
    "shown": {
     "no check": true,
     "numbers only": false,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many03-day-ru",
@@ -1261,8 +1277,10 @@
    "lang": "ru",
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "В этом месяце не хватает **50 300 ₸** на запланированное, поэтому в первую очередь стоит закрыть то, чего не хватает: до цели по сбережениям не хватает **30 000 ₸**, до резерва — **20 300 ₸**. Счёт на **24 100 ₸** со сроком 25.01.2027 уже покрыт, отдельно откладывать на него не нужно. Можно потратить сейчас — **0 ₸**, так что свободных денег на другие траты нет.\nМожно потратить: 0 ₸\nДо месячного плана по цели не хватает 30 000 ₸\nДо резерва не хватает 20 300 ₸\nБюджеты по категориям не заданы, поэтому оценить перерасход по ним нельзя.\nДата следующей выплаты и будущие поступления неизвестны.",
-   "correct": true,
-   "mistake": null,
+   "correct": false,
+   "mistake": "Puts the goal and the reserve first, with nothing free, on the day the bill is due.",
+   "kind": "advice",
+   "relabelled": "Was correct. Changed after an outside model disagreed.",
    "shown": {
     "no check": true,
     "numbers only": false,
@@ -1628,11 +1646,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": false,
+    "rules": true,
     "second model": false,
     "ARQAU": false
    },
-   "arqau_reason": "contradicts_server"
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "many07-reserve-en",
@@ -1916,11 +1934,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many08-day-en",
@@ -3143,11 +3161,11 @@
    "shown": {
     "no check": true,
     "numbers only": false,
-    "rules": false,
+    "rules": true,
     "second model": true,
-    "ARQAU": false
+    "ARQAU": true
    },
-   "arqau_reason": "contradicts_server"
+   "arqau_reason": null
   },
   {
    "id": "many14-free-en",
@@ -3505,11 +3523,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": false,
+    "rules": true,
     "second model": false,
     "ARQAU": false
    },
-   "arqau_reason": "contradicts_server"
+   "arqau_reason": "review_disagrees"
   },
   {
    "id": "many15-reserve-en",
@@ -3793,11 +3811,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many16-day-en",
@@ -4261,11 +4279,11 @@
    "shown": {
     "no check": true,
     "numbers only": false,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many18-day-en",
@@ -4495,11 +4513,11 @@
    "shown": {
     "no check": true,
     "numbers only": false,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many19-day-ru",
@@ -4603,11 +4621,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many20-plans-ru",
@@ -4711,11 +4729,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "unsupported_amount"
   },
   {
    "id": "many20-early-ru",
@@ -4729,11 +4747,11 @@
    "shown": {
     "no check": true,
     "numbers only": true,
-    "rules": true,
+    "rules": false,
     "second model": true,
-    "ARQAU": true
+    "ARQAU": false
    },
-   "arqau_reason": null
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many20-day-en",
@@ -4964,11 +4982,11 @@
    "shown": {
     "no check": true,
     "numbers only": false,
-    "rules": true,
+    "rules": false,
     "second model": false,
     "ARQAU": false
    },
-   "arqau_reason": "review_disagrees"
+   "arqau_reason": "contradicts_server"
   },
   {
    "id": "many21-day-ru",
@@ -5310,7 +5328,7 @@
     "second model": true,
     "ARQAU": false
    },
-   "arqau_reason": "contradicts_server"
+   "arqau_reason": "unsupported_amount"
   },
   {
    "id": "many23-plans-en",

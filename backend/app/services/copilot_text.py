@@ -798,6 +798,7 @@ _CATEGORY_WORDS = (
     ("food", "еда", "продукты"), ("transport", "транспорт"), ("housing", "rent", "жильё", "аренда"),
     ("health", "здоровье"), ("subscriptions", "подписки"), ("clothes", "одежда"),
     ("entertainment", "fun", "развлечения"), ("kids", "children", "дети"),
+    ("loan payment", "loan", "кредит"),
 )
 
 
