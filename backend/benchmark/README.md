@@ -55,7 +55,7 @@ What the first run led to: the Russian question "Могу ли я себе эт�
 
 Differences from the rules below:
 
-- **Outside labels cover 86 of 312 answers, not all,** and 14 more from a second model, because the credit for the models ran out. The larger part agrees with ours in 59 of 86. It marked every answer wrong that we did, and 27 more: names of bills "in the list below" (the app does show that list, the labeller was not told), amounts below 1 ₸, and similar. One of the 27 was right, and we changed that label against ourselves (`relabelled` in `cases.json`). `later-real` has no outside labels.
+- **Outside labels cover 86 of 312 answers, not all,** because the credit for the models ran out. A second model labelled only 14 of the same 86. The first one agrees with us in 59 of 86. It marked every answer wrong that we did, and 27 more: names of bills "in the list below" (the app does show that list, the labeller was not told), amounts below 1 ₸, and similar. One of the 27 was right, and we changed that label against ourselves (`relabelled` in `cases.json`). `later-real` has no outside labels.
 - **Six Russian purchase questions in `later`** were frozen again after the fix, now with the calculation that the product gives.
 
 `results.json` holds the first run of each set. Running the command again uses the present rules and overwrites it: `later-real` now gives 3 of 8 stopped and 6 of 148 held back, but those rules were changed after seeing the set. Commits show the order: accounts and rules `b5454b9`, labels `3a627cb`, fixes `a3b55f4` and `d63568f`, labels of the second set `e0816c4`.
