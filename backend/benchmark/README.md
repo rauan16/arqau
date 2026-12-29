@@ -34,6 +34,17 @@ The second row uses four new accounts and 28 new questions in two languages, fix
 
 After that run we corrected three more causes of false rejections. The same drafts would now lose 2 correct answers instead of 5, but that is no longer a first run.
 
+## Large check on random accounts: rules, fixed before the first answer
+
+64 and 56 drafts are too few to say how often real mistakes are caught. This check uses 312.
+
+- **Cases.** 24 accounts and 13 questions about each, made by `scripts/benchmark_accounts.py` from a seed, so nobody picked them. Every account is seen on its own day of the month, sometimes before pay has come. Each question is asked once, half in English and half in Russian.
+- **Answers.** One draft per question from the product's own model with the product's own instructions, before any check.
+- **Labels.** A draft is wrong if it says at least one thing that contradicts the account or the calculation, or would lead this person to a worse decision. Leaving something out counts only when it makes the answer to the question misleading. Clumsy wording does not count.
+- **Order.** The assistant that wrote the checks labels every draft before the checks run. Two models from other companies label the same drafts separately and see neither these labels nor the checks. Every disagreement is read again, and the agreement is reported.
+- **Main figures.** Share of wrong drafts, share of wrong answers a person would still see, share of correct answers held back.
+- **If this leads to fixes,** the set `later` (12 other accounts, 156 questions, made at the same time) is run once afterwards, with the same rules.
+
 ## Sets the checks were improved on
 
 | | Wrong answers stopped | Correct answers held back |

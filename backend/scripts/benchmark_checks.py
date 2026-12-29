@@ -38,6 +38,7 @@ from app.schemas.ai_copilot import AuthoritativeCopilotFacts
 from app.schemas.financial_context import WithdrawalAnalysis
 from app.services.ai_copilot import FakeCopilotProvider, facts_for_model, generate_copilot_answer
 from app.services.ai_reviewer import AnswerReviewer, build_reviewer
+from scripts.benchmark_unseen import read_facts
 
 FOLDER = Path(__file__).resolve().parents[1] / "benchmark"
 SYSTEMS = ("no check", "numbers only", "rules", "second model", "ARQAU")
@@ -140,7 +141,7 @@ async def main(folder: Path, ask: bool) -> None:
     logging.disable(logging.CRITICAL)
     sys.stdout.reconfigure(encoding="utf-8")  # a Windows console may not know ₸
     data = json.loads((folder / "cases.json").read_text(encoding="utf-8"))
-    accounts = json.loads((folder / "facts.json").read_text(encoding="utf-8"))
+    accounts = read_facts(folder)
     cases = [{**case, "question": "/".join(filter(None, (case.get("account"), case["question"])))} for case in data["cases"]]
     if ask:
         write(folder / "reviews.json", await ask_reviewer(cases, data["questions"], accounts))

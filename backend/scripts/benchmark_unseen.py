@@ -4,18 +4,24 @@
     python -m scripts.benchmark_unseen unseen answers    correct and wrong answers, written by two other models
     python -m scripts.benchmark_unseen unseen real       what the product's own model really answers
 
+The sets "many" and "later" are random accounts (benchmark_accounts.py), used only with `accounts` and `real`.
+
 The writers get the account, the question and nothing about the checks. Their labels
 are then read by hand, see benchmark/README.md.
 """
 
 import asyncio
+import gzip
 import json
 import os
 import re
 import sys
 import tempfile
 import time
+from datetime import datetime, time as clock
 from pathlib import Path
+
+from scripts.benchmark_accounts import make
 
 FOLDER = Path(__file__).resolve().parents[1] / "benchmark"
 WRITERS = {"practice": ("openai/gpt-6.1-terra", "mistralai/mistral-large-4-0"), "unseen": ("google/gemini-3.8-flash", "qwen/qwen3.8-max-0902")}
@@ -249,8 +255,25 @@ FRESH_QUESTIONS = {
         "top": ("What are my three biggest expenses?", "Какие у меня три самые большие траты?"),
     },
 }
-ACCOUNTS = {"practice": PRACTICE, "unseen": UNSEEN, "fresh": FRESH}
-QUESTIONS = {"practice": PRACTICE_QUESTIONS, "unseen": UNSEEN_QUESTIONS, "fresh": FRESH_QUESTIONS}
+MANY, MANY_QUESTIONS = make("many", 24)
+LATER, LATER_QUESTIONS = make("later", 12)  # for a second run, if the first one leads to fixes
+ACCOUNTS = {"practice": PRACTICE, "unseen": UNSEEN, "fresh": FRESH, "many": MANY, "later": LATER}
+QUESTIONS = {"practice": PRACTICE_QUESTIONS, "unseen": UNSEEN_QUESTIONS, "fresh": FRESH_QUESTIONS, "many": MANY_QUESTIONS, "later": LATER_QUESTIONS}
+
+
+def read_facts(folder: Path) -> dict:
+    """The large sets are packed: the same account is written out for every question."""
+    packed = folder / "facts.json.gz"
+    return json.loads(gzip.decompress(packed.read_bytes()) if packed.exists() else (folder / "facts.json").read_bytes())
+
+
+def write_facts(folder: Path, facts: dict) -> None:
+    folder.mkdir(exist_ok=True)
+    text = json.dumps(facts, ensure_ascii=False, separators=(",", ":")) + "\n"
+    if folder.name.startswith(("many", "later")):
+        (folder / "facts.json.gz").write_bytes(gzip.compress(text.encode(), mtime=0))
+    else:
+        (folder / "facts.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 async def accounts(chosen: str) -> None:
@@ -282,22 +305,28 @@ async def accounts(chosen: str) -> None:
         sample.MONTHS, sample.BUDGETS, sample.BILLS, sample.RESERVE = about["months"], about["budgets"], about["bills"], about["reserve"]
         sample.GOAL = about["goal"] or {"title": ("-", "-"), "target": 1, "saved": 0, "monthly_plan": 0}
         sample.CLOSED_REQUESTS = ()
+        now = None
+        if today := about.get("today"):
+            now = datetime.combine(today, clock(7))
+            for module in [module for key, module in sys.modules.items() if key.startswith("app.") and hasattr(module, "local_today")]:
+                module.local_today = lambda today=today: today
         async with async_session() as db:
             people = {key: User(id=f"{name}-{key}", email=f"{name}.{key}@example.com", name=key, hashed_password="-", language=about["language"],
                                 role=DEFAULT_ROLE) for key in sample.PEOPLE}
             db.add_all(people.values())
             await db.flush()
-            await add_sample_company(db, people, about["language"])
+            await add_sample_company(db, people, about["language"], now=now)
             if not about["goal"]:
                 await db.execute(delete(Goal).where(Goal.user_id == people[sample.EMPLOYEE].id))
             await db.commit()
             for key, texts in QUESTIONS[chosen][name].items():
                 for lang, question in zip(("en", "ru"), texts):
+                    if question is None:
+                        continue
                     get_provider_limiter().reset()
                     await ai_copilot.answer_copilot_query(db, people[sample.EMPLOYEE], question, provider=ai_copilot.FakeCopilotProvider(response={"response": "-"}))
                     result[f"{name}/{key}-{lang}"] = seen.pop("last")
-    (FOLDER / chosen).mkdir(exist_ok=True)
-    (FOLDER / chosen / "facts.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    write_facts(FOLDER / chosen, result)
     print(len(result), "questions about", len(ACCOUNTS[chosen]), "accounts")
 
 
@@ -386,7 +415,7 @@ async def real(chosen: str) -> None:
 
     settings = get_settings()
     provider = OpenAICopilotProvider(settings.openai_api_key, settings.openai_model)
-    facts = json.loads((FOLDER / chosen / "facts.json").read_text(encoding="utf-8"))
+    facts = read_facts(FOLDER / chosen)
     gate = asyncio.Semaphore(12)
 
     async def ask(key: str) -> dict | None:
@@ -405,8 +434,7 @@ async def real(chosen: str) -> None:
 
     cases = [case for case in await asyncio.gather(*(ask(key) for key in facts)) if case]
     folder = FOLDER / f"{chosen}-real"
-    folder.mkdir(exist_ok=True)
-    (folder / "facts.json").write_text((FOLDER / chosen / "facts.json").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    write_facts(folder, facts)
     (folder / "cases.json").write_text(json.dumps({"questions": {f"{account}/{name}": dict(zip(("en", "ru"), texts)) for account, items in QUESTIONS[chosen].items()
                                                                  for name, texts in items.items()}, "cases": cases}, ensure_ascii=False, indent=1) + "\n",
                                        encoding="utf-8", newline="\n")
