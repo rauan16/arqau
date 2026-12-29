@@ -394,7 +394,7 @@ _LABEL_FIELDS = {
     "budget_left": ("budget_remaining_minor", "remaining_minor", "set_aside_in_budgets_minor"),
     "goal_saved": ("total_goal_saved_minor", "saved_minor", "saved_this_month_minor"),
     "goal_left": ("total_goal_remaining_minor", "left_to_save_minor", "plan_left_this_month_minor"),
-    "last_month": ("last_month_income_minor", "last_month_expenses_minor", "last_month_spent_minor"),
+    "last_month": ("last_month_income_minor", "last_month_expenses_minor", "last_month_spent_minor", "previous_minor"),
     # "You spent 7,200 more": a difference between two months, not an amount spent.
     "change": ("change_minor",),
 }

@@ -23,6 +23,7 @@ from app.services.ai_conclusions import (
     find_wrong_category,
 )
 from app.services.ai_copilot import SYSTEM_PROMPT, FakeCopilotProvider, get_copilot_provider
+from app.services.ai_conclusions import find_false_budget_figure, find_false_goal_progress, find_false_remainder
 from app.services.copilot_text import is_named, question_topics
 from app.services.money_overview import Entry, analyze_purchase, compare_spending, same_days_last_month, summarize
 from tests.test_p0_ewa_lifecycle import EwaLifecycleCase
@@ -47,6 +48,57 @@ TOO_MUCH = analyze_purchase(month(), 20_000_000)
 UNKNOWN = analyze_purchase(month(income=0), 5_000_000)
 OVER_BUDGET = analyze_purchase(month(food=1_000_000), 2_000_000, "Food")
 ASK = "Can I buy a phone for this much?"
+
+
+class MistakesOnRandomAccountsTests(unittest.TestCase):
+    """What 312 real answers about random accounts showed (benchmark/many-real)."""
+
+    def check(self, find, good, bad):
+        for text in good:
+            self.assertIsNone(find(text), text)
+        for text in bad:
+            self.assertIsNotNone(find(text), text)
+
+    def test_a_russian_purchase_question_gets_a_calculation(self):
+        for text in ("Хочу велосипед за 102 000 ₸. Могу ли я себе это позволить?", "Могу позволить себе телефон за 102 000 ₸?",
+                     "Можем ли мы позволить такой отпуск за 102 000 ₸?"):
+            self.assertEqual(ai_copilot.find_scenario(text)[:2], ("purchase", 10_200_000), text)
+
+    def test_a_budget_figure_keeps_its_meaning(self):
+        payload = {"budgets": [{"limit_minor": 3_420_000, "spent_minor": 0, "remaining_minor": 3_420_000},
+                               {"limit_minor": 6_830_000, "spent_minor": 7_210_000, "remaining_minor": -380_000}],
+                   "budget_total_minor": 10_250_000, "budget_spent_minor": 7_210_000, "budget_remaining_minor": 3_040_000}
+        self.check(lambda text: find_false_budget_figure(text, payload), good=(
+            "0 ₸ spent of a **34,200 ₸** limit.", "34,200 ₸ left of 34,200 ₸", "потрачено 72 100 ₸ из 68 300 ₸", "72,100.00 ₸ spent of 102,500.00 ₸",
+            "99,000 ₸ spent of 141,100 ₸ income",
+        ), bad=("**34,200.00 ₸** spent of a **34,200.00 ₸** limit", "потрачено 34 200 ₸ из 34 200 ₸", "Осталось 72 100 ₸ из 102 500 ₸"))
+
+    def test_a_goal_is_not_on_plan_before_its_month_is_saved(self):
+        goal = {"left_to_save_minor": 37_000_000, "plan_left_this_month_minor": 3_400_000}
+        self.check(lambda text: find_false_goal_progress(text, {"goal_plans": [goal]}), good=(
+            "По месячному плану цель пока не идёт по графику.", "Сказать, идёте ли вы по графику к цели, можно только по плану.",
+            "To stay on track with your goal, save 34,000 ₸.", "Your goal is not on track this month.", "По плану на цель 34 000 ₸.",
+        ), bad=("Цель идёт по плану: накоплено 30 000 ₸.", "Цель накоплений идёт с опережением плана.", "Your savings goal is on track.", "You are ahead of plan on your goal."))
+        self.assertIsNone(find_false_goal_progress("Your goal is on track.", {"goal_plans": [{**goal, "plan_left_this_month_minor": 0}]}))
+        self.assertIsNone(find_false_goal_progress("Your goal is on track.", {"goal_plans": []}))
+
+    def test_nothing_is_left_after_the_maximum(self):
+        self.check(lambda text: find_false_remainder(text, 10_476_190), good=(
+            "If you requested the maximum, nothing would remain.", "After 35,000 ₸, 69,761.90 ₸ would remain available.",
+            "Если запросить максимальную сумму, останется 0 ₸.",
+        ), bad=("If you requested the maximum instead, **104,761.90 ₸** would remain available to request.",
+                "Если запросить максимальную сумму, останется 104 761,90 ₸."))
+
+    def test_refusing_an_amount_may_name_the_most_that_is_possible(self):
+        self.check(lambda text: find_contradicted_request(text, False, "Can I take 293,000 ₸ early?"), good=(
+            "No — 293,000 ₸ is more than you can request early.", "No. Most you can request early now: 61,428.57 ₸",
+            "Нет: это больше максимальной суммы, которую можно запросить сейчас, — 13 200 ₸.", "Нет. Максимально можно запросить 13 200 ₸",
+        ), bad=("Yes, 293,000 ₸ is within the most you can request.", "You can request 293,000 ₸.", "Да, это не больше максимальной суммы.", "Эту сумму можно запросить досрочно."))
+
+    def test_a_category_in_the_other_language(self):
+        self.assertTrue(is_named("Развлечения", "Entertainment is untouched"))
+        self.assertTrue(is_named("Kids", "бюджет на детей"))
+        self.assertFalse(is_named("Fun", "the full amount of the fund"))
 
 
 class VerdictTests(unittest.TestCase):

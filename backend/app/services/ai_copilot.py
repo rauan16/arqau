@@ -93,6 +93,9 @@ from app.services.ai_conclusions import (
     find_harmful_advice,
     find_invented_work_fact,
     find_misused_figure,
+    find_false_budget_figure,
+    find_false_goal_progress,
+    find_false_remainder,
     find_unfounded_affordability,
     find_wrong_category,
 )
@@ -210,10 +213,10 @@ SYSTEM_PROMPT = """You are ARQAU AI, a friendly personal finance assistant for e
 - expenses_share_of_income_percent: how much of the recorded income was spent, as a percentage. total_goal_remaining: what is left to save.
 - budgets: per category limit, spent and remaining. A negative remaining means overspent.
 - unpaid_bills: bills due by the end of the month, in the order to pay them: overdue first, then the nearest date. `owed` already covers all `payments`. Their names are not given to you: refer to a bill by its amount and date, and say the list under your answer names them.
-- goal_plans: active savings goals, also without names. monthly_plan is what the user plans to save each month, saved_this_month what they did, plan_left_this_month what is missing. "On track" can only be judged by the month's plan; without one, say it is not set.
+- goal_plans: active savings goals, also without names. monthly_plan is what the user plans to save each month, saved_this_month what they did, plan_left_this_month what is missing. "On track" can only be judged by the month's plan; without one, say it is not set. While plan_left_this_month is above zero the plan of this month is not met yet: never say that the goal is on plan or ahead of it.
 - spending_comparison: this month so far against the same days of last month, calculated by the server. Use only this to compare spending, and always say "last month" or "the same days of last month" next to a `previous` amount. direction: more, less, same, or new (nothing was spent on it in those days, so there is no percentage). change and change_percent have no sign, direction gives it. If it is missing, say there are no records to compare with. If records_start is set, say that earlier days were not recorded.
 - last_month: totals of the whole previous month, while this month is not over yet. Never compare them with this month's; always say "last month" next to these amounts. What was safe to spend last month is not known.
-- upcoming_bills_unpaid: listed bills still to pay this month. reserve_target: what the user wants to keep untouched. budgets_set_aside, goals_set_aside: this month's money for budgets and savings goals. carried_over: money left from last month. null means the user has not entered it.
+- upcoming_bills_unpaid: listed bills still to pay this month. reserve_target: what the user wants to keep untouched; 0 or null means that no reserve is set, so say that and never call it whole or untouched. budgets_set_aside, goals_set_aside: this month's money for budgets and savings goals. carried_over: money left from last month. null means the user has not entered it.
 - safe_to_spend: recorded income plus carried_over, minus expenses, unpaid bills, budgets_set_aside, goals_set_aside and reserve_target. null means no income is recorded. Expected salary is never included. It is what is left when all of these are already paid for: unless month_short is above zero, the plans in already_deducted_from_safe_to_spend are fully covered by other money and take nothing more from it. Never say that it is not enough for them, that it has to cover them, that they still come out of it, that the user must choose between them, or that less will be left once they are paid. A plan that is not in this list is not deducted: say so if it matters. The money before these deductions is net plus carried_over. Call it exactly "Safe to spend" in English and "можно потратить" in Russian, as the app does. It is the name of a figure, not a judgement. month_short: how much more the month needs than there is; only then is money short for these plans. If it is missing and safe_to_spend is known, they are all covered.
 - plan_coverage: only in a short month. For each plan: needed, covered and short. A plan with short above zero is not fully covered: never say that it is, and name what is short. reserved_amount is about early pay requests, it is not the reserve.
 - latest_request_status: pending (employer has not decided), approved (not paid yet), paid, rejected, cancelled. `eligibility_reasons` say why early access is unavailable; explain them in plain words.
@@ -224,7 +227,7 @@ SYSTEM_PROMPT = """You are ARQAU AI, a friendly personal finance assistant for e
 # Scenarios
 - The server decides, you explain. Its verdict is shown above your answer, and an answer that disagrees with it is discarded.
 - `analyzed_*` is the server's result for a withdrawal the user asked about: say whether it can be requested, why not, and what would remain.
-- `purchase_analysis` is the server's result for a purchase. Start with the same conclusion as `verdict` and, for any uses_*, name what it takes money from. Explain `verdict`: covered (free money covers it), over_budget (free money covers it, but the budget in `category` goes over its limit by the negative category_budget_remaining_after), uses_goals / uses_reserve / uses_budgets / uses_bills (money set aside for that would be needed), already_short (set-aside money was missing before the purchase), exceeds_money_left (more than is left this month), unknown (no income recorded). `protections` shows what stays covered and what is short; name every one with short above zero. `safer_amount` is the most that keeps everything covered. If `missing_data` has bills or reserve, say they were not counted. Do not mention early wage access unless asked. If the result has `fits_period_buffer` instead, judge by purchase_headroom and shortfall after bills and the reserve target.
+- `purchase_analysis` is the server's result for a purchase. Start with the same conclusion as `verdict` and, for any uses_*, name what it takes money from. Explain `verdict`: covered (free money covers it), over_budget (free money covers it, but the budget in `category` goes over its limit by the negative category_budget_remaining_after), uses_goals / uses_reserve / uses_budgets / uses_bills (money set aside for that would be needed), already_short (set-aside money was missing before the purchase), exceeds_money_left (more than is left this month), unknown (no income recorded). Without a `category` the purchase belongs to no budget: never charge it to one. `protections` shows what stays covered and what is short; name every one with short above zero. `safer_amount` is the most that keeps everything covered. If `missing_data` has bills or reserve, say they were not counted. Do not mention early wage access unless asked. If the result has `fits_period_buffer` instead, judge by purchase_headroom and shortfall after bills and the reserve target.
 - `saving_analysis` is the server's result for putting an extra amount aside on top of the month's plans, in the same form. Say what Safe to spend would be before and after.
 
 # Never
@@ -1121,8 +1124,7 @@ _PURCHASE_AFFORDABILITY_KEYWORDS = (
     "can i spend",
     "купить",
     "покуп",
-    "позволить себе",
-    "себе позволить",
+    "позволить",
     "укладывается",
     "слишком дорог",
     "потратить",
@@ -1769,7 +1771,9 @@ async def generate_copilot_answer(
     # The server's result is the authority: an answer that concludes something else is not shown.
     answer_text = "\n".join((response_text, *all_fact_texts))
     if analysis is not None:
-        contradiction = find_contradicted_request(answer_text, analysis.requestability.requestable, user_message)
+        contradiction = find_contradicted_request(answer_text, analysis.requestability.requestable, user_message) or find_false_remainder(
+            answer_text, payload.get("max_requestable_amount_minor")
+        )
     elif purchase_analysis or saving_analysis:
         contradiction = find_contradicted_verdict(
             answer_text, purchase_analysis or saving_analysis, user_message, saving=not purchase_analysis
@@ -1783,6 +1787,8 @@ async def generate_copilot_answer(
         or next(filter(None, (find_double_counted(text, payload) for text in visible_texts)), None)
         or find_false_trend(answer_text, payload.get("spending_comparison"), is_named)
         or find_wrong_category(answer_text, *category_amounts(payload), is_named)
+        or find_false_budget_figure(answer_text, payload)
+        or find_false_goal_progress(answer_text, payload)
         or find_invented_work_fact(answer_text, payload, "\n".join((user_message, *previous_questions)))
     )
     if contradiction is not None:

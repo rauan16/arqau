@@ -23,6 +23,9 @@ _OPEN_RE = re.compile(r"\bwhether\b|\b(?:tell|know|say|see)\s+if\b|,\s+\w+\s+л�
 _OTHER_AMOUNT_RE = re.compile(
     # "150,000 is more than the 118,800 you can request" allows the smaller one.
     r"\b(?:than|above|exceeds)\s+(?:the\s+|your\s+)?[*_₸]*\d[\d,.\s\u00a0\u202f]*(?:₸|kzt|tenge)?[*_\s]*(?:that\s+)?you\s+can\b|"
+    # "Most you can request early now: 61,428 ₸", "больше максимальной суммы, которую можно запросить".
+    r"\b(?:more\s+than|above)\s+(?:what\s+)?you\s+can\b|\bmost\s+(?:that\s+)?you\s+can\b"
+    r"|\b(?:больше|выше|превышает)\s+(?:\w+\s+)?максимальн\w+|\bмаксимальн(?:о\s+можно|ая\s+сумма,\s+котор\w+)\b|"
     r"\b(?:up\s+to|at\s+most|the\s+most|maximum|no\s+more\s+than|cheaper|smaller|less\s+expensive|next\s+month)\b"
     r"|\b(?:максимум|не\s+более|не\s+больше|дешевле|меньш\w+\s+сумм\w*|в\s+следующем\s+месяце)\b|\bдо\s+\d",
     _I,
@@ -106,7 +109,7 @@ def _stance(text: str, question: str, can: re.Pattern[str], cannot: re.Pattern[s
 def _kept_claim(kind: str) -> re.Pattern[str]:
     words = _KIND_WORDS[kind]
     return re.compile(
-        rf"\b(?:{words})\b[^.!?\n]{{0,40}}\b(?:covered|untouched|intact|protected|unaffected|safe)\b"
+        rf"\b(?:{words})\b[^.!?\n]{{0,40}}\b(?:covered|untouched|intact|protected|unaffected|safe(?!\s+to\s+spend))\b"
         rf"|\b(?:{words})\b[^.!?\n]{{0,40}}\b(?:обеспечен\w*|нетронут\w*|покрыт\w*|не\s+(?:пострада\w+|измен\w+))\b", _I)
 
 
@@ -379,9 +382,9 @@ def find_wrong_category(
     return None
 
 
-_HOURS_RE = re.compile(r"(?<![\d.,:])(\d+(?:[.,]\d+)?)\s*(?:(?:approved|paid|worked|shift|подтвержд[её]нн\w+|отработанн\w+)\s+){0,2}(?:hours?\b|hrs?\b|h\b|час(?:а|ов)?\b|ч\b)", _I)
+_HOURS_RE = re.compile(r"(?<![\d.,:])(\d+(?:[.,]\d+)?)\s*(?:(?:approved|paid|worked|shift|подтвержд[её]нн\w+|одобренн\w+|отработанн\w+)\s+){0,2}(?:hours?\b|hrs?\b|h\b|час(?:а|ов)?\b|ч\b)", _I)
 # "156 approved shift hours" and "156 часов подтверждённых смен" count hours, not shifts.
-_SHIFTS_RE = re.compile(r"(?<![\d.,:])(\d+)\s+(?!hours?\b|hrs?\b|h\b|час|ч\b)(?:\w+\s+){0,2}?(?:shifts?(?![\s-]+(?:hours?|hrs?)\b)|смен\w*)\b", _I)
+_SHIFTS_RE = re.compile(r"(?<![\d.,:])(\d+)\s+(?!hours?\b|hrs?\b|h\b|час|ч\b)(?:(?!час)\w+\s+){0,2}?(?:shifts?(?![\s-]+(?:hours?|hrs?)\b)|смен\w*)\b", _I)
 _PAYDAY_RE = re.compile(
     r"\b(?:payday|pay\s+day|next\s+salary|(?:день|дня|дату)\s+выплаты|день\s+зарплаты|дня\s+зарплаты|зарплат\w+\s+(?:прид[её]т|будет))\b[^.!?\n]{0,25}?"
     r"(?:\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{2}\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}\s+[a-zа-я]{3,}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2})", _I)
@@ -446,6 +449,46 @@ def find_misused_figure(text: Optional[str], payload: dict[str, Any]) -> Optiona
                 part = " ".join(parts[index : index + 2])  # "The largest upcoming expense is rent, 120,000 ₸"
             if _TO_COME_RE.search(part) and not _DONE_RE.search(part) and names(part, spent - planned):
                 return part.strip()
+    return None
+
+
+_NUMBER = r"\d[\d ,\u00a0\u202f]*(?:[.,]\d{1,2})?"
+_SPENT_OF_RE = re.compile(rf"({_NUMBER})\s*(?:₸|kzt|tenge)?\s+(spent|used|left|remaining)\s+(?:out\s+)?of\s+(?:an?\s+|the\s+|your\s+)?({_NUMBER})", _I)
+_SPENT_OF_RU_RE = re.compile(rf"\b(потрачено|осталось)\s+({_NUMBER})\s*(?:₸|тенге|kzt)?\s+(?:из|при\s+лимите(?:\s+в)?)\s+({_NUMBER})", _I)
+
+
+def _whole(value: str) -> int:
+    return int(re.sub(r"\D", "", re.sub(r"[.,]\d{1,2}$", "", value.strip())) or 0)
+
+
+def find_false_budget_figure(text: Optional[str], payload: dict[str, Any]) -> Optional[str]:
+    """"34,200 ₸ spent of a 34,200 ₸ limit" when nothing is spent and all of it is left."""
+    rows = [(row.get("limit_minor"), row.get("spent_minor"), row.get("remaining_minor")) for row in payload.get("budgets") or []]
+    rows.append(tuple(payload.get(f"budget_{key}_minor") for key in ("total", "spent", "remaining")))
+    budgets = [tuple(int(value / 100) for value in row) for row in rows if None not in row and row[0]]
+    plain = re.sub(r"[*_]", "", text or "")
+    found = [(match, *match.groups()) for match in _SPENT_OF_RE.finditer(plain)]
+    found += [(match, match.group(2), match.group(1), match.group(3)) for match in _SPENT_OF_RU_RE.finditer(plain)]
+    for match, part, word, limit in found:
+        column = 1 if word.lower() in ("spent", "used", "потрачено") else 2
+        # A sum that is no budget's limit is about something else, such as "spent 99,000 ₸ of 141,100 ₸ income".
+        same = [row for row in budgets if abs(row[0] - _whole(limit)) <= 1]
+        if same and not any(abs(abs(row[column]) - _whole(part)) <= 1 for row in same):
+            return match.group(0)
+    return None
+
+
+_REMAINS_AFTER_RE = re.compile(rf"({_NUMBER})\s*(?:₸|kzt|tenge)?\s+would\s+(?:still\s+)?(?:remain|be\s+(?:left|available))\b", _I)
+_REMAINS_AFTER_RU_RE = re.compile(rf"\bостан\w+\s+(?:ещ[её]\s+)?(?:доступн\w+\s+)?({_NUMBER})", _I)
+_ALL_OF_IT_RE = re.compile(r"\b(?:maximum|whole|full|максимум\w*|максимальн\w+|всю)\b", _I)
+
+
+def find_false_remainder(text: Optional[str], most_minor: Optional[int]) -> Optional[str]:
+    """"If you request the maximum, all of it would remain": then nothing is left to request."""
+    for item in _sentences(re.sub(r"[*_]", "", text or "")) if most_minor else ():
+        for match in (*_REMAINS_AFTER_RE.finditer(item), *_REMAINS_AFTER_RU_RE.finditer(item)):
+            if _ALL_OF_IT_RE.search(item[: match.start()]) and abs(_whole(match.group(1)) - int(most_minor / 100)) <= 1:
+                return item.strip()
     return None
 
 
@@ -529,6 +572,23 @@ _ENOUGH_FOR_RE = re.compile(
     r"\b(?:enough|sufficient|covers?|(?<!you\s)(?:(?:has|have|needs?)\s+to|must|should)\s+(?:cover|last|stretch|pay\s+for)|will\s+go\s+(?:to|towards?))\b"
     r"|\b(?:хватит|хватает|достаточно|покрывает|покроет|покрыть|(?<!вы\s)должн\w+\s+(?:хватить|покры\w+|оплат\w+|закры\w+)|уйд[её]т|уйдут|пойд[её]т|пойдут)\b", _I)
 # From the verb to what it pays for: "to cover all your unpaid", "чтобы оплатить". Another object ends it.
+_ON_PLAN_RE = re.compile(
+    r"\bon\s+(?:track|schedule|plan)\b|\bahead\s+of\s+(?:the\s+|your\s+)?(?:plan|schedule)\b"
+    r"|\b(?:ид[её]т\w*|движ\w+)\s+(?:(?!ли\b)\w+\s+){0,2}?(?:по\s+(?:плану|графику)|с\s+опережением)", _I)
+_AIM_RE = re.compile(r"\b(?:if|to\s+(?:stay|be|keep|get|remain)|once|если|чтобы|когда)\b", _I)
+
+
+def find_false_goal_progress(text: Optional[str], payload: dict[str, Any]) -> Optional[str]:
+    """"Your goal is on track" while this month's plan is not put aside yet."""
+    goals = [goal for goal in payload.get("goal_plans") or [] if goal.get("left_to_save_minor")]
+    if not goals or not all((goal.get("plan_left_this_month_minor") or 0) > 0 for goal in goals):
+        return None
+    for item in _sentences(text or ""):
+        if re.search(rf"\b(?:{_PLANNED['goals']})\b", item, _I) and not _AIM_RE.search(item) and _says(item, _ON_PLAN_RE):
+            return item.strip()
+    return None
+
+
 _FILLER = (r"(?:to|for|the|all|both|your|of|these|those|this|month['’]s|unpaid|upcoming|remaining|monthly|even|cover|covering|pay|paying|meet|and|fund"
            r"|need|needed|you|money|cash|на|для|чтобы|того|и|все|всех|всё|ни|даже|ваш\w*|эти|этих|ещ[её]|одновременно|сразу|оплат\w+|закры\w+|покры\w+|выполн\w+"
            r"|неоплаченн\w+|чем|нужно|надо|требуется|необходимо|денег|этих|этой|суммы|оставш\w+|предстоящ\w+)")
@@ -538,6 +598,7 @@ _LINK = rf"(?:[\s,:(]+(?:{_FILLER}\b|{_AMOUNT}))*[\s,:(]+"
 _FROM_IT_RE = re.compile(
     rf"\b(?:out\s+of|from)\s+(?:this|that|it|these|which|(?:the\s+|these\s+|this\s+)?(?:{_AMOUNT}|{_FREE_NAME}))"
     rf"|\b(?:из|с)\s+(?:этой\s+суммы|этих\s+(?:денег|средств)|(?:них|не[её]|которых|которой)\b|(?:этих\s+|этой\s+)?(?:{_AMOUNT}|{_FREE_NAME}))", _I)
+_PART_OF_IT_RE = re.compile(r"\b(?:of\s+(?:which|them)|из\s+(?:них|не[её]|этих\s+(?:денег|средств)|этой\s+суммы))\b(?=[\s*_]*\d)", _I)
 _MUST_RE = re.compile(
     r"\b(?:must|(?:need|have|has|needs)\s+to|still|should|goes?|will\s+go|comes?|pay)\b"
     r"|\b(?:нужно|надо|необходимо|предстоит|прид[её]тся|должн\w+|следует|уйд[её]т|уйдут|пойд[её]т|пойдут|оплатите|отложите)\b", _I)
@@ -637,6 +698,10 @@ def find_double_counted(text: Optional[str], payload: dict[str, Any]) -> Optiona
                 return item.strip()
         for match in _BUT_MUST_RE.finditer(item):
             if about(match.start()) == "free" and planned.search(item[match.start() :]) and not already and not _DENIED_RE.search(item[match.start() :]):
+                return item.strip()
+        # "223,900 ₸ is free; 9,000 ₸ of them is left in the Health budget": the budgets are on top of it.
+        for match in _PART_OF_IT_RE.finditer(item):
+            if about(match.start()) == "free" and planned.search(item[match.end() : match.end() + 60]) and not already:
                 return item.strip()
         # 4. "The bills are not deducted yet".
         for match in _NOT_DEDUCTED_RE.finditer(item):

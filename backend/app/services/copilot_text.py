@@ -797,6 +797,7 @@ def _spending_text(facts: AuthoritativeCopilotFacts, lang: str) -> str:
 _CATEGORY_WORDS = (
     ("food", "еда", "продукты"), ("transport", "транспорт"), ("housing", "rent", "жильё", "аренда"),
     ("health", "здоровье"), ("subscriptions", "подписки"), ("clothes", "одежда"),
+    ("entertainment", "fun", "развлечения"), ("kids", "children", "дети"),
 )
 
 
@@ -809,8 +810,10 @@ def is_named(category: str, message: str) -> bool:
         if name in plain:
             names |= plain
     words = re.findall(r"[^\W\d_]+", message.casefold().replace("ё", "е"))
+    # Only Russian words change their endings. "Full" is not "Fun".
     return any(
-        word == item or (len(item) >= 3 and " " not in item and word.startswith(item[:-1]) and len(word) <= len(item) + 2)
+        word == item or word == item + "s" or item == word + "s"
+        or (len(item) >= 3 and not item.isascii() and " " not in item and word.startswith(item[:-1]) and len(word) <= len(item) + 2)
         for item in names
         for word in words
     ) or (" " in name and name in message.casefold().replace("ё", "е"))

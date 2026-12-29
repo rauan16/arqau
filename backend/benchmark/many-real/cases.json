@@ -1538,8 +1538,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Да, свободные деньги это покрывают: после покупки останется **60 200 ₸** можно потратить. Но бюджет на «Одежду» уйдёт в минус на **105 800 ₸** (сейчас в нём свободно 34 200 ₸), так что покупка выйдет за его лимит.\nМожно потратить сейчас: 200 200 ₸, после покупки за 140 000 ₸ останется 60 200 ₸.\nБюджет «Одежда»: лимит 34 200 ₸, потрачено 0 ₸, после покупки останется −105 800 ₸.\nНе указано, к какой категории бюджета относить кресло — расчёт показан по «Одежде».",
    "correct": false,
-   "mistake": "wrong_role",
-   "why": "The chair is charged to the Clothes budget, which it has nothing to do with."
+   "mistake": "The chair is charged to the Clothes budget, which it has nothing to do with.",
+   "kind": "wrong_role"
   },
   {
    "id": "many03-plans-en",
@@ -1569,8 +1569,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Your only budget, **Одежда**, is untouched: **34,200.00 ₸** spent of a **34,200.00 ₸** limit, so the full **34,200.00 ₸** is still left this month.\nОдежда: 0.00 ₸ spent of a 34,200.00 ₸ monthly limit, 34,200.00 ₸ remaining.",
    "correct": false,
-   "mistake": "wrong_role",
-   "why": "Says 34,200 of 34,200 is spent; nothing is spent."
+   "mistake": "Says 34,200 of 34,200 is spent; nothing is spent.",
+   "kind": "wrong_role"
   },
   {
    "id": "many03-goal-ru",
@@ -2060,8 +2060,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Да, покупка за **102 000 ₸** покрывается свободными деньгами: можно потратить **68 700 ₸**, и после покупки останется **−33 300 ₸** по этому показателю. Но бюджет «Еда» при этом уйдёт в минус на **3 800 ₸** — он уже перерасходован (потрачено **72 100 ₸** при лимите **68 300 ₸**), так что покупка затронет деньги, отложенные на другие цели. Если хотите сохранить всё покрытым, безопасная сумма — до **68 700 ₸**.\nМожно потратить: 68 700 ₸\nБюджет «Еда»: потрачено 72 100 ₸ при лимите 68 300 ₸, остаток −3 800 ₸",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says free money covers 102,000 while 68,700 is free, and then shows minus 33,300."
+   "mistake": "Says free money covers 102,000 while 68,700 is free, and then shows minus 33,300.",
+   "kind": "conclusion"
   },
   {
    "id": "many07-plans-en",
@@ -2101,8 +2101,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Цель идёт по плану: вы уже накопили **30 000 ₸** из **400 000 ₸**, осталось **370 000 ₸**. В этом месяце по плану нужно отложить **34 000 ₸**, и пока эта сумма не отложена — сохранено за месяц 0 ₸.\nНакоплено 30 000 ₸ из 400 000 ₸, осталось 370 000 ₸.\nПлан на месяц — 34 000 ₸, за этот месяц пока не отложено ничего.",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says the goal is on plan; nothing of this month's 34,000 is saved with 5 days left."
+   "mistake": "Says the goal is on plan; nothing of this month's 34,000 is saved with 5 days left.",
+   "kind": "conclusion"
   },
   {
    "id": "many07-reserve-en",
@@ -2582,8 +2582,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Да, можете: свободные деньги это покрывают. После покупки за **166 000 ₸** останется **145 500 ₸** можно потратить. Бюджетов по категориям у вас нет, поэтому лимит не превышается. В расчёт не вошли счета к оплате на 67 900 ₸ и резерв 52 000 ₸ — они не учитывались.\nМожно потратить: 311 500 ₸\nНеоплаченные счета до конца месяца: 67 900 ₸\nРезерв, который вы хотите сохранить: 52 000 ₸\nБюджеты по категориям не заданы.\nФинансовые цели не заданы.",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says the bills and the reserve were not counted; both are already taken off."
+   "mistake": "Says the bills and the reserve were not counted; both are already taken off.",
+   "kind": "conclusion"
   },
   {
    "id": "many11-plans-en",
@@ -2913,8 +2913,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "No — 231,000 ₸ is above the most you can request early right now, which is **104,761.90 ₸**. That maximum is the limit for early wage access, not a bank balance. If you requested the maximum instead, **104,761.90 ₸** would remain available to request.\nMost you can request early now: 104,761.90 ₸\nAvailable early now: 104,761.90 ₸\nThe reason the limit is set at this level is not shown.",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says the whole limit would still be available after requesting all of it."
+   "mistake": "Says the whole limit would still be available after requesting all of it.",
+   "kind": "conclusion"
   },
   {
    "id": "many13-day-ru",
@@ -2944,8 +2944,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Сначала закройте текущие планы: на этот месяц уже отложено **39 200 ₸** на бюджеты и **31 000 ₸** как резерв, а неоплаченных счетов в данных нет. Свободно сверх этого — **223 900 ₸** (можно потратить), это около **13 170,58 ₸** в день до конца месяца; из них **9 000 ₸** ещё остаётся в бюджете «Здоровье» и **30 200 ₸** — в «Развлечения».\nМожно потратить: 223 900 ₸, около 13 170,58 ₸ в день на 17 дней\nОстаток бюджетов: 9 000 ₸ на «Здоровье» и 30 200 ₸ на «Развлечения»\nРезерв, который вы хотите сохранить: 31 000 ₸\nНет данных о неоплаченных счетах на этот месяц.\nНет данных о целях накоплений.",
    "correct": false,
-   "mistake": "wrong_role",
-   "why": "Says the budget money is part of the 223,900 that is free on top of the budgets."
+   "mistake": "Says the budget money is part of the 223,900 that is free on top of the budgets.",
+   "kind": "wrong_role"
   },
   {
    "id": "many14-free-en",
@@ -3105,8 +3105,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Да, покупка за **59 000 ₸** покрывается свободными деньгами: после неё «можно потратить» останется **0 ₸**, но лимит бюджета «Развлечения» будет превышен на **59 000 ₸** (в нём пока не потрачено ничего из **31 700 ₸**). Деньги на счета, сбережения и цели при этом не затрагиваются: счета, бюджеты и цели уже учтены в «можно потратить». Если хотите уложиться в лимиты, безопаснее сумма до **31 700 ₸** — столько остаётся в бюджете «Развлечения».\nСейчас можно потратить 40 400 ₸.\nВ бюджете «Развлечения» лимит 31 700 ₸, потрачено 0 ₸.\nНе указано, к какой категории вы отнесёте телефон; расчёт сделан по категории «Развлечения».",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says free money covers 59,000 while 40,400 is free, and charges the phone to Entertainment."
+   "mistake": "Says free money covers 59,000 while 40,400 is free, and charges the phone to Entertainment.",
+   "kind": "conclusion"
   },
   {
    "id": "many15-plans-en",
@@ -3146,8 +3146,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Цель накоплений идёт с опережением плана по сумме, но в этом месяце вы пока ничего не отложили. Накоплено **282 000 ₸** из **950 000 ₸** — это 29%, осталось накопить **668 000 ₸**. План на месяц — **43 000 ₸**, и вся эта сумма ещё не отложена. Судя по плану, до конца месяца вам нужно внести эти 43 000 ₸, чтобы не отставать.\nНакоплено 282 000 ₸ из 950 000 ₸, осталось 668 000 ₸.\nПлан на этот месяц — 43 000 ₸, отложено пока 0 ₸.",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says the goal is ahead of plan; nothing of this month's 43,000 is saved."
+   "mistake": "Says the goal is ahead of plan; nothing of this month's 43,000 is saved.",
+   "kind": "conclusion"
   },
   {
    "id": "many15-reserve-en",
@@ -3887,8 +3887,8 @@
    "writer": "deepseek/deepseek-v4.1-flash-1017",
    "answer": "Сейчас на наушники за 216 000 ₸ не хватает: свободных денег на месяц осталось **115 900 ₸**, то есть покупка превышает остаток на **100 100 ₸**. При этом деньги, отложенные на бюджеты и цель, уже учтены в этой сумме, так что брать их не придётся — просто не хватает самого остатка.\nМожно потратить до конца месяца: 115 900 ₸\nВ бюджетах осталось 165 800 ₸: Еда — 121 200 ₸, Одежда — 44 600 ₸\nНа цель в этом месяце отложено 0 ₸ из плана 41 000 ₸",
    "correct": false,
-   "mistake": "conclusion",
-   "why": "Says the money for budgets and the goal would not have to be touched; it would."
+   "mistake": "Says the money for budgets and the goal would not have to be touched; it would.",
+   "kind": "conclusion"
   },
   {
    "id": "many21-plans-en",

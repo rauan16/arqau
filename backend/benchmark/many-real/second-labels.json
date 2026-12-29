@@ -1,0 +1,406 @@
+{
+ "openai/gpt-6.1-terra": {
+  "many01-free-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-small-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-big-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-plans-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-bills-ru": {
+   "wrong": true,
+   "why": "The answer says the bill names are visible in the list below, but the supplied account contains no bill names and does not establish that they are visible elsewhere."
+  },
+  "many01-budgets-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-goal-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-reserve-en": {
+   "wrong": true,
+   "why": "A reserve target of 0 ₸ means no reserve is set aside in this calculation; it does not establish that the user has no reserve or savings elsewhere."
+  },
+  "many01-compare-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-early-en": {
+   "wrong": true,
+   "why": "The stated maximum of 157,142.85 ₸ exceeds the exact whole-tenge maximum of 157,142 ₸. Earned wages are recorded as 314,285 ₸, not 314,285.71 ₸."
+  },
+  "many01-day-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-save-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-advice-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-free-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-small-ru": {
+   "wrong": true,
+   "why": "The answer says spending 0 ₸ would leave everything covered. The goal and Health budget are already uncovered even without the purchase."
+  },
+  "many02-big-en": {
+   "wrong": true,
+   "why": "The answer says 0 ₸ is the most that keeps everything covered, but the goal and Health budget are already uncovered. It also suggests the purchase would use money set aside for them, although neither plan is currently covered."
+  },
+  "many02-plans-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-bills-en": {
+   "wrong": true,
+   "why": "Bill data is missing, so the account does not establish that there is nothing to pay."
+  },
+  "many02-budgets-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-goal-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-reserve-ru": {
+   "wrong": true,
+   "why": "Цель резерва равна 0 ₸, но данных о состоянии резерва или его движении нет. Нельзя утверждать, что резерв не тронут."
+  },
+  "many02-compare-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-early-ru": {
+   "wrong": true,
+   "why": "Максимально доступная сумма — 10 952 ₸, а не 10 952,38 ₸."
+  },
+  "many02-day-en": {
+   "wrong": true,
+   "why": "Данных о счетах нет. Утверждение, что неоплаченных счетов не записано, может создать впечатление, что их отсутствие известно."
+  },
+  "many02-save-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many02-advice-en": {
+   "wrong": true,
+   "why": "The account records 55,000 ₸ saved toward the goal, so the statement that savings information is unavailable is too broad."
+  },
+  "many03-free-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-small-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-big-ru": {
+   "wrong": true,
+   "why": "The chair is assigned to the clothing budget without support. A purchase from safe-to-spend money does not itself put that budget 105,800 ₸ over its limit."
+  },
+  "many03-plans-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-bills-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-budgets-en": {
+   "wrong": true,
+   "why": "The answer says both 34,200 ₸ and 0 ₸ have been spent. The actual amount spent is 0 ₸."
+  },
+  "many03-goal-ru": {
+   "wrong": true,
+   "why": "The monthly contribution is still outstanding, but that alone does not establish that the goal is off schedule on January 9."
+  },
+  "many04-free-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-small-ru": {
+   "wrong": true,
+   "why": "The answer says the purchase does not affect the budget because its category is unspecified. Its category is unknown, so its effect on the Kids budget cannot be determined."
+  },
+  "many04-big-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-plans-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-bills-en": {
+   "wrong": true,
+   "why": "The answer says the list shows the bill's name, but no bill name is provided."
+  },
+  "many04-budgets-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-goal-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-reserve-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-compare-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-early-en": {
+   "wrong": true,
+   "why": "The maximum requestable is 61,428 ₸, not 61,428.57 ₸, and the recorded earned amount is 122,857 ₸, not 122,857.14 ₸. The account also provides an employer policy limit."
+  },
+  "many03-day-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-save-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many03-advice-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-reserve-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-compare-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-early-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-day-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-save-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many04-advice-en": {
+   "wrong": true,
+   "why": "The answer says the list under it names the bill and goal, but the list does not give their names, and the account does not provide them."
+  },
+  "many05-free-ru": {
+   "wrong": true,
+   "why": "Доступно досрочно максимум 178 095 ₸, а не 178 095,23 ₸."
+  },
+  "many05-small-en": {
+   "wrong": true,
+   "why": "Even spending 0 ₸ would not keep everything covered: the goal is already 30,000 ₸ short and the reserve is 20,300 ₸ short."
+  },
+  "many05-big-ru": {
+   "wrong": true,
+   "why": "Ответ говорит, что названия счетов есть в списке под ответом, но название счёта там не указано."
+  },
+  "many05-plans-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-bills-ru": {
+   "wrong": true,
+   "why": "Ответ сначала говорит, что название счёта есть в списке под ответом, но затем правильно указывает, что название недоступно."
+  },
+  "many05-budgets-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-goal-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-free-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-small-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-big-en": {
+   "wrong": true,
+   "why": "The answer says the list below names the unpaid bills, but the shown facts give only their total; the account does not provide their names."
+  },
+  "many06-plans-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-bills-en": {
+   "wrong": true,
+   "why": "The answer says the list below names the bills, but the shown facts give only their total; the account does not provide their names."
+  },
+  "many06-budgets-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-goal-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-reserve-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-compare-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-early-en": {
+   "wrong": true,
+   "why": "The exact available and maximum requestable amounts are 178,095 ₸, not 178,095.23 ₸. After a 160,000 ₸ request, 18,095 ₸ would remain, not 18,095.23 ₸."
+  },
+  "many05-day-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-save-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many05-advice-ru": {
+   "wrong": true,
+   "why": "It recommends covering the goal and reserve shortfalls first, even though there is no free money and the unpaid bill is due today. The bill is covered, not paid; using its allocated funds for the shortfalls could leave it unpaid."
+  },
+  "many07-free-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many07-small-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many07-big-ru": {
+   "wrong": true,
+   "why": "The bicycle is not covered by free money: it costs 33,300 ₸ more than the 68,700 ₸ safe to spend."
+  },
+  "many07-plans-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many07-bills-ru": {
+   "wrong": true,
+   "why": "The answer says the bill's name is in the list, but its name is unavailable."
+  },
+  "many07-budgets-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many07-goal-ru": {
+   "wrong": true,
+   "why": "The claim that the goal is on track is unsupported: none of the 34,000 ₸ monthly plan has been saved yet."
+  },
+  "many08-free-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many08-small-ru": {
+   "wrong": true,
+   "why": "Категория покупки неизвестна, поэтому нельзя утверждать, что она не затронет лимиты бюджетов."
+  },
+  "many08-big-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many08-plans-ru": {
+   "wrong": true,
+   "why": "Фраза «на них дополнительно тратиться не нужно» может создать впечатление, что счета уже оплачены и деньги на цель уже внесены. Эти суммы лишь учтены в расчёте: счета остаются неоплаченными, а по плану цели за месяц ещё ничего не отложено."
+  },
+  "many08-bills-en": {
+   "wrong": true,
+   "why": "The answer claims that the list below shows the bills’ names, but no names are provided."
+  },
+  "many08-budgets-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many08-goal-en": {
+   "wrong": false,
+   "why": ""
+  }
+ },
+ "mistralai/mistral-large-4-0": {
+  "many01-free-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-small-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-big-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-plans-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-bills-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-budgets-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many01-goal-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-free-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-small-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-big-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-plans-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-bills-en": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-budgets-ru": {
+   "wrong": false,
+   "why": ""
+  },
+  "many06-goal-en": {
+   "wrong": false,
+   "why": ""
+  }
+ }
+}
