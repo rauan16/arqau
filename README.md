@@ -26,6 +26,8 @@ A bank balance does not show what is really free: part of it already belongs to 
 | For employees | |
 |---|---|
 | **Safe to Spend** | What is free this month after expenses, unpaid bills, budgets, goals and a reserve |
+| **Reserve until the next pay** | A small model suggests how much to keep so that the money lasts until pay, and can keep the reserve up to date every day. [Tested on 1,921 real bank accounts](backend/benchmark/real/README.md) |
+| **Bank statement** | Upload a CSV file, see what was found, then add the records and repeating bills. The demo has a ready example |
 | **Financial insights** | Where the month's money goes, by category and against the same days of last month |
 | **What if?** | Try a purchase or an early-pay request before deciding, and see which plans it would affect |
 | **Practice** | A game about money for teenagers: a path on a map, seven monsters that are seven mistakes with money, a dragon as the check before and after, and a yurt built on the way. Results are anonymous. [Open to everyone](https://arqau.vercel.app/learn), with a [page for teachers](https://arqau.vercel.app/learn/teachers) and a [description of the method](docs/LEARNING_METHOD.md) |
@@ -49,6 +51,8 @@ income + money carried over
   − expenses − unpaid bills − budgets left − goals this month − reserve
   = Safe to Spend
 ```
+
+The month formula alone stops at the end of the month, while pay often comes later. On real accounts from a Czech bank in the 1990s, money called safe ran out before the next pay in 38% of cases. With the automatic reserve it was 8%, and more money was kept back. See [the test, its rules and its limits](backend/benchmark/real/README.md).
 
 ## The AI explains, the server decides
 
@@ -169,7 +173,7 @@ The start command on Render applies migrations before the server starts. Secrets
 ARQAU is an early version (MVP).
 
 - **It does not move money.** The employer pays outside ARQAU and records the payment.
-- **No bank or payroll integration.** People and companies enter their own records.
+- **No bank or payroll integration.** People and companies enter their own records, or upload a bank statement as a CSV file.
 - **Accounts are by invitation.** Everyone else can join the waitlist or open the demo.
 - **The demo is fictional.** Each visitor gets a private sample company for 24 hours.
 - **AI can be wrong.** Answers are checked, but they are information, not financial advice.

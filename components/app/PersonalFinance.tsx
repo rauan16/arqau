@@ -1,8 +1,8 @@
 "use client";
 
-import { CheckCircle2, Plus, RefreshCw } from "lucide-react";
+import { CheckCircle2, FileUp, Plus, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError, type Budget, type FinanceSummary, type FinancialSettings, type Goal, type PlannedBill, type Transaction } from "@/lib/api";
+import { api, ApiError, type Budget, type FinanceSummary, type FinancialSettings, type Goal, type PlannedBill, type ReserveAdvice, type Transaction } from "@/lib/api";
 import { errorText, todayInKazakhstan } from "@/lib/appText";
 import { useLocale, useText } from "@/lib/language-context";
 import { capitalized, monthLabel } from "@/lib/month";
@@ -10,6 +10,7 @@ import { BillTask, BudgetTask, GoalTask, PayTask, SavingTask, SettingTask, Trans
 import FinanceHistory, { uniqueCategories } from "./finance/History";
 import FinanceOverview from "./finance/Overview";
 import { Bills, Budgets, Goals } from "./finance/Plans";
+import StatementTask from "./finance/Statement";
 import { ErrorNote, PageHeader, panel, Skeleton, smallButton, smallPrimary } from "./ui";
 
 interface Data {
@@ -19,6 +20,8 @@ interface Data {
   goals: Goal[];
   bills: PlannedBill[];
   settings: FinancialSettings;
+  /** null: could not be loaded. The page works without it. */
+  advice: ReserveAdvice | null;
 }
 type View = "history" | "bills" | "goals" | "budgets";
 
@@ -48,14 +51,15 @@ export default function PersonalFinancePage() {
   const load = useCallback(async () => {
     const turn = ++lastLoad.current;
     try {
-      const [summary, budgets, goals, bills, settings, ...lists] = await Promise.all([
+      const [summary, budgets, goals, bills, settings, advice, ...lists] = await Promise.all([
         api.finance.getSummary(), api.finance.getBudgets(), api.finance.getGoals(), api.finance.getBills(), api.financial.getSettings(),
+        api.finance.getReserveAdvice().catch(() => null),
         ...Array.from({ length: pages.current }, (_, page) => api.finance.getTransactions(PAGE, page * PAGE)),
       ]);
       // A slower, older answer must not replace a newer one.
       if (turn !== lastLoad.current) return;
       const transactions = [...new Map(lists.flat().map((item) => [item.id, item])).values()];
-      setData({ summary, budgets, goals, bills, settings, transactions });
+      setData({ summary, budgets, goals, bills, settings, advice, transactions });
       setLoadError(null);
       if (jump.current && window.location.hash === "#plans") setView("bills");
     } catch (e) {
@@ -128,7 +132,7 @@ export default function PersonalFinancePage() {
     );
   }
 
-  const { summary, transactions, budgets, goals, bills, settings } = data;
+  const { summary, transactions, budgets, goals, bills, settings, advice } = data;
   const month = (summary.month_start ?? todayInKazakhstan()).slice(0, 7);
   const overdue = bills.filter((bill) => bill.status === "overdue").length;
   // Existing categories, so an expense lands in the budget it belongs to.
@@ -146,13 +150,15 @@ export default function PersonalFinancePage() {
         <div className="flex flex-wrap gap-2">
           <HeaderButton style={smallPrimary} icon={<Plus size={15} />} text={tx("Add expense", "Добавить расход")} short={tx("Expense", "Расход")} onClick={() => open({ kind: "transaction", type: "expense" })} />
           <HeaderButton icon={<Plus size={15} />} text={tx("Add income", "Добавить доход")} short={tx("Income", "Доход")} onClick={() => open({ kind: "transaction", type: "income" })} />
-          <HeaderButton icon={<RefreshCw size={14} />} text={tx("Refresh", "Обновить")} onClick={() => void load()} />
+          <HeaderButton icon={<FileUp size={15} />} text={tx("Upload a statement", "Загрузить выписку")} short={tx("Statement", "Выписка")} onClick={() => open({ kind: "statement" })} />
+          <HeaderButton style={`${smallButton} max-sm:hidden`} icon={<RefreshCw size={14} />} text={tx("Refresh", "Обновить")} onClick={() => void load()} />
         </div>
       </PageHeader>
       <ErrorNote text={failure} onRetry={() => void load()} />
 
       <FinanceOverview
-        summary={summary} settings={settings} overdue={overdue} open={open}
+        summary={summary} settings={settings} advice={advice} overdue={overdue} busy={busy} open={open}
+        onAutomatic={(on) => void save(() => api.financial.updateSettings({ reserve_auto: on }), on ? tx("ARQAU now works the reserve out every day.", "Теперь ARQAU считает резерв каждый день.") : tx("The reserve you entered is used again.", "Снова действует резерв, который вы ввели."))}
         onShowBills={() => { setView("bills"); requestAnimationFrame(() => plans.current?.scrollIntoView({ block: "start" })); }}
       />
 
@@ -185,6 +191,7 @@ export default function PersonalFinancePage() {
       {task?.kind === "budget" && <BudgetTask {...props} item={task.item} categories={spending} />}
       {task?.kind === "goal" && <GoalTask {...props} item={task.item} />}
       {task?.kind === "saving" && <SavingTask {...props} item={task.item} />}
+      {task?.kind === "statement" && <StatementTask {...props} />}
       {(task?.kind === "reserve" || task?.kind === "carried") && <SettingTask {...props} kind={task.kind} settings={settings} />}
 
       <div role="status" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
@@ -194,7 +201,7 @@ export default function PersonalFinancePage() {
   );
 }
 
-/** Shorter on phones, so all three stay on one line. */
+/** Shorter on phones, so they stay on one line. */
 function HeaderButton({ icon, text, short, style = smallButton, onClick }: {
   icon: React.ReactNode; text: string; short?: string; style?: string; onClick: () => void;
 }) {

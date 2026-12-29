@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import local_date
 from app.models import Budget, FinancialSettings, Goal, PlannedBill, Transaction
+from app.services.pay_outlook import HISTORY_DAYS, Flow, PayOutlook, pay_outlook
 
 # Purchase scenario outcomes.
 PURCHASE_FITS = "fits"
@@ -325,18 +326,78 @@ async def load_money_overview(db: AsyncSession, user_id: str, as_of: date) -> Mo
         )
     ).scalars().all()
     goals = (await db.execute(select(Goal).where(Goal.user_id == user_id))).scalars().all()
+    settings = await db.get(FinancialSettings, user_id)
     overview = summarize(
         (Entry(t.type, t.amount_minor, t.category or "", _entry_day(t)) for t in transactions),
         budgets,
         as_of,
         bills,
         goals,
-        await db.get(FinancialSettings, user_id),
+        settings,
     )
+    if settings and settings.reserve_auto:
+        advice = await load_reserve_advice(db, user_id, overview, bills)
+        if advice.reserve_minor is not None:  # otherwise the reserve the person typed stays
+            overview = replace(overview, reserve_minor=advice.reserve_minor)
     if overview.has_transactions:
         return overview
     has_any = await db.scalar(select(exists().where(Transaction.user_id == user_id)))
     return replace(overview, has_transactions=bool(has_any))
+
+
+@dataclass(frozen=True)
+class ReserveAdvice:
+    outlook: PayOutlook
+    # Bills and budgets already cover a part of the need. The reserve is the rest.
+    covered_minor: int = 0
+    # None when there is no outlook.
+    reserve_minor: Optional[int] = None
+
+
+async def load_reserve_advice(
+    db: AsyncSession, user_id: str, overview: MoneyOverview, bills: Iterable[PlannedBill]
+) -> ReserveAdvice:
+    """The reserve with which the money should last until the next pay."""
+    since = overview.as_of - timedelta(days=HISTORY_DAYS)
+    rows = (
+        await db.execute(
+            select(Transaction).where(
+                Transaction.user_id == user_id,
+                or_(Transaction.date >= since.isoformat(), Transaction.date.is_(None)),
+            )
+        )
+    ).scalars().all()
+    flows = [
+        Flow(day, t.amount_minor if t.type == "income" else -t.amount_minor)
+        for t in rows
+        if (day := _entry_day(t)) and since <= day <= overview.as_of
+    ]
+    outlook = pay_outlook(flows, overview.as_of, max(0, overview.money_left_minor))
+    return reserve_advice(outlook, overview, bills)
+
+
+def reserve_advice(outlook: PayOutlook, overview: MoneyOverview, bills: Iterable[PlannedBill]) -> ReserveAdvice:
+    covered = overview.bills_minor + overview.set_aside_minor
+    if outlook.need_minor is None or outlook.next_pay is None:
+        return ReserveAdvice(outlook, covered)
+    # The person may know of a bill that the records do not show yet.
+    known = sum(_owed_before(bill, outlook.next_pay) for bill in bills)
+    need = max(outlook.need_minor, known)
+    step = 10_000  # whole hundreds of tenge, upwards
+    reserve = -(-max(0, need - covered) // step) * step
+    return ReserveAdvice(replace(outlook, need_minor=need), covered, reserve)
+
+
+def _owed_before(bill: PlannedBill, day: date) -> int:
+    if bill.paid_on and not bill.repeats_monthly:
+        return 0
+    due, payments = bill.due_date, 0
+    while due < day:
+        payments += 1
+        if not bill.repeats_monthly:
+            break
+        due = next_month_due(due, bill.due_day)
+    return bill.amount_minor * payments
 
 
 @dataclass(frozen=True)

@@ -32,9 +32,5 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - name: Install dependencies
         run: python -m pip install -r requirements.txt -r requirements-dev.txt
-      - name: Create legacy SQLite fixture for migration tests
-        env:
-          DATABASE_URL: sqlite+aiosqlite:///./arqau.db
-        run: python -m alembic upgrade 20260911_0001
       - name: Run backend tests
         run: python -m pytest -q

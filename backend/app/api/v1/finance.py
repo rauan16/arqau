@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
@@ -7,10 +9,10 @@ from app.models import User, Transaction, Budget, Goal, PlannedBill
 from app.schemas.finance import (
     TransactionCreate, TransactionResponse, FinanceSummary,
     BudgetCreate, BudgetResponse, BudgetUpdate, GoalCreate, GoalResponse, GoalUpdate,
-    TransactionUpdate, PlannedBillCreate, PlannedBillPayment, PlannedBillResponse, PlannedBillUpdate,
+    ReserveAdviceResponse, TransactionUpdate, PlannedBillCreate, PlannedBillPayment, PlannedBillResponse, PlannedBillUpdate,
 )
 from app.schemas.types import MAX_AMOUNT_MINOR
-from app.services.money_overview import category_key, load_money_overview, month_key, next_month_due
+from app.services.money_overview import category_key, load_money_overview, load_reserve_advice, month_key, next_month_due
 from app.api.v1.auth import get_current_user
 import uuid
 
@@ -51,6 +53,25 @@ async def get_summary(current_user: User = Depends(get_current_user), db: AsyncS
         safe_to_spend_minor=month.safe_to_spend_minor,
         safe_to_spend_per_day_minor=month.safe_to_spend_per_day_minor,
         days_left_in_month=month.days_left,
+    )
+
+
+@router.get("/finance/reserve-advice", response_model=ReserveAdviceResponse)
+async def get_reserve_advice(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    overview = await load_money_overview(db, current_user.id, local_today())
+    bills = (await db.execute(select(PlannedBill).where(PlannedBill.user_id == current_user.id))).scalars().all()
+    advice = await load_reserve_advice(db, current_user.id, overview, bills)
+    safe = None
+    if advice.reserve_minor is not None:
+        safe = replace(overview, reserve_minor=advice.reserve_minor).safe_to_spend_minor
+    return ReserveAdviceResponse(
+        status=advice.outlook.status,
+        next_pay=advice.outlook.next_pay,
+        usual_pay_minor=advice.outlook.usual_pay_minor,
+        need_minor=advice.outlook.need_minor,
+        covered_minor=advice.covered_minor,
+        reserve_minor=advice.reserve_minor,
+        safe_to_spend_minor=safe,
     )
 
 

@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Index, JSON, String, Text, UniqueConstraint, event, text, true
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Index, JSON, String, Text, UniqueConstraint, event, text, true, false
 from sqlalchemy.orm import relationship, Mapped
 from datetime import datetime
 from uuid import uuid4
@@ -171,6 +171,8 @@ class FinancialSettings(Base):
     user_id = Column(String, ForeignKey("users.id"), primary_key=True)
     # NULL means never set, which is different from a reserve of zero.
     reserve_minor = Column(Integer, nullable=True)
+    # True: ARQAU works the reserve out every day, so that money lasts until the next pay.
+    reserve_auto = Column(Boolean, nullable=False, default=False, server_default=false())
     # Money left from the previous month, valid only for `carried_over_month`.
     carried_over_minor = Column(Integer, nullable=True)
     carried_over_month = Column(String(7), nullable=True)

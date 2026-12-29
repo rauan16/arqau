@@ -3,11 +3,12 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import PersonalFinancePage from "@/components/app/PersonalFinance";
 import { owedPayments } from "@/components/app/finance/Plans";
+import { decode } from "@/components/app/finance/Statement";
 import { ApiError, type PlannedBill, type Transaction } from "@/lib/api";
 import { LanguageProvider } from "@/lib/language-context";
 
 const server = vi.hoisted(() => {
-  const names = ["getSummary", "getTransactions", "getBudgets", "getGoals", "getBills", "getSettings", "createTransaction", "updateTransaction", "deleteTransaction", "createBudget", "updateBudget", "deleteBudget", "createGoal", "updateGoal", "deleteGoal", "createBill", "updateBill", "payBill", "deleteBill", "updateSettings"];
+  const names = ["getSummary", "getTransactions", "getBudgets", "getGoals", "getBills", "getSettings", "createTransaction", "updateTransaction", "deleteTransaction", "createBudget", "updateBudget", "deleteBudget", "createGoal", "updateGoal", "deleteGoal", "createBill", "updateBill", "payBill", "deleteBill", "updateSettings", "getReserveAdvice", "getStatementExample", "previewStatement", "importStatement"];
   return Object.fromEntries(names.map((name) => [name, vi.fn()]));
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
@@ -35,6 +36,13 @@ const ITEMS: Transaction[] = [
 const RENT: PlannedBill = { id: "b1", title: "Rent", amount_minor: 2_000_000, category: "Home", due_date: "2026-02-15", repeats_monthly: true, paid_on: null, status: "overdue" };
 const NET: PlannedBill = { id: "b2", title: "Net", amount_minor: 500_000, category: null, due_date: "2026-04-01", repeats_monthly: true, paid_on: "2026-03-01", status: "due" };
 const GOAL = { id: "g1", user_id: "u", title: "Trip", target_minor: 10_000_000, current_minor: 2_500_000, status: "active", progress_pct: 25, monthly_plan_minor: 1_000_000, saved_this_month_minor: 0 };
+const ADVICE = { status: "ready", next_pay: "2026-03-10", usual_pay_minor: 30_000_000, need_minor: 9_000_000, covered_minor: 6_000_000, reserve_minor: 3_000_000, safe_to_spend_minor: 15_500_000 };
+const FOUND = {
+  first_day: "2025-08-01", last_day: "2026-03-01", found: 12, new: 11, duplicates: 1, skipped: 0, income_minor: 40_000_000, expense_minor: 9_000_000,
+  balance_minor: 7_700_000, pay_status: "ready", usual_pay_minor: 30_000_000, next_pay: "2026-03-10", replaces: false,
+  bills: [{ title: "Flat", amount_minor: 1_400_000, due_date: "2026-03-05" }, { title: "Loan", amount_minor: 200_000, due_date: "2026-03-07" }],
+  newest: [{ date: "2026-03-01", amount_minor: -90_000, text: "Bakery", category: "Food" }],
+};
 const BUDGET = { id: "l1", user_id: "u", category: "Food", limit_minor: 7_000_000, spent_minor: 5_000_000, remaining_minor: 2_000_000, period: "monthly" };
 
 let host: HTMLDivElement;
@@ -55,6 +63,7 @@ beforeEach(() => {
   server.getBudgets.mockResolvedValue([BUDGET]);
   server.getGoals.mockResolvedValue([GOAL]);
   server.getBills.mockResolvedValue([NET, RENT]);
+  server.getReserveAdvice.mockResolvedValue(ADVICE);
   server.getSettings.mockResolvedValue({ reserve_minor: 3_000_000, carried_over_minor: 1_000_000, month: "2026-03-01" });
   host = document.body.appendChild(document.createElement("div"));
 });
@@ -90,6 +99,59 @@ const rows = () => [...host.querySelectorAll("section:has(input[type=search]) li
 
 describe.each(["en", "ru"] as const)("Finance in %s", (locale) => {
   const T = (en: string, ru: string) => (locale === "en" ? en : ru);
+
+  it("offers the reserve until pay, and turns it on only when asked", async () => {
+    await show(locale);
+    expect(text()).toMatch(/90.000 ₸/);
+    expect(text()).toMatch(/155.000 ₸/);
+    expect(server.updateSettings).not.toHaveBeenCalled();
+    server.getSettings.mockResolvedValue({ reserve_minor: null, reserve_auto: true, carried_over_minor: null, month: "2026-03-01" });
+    await press(T("Keep it automatic", "Считать автоматически"));
+    expect(server.updateSettings).toHaveBeenCalledWith({ reserve_auto: true });
+    expect(text()).toContain(T("Reserve, automatic", "Резерв, автоматический"));
+    await press(T("Set it by hand", "Задать вручную"));
+    expect(server.updateSettings).toHaveBeenLastCalledWith({ reserve_auto: false });
+  });
+
+  it("says why there is no advice, and works without the advice at all", async () => {
+    server.getReserveAdvice.mockResolvedValue({ ...ADVICE, status: "too_short", next_pay: null, need_minor: null, reserve_minor: null, safe_to_spend_minor: null });
+    await show(locale);
+    expect(text()).toContain(T("three full months", "за три полных месяца"));
+    expect(text()).not.toContain(T("Keep it automatic", "Считать автоматически"));
+    unmount();
+    server.getReserveAdvice.mockRejectedValue(new ApiError("Not Found", 404));
+    await show(locale);
+    expect(text()).toMatch(/160.000 ₸/);
+  });
+
+  it("shows what a statement holds before anything is added", async () => {
+    server.getStatementExample.mockResolvedValue({ content: "Date;Amount" });
+    server.previewStatement.mockResolvedValue(FOUND);
+    await show(locale);
+    await press(T("Upload a statement", "Загрузить выписку"));
+    await press(T("Try an example", "Попробовать на примере"), dialog()!);
+    expect(server.getStatementExample).toHaveBeenCalledWith(locale);
+    expect(dialog()!.textContent).toContain("Bakery");
+    expect(server.importStatement).not.toHaveBeenCalled();
+    const [flat] = dialog()!.querySelectorAll<HTMLInputElement>("fieldset input");
+    await act(async () => flat.click());
+    await press(T("Add records: 11", "Добавить записи: 11"), dialog()!);
+    expect(server.importStatement).toHaveBeenCalledWith({ content: "Date;Amount", bills: [200_000], use_balance: true });
+    expect(dialog()).toBeNull();
+  });
+
+  it("explains a file that cannot be read", async () => {
+    server.getStatementExample.mockResolvedValue({ content: "x" });
+    server.previewStatement.mockRejectedValue(new ApiError("No complete records were found in the file.", 422));
+    await show(locale);
+    await press(T("Upload a statement", "Загрузить выписку"));
+    await press(T("Try an example", "Попробовать на примере"), dialog()!);
+    expect(dialog()!.textContent).toContain(T("No complete records were found in the file.", "В файле не нашлось ни одной полной записи."));
+    server.getStatementExample.mockResolvedValue({ content: "ы".repeat(40_000) });
+    await press(T("Try an example", "Попробовать на примере"), dialog()!);
+    expect(server.previewStatement).toHaveBeenCalledTimes(1);
+    expect(dialog()!.textContent).toContain(T("too large", "слишком большой"));
+  });
 
   it("shows the server's figures and no form on the page", async () => {
     await show(locale);
@@ -272,4 +334,9 @@ it("counts the unpaid payments of a monthly bill", () => {
   expect(owedPayments({ ...RENT, due_date: "2025-12-31" }, "2026-03")).toBe(4);
   expect(owedPayments({ ...RENT, repeats_monthly: false }, "2026-03")).toBe(1);
   expect(owedPayments(NET, "2026-03")).toBe(1);
+});
+
+it("reads files in the old Windows encoding too", () => {
+  expect(decode(new TextEncoder().encode("Дата").buffer as ArrayBuffer)).toBe("Дата");
+  expect(decode(new Uint8Array([0xc4, 0xe0, 0xf2, 0xe0]).buffer)).toBe("Дата");
 });

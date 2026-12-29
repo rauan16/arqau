@@ -61,7 +61,7 @@ FILMS: Text = ("Кино и музыка", "Films and music")
 SHOP: Text = ("Супермаркет", "Supermarket")
 TICKETS: Text = ("Проездной и такси", "Travel card and taxi")
 
-# (kind, day, category, merchant, tenge), this month first, then the two before.
+# (kind, day, category, merchant, tenge), this month first, then the three before.
 # Last month 15,000 was paid early, so this month's pay is 15,000 less.
 MONTHS: tuple[tuple[tuple[str, int, Text, Text, int], ...], ...] = (
     (
@@ -90,6 +90,15 @@ MONTHS: tuple[tuple[tuple[str, int, Text, Text, int], ...], ...] = (
         ("expense", 7, FOOD, SHOP, 82_600),
         ("expense", 10, TRAVEL, TICKETS, 15_400),
         ("expense", 18, HEALTH, ("Стоматолог", "Dentist"), 35_000),
+    ),
+    # Three full months are the least that show a regular pay.
+    (
+        ("income", 1, SALARY, LEGAL_NAME, 420_000),
+        ("expense", 1, RENT, FLAT, 120_000),
+        ("expense", 1, SUBSCRIPTIONS, FILMS, 6_900),
+        ("expense", 6, FOOD, SHOP, 77_400),
+        ("expense", 11, TRAVEL, TICKETS, 16_800),
+        ("expense", 20, CLOTHES, ("Обувь", "Shoes"), 27_500),
     ),
 )
 BUDGETS = ((FOOD, 90_000), (TRAVEL, 25_000))

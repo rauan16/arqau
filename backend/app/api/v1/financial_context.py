@@ -140,6 +140,7 @@ def _settings_response(row: Optional[FinancialSettings]) -> FinancialSettingsRea
     current = row is not None and row.carried_over_month == month
     return FinancialSettingsRead(
         reserve_minor=row.reserve_minor if row else None,
+        reserve_auto=bool(row and row.reserve_auto),
         carried_over_minor=row.carried_over_minor if current else None,
         month=month,
     )
@@ -168,6 +169,8 @@ async def update_financial_settings(
             pass  # A parallel request created it first.
         row = await db.get(FinancialSettings, user_id)
     changes = data.model_dump(exclude_unset=True)
+    if "reserve_minor" in changes:  # a typed reserve replaces the automatic one
+        changes.setdefault("reserve_auto", False)
     if "carried_over_minor" in changes:
         changes["carried_over_month"] = month_key(local_today())
     for key, value in changes.items():

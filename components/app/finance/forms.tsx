@@ -15,6 +15,7 @@ export type Task =
   | { kind: "budget"; item?: Budget }
   | { kind: "goal"; item?: Goal }
   | { kind: "saving"; item: Goal }
+  | { kind: "statement" }
   | { kind: "reserve" }
   | { kind: "carried" };
 
@@ -380,7 +381,7 @@ export function SettingTask({ kind, settings, ...task }: TaskProps & { kind: "re
         first amount={amount} placeholder={tx("Not set", "Не указано")} disabled={task.busy}
         label={reserve ? tx("Reserve to keep untouched, ₸", "Неприкосновенный резерв, ₸") : tx("Left from last month, ₸", "Осталось с прошлого месяца, ₸")}
         hint={reserve
-          ? tx("What-if warns you before a purchase reaches this money. Enter 0 if you do not need one.", "Калькулятор предупредит, если покупка заденет эти деньги. Введите 0, если резерв не нужен.")
+          ? settings.reserve_auto ? tx("Now ARQAU works the reserve out itself. An amount you save here takes its place.", "Сейчас ARQAU считает резерв сам. Если сохранить здесь сумму, будет действовать она.") : tx("What-if warns you before a purchase reaches this money. Enter 0 if you do not need one.", "Калькулятор предупредит, если покупка заденет эти деньги. Введите 0, если резерв не нужен.")
           : tx("Useful when your salary came at the end of last month. Counts for this month only.", "Пригодится, если зарплата пришла в конце прошлого месяца. Действует только в этом месяце.")}
       />
     </TaskForm>

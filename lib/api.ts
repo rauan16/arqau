@@ -582,9 +582,43 @@ export interface PlannedBill {
   status: "due" | "overdue" | "paid";
 }
 
-export interface FinancialSettings {
-  /** null: never set. */
+/** How much to keep so that the money lasts until the next pay. */
+export interface ReserveAdvice {
+  status: "ready" | "too_short" | "no_regular_pay";
+  next_pay: string | null;
+  usual_pay_minor: number | null;
+  need_minor: number | null;
+  /** The part that unpaid bills and budgets already hold. */
+  covered_minor: number;
   reserve_minor: number | null;
+  safe_to_spend_minor: number | null;
+}
+
+/** What a bank statement holds, before anything is added. */
+export interface StatementPreview {
+  first_day: string;
+  last_day: string;
+  found: number;
+  new: number;
+  duplicates: number;
+  skipped: number;
+  income_minor: number;
+  expense_minor: number;
+  balance_minor: number | null;
+  pay_status: ReserveAdvice["status"];
+  usual_pay_minor: number | null;
+  next_pay: string | null;
+  bills: { title: string; amount_minor: number; due_date: string }[];
+  newest: { date: string; amount_minor: number; text: string; category: string }[];
+  /** In the demo the file takes the place of the made-up records. */
+  replaces: boolean;
+}
+
+export interface FinancialSettings {
+  /** What the person typed. null: never set. */
+  reserve_minor: number | null;
+  /** ARQAU works the reserve out every day. The one in use is in the summary. */
+  reserve_auto?: boolean;
   carried_over_minor: number | null;
   month: string;
 }
@@ -1459,6 +1493,12 @@ export const api = {
 
   finance: {
     getSummary: () => request<FinanceSummary>("/finance/summary"),
+    getReserveAdvice: () => request<ReserveAdvice>("/finance/reserve-advice"),
+    getStatementExample: (language: "en" | "ru") => request<{ content: string }>(`/finance/statement/example?language=${language}`),
+    previewStatement: (content: string) =>
+      request<StatementPreview>("/finance/statement/preview", { method: "POST", body: JSON.stringify({ content }) }),
+    importStatement: (data: { content: string; bills: number[]; use_balance: boolean }) =>
+      request<{ added: number; duplicates: number; bills: number }>("/finance/statement/import", { method: "POST", body: JSON.stringify(data) }),
     getTransactions: (limit = 100, offset = 0) =>
       request<Transaction[]>(`/transactions?limit=${limit}&offset=${offset}`),
     createTransaction: (data: { type: string; amount_minor: number; category?: string; merchant?: string; description?: string; date?: string }) =>
@@ -1535,7 +1575,7 @@ export const api = {
       }),
 
     getSettings: () => request<FinancialSettings>("/financial/settings"),
-    updateSettings: (data: { reserve_minor?: number | null; carried_over_minor?: number | null }) =>
+    updateSettings: (data: { reserve_minor?: number | null; reserve_auto?: boolean; carried_over_minor?: number | null }) =>
       request<FinancialSettings>("/financial/settings", { method: "PUT", body: JSON.stringify(data) }),
 
     // What a purchase would do to this month's money. Read-only.

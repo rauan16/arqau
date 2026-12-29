@@ -1,0 +1,197 @@
+{
+ "accounts": 1921,
+ "left_out_accounts": 0,
+ "months": 19098,
+ "pay_did_not_come": 0.0053932348937061475,
+ "methods": {
+  "balance": {
+   "pinball": [
+    0.4161,
+    0.4034,
+    0.4293
+   ],
+   "short": [
+    0.6522,
+    0.64,
+    0.6641
+   ],
+   "locked": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "nothing_safe": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "median_gap": 0.6295,
+   "short_far_from_pay": 0.8647,
+   "short_near_pay": 0.53
+  },
+  "balance minus bills": {
+   "pinball": [
+    0.3563,
+    0.3445,
+    0.3688
+   ],
+   "short": [
+    0.5415,
+    0.5303,
+    0.5522
+   ],
+   "locked": [
+    0.0599,
+    0.0562,
+    0.0634
+   ],
+   "nothing_safe": [
+    0.001,
+    0.0004,
+    0.0016
+   ],
+   "median_gap": 0.6304,
+   "short_far_from_pay": 0.8159,
+   "short_near_pay": 0.3836
+  },
+  "ARQAU today": {
+   "pinball": [
+    0.257,
+    0.2471,
+    0.2684
+   ],
+   "short": [
+    0.3817,
+    0.373,
+    0.3903
+   ],
+   "locked": [
+    0.3854,
+    0.3759,
+    0.395
+   ],
+   "nothing_safe": [
+    0.0484,
+    0.0445,
+    0.0527
+   ],
+   "median_gap": 0.4894,
+   "short_far_from_pay": 0.5971,
+   "short_near_pay": 0.2578
+  },
+  "ARQAU today + flat reserve": {
+   "pinball": [
+    0.1472,
+    0.1397,
+    0.1569
+   ],
+   "short": [
+    0.084,
+    0.0794,
+    0.0888
+   ],
+   "locked": [
+    0.971,
+    0.9569,
+    0.9839
+   ],
+   "nothing_safe": [
+    0.1471,
+    0.1376,
+    0.157
+   ],
+   "median_gap": 0.3191,
+   "short_far_from_pay": 0.1581,
+   "short_near_pay": 0.0414
+  },
+  "until pay + flat reserve": {
+   "pinball": [
+    0.1137,
+    0.1065,
+    0.123
+   ],
+   "short": [
+    0.0909,
+    0.0865,
+    0.0951
+   ],
+   "locked": [
+    0.6136,
+    0.6061,
+    0.6209
+   ],
+   "nothing_safe": [
+    0.0613,
+    0.0552,
+    0.0681
+   ],
+   "median_gap": 0.2893,
+   "short_far_from_pay": 0.1345,
+   "short_near_pay": 0.0658
+  },
+  "worst of 6 months": {
+   "pinball": [
+    0.1027,
+    0.0966,
+    0.1094
+   ],
+   "short": [
+    0.109,
+    0.1046,
+    0.1134
+   ],
+   "locked": [
+    0.5455,
+    0.5206,
+    0.5702
+   ],
+   "nothing_safe": [
+    0.0367,
+    0.0325,
+    0.0413
+   ],
+   "median_gap": 0.2391,
+   "short_far_from_pay": 0.1276,
+   "short_near_pay": 0.0983
+  },
+  "learned need": {
+   "pinball": [
+    0.0825,
+    0.0765,
+    0.0902
+   ],
+   "short": [
+    0.0895,
+    0.0852,
+    0.094
+   ],
+   "locked": [
+    0.4424,
+    0.4291,
+    0.4565
+   ],
+   "nothing_safe": [
+    0.0042,
+    0.0029,
+    0.0057
+   ],
+   "median_gap": 0.2185,
+   "short_far_from_pay": 0.1031,
+   "short_near_pay": 0.0817
+  }
+ },
+ "learned_minus": {
+  "ARQAU today": [
+   -0.1809,
+   -0.1679
+  ],
+  "until pay + flat reserve": [
+   -0.0342,
+   -0.0283
+  ],
+  "worst of 6 months": [
+   -0.0242,
+   -0.0154
+  ]
+ }
+}

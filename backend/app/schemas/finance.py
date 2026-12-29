@@ -88,6 +88,19 @@ class FinanceSummary(BaseModel):
     days_left_in_month: int = 0
 
 
+class ReserveAdviceResponse(BaseModel):
+    """How much to keep so that the money lasts until the next pay."""
+
+    status: Literal["ready", "too_short", "no_regular_pay"]
+    next_pay: Optional[Date] = None
+    usual_pay_minor: Optional[int] = None
+    need_minor: Optional[int] = None
+    covered_minor: int = 0
+    reserve_minor: Optional[int] = None
+    # Safe to Spend with this reserve.
+    safe_to_spend_minor: Optional[int] = None
+
+
 class BudgetCreate(BaseModel):
     category: Name
     limit_minor: PositiveAmountMinor

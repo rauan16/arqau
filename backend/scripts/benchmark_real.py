@@ -2,6 +2,7 @@
 
     python -m scripts.benchmark_real --data <folder> dev      choose rules on the development accounts
     python -m scripts.benchmark_real --data <folder> final    the held-out accounts, meant to be run once
+    python -m scripts.benchmark_real --data <folder> built-in the same accounts, the reserve as the product uses it
 
 The folder holds account.asc and trans.asc of the PKDD'99 "Berka" data. How to get
 them, the question and the rules fixed in advance: benchmark/real/README.md.
@@ -281,6 +282,24 @@ def kept_by_method(t: pd.DataFrame, model: dict) -> dict[str, np.ndarray]:
     }
 
 
+def built_in(t: pd.DataFrame, model: dict) -> dict[str, np.ndarray]:
+    """The automatic reserve of the product. It only adds to bills and budgets, never takes from
+    them. The limits on the model are explained in app/services/pay_outlook.py. Added after `final`."""
+    from app.services.pay_outlook import SMALLEST_BALANCE, WORST_STRETCH
+    from app.services.reserve_model import predict_need
+
+    def kept(balance):
+        rows = t[FEATURES].assign(balance=balance).to_dict("records")
+        need = np.minimum([predict_need(row, model) for row in rows], WORST_STRETCH * t["dip_max"])
+        return np.maximum(need, arqau_today(t))
+
+    return {
+        "ARQAU today": arqau_today(t),
+        "automatic reserve": kept(t["balance"].clip(lower=SMALLEST_BALANCE)),
+        "same, balance not known": kept(SMALLEST_BALANCE),
+    }
+
+
 def score(t: pd.DataFrame, kept: np.ndarray) -> dict[str, np.ndarray]:
     """Per row. `short`: something was called safe, was spent, and the money ran out before pay."""
     need, have = t["dip"].to_numpy(), t["balance"].to_numpy()
@@ -295,13 +314,13 @@ def score(t: pd.DataFrame, kept: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
-def evaluate(t: pd.DataFrame, model: dict, rounds: int = 1000) -> dict:
+def evaluate(t: pd.DataFrame, model: dict, methods=kept_by_method, rounds: int = 1000) -> dict:
     """The 1998 months. Intervals resample whole accounts, not months."""
     t = t[t["day"] >= FIRST_TEST_DAY].reset_index(drop=True)
     codes, names = pd.factorize(t["account"])
     size = np.bincount(codes)
     picks = np.random.default_rng(1998).integers(0, len(names), (rounds, len(names)))
-    kept = kept_by_method(t, model)
+    kept = methods(t, model)
     scores = {name: score(t, value) for name, value in kept.items()}
     result = {"accounts": len(names), "months": len(t), "pay_did_not_come": float(t["pay_missed"].mean()), "methods": {}}
     sums = {}
@@ -317,7 +336,7 @@ def evaluate(t: pd.DataFrame, model: dict, rounds: int = 1000) -> dict:
         entry["short_far_from_pay"] = round(float(columns["short"][far].mean()), 4)
         entry["short_near_pay"] = round(float(columns["short"][~far].mean()), 4)
         result["methods"][name] = entry
-    for other in ("ARQAU today", "until pay + flat reserve", "worst of 6 months"):
+    for other in ("ARQAU today", "until pay + flat reserve", "worst of 6 months") if "learned need" in scores else ():
         change = sums["learned need", "pinball"] - sums[other, "pinball"]
         result.setdefault("learned_minus", {})[other] = [round(float(x), 4) for x in np.percentile(change, [2.5, 97.5])]
     return result
@@ -328,15 +347,16 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("part", choices=["dev", "final"])
+    parser.add_argument("part", choices=["dev", "final", "built-in"])
     options = parser.parse_args()
     rows = load(options.data)
-    final = options.part == "final"
+    final = options.part != "dev"
+    methods = built_in if options.part == "built-in" else kept_by_method
     accounts = {int(a) for a in rows["account_id"].unique() if held_out(int(a)) == final}
     t = table(rows, accounts)
     if not final:
         MODEL_FILE.write_text(json.dumps(train(t), separators=(",", ":")) + "\n", encoding="utf-8")
-    result = {**t.attrs, **evaluate(t, json.loads(MODEL_FILE.read_text(encoding="utf-8")))}
+    result = {**t.attrs, **evaluate(t, json.loads(MODEL_FILE.read_text(encoding="utf-8")), methods)}
     (FOLDER / f"results-{options.part}.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(f"{result['accounts']} accounts, {result['months']} months, {result['left_out_accounts']} accounts left out")
     print(f"{'':28}{'score':>8}{'ran short':>11}{'kept in vain':>14}{'nothing safe':>14}")

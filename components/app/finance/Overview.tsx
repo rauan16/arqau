@@ -1,17 +1,18 @@
 "use client";
 
 import { AlertCircle, Pencil } from "lucide-react";
-import { type FinanceSummary, type FinancialSettings } from "@/lib/api";
+import { type FinanceSummary, type FinancialSettings, type ReserveAdvice } from "@/lib/api";
 import { useLocale, useText } from "@/lib/language-context";
 import { formatMinorAsTenge } from "@/lib/money";
 import { monthFigures } from "@/lib/month";
 import { LeadBlock } from "../tones";
 import { iconButton, panel, smallButton } from "../ui";
 import type { Task } from "./forms";
+import UntilPay from "./UntilPay";
 
 /** The one figure that matters, and the sum behind it. Every amount comes from the server. */
-export default function FinanceOverview({ summary, settings, overdue, open, onShowBills }: {
-  summary: FinanceSummary; settings: FinancialSettings; overdue: number; open: (task: Task) => void; onShowBills: () => void;
+export default function FinanceOverview({ summary, settings, advice, overdue, busy, open, onShowBills, onAutomatic }: {
+  summary: FinanceSummary; settings: FinancialSettings; advice: ReserveAdvice | null; busy: boolean; onAutomatic: (on: boolean) => void; overdue: number; open: (task: Task) => void; onShowBills: () => void;
 }) {
   const tx = useText();
   const locale = useLocale();
@@ -21,7 +22,7 @@ export default function FinanceOverview({ summary, settings, overdue, open, onSh
   const perDay = fmt(month.perDay);
 
   return (
-    <section aria-label={tx("This month", "Этот месяц")} className={`${panel} grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8`}>
+    <section aria-label={tx("This month", "Этот месяц")} className={`${panel} grid gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:gap-8`}>
       <LeadBlock alert={short > 0} quiet={safe === null} className="flex flex-col items-start">
         <h2 className="text-label font-semibold">{tx("Safe to spend this month", "Можно потратить в этом месяце")}</h2>
         {safe === null ? (
@@ -57,12 +58,13 @@ export default function FinanceOverview({ summary, settings, overdue, open, onSh
           <Row label={tx("Left in budgets", "Остаток бюджетов")} value={fmt(summary.budgets_set_aside_minor)} />
           <Row label={tx("Goals this month", "Цели на месяц")} value={fmt(summary.goals_set_aside_minor)} />
           <Row
-            label={tx("Reserve", "Резерв")}
+            label={settings.reserve_auto && advice?.status === "ready" ? tx("Reserve, automatic", "Резерв, автоматический") : tx("Reserve", "Резерв")}
             value={summary.reserve_minor === null ? tx("Not set", "Не указано") : fmt(summary.reserve_minor)}
             edit={{ label: tx("Change the reserve", "Изменить резерв"), run: () => open({ kind: "reserve" }) }}
           />
         </Sum>
       </div>
+      {advice && <UntilPay advice={advice} automatic={!!settings.reserve_auto} busy={busy} onAutomatic={onAutomatic} onStatement={() => open({ kind: "statement" })} />}
     </section>
   );
 }

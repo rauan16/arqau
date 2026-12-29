@@ -256,11 +256,14 @@ class FinancialSettingsUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reserve_minor: Optional[NonNegativeAmountMinor] = None
+    reserve_auto: bool = False
     carried_over_minor: Optional[NonNegativeAmountMinor] = None
 
 
 class FinancialSettingsRead(BaseModel):
+    # What the person typed. With reserve_auto the summary has the one in use.
     reserve_minor: Optional[int] = None
+    reserve_auto: bool = False
     # Left from last month, entered for the current month.
     carried_over_minor: Optional[int] = None
     month: str

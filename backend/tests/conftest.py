@@ -29,3 +29,9 @@ def reset_process_local_rate_limiters():
     get_provider_limiter().reset()
     get_total_limiter().reset()
     yield
+
+# Hundreds of tests create accounts. Production keeps bcrypt's full cost; here the
+# cheapest one runs the same code, and the suite is several times faster.
+from app.core import security  # noqa: E402
+
+security.pwd_context.update(bcrypt__rounds=4)

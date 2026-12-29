@@ -42,7 +42,7 @@ PHASE12_CHECK_CONSTRAINTS = ("ck_employments_dates", "ck_salary_profiles_effecti
 PHASE13_TABLES = ("refresh_tokens", "employer_admins")
 PHASE14_TABLES = ("audit_logs",)
 PHASE22_TABLES = ("ewa_policies",)
-CURRENT_HEAD = "d7b2e5f8a309"
+CURRENT_HEAD = "e8c3f6a1d470"
 
 # Columns that must remain unchanged across Phase 1.3 upgrades. Additive
 # columns (e.g. users.role) are intentionally excluded so legacy equality
@@ -63,7 +63,8 @@ class AlembicTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
         self.legacy_path = Path(self.temp_dir.name) / "legacy.db"
-        shutil.copy2(ROOT / "arqau.db", self.legacy_path)
+        with patch.dict(os.environ):
+            command.upgrade(self._config(self._database_url(self.legacy_path)), "20260911_0001")
         self._ensure_clean_legacy_database()
 
     def _ensure_clean_legacy_database(self) -> None:
