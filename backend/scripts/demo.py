@@ -17,6 +17,7 @@ import socket
 import subprocess
 import sys
 import time
+import webbrowser
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
@@ -72,6 +73,7 @@ def backend_env(password: str, secret_key: str) -> dict[str, str]:
         "EMAIL_PROVIDER": "log",
         "RESEND_API_KEY": "",
         "EMAIL_PREVIEW": "true",
+        "DEMO_ENABLED": "true",
         "APP_PUBLIC_URL": WEB,
         "TRUSTED_PROXY_COUNT": "0",
         "DEMO_PASSWORD": password,
@@ -128,6 +130,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Start the local ARQAU demonstration.")
     parser.add_argument("--reset", action="store_true", help="delete the sample data and create it again")
     parser.add_argument("--skip-build", action="store_true", help="use the website built by the previous start")
+    parser.add_argument("--open", action="store_true", help="open the demo page, which needs no password, in the browser")
     options = parser.parse_args()
     require_packages()
 
@@ -184,7 +187,8 @@ def main() -> None:
         available = wages["max_requestable_amount_minor"] // 100
         ai = f"on, model {env['OPENAI_MODEL']}" if env["OPENAI_API_KEY"] else "OFF: no OPENAI_API_KEY in backend/.env. Answers are calculated, not written by AI"
         print(
-            f"\nARQAU is ready: {WEB}/login\n"
+            f"\nARQAU is ready. Open {WEB}/demo and choose a role: no password is needed.\n\n"
+            f"Accounts for {WEB}/login\n"
             f"  Employer      demo.employer@example.com\n"
             f"  Employee      demo.employee@example.com\n"
             f"  Manager       demo.colleague@example.com\n"
@@ -198,6 +202,8 @@ def main() -> None:
         if available < 20_000:
             print("  WARNING: too little is earned so far this month to show the 20,000 KZT request.", flush=True)
         print("Press Ctrl+C to stop.", flush=True)
+        if options.open:
+            webbrowser.open(f"{WEB}/demo")
         while all(process.poll() is None for process in processes):
             time.sleep(1)
         print(f"A server stopped unexpectedly. See {logs[0]} and {logs[1]}")

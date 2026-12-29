@@ -51,7 +51,7 @@ What this says:
 - **In all 6 wrong answers shown in the second run, the yes or no and the main amount were right.** The error was in a side remark: bills called "already counted" when none are recorded (2), the goal's plan called saved, money put aside called spending, a shortage called "over income", bills named after the goal in a short month.
 - **A person whose answer is held back** gets the server's own calculation instead.
 
-What the first run led to: the Russian question "Могу ли я себе это позволить?" got no purchase calculation, which caused 4 of the 11 wrong drafts; correct refusals of early pay were held back; four new rules, listed in commit `a3b55f4`; the second model rejected "no bills are recorded" (`d63568f`). What the second run showed is fixed as well, but no new answers have measured that.
+What the first run led to: the Russian question "Могу ли я себе это позволить?" got no purchase calculation, which was behind 5 of the 11 wrong drafts; correct refusals of early pay were held back; four new rules, listed in commit `a3b55f4`; the second model rejected "no bills are recorded" (`d63568f`). What the second run showed is fixed as well, but no new answers have measured that.
 
 Differences from the rules below:
 

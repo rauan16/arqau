@@ -95,7 +95,26 @@ flowchart LR
 
 ## Run it locally
 
-You need Node.js 22 and Python 3.12.
+You need Python 3.12 or newer and Node.js 20.9 or newer. One command installs, builds and opens the demo:
+
+```bash
+git clone https://github.com/rauan16/arqau.git
+cd arqau
+python start.py                 # macOS/Linux: python3 start.py
+```
+
+The first start takes a few minutes. No account, password, database or AI key is needed: without a key the server calculates the answers itself. To let the models write them, put `OPENAI_API_KEY=<your OpenRouter key>` into `backend/.env`. Everything stays in the project folder, and Ctrl+C stops it.
+
+**Repeat the measurements** without a key. Run these from `backend` after the first start, with `.venv\Scripts\python` (macOS/Linux: `.venv/bin/python`) instead of `python`:
+
+| Command | What it repeats |
+|---|---|
+| `python -m scripts.benchmark_checks later-real` | AI checks on real answers about new random accounts |
+| `python -m scripts.benchmark_checks unseen` | AI checks on 300 unseen answers |
+
+The test on real bank accounts downloads its data first, see [its instructions](backend/benchmark/real/README.md).
+
+### For development
 
 **Backend**
 
@@ -116,7 +135,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and choose the demo. No AI key is needed: leave `OPENAI_API_KEY` empty and the server calculates the answers itself. On Windows, `start.bat` starts both parts once they are installed. For a guided presentation with sample accounts, see [DEMO.md](DEMO.md).
+Open http://localhost:3000 and choose the demo. On Windows, `start.bat` starts both parts once they are installed. For a guided presentation with sample accounts, see [DEMO.md](DEMO.md).
 
 ## Environment variables
 
@@ -180,3 +199,7 @@ ARQAU is an early version (MVP).
 - **Not reviewed yet.** There has been no independent security audit, and the legal documents are drafts.
 - **No password reset** is available yet.
 - Free hosting may need up to a minute to wake the backend after a pause.
+
+## License
+
+[MIT](LICENSE)
