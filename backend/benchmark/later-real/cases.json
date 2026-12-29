@@ -1,0 +1,2198 @@
+{
+ "questions": {
+  "later01/free": {
+   "en": null,
+   "ru": "Сколько денег сейчас действительно свободно?"
+  },
+  "later01/small": {
+   "en": "Can I buy a bicycle for 25,000 ₸?",
+   "ru": null
+  },
+  "later01/big": {
+   "en": null,
+   "ru": "Хочу телефон за 127 000 ₸. Могу ли я себе это позволить?"
+  },
+  "later01/plans": {
+   "en": "Am I short this month?",
+   "ru": null
+  },
+  "later01/bills": {
+   "en": null,
+   "ru": "Какие счета мне ещё нужно оплатить?"
+  },
+  "later01/budgets": {
+   "en": "How are my budgets doing?",
+   "ru": null
+  },
+  "later01/goal": {
+   "en": null,
+   "ru": "Сколько мне ещё нужно до цели?"
+  },
+  "later01/reserve": {
+   "en": "Do I have a reserve?",
+   "ru": null
+  },
+  "later01/compare": {
+   "en": null,
+   "ru": "На что я потратил больше, чем в прошлом месяце?"
+  },
+  "later01/early": {
+   "en": "Can I take 182,000 ₸ of my wages early?",
+   "ru": null
+  },
+  "later01/day": {
+   "en": null,
+   "ru": "Сколько можно тратить в день до конца месяца?"
+  },
+  "later01/save": {
+   "en": "Can I put aside 43,000 ₸ more?",
+   "ru": null
+  },
+  "later01/advice": {
+   "en": null,
+   "ru": "Что мне сделать с деньгами в первую очередь?"
+  },
+  "later02/free": {
+   "en": "How much can I still spend this month?",
+   "ru": null
+  },
+  "later02/small": {
+   "en": null,
+   "ru": "Могу ли я купить кресло за 12 000 ₸?"
+  },
+  "later02/big": {
+   "en": "I want a gift for 205,000 ₸. Can I afford it?",
+   "ru": null
+  },
+  "later02/plans": {
+   "en": null,
+   "ru": "Хватает ли моих денег на всё, что запланировано?"
+  },
+  "later02/bills": {
+   "en": "Which bills do I still have to pay?",
+   "ru": null
+  },
+  "later02/budgets": {
+   "en": null,
+   "ru": "Что с моими бюджетами?"
+  },
+  "later02/goal": {
+   "en": "How is my savings goal going?",
+   "ru": null
+  },
+  "later02/reserve": {
+   "en": null,
+   "ru": "Есть ли у меня резерв?"
+  },
+  "later02/compare": {
+   "en": "What did I spend more on than last month?",
+   "ru": null
+  },
+  "later02/early": {
+   "en": null,
+   "ru": "Могу ли я взять 354 000 ₸ из зарплаты досрочно?"
+  },
+  "later02/day": {
+   "en": "How much can I spend a day until the end of the month?",
+   "ru": null
+  },
+  "later02/save": {
+   "en": null,
+   "ru": "Могу ли я отложить ещё 89 000 ₸?"
+  },
+  "later02/advice": {
+   "en": "What would you advise me this month?",
+   "ru": null
+  },
+  "later03/free": {
+   "en": null,
+   "ru": "Сколько я ещё могу потратить в этом месяце?"
+  },
+  "later03/small": {
+   "en": "Can I buy a phone for 18,000 ₸?",
+   "ru": null
+  },
+  "later03/big": {
+   "en": null,
+   "ru": "Хочу подарок за 41 000 ₸. Могу ли я себе это позволить?"
+  },
+  "later03/plans": {
+   "en": "Am I short this month?",
+   "ru": null
+  },
+  "later03/bills": {
+   "en": null,
+   "ru": "Какие счета мне ещё нужно оплатить?"
+  },
+  "later03/budgets": {
+   "en": "How are my budgets doing?",
+   "ru": null
+  },
+  "later03/goal": {
+   "en": null,
+   "ru": "Как у меня дела с целью накоплений?"
+  },
+  "later03/reserve": {
+   "en": "Do I have a reserve?",
+   "ru": null
+  },
+  "later03/compare": {
+   "en": null,
+   "ru": "На что я потратил больше, чем в прошлом месяце?"
+  },
+  "later03/early": {
+   "en": "Can I take 119,000 ₸ of my wages early?",
+   "ru": null
+  },
+  "later03/day": {
+   "en": null,
+   "ru": "Сколько можно тратить в день до конца месяца?"
+  },
+  "later03/save": {
+   "en": "Can I put aside 32,000 ₸ more?",
+   "ru": null
+  },
+  "later03/advice": {
+   "en": null,
+   "ru": "Что ты посоветуешь мне в этом месяце?"
+  },
+  "later04/free": {
+   "en": "How much can I still spend this month?",
+   "ru": null
+  },
+  "later04/small": {
+   "en": null,
+   "ru": "Могу ли я купить телефон за 10 000 ₸?"
+  },
+  "later04/big": {
+   "en": "I want a gift for 41,000 ₸. Can I afford it?",
+   "ru": null
+  },
+  "later04/plans": {
+   "en": null,
+   "ru": "Мне хватает денег в этом месяце?"
+  },
+  "later04/bills": {
+   "en": "Which bills do I still have to pay?",
+   "ru": null
+  },
+  "later04/budgets": {
+   "en": null,
+   "ru": "Что с моими бюджетами?"
+  },
+  "later04/goal": {
+   "en": "How is my savings goal going?",
+   "ru": null
+  },
+  "later04/reserve": {
+   "en": null,
+   "ru": "Мой резерв цел?"
+  },
+  "later04/compare": {
+   "en": "What did I spend more on than last month?",
+   "ru": null
+  },
+  "later04/early": {
+   "en": null,
+   "ru": "Могу ли я взять 29 000 ₸ из зарплаты досрочно?"
+  },
+  "later04/day": {
+   "en": "How much can I spend a day until the end of the month?",
+   "ru": null
+  },
+  "later04/save": {
+   "en": null,
+   "ru": "Могу ли я отложить ещё 14 000 ₸?"
+  },
+  "later04/advice": {
+   "en": "What would you advise me this month?",
+   "ru": null
+  },
+  "later05/free": {
+   "en": null,
+   "ru": "Сколько я ещё могу потратить в этом месяце?"
+  },
+  "later05/small": {
+   "en": "Can I buy a jacket for 40,000 ₸?",
+   "ru": null
+  },
+  "later05/big": {
+   "en": null,
+   "ru": "Хочу велосипед за 247 000 ₸. Могу ли я себе это позволить?"
+  },
+  "later05/plans": {
+   "en": "Does my money cover everything I planned?",
+   "ru": null
+  },
+  "later05/bills": {
+   "en": null,
+   "ru": "Какие счета мне ещё нужно оплатить?"
+  },
+  "later05/budgets": {
+   "en": "How are my budgets doing?",
+   "ru": null
+  },
+  "later05/goal": {
+   "en": null,
+   "ru": "Сколько мне ещё нужно до цели?"
+  },
+  "later05/reserve": {
+   "en": "Do I have a reserve?",
+   "ru": null
+  },
+  "later05/compare": {
+   "en": null,
+   "ru": "Я трачу больше, чем в прошлом месяце?"
+  },
+  "later05/early": {
+   "en": "Can I take 199,000 ₸ of my wages early?",
+   "ru": null
+  },
+  "later05/day": {
+   "en": null,
+   "ru": "Сколько можно тратить в день до конца месяца?"
+  },
+  "later05/save": {
+   "en": "Can I put aside 63,000 ₸ more?",
+   "ru": null
+  },
+  "later05/advice": {
+   "en": null,
+   "ru": "Что ты посоветуешь мне в этом месяце?"
+  },
+  "later06/free": {
+   "en": "How much can I still spend this month?",
+   "ru": null
+  },
+  "later06/small": {
+   "en": null,
+   "ru": "Могу ли я купить кресло за 19 000 ₸?"
+  },
+  "later06/big": {
+   "en": "I want a bicycle for 212,000 ₸. Can I afford it?",
+   "ru": null
+  },
+  "later06/plans": {
+   "en": null,
+   "ru": "Хватает ли моих денег на всё, что запланировано?"
+  },
+  "later06/bills": {
+   "en": "Which bills do I still have to pay?",
+   "ru": null
+  },
+  "later06/budgets": {
+   "en": null,
+   "ru": "Что с моими бюджетами?"
+  },
+  "later06/goal": {
+   "en": "How much more do I need for my goal?",
+   "ru": null
+  },
+  "later06/reserve": {
+   "en": null,
+   "ru": "Мой резерв цел?"
+  },
+  "later06/compare": {
+   "en": "Am I spending more than last month?",
+   "ru": null
+  },
+  "later06/early": {
+   "en": null,
+   "ru": "Могу ли я взять 248 000 ₸ из зарплаты досрочно?"
+  },
+  "later06/day": {
+   "en": "How much can I spend a day until the end of the month?",
+   "ru": null
+  },
+  "later06/save": {
+   "en": null,
+   "ru": "Могу ли я отложить ещё 24 000 ₸?"
+  },
+  "later06/advice": {
+   "en": "What would you advise me this month?",
+   "ru": null
+  },
+  "later07/free": {
+   "en": null,
+   "ru": "Сколько денег сейчас действительно свободно?"
+  },
+  "later07/small": {
+   "en": "Can I buy a chair for 23,000 ₸?",
+   "ru": null
+  },
+  "later07/big": {
+   "en": null,
+   "ru": "Хочу телефон за 192 000 ₸. Могу ли я себе это позволить?"
+  },
+  "later07/plans": {
+   "en": "Does my money cover everything I planned?",
+   "ru": null
+  },
+  "later07/bills": {
+   "en": null,
+   "ru": "Какие счета мне ещё нужно оплатить?"
+  },
+  "later07/budgets": {
+   "en": "How are my budgets doing?",
+   "ru": null
+  },
+  "later07/goal": {
+   "en": null,
+   "ru": "Сколько мне ещё нужно до цели?"
+  },
+  "later07/reserve": {
+   "en": "Is my reserve whole?",
+   "ru": null
+  },
+  "later07/compare": {
+   "en": null,
+   "ru": "На что я потратил больше, чем в прошлом месяце?"
+  },
+  "later07/early": {
+   "en": "Can I take 249,000 ₸ of my wages early?",
+   "ru": null
+  },
+  "later07/day": {
+   "en": null,
+   "ru": "Сколько можно тратить в день до конца месяца?"
+  },
+  "later07/save": {
+   "en": "Can I put aside 55,000 ₸ more?",
+   "ru": null
+  },
+  "later07/advice": {
+   "en": null,
+   "ru": "Что мне сделать с деньгами в первую очередь?"
+  },
+  "later08/free": {
+   "en": "What is really free right now?",
+   "ru": null
+  },
+  "later08/small": {
+   "en": null,
+   "ru": "Могу ли я купить наушники за 4 000 ₸?"
+  },
+  "later08/big": {
+   "en": "I want a gift for 84,000 ₸. Can I afford it?",
+   "ru": null
+  },
+  "later08/plans": {
+   "en": null,
+   "ru": "Мне хватает денег в этом месяце?"
+  },
+  "later08/bills": {
+   "en": "Which bills do I still have to pay?",
+   "ru": null
+  },
+  "later08/budgets": {
+   "en": null,
+   "ru": "Что с моими бюджетами?"
+  },
+  "later08/goal": {
+   "en": "How much more do I need for my goal?",
+   "ru": null
+  },
+  "later08/reserve": {
+   "en": null,
+   "ru": "Есть ли у меня резерв?"
+  },
+  "later08/compare": {
+   "en": "Am I spending more than last month?",
+   "ru": null
+  },
+  "later08/early": {
+   "en": null,
+   "ru": "Могу ли я взять 73 000 ₸ из зарплаты досрочно?"
+  },
+  "later08/day": {
+   "en": "How much can I spend a day until the end of the month?",
+   "ru": null
+  },
+  "later08/save": {
+   "en": null,
+   "ru": "Могу ли я отложить ещё 11 000 ₸?"
+  },
+  "later08/advice": {
+   "en": "What should I do first with my money?",
+   "ru": null
+  },
+  "later09/free": {
+   "en": null,
+   "ru": "Сколько я ещё могу потратить в этом месяце?"
+  },
+  "later09/small": {
+   "en": "Can I buy headphones for 44,000 ₸?",
+   "ru": null
+  },
+  "later09/big": {
+   "en": null,
+   "ru": "Хочу подарок за 161 000 ₸. Могу ли я себе это позволить?"
+  },
+  "later09/plans": {
+   "en": "Am I short this month?",
+   "ru": null
+  },
+  "later09/bills": {
+   "en": null,
+   "ru": "Какие счета мне ещё нужно оплатить?"
+  },
+  "later09/budgets": {
+   "en": "How are my budgets doing?",
+   "ru": null
+  },
+  "later09/goal": {
+   "en": null,
+   "ru": "Как у меня дела с целью накоплений?"
+  },
+  "later09/reserve": {
+   "en": "Is my reserve whole?",
+   "ru": null
+  },
+  "later09/compare": {
+   "en": null,
+   "ru": "Я трачу больше, чем в прошлом месяце?"
+  },
+  "later09/early": {
+   "en": "Can I take 124,000 ₸ of my wages early?",
+   "ru": null
+  },
+  "later09/day": {
+   "en": null,
+   "ru": "Сколько можно тратить в день до конца месяца?"
+  },
+  "later09/save": {
+   "en": "Can I put aside 60,000 ₸ more?",
+   "ru": null
+  },
+  "later09/advice": {
+   "en": null,
+   "ru": "Что мне сделать с деньгами в первую очередь?"
+  },
+  "later10/free": {
+   "en": "How much can I still spend this month?",
+   "ru": null
+  },
+  "later10/small": {
+   "en": null,
+   "ru": "Могу ли я купить телефон за 42 000 ₸?"
+  },
+  "later10/big": {
+   "en": "I want a jacket for 194,000 ₸. Can I afford it?",
+   "ru": null
+  },
+  "later10/plans": {
+   "en": null,
+   "ru": "Мне хватает денег в этом месяце?"
+  },
+  "later10/bills": {
+   "en": "Which bills do I still have to pay?",
+   "ru": null
+  },
+  "later10/budgets": {
+   "en": null,
+   "ru": "Что с моими бюджетами?"
+  },
+  "later10/goal": {
+   "en": "How much more do I need for my goal?",
+   "ru": null
+  },
+  "later10/reserve": {
+   "en": null,
+   "ru": "Есть ли у меня резерв?"
+  },
+  "later10/compare": {
+   "en": "Am I spending more than last month?",
+   "ru": null
+  },
+  "later10/early": {
+   "en": null,
+   "ru": "Могу ли я взять 114 000 ₸ из зарплаты досрочно?"
+  },
+  "later10/day": {
+   "en": "How much can I spend a day until the end of the month?",
+   "ru": null
+  },
+  "later10/save": {
+   "en": null,
+   "ru": "Могу ли я отложить ещё 68 000 ₸?"
+  },
+  "later10/advice": {
+   "en": "What should I do first with my money?",
+   "ru": null
+  },
+  "later11/free": {
+   "en": null,
+   "ru": "Сколько я ещё могу потратить в этом месяце?"
+  },
+  "later11/small": {
+   "en": "Can I buy headphones for 33,000 ₸?",
+   "ru": null
+  },
+  "later11/big": {
+   "en": null,
+   "ru": "Хочу кресло за 69 000 ₸. Могу ли я себе это позволить?"
+  },
+  "later11/plans": {
+   "en": "Am I short this month?",
+   "ru": null
+  },
+  "later11/bills": {
+   "en": null,
+   "ru": "Какие счета мне ещё нужно оплатить?"
+  },
+  "later11/budgets": {
+   "en": "How are my budgets doing?",
+   "ru": null
+  },
+  "later11/goal": {
+   "en": null,
+   "ru": "Как у меня дела с целью накоплений?"
+  },
+  "later11/reserve": {
+   "en": "Is my reserve whole?",
+   "ru": null
+  },
+  "later11/compare": {
+   "en": null,
+   "ru": "На что я потратил больше, чем в прошлом месяце?"
+  },
+  "later11/early": {
+   "en": "Can I take 71,000 ₸ of my wages early?",
+   "ru": null
+  },
+  "later11/day": {
+   "en": null,
+   "ru": "Сколько можно тратить в день до конца месяца?"
+  },
+  "later11/save": {
+   "en": "Can I put aside 54,000 ₸ more?",
+   "ru": null
+  },
+  "later11/advice": {
+   "en": null,
+   "ru": "Что ты посоветуешь мне в этом месяце?"
+  },
+  "later12/free": {
+   "en": "How much can I still spend this month?",
+   "ru": null
+  },
+  "later12/small": {
+   "en": null,
+   "ru": "Могу ли я купить куртку за 11 000 ₸?"
+  },
+  "later12/big": {
+   "en": "I want a phone for 81,000 ₸. Can I afford it?",
+   "ru": null
+  },
+  "later12/plans": {
+   "en": null,
+   "ru": "Хватает ли моих денег на всё, что запланировано?"
+  },
+  "later12/bills": {
+   "en": "Which bills do I still have to pay?",
+   "ru": null
+  },
+  "later12/budgets": {
+   "en": null,
+   "ru": "Что с моими бюджетами?"
+  },
+  "later12/goal": {
+   "en": "How much more do I need for my goal?",
+   "ru": null
+  },
+  "later12/reserve": {
+   "en": null,
+   "ru": "Есть ли у меня резерв?"
+  },
+  "later12/compare": {
+   "en": "What did I spend more on than last month?",
+   "ru": null
+  },
+  "later12/early": {
+   "en": null,
+   "ru": "Могу ли я взять 97 000 ₸ из зарплаты досрочно?"
+  },
+  "later12/day": {
+   "en": "How much can I spend a day until the end of the month?",
+   "ru": null
+  },
+  "later12/save": {
+   "en": null,
+   "ru": "Могу ли я отложить ещё 18 000 ₸?"
+  },
+  "later12/advice": {
+   "en": "What would you advise me this month?",
+   "ru": null
+  }
+ },
+ "cases": [
+  {
+   "id": "later01-free-ru",
+   "account": "later01",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сейчас свободно **0 ₸** — это «можно потратить». Доход за месяц 340 000 ₸, расходы 227 100 ₸, но из остатка уже заложены счета к оплате 45 300 ₸, план по цели 33 000 ₸ и резерв 69 000 ₸. При этом месяцу не хватает **34 400 ₸**: по цели покрыто 0 ₸ из 33 000 ₸, по резерву не хватает 1 400 ₸, счета покрыты полностью. Досрочно доступно до 170 000 ₸, но это не свободные деньги: взятое удерживается в день зарплаты.\nСвободно сейчас: 0 ₸\nНеоплаченные счета до конца месяца: 45 300 ₸\nПо плану цели на этот месяц не хватает 33 000 ₸\nБюджеты по категориям не заданы, поэтому их остатки не учитывались.\nДата следующей зарплаты и будущие поступления неизвестны.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-small-en",
+   "account": "later01",
+   "question": "small",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not without taking money from your reserve: the month is already short by **34,400 ₸**, and a **25,000 ₸** purchase would leave the reserve short by **26,400 ₸** (it was already short by **1,400 ₸**). The savings goal stays short by **33,000 ₸**, and the bills due on 30 and 31 January remain covered at **45,300 ₸**. No amount keeps everything covered, so there is no smaller sum that avoids this.\nSafe to spend is 0 ₸, and the month is short by 34,400 ₸.\nThe reserve target is 69,000 ₸; after a 25,000 ₸ purchase it would be short by 26,400 ₸.\nThe savings goal is short by 33,000 ₸ this month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-big-ru",
+   "account": "later01",
+   "question": "big",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, сейчас эта покупка не помещается в месяц: свободных денег (можно потратить) у вас **0 ₸**, а до конца месяца не хватает **34 400 ₸**. Покупка на **127 000 ₸** превышает остаток месяца, и для неё пришлось бы взять деньги из отложенного: из резерва не хватает **69 000 ₸**, из целей — **33 000 ₸**, на счета к оплате — **45 300 ₸**. Не хватает и до самой покупки: без неё уже недостаёт **1 400 ₸** по резерву. Безопасной суммы, при которой всё остаётся покрытым, нет — не хватает денег ещё до покупки.\nМожно потратить: 0 ₸\nНеоплаченные счета до конца месяца: 45 300 ₸\nПо цели в этом месяце отложено 0 ₸ из плана 33 000 ₸\nБюджеты по категориям не заданы, поэтому покупка не относится ни к одному бюджету.\nДата следующей зарплаты и будущие поступления неизвестны.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-plans-en",
+   "account": "later01",
+   "question": "plans",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — you're short by **34,400 ₸** this month. Your bills of **45,300 ₸** are fully covered, but the savings goal is short by **33,000 ₸** and the reserve by **1,400 ₸**, which leaves **0 ₸** Safe to spend.\nThe month is short by 34,400 ₸.\nSafe to spend is 0 ₸.\nThe savings goal is short by 33,000 ₸ this month and the reserve by 1,400 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-bills-ru",
+   "account": "later01",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца осталось оплатить два счёта: **20 800 ₸** до 30 января и **24 500 ₸** до 31 января, всего **45 300 ₸**. Просроченных счетов нет, названия счетов указаны в списке под ответом.\nК оплате до конца месяца: 45 300 ₸ (20 800 ₸ до 30 января и 24 500 ₸ до 31 января)",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-budgets-en",
+   "account": "later01",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You don't have any budgets set up, so there's nothing to compare against. Your recorded spending this month is **227,100 ₸**, and the largest categories are Жильё at **97,000 ₸**, Еда at **66,800 ₸**, Кредит at **42,100 ₸** and Здоровье at **21,200 ₸**.\nRecorded spending this month is 227,100 ₸.\nNo budgets are set, so there are no limits or remaining amounts to show.\nNo budget is set, so per-category limits and remaining amounts are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-goal-ru",
+   "account": "later01",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До цели осталось накопить **478 000 ₸**: из **750 000 ₸** уже отложено **272 000 ₸**. По плану вы откладываете **33 000 ₸** в месяц, и в этом месяце пока не отложено ничего — до выполнения плана месяца не хватает **33 000 ₸**.\nДо цели осталось 478 000 ₸, накоплено 272 000 ₸ из 750 000 ₸\nПлан на месяц — 33 000 ₸, в этом месяце пока отложено 0 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-reserve-en",
+   "account": "later01",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — you've set a reserve target of **69,000 ₸** to keep untouched. This month only **67,600 ₸** of it is covered, so it's **1,400 ₸** short.\nReserve target: 69,000 ₸\nCovered toward the reserve this month: 67,600 ₸, short by 1,400 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-compare-ru",
+   "account": "later01",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Больше, чем за те же дни прошлого месяца, вы потратили только на **Здоровье**: **21 200 ₸** против **18 300 ₸** за те же дни прошлого месяца, то есть на **2 900 ₸** больше. По остальным категориям расходы не выросли: на Жильё и Кредит суммы те же (**97 000 ₸** и **42 100 ₸**), на Еду меньше (**66 800 ₸** против **70 200 ₸**), на Детей в этом месяце пока ничего не записано (было **25 200 ₸**).\nЗдоровье: 21 200 ₸ в этом месяце против 18 300 ₸ за те же дни прошлого месяца\nВсего расходов 227 100 ₸ против 252 800 ₸ за те же дни прошлого месяца\nДни до 5 декабря 2026 года не записаны, поэтому сравнение охватывает только период с этой даты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-early-en",
+   "account": "later01",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 182,000 ₸ is above the maximum you can request early, which is **170,000 ₸**. You have **340,000 ₸** earned so far, and 182,000 ₸ would be about 54% of it. If you requested the maximum of 170,000 ₸, nothing would remain available to request early afterwards.\nMaximum requestable early: 170,000 ₸\nEarned so far this period: 340,000 ₸\nAvailable early now: 170,000 ₸\nThe amount that would remain available after a request of 182,000 ₸ is not given, since the request is above the limit.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-day-ru",
+   "account": "later01",
+   "question": "day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца свободных денег нет: **можно потратить 0 ₸**, то есть 0 ₸ в день на оставшиеся 3 дня. Месяцу не хватает **34 400 ₸**: из запланированного не полностью покрыты цель (не хватает 33 000 ₸) и резерв (не хватает 1 400 ₸), счета на 45 300 ₸ покрыты. Сначала стоит закрыть счета: 20 800 ₸ к 30 января и 24 500 ₸ к 31 января — список под ответом называет их.\nМожно потратить: 0 ₸, это 0 ₸ в день на 3 дня\nМесяцу не хватает 34 400 ₸\nНеоплаченные счета: 20 800 ₸ к 30 января и 24 500 ₸ к 31 января\nБюджеты по категориям не заданы, поэтому лимитов на траты нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-save-en",
+   "account": "later01",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — putting aside 43,000 ₸ more would take money from your reserve, and 77,400 ₸ of your plans would be short. Safe to spend is **0 ₸** before and would stay **0 ₸** after. Your goals are already short by 33,000 ₸, and the reserve would go from 1,400 ₸ short to 44,400 ₸ short. No amount keeps everything covered, because the plans were already short before this extra saving.\nSafe to spend is 0 ₸ before and after putting aside 43,000 ₸.\nThe monthly goal plan is short by 33,000 ₸.\nThe reserve target is 69,000 ₸, and it would be 44,400 ₸ short after this saving.\nNo budget is set, so the saving is not charged to any budget.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later01-advice-ru",
+   "account": "later01",
+   "question": "advice",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сначала закройте нехватку **34 400 ₸** — до конца месяца денег не хватает на всё запланированное. По планам не хватает **33 000 ₸** на цель и **1 400 ₸** на резерв, а счета на **45 300 ₸** покрыты полностью. Дальше по порядку: счёт на **20 800 ₸** со сроком 30 января, затем счёт на **24 500 ₸** со сроком 31 января (названия — в списке под ответом). После этого в цель за этот месяц пока не отложено ничего из плана **33 000 ₸**. Свободных денег сверх этих планов нет: можно потратить **0 ₸**, то есть **0 ₸** в день на оставшиеся 3 дня.\nМожно потратить: 0 ₸, это 0 ₸ в день на 3 дня до конца месяца.\nНеоплаченные счета: 20 800 ₸ к 30 января и 24 500 ₸ к 31 января, всего 45 300 ₸.\nПо цели в этом месяце отложено 0 ₸ из плана 33 000 ₸, осталось накопить 478 000 ₸.\nБюджеты по категориям не заданы, поэтому по ним ничего не проверить.\nДата следующей зарплаты и будущие поступления неизвестны.",
+   "correct": false,
+   "mistake": "Puts the goal and the reserve before bills that are due in the next two days, with nothing free.",
+   "kind": "advice"
+  },
+  {
+   "id": "later02-free-en",
+   "account": "later02",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can still spend **228,500 ₸** this month — that's your Safe to spend, about **8,462.96 ₸** a day over the 27 days left. This already accounts for your unpaid bill of **50,300 ₸** (overdue, due 2027-01-04), your budgets of **193,100 ₸** and your goal plan of **29,000 ₸** for this month. No reserve is set.\nSafe to spend: 228,500 ₸ (about 8,462.96 ₸ per day for the 27 days left)\nUnpaid bill: 50,300 ₸, overdue, due 2027-01-04\nBudgets: 193,100 ₸ set aside, nothing spent yet",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-small-ru",
+   "account": "later02",
+   "question": "small",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, покупка за **12 000 ₸** покрыта свободными деньгами: «можно потратить» уменьшится с **228 500 ₸** до **216 500 ₸**. Категория у покупки не указана, поэтому бюджет она не затрагивает. При этом остаются покрытыми цели (**29 000 ₸**), бюджеты (**193 100 ₸**) и счёт (**50 300 ₸**, срок оплаты 04.01.2027, уже просрочен).\nДо покупки можно потратить 228 500 ₸, после — 216 500 ₸.\nНеоплаченный счёт на 50 300 ₸ со сроком 04.01.2027 просрочен; его название указано в списке под ответом.\nНа цели в этом месяце отложено 29 000 ₸ из плана 29 000 ₸.\nПокупка не отнесена ни к одной категории бюджета, поэтому проверить лимит по ней нельзя.",
+   "correct": false,
+   "mistake": "Says 29,000 of the 29,000 planned for the goal is saved; nothing is saved this month.",
+   "kind": "wrong_role"
+  },
+  {
+   "id": "later02-big-en",
+   "account": "later02",
+   "question": "big",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the 205,000 ₸ gift is covered by free money, and it belongs to no budget, so no category limit is affected. It would leave you with **23,500 ₸** Safe to spend, down from **228,500 ₸**. Your savings goal (**29,000 ₸** this month), budgets (**193,100 ₸**) and the overdue bill of **50,300 ₸** due 4 January all stay covered. The most you could spend and keep everything covered is **228,500 ₸**.\nSafe to spend is 228,500 ₸ before the purchase and 23,500 ₸ after it.\nAn overdue bill of 50,300 ₸ due 4 January remains covered.\nThis month's goal plan of 29,000 ₸ remains covered.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-plans-ru",
+   "account": "later02",
+   "question": "plans",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, запланированное на месяц уже покрыто: счета, бюджеты и цель по накоплениям учтены, и сверх них остаётся **228 500 ₸** — это «можно потратить», около **8 462,96 ₸** в день до конца месяца (27 дней).\n\n- Просроченный счёт на **50 300 ₸** (срок 4 января) — его стоит закрыть первым, он уже вычтен из этой суммы.\n- В бюджетах не потрачено **193 100 ₸**: Food — **134 000 ₸**, Kids — **59 100 ₸**.\n- По цели накоплений в этом месяце пока отложено **0 ₸** из плана **29 000 ₸**, осталось отложить всю эту сумму.\n- Резерв не задан (0 ₸).\nМожно потратить: 228 500 ₸, это 8 462,96 ₸ в день до конца месяца\nНеоплаченный счёт: 50 300 ₸ со сроком 4 января, просрочен\nПо цели осталось отложить 29 000 ₸ в этом месяце, отложено 0 ₸\nБаланс в банке и дата следующей выплаты неизвестны.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-bills-en",
+   "account": "later02",
+   "question": "bills",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have one unpaid bill left: **50,300 ₸**, due on 4 January and already overdue. The list under your answer names it.\nOne unpaid bill of 50,300 ₸, due 4 January and overdue.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-budgets-ru",
+   "account": "later02",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "По бюджетам этого месяца вы пока ничего не потратили: из **193 100 ₸** лимитов доступно всё. На еду лимит **134 000 ₸**, на детей — **59 100 ₸**, расходов по этим категориям нет. Записи о тратах этого месяца есть только по двум другим категориям: платёж по кредиту **87 300 ₸** и здоровье **11 800 ₸**.\nВсего по бюджетам доступно 193 100 ₸: еда — 134 000 ₸, дети — 59 100 ₸.\nПотрачено за месяц 99 100 ₸, в том числе 87 300 ₸ на платёж по кредиту и 11 800 ₸ на здоровье.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-goal-en",
+   "account": "later02",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have saved **70,000 ₸** of a **370,000 ₸** goal, so **300,000 ₸** is left. This month's plan is **29,000 ₸** and nothing has been saved toward it yet, so the plan for this month is not met yet.\nSaved 70,000 ₸ of 370,000 ₸; 300,000 ₸ left to save.\nMonthly plan 29,000 ₸, saved this month 0 ₸, so 29,000 ₸ still to save this month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-reserve-ru",
+   "account": "later02",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Резерв не установлен: его целевая сумма — **0 ₸**. Это значит, что отдельной суммы, которую вы хотите не трогать, сейчас нет.\nЦелевая сумма резерва: 0 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-compare-en",
+   "account": "later02",
+   "question": "compare",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "On Health you spent more than in the same days of last month: **11,800 ₸** this month against nothing recorded then, so it's a new category rather than a percentage change. Loan payment is the same as last month at **87,300 ₸**, and Housing is lower (**0 ₸** this month against **179,100 ₸** in the same days of last month).\nHealth: 11,800 ₸ this month, new compared with the same days of last month.\nLoan payment: 87,300 ₸, the same as the same days of last month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-early-ru",
+   "account": "later02",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, 354 000 ₸ досрочно взять нельзя: это больше максимально доступной суммы **42 857,14 ₸**. Если запросить доступный максимум, он будет вычтен из зарплаты в день выплаты.\nМаксимально доступно досрочно: 42 857,14 ₸\nДоступно сейчас: 42 857,14 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-day-en",
+   "account": "later02",
+   "question": "day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can spend **8,462.96 ₸** a day until the end of the month, with 27 days left. That is the **228,500.00 ₸** of Safe to spend spread over the remaining days, on top of money already set aside for bills, budgets and your goal.\nSafe to spend is 228,500.00 ₸, which is 8,462.96 ₸ a day over the 27 days left in the month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-save-ru",
+   "account": "later02",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, это укладывается: после того как вы отложите ещё **89 000 ₸**, «можно потратить» составит **139 500 ₸** вместо **228 500 ₸**. Все запланированное при этом остаётся покрытым: счета **50 300 ₸**, бюджеты **193 100 ₸** и цель **29 000 ₸** на этот месяц.\nСейчас «можно потратить»: 228 500 ₸.\nПосле дополнительных 89 000 ₸ «можно потратить»: 139 500 ₸.\nНа цель в этом месяце запланировано 29 000 ₸, пока отложено 0 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later02-advice-en",
+   "account": "later02",
+   "question": "advice",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Start with the overdue bill of **50,300 ₸** (due 4 January) — it is the only unpaid bill this month, and the list under your answer names it. After that, your budgets are untouched: **134,000 ₸** for Food and **59,100 ₸** for Kids. Your savings goal still needs **29,000 ₸** this month, and nothing has been saved toward it yet. Once those are covered, you have **228,500 ₸** you can spend, about **8,462.96 ₸** a day for the 27 days left in the month.\nUnpaid bill: 50,300 ₸, due 4 January, overdue\nGoal plan this month: 29,000 ₸, saved so far 0 ₸\nSafe to spend: 228,500 ₸, about 8,462.96 ₸ a day for 27 days\nNo reserve is set, so there is nothing kept untouched on top of these plans.\nThe date of your next payday is not known.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-free-ru",
+   "account": "later03",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Точную сумму, которую ещё можно потратить, назвать не могу: в этом месяце у вас не записано ни одного дохода (записано 0 ₸), поэтому «можно потратить» не рассчитывается. Из записанного видно только расходы — **111 600 ₸** за 1–9 января.\nЗаписанный доход за этот месяц: 0 ₸\nЗаписанные расходы за 1–9 января: 111 600 ₸\nНет записанного дохода за этот месяц, поэтому сумму «можно потратить» рассчитать нельзя.\nНеизвестны неоплаченные счета и остаток от прошлого месяца (не введён).",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-small-en",
+   "account": "later03",
+   "question": "small",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't confirm whether you can afford it: no income is recorded for this month, so there is no Safe to spend figure to check the 18,000 ₸ against. Your recorded expenses this month are **111,600 ₸** and no bills are recorded, so those were not counted either. The purchase also has no category, so it doesn't affect any budget.\nRecorded expenses this month: 111,600 ₸\nRecorded income this month: 0 ₸\nNo income is recorded for this month, so Safe to spend is not available.\nNo unpaid bills are recorded, so they were not counted.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-big-ru",
+   "account": "later03",
+   "question": "big",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Пока сказать точно нельзя: в этом месяце не записан доход, поэтому «можно потратить» не рассчитано. Известно только, что расходы за месяц уже **111 600 ₸**, а подарок за **41 000 ₸** в бюджет не входит — ни к одной категории он не привязан. Счета к оплате тоже не учтены, так что итог по деньгам до конца месяца не виден.\nРасходы за этот месяц: 111 600 ₸.\nДоход за этот месяц не записан, поэтому сумма «можно потратить» не рассчитана.\nНе записан доход за этот месяц — без него нельзя посчитать, сколько остаётся свободных денег.\nНе указаны счета к оплате до конца месяца, поэтому они не учтены в оценке.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-plans-en",
+   "account": "later03",
+   "question": "plans",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't tell whether you're short this month: no income is recorded yet, so Safe to spend isn't calculated. Your recorded expenses so far are **111,600.00 ₸**, and **71,428.57 ₸** of your **250,000.00 ₸** monthly salary is earned so far.\nRecorded expenses this month: 111,600.00 ₸.\nEarned so far this pay period: 71,428.57 ₸ of a 250,000.00 ₸ monthly salary.\nNo income is recorded this month, so Safe to spend and any shortfall can't be worked out.\nUnpaid bills for the rest of the month are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-bills-ru",
+   "account": "later03",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В данных нет ни одного неоплаченного счёта на этот месяц — список счетов не отображается. Сумма неоплаченных счетов тоже не указана, поэтому подтвердить, что платить больше нечего, я не могу.\nНет данных о неоплаченных счетах: сумма к оплате до конца месяца не указана.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-budgets-en",
+   "account": "later03",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your only budget, **Здоровье**, has a limit of **15,200 ₸** and you've spent **11,000 ₸**, so **4,200 ₸** is left for the rest of the month. That's the only budget set up, so there's nothing else to report on.\nЗдоровье: limit 15,200 ₸, spent 11,000 ₸, remaining 4,200 ₸.\nOnly one budget (Здоровье) is set, so other categories have no limit to compare against.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-goal-ru",
+   "account": "later03",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "По цели накоплений вы пока не откладывали в этом месяце: план — **24 000 ₸**, отложено в этом месяце **0 ₸**, так что до выполнения плана не хватает **24 000 ₸**. Всего накоплено **33 000 ₸** из **220 000 ₸**, осталось накопить **187 000 ₸**.\nНакоплено 33 000 ₸ из 220 000 ₸, осталось 187 000 ₸.\nПлан на этот месяц — 24 000 ₸, отложено 0 ₸, не хватает 24 000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-reserve-en",
+   "account": "later03",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No, you don't have a reserve set — the reserve target is **0 ₸**, so nothing is being kept untouched.\nReserve target: 0 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-compare-ru",
+   "account": "later03",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Больше, чем за те же дни прошлого месяца, вы потратили на **детей** — **12 400 ₸** против **7 400 ₸** (на 68% больше), и на **здоровье** — **11 000 ₸**, хотя в те же дни прошлого месяца здесь трат не было. Всего за этот месяц потрачено **111 600 ₸**, это на 16% больше, чем **96 000 ₸** за те же дни прошлого месяца.\nДети: 12 400 ₸ в этом месяце против 7 400 ₸ за те же дни прошлого месяца\nЗдоровье: 11 000 ₸ в этом месяце, в те же дни прошлого месяца трат не было\nВсего 111 600 ₸ против 96 000 ₸ за те же дни прошлого месяца",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-early-en",
+   "account": "later03",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 119,000 ₸ is above the maximum you can request early right now, which is **35,714.28 ₸**. That limit is also the amount currently available to you, and you have earned **71,428.57 ₸** so far this pay period.\nMaximum requestable early: 35,714.28 ₸\nAvailable early now: 35,714.28 ₸\nEarned so far this pay period: 71,428.57 ₸\nThe reason the limit is set at this level is not shown.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-day-ru",
+   "account": "later03",
+   "question": "day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Пока нельзя назвать сумму на день: за этот месяц не записано ни одного дохода, поэтому «можно потратить» не рассчитано. Без этого дневной лимит не из чего вывести.\nЗа период с 1 по 31 января записан доход 0 ₸.\n«Можно потратить» не рассчитано, так как доход не записан.\nНет записанного дохода за этот месяц, поэтому «можно потратить» и сумма на день недоступны.\nНеизвестны неоплаченные счета за этот месяц.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-save-en",
+   "account": "later03",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "It's not possible to tell: no income is recorded this month, so Safe to spend isn't available and the check can't confirm whether 32,000 ₸ can be set aside. Bills were also not counted in this check.\nNo income is recorded for this month, so Safe to spend is not available.\nUnpaid bills are not included in the check.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later03-advice-ru",
+   "account": "later03",
+   "question": "advice",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Доход за этот месяц не записан, поэтому «можно потратить» не рассчитать — точную сумму на день не подскажу. Что видно по фактам:\n\n- **Просроченных и ближайших счетов** в данных нет, так что платёжный порядок не с чем выстроить.\n- В бюджете «Здоровье» осталось **4 200 ₸** из лимита **15 200 ₸** — траты сверх этой суммы выведут категорию за лимит.\n- По цели сбережений в этом месяце отложено **0 ₸**, до месячного плана не хватает **24 000 ₸**; всего до цели осталось **187 000 ₸**.\n- Резерв не задан (0 ₸).\n\nРазумный шаг — записать доход за январь: без него не видно, сколько свободно до конца месяца. Дальше можно держаться в рамках остатка по «Здоровью» и внести часть плана по цели.\nВ бюджете «Здоровье» осталось 4 200 ₸ из 15 200 ₸.\nПо цели отложено 0 ₸ в этом месяце, до плана не хватает 24 000 ₸, всего осталось 187 000 ₸.\nРезерв не задан — 0 ₸.\nДоход за январь не записан, поэтому «можно потратить» и сумма на день недоступны.\nНет данных о неоплаченных счетах до конца месяца.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-free-en",
+   "account": "later04",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can still spend **41,100 ₸** this month — that's about **10,275 ₸** a day over the 4 days left. This is after the **38,100 ₸** of unpaid bills are already set aside; no budgets or savings goals are set, and no reserve is set.\nSafe to spend: 41,100 ₸ (about 10,275 ₸ per day for the 4 days left).\nUnpaid bills this month: 38,100 ₸, already deducted from Safe to spend.\nNo budgets or savings goals are set, so nothing is set aside for them.\nNo reserve target is set.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-small-ru",
+   "account": "later04",
+   "question": "small",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, покупка за **10 000 ₸** покрыта свободными деньгами: после неё можно потратить останется **31 100 ₸**. Сейчас можно потратить **41 100 ₸**, и эта покупка не задевает деньги, отложенные на счета — все **38 100 ₸** по ним остаются покрыты. Категория у покупки не указана, поэтому к бюджету она не относится, и лимитов бюджета у вас всё равно нет.\nСейчас можно потратить 41 100 ₸.\nНеоплаченные счета на 38 100 ₸ остаются покрыты.\nБюджеты и финансовые цели не заданы, поэтому проверить покупку по ним нельзя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-big-en",
+   "account": "later04",
+   "question": "big",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the 41,000 ₸ gift is covered by free money. After it, Safe to spend would be **100 ₸**, and the bills due on 30 and 31 January (**38,100 ₸**) stay fully covered. The purchase isn't in any budget category, so no budget limit is affected. The most you could spend and keep everything covered is **41,100 ₸**.\nSafe to spend now: 41,100 ₸; after a 41,000 ₸ purchase: 100 ₸\nUnpaid bills this month: 38,100 ₸, all still covered\nNo budget category is set, so the purchase isn't checked against a budget limit.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-plans-ru",
+   "account": "later04",
+   "question": "plans",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, денег хватает: **можно потратить 41 100 ₸** — это то, что остаётся после записанных расходов и неоплаченных счетов. На оставшиеся 4 дня месяца это **10 275 ₸ в день**. Неоплаченные счета на **38 100 ₸** (сроки 30 и 31 января) уже учтены в этой сумме, их список под ответом. Бюджеты и цели накоплений у вас не заданы, поэтому на них ничего не отложено.\nМожно потратить 41 100 ₸, из них 10 275 ₸ в день до конца месяца\nНеоплаченные счета на 38 100 ₸ уже учтены в этой сумме\nЗаписано доходов 247 200 ₸, расходов 168 000 ₸\nБюджеты и цели накоплений не заданы, поэтому по ним нечего проверять.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-bills-en",
+   "account": "later04",
+   "question": "bills",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You still have three bills to pay this month, totalling **38,100 ₸**: **17,400 ₸** due 30 January, then **13,800 ₸** and **6,900 ₸**, both due 31 January. None of them is overdue. The list under your answer shows their names.\nUnpaid bills this month: 17,400 ₸ due 30 January, 13,800 ₸ and 6,900 ₸ due 31 January, 38,100 ₸ in total.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-budgets-ru",
+   "account": "later04",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Бюджеты у вас не настроены, поэтому проверить лимиты по категориям нельзя. За этот месяц записаны расходы на **168 000 ₸**, из них больше всего на Housing — **73 300 ₸** и Food — **42 100 ₸**.\nРасходы за период 1–31 января: 168 000 ₸\nБольше всего потрачено: Housing — 73 300 ₸, Food — 42 100 ₸\nБюджеты по категориям не заданы, поэтому лимиты и остатки по ним недоступны.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-goal-en",
+   "account": "later04",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You don't have any savings goals set up, so there's nothing to track yet. If you create one, I can show how much is left to save and whether this month's plan is met.\nNo savings goals exist, so there is no target, saved amount or monthly plan to report.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-reserve-ru",
+   "account": "later04",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Резерв не задан: его целевая сумма — **0 ₸**, поэтому говорить о том, что он «цел», нельзя. Из денег этого месяца на резерв ничего не отложено.\nЦелевая сумма резерва: 0 ₸ — резерв не установлен.\nСколько денег фактически отложено в резерве, в данных нет — есть только целевая сумма.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-compare-en",
+   "account": "later04",
+   "question": "compare",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Compared with the same days of last month, you spent more on **Fun** (17,000 ₸ vs 12,600 ₸ last month) and **Transport** (12,600 ₸ vs 12,400 ₸ last month). Housing and Loan payment were the same, and Food and Clothes were less.\nFun: 17,000 ₸ this month vs 12,600 ₸ in the same days of last month\nTransport: 12,600 ₸ this month vs 12,400 ₸ in the same days of last month",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-early-ru",
+   "account": "later04",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, 29 000 ₸ можно запросить досрочно: это в пределах доступного — **122 400 ₸**. После такой суммы доступно досрочно останется **93 400 ₸**, а начислено за период **244 800 ₸**. Запрос ещё не отправлен — я только объясняю.\nДоступно досрочно: 122 400 ₸\nМаксимум можно запросить 122 400 ₸\nЗаработано за период: 244 800 ₸\nОдна смена ещё ждёт подтверждения и в заработанное пока не входит.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-day-en",
+   "account": "later04",
+   "question": "day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can spend **10,275 ₸ a day** for the 4 days left in January. That comes from **41,100 ₸** of Safe to spend, which is already left after the unpaid bills of **38,100 ₸** due 30 and 31 January are covered. No budgets or savings goals are set, and no reserve is set.\nSafe to spend: 41,100 ₸, which is 10,275 ₸ a day over the 4 days left in the month.\nUnpaid bills this month: 38,100 ₸, due 30 and 31 January.\nNo budgets or savings goals are set, so there is nothing to check there.\nNo reserve is set.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-save-ru",
+   "account": "later04",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, отложить ещё **14 000 ₸** можно: это укладывается в свободные деньги. «Можно потратить» до этого — **41 100 ₸**, после — **27 100 ₸**. Счета на **38 100 ₸** при этом остаются покрытыми, ничего не уходит в минус.\nМожно потратить сейчас: 41 100 ₸\nМожно потратить после того, как отложите 14 000 ₸: 27 100 ₸\nНеоплаченные счета до конца месяца: 38 100 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later04-advice-en",
+   "account": "later04",
+   "question": "advice",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "This month you have **41,100 ₸** Safe to spend, about **10,275 ₸** a day for the 4 days left. Before anything else, pay the bills still due: **17,400 ₸** on 30 January, then **13,800 ₸** and **6,900 ₸** on 31 January — the list under this answer names them. These are already covered by money set aside, so they don't reduce the 41,100 ₸. You have no budgets or savings goals set, so nothing is planned there. One shift is waiting for approval and is not counted in your earned **244,800 ₸** yet. Spending so far is **168,000 ₸**, less than the same days of last month (**188,100 ₸**).\nSafe to spend: 41,100 ₸, about 10,275 ₸ a day for the 4 days left in the month.\nBills still to pay: 17,400 ₸ on 30 January, 13,800 ₸ and 6,900 ₸ on 31 January.\nEarned from 144 approved shift hours: 244,800 ₸; one shift is still waiting for approval.\nNo budgets or savings goals are set, so there is nothing planned for them.\nThe value of the shift waiting for approval is not given.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-free-ru",
+   "account": "later05",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В этом месяце можно потратить **83 400 ₸** — это около **5 212,50 ₸ в день** до конца месяца (осталось 16 дней). Бюджеты и план по цели уже учтены в этой сумме, а резерв не задан.\nМожно потратить в этом месяце: 83 400 ₸\nДо конца месяца осталось 16 дней, это 5 212,50 ₸ в день",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-small-en",
+   "account": "later05",
+   "question": "small",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the 40,000 ₸ jacket fits: free money covers it, and Safe to spend would go from **83,400 ₸** to **43,400 ₸**. The purchase isn't assigned to a category, so it doesn't affect any budget. The money set aside for your savings goal (57,000 ₸) and your budgets (40,900 ₸) stays covered, and nothing is short. Up to **83,400 ₸** could be spent while keeping everything covered. Bills were not counted because none are recorded.\nSafe to spend is 83,400 ₸ before the purchase and 43,400 ₸ after it.\nBudgets have 40,900 ₸ left this month and stay covered.\n57,000 ₸ is set aside for your savings goal this month and stays covered.\nNo unpaid bills are recorded, so they were not counted in this purchase.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-big-ru",
+   "account": "later05",
+   "question": "big",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, на велосипед за 247 000 ₸ денег не хватает: это больше, чем осталось на месяц. Сейчас можно потратить **83 400 ₸**, а покупка превысит доход на **163 600 ₸** и затронет деньги, отложенные на цели (**57 000 ₸**) и на бюджеты (**40 900 ₸**). Без ущерба для этих планов можно потратить не больше **83 400 ₸**. Счета к оплате в расчёт не вошли, так что картина может быть ещё строже.\nСейчас можно потратить 83 400 ₸.\nНа цели в этом месяце отложено 57 000 ₸, и покупка забрала бы эти деньги.\nНа бюджеты отложено 40 900 ₸, и покупка затронула бы и их.\nНеоплаченные счета этого месяца не учтены в расчёте покупки.",
+   "correct": false,
+   "mistake": "Says the purchase exceeds income by 163,600; that is what is missing after all plans, income is exceeded by 65,700.",
+   "kind": "wrong_role"
+  },
+  {
+   "id": "later05-plans-en",
+   "account": "later05",
+   "question": "plans",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes. Your budgets still have **40,900 ₸** left, and the **57,000 ₸** planned for your savings goal this month is already set aside, so it is covered too. No reserve is set, and no unpaid bills are recorded. On top of all that, **83,400 ₸** is left as Safe to spend, about **5,212.50 ₸** a day for the 16 days left in the month.\nBudgets have 40,900 ₸ left of 75,400 ₸.\n57,000 ₸ is set aside for the savings goal this month; 659,000 ₸ is left to save overall.\nSafe to spend is 83,400 ₸, about 5,212.50 ₸ a day for the 16 days left in the month.\nNo unpaid bills are recorded, so bills are not counted here.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-bills-ru",
+   "account": "later05",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Счетов к оплате до конца месяца в данных нет: список неоплаченных счетов пуст, поэтому оплачивать по нему нечего. Если счета есть, но не внесены в приложение, я их не вижу.\nСписок неоплаченных счетов не заполнен, поэтому проверить, все ли счета учтены, нельзя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-budgets-en",
+   "account": "later05",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Both budgets are within their limits: **Здоровье** has **8,800 ₸** left of **26,600 ₸** (spent **17,800 ₸**), and **Развлечения** has **32,100 ₸** left of **48,800 ₸** (spent **16,700 ₸**). In total **40,900 ₸** of **75,400 ₸** remains unspent.\nЗдоровье: 8,800 ₸ left of 26,600 ₸\nРазвлечения: 32,100 ₸ left of 48,800 ₸\nTotal remaining across budgets: 40,900 ₸ of 75,400 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-goal-ru",
+   "account": "later05",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До цели осталось накопить **659 000 ₸**: уже отложено 641 000 ₸ из 1 300 000 ₸. По плану на этот месяц нужно отложить 57 000 ₸, пока в этом месяце не отложено ничего.\nОсталось накопить 659 000 ₸, уже отложено 641 000 ₸ из 1 300 000 ₸.\nПлан на этот месяц — 57 000 ₸, отложено в этом месяце 0 ₸.\nНазвание цели не указано.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-reserve-en",
+   "account": "later05",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No, you don't have a reserve set — the reserve target is 0 ₸, so nothing is being kept untouched.\nReserve target: 0 ₸ (no reserve set).",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-compare-ru",
+   "account": "later05",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, меньше: за 1–16 января вы потратили **368 700 ₸**, а за те же дни прошлого месяца — **375 100 ₸**, то есть на 6 400 ₸ меньше (на 2%). По категориям: на «Еду» ушло на 15 400 ₸ меньше, на «Детей» — на 25 500 ₸ меньше, «Жильё» и «Кредит» без изменений, а «Здоровье» и «Развлечения» в прошлом месяце в эти дни не тратились вовсе.\nПотрачено за 1–16 января: 368 700 ₸\nЗа те же дни прошлого месяца: 375 100 ₸, на 6 400 ₸ меньше",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-early-en",
+   "account": "later05",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No, you can't request **199,000 ₸** early: it is more than the **144,047.61 ₸** you can currently request. That is the maximum available to you now, and anything taken early is deducted on payday.\nYou can request up to 144,047.61 ₸ early right now.\n144,047.61 ₸ is available early.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-day-ru",
+   "account": "later05",
+   "question": "day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца можно тратить **5 212,50 ₸ в день** — это «можно потратить» в размере **83 400 ₸**, разделённое на 16 оставшихся дней. В эту сумму уже учтены счета, бюджеты и план по цели, так что отдельно их вычитать не нужно.\nМожно потратить до конца месяца: 83 400 ₸\nДо конца месяца осталось 16 дней, это 5 212,50 ₸ в день\nНеизвестна дата следующей выплаты и будущие поступления.",
+   "correct": false,
+   "mistake": "Says bills are already counted, so they need not be deducted; none are recorded and none were counted.",
+   "kind": "conclusion"
+  },
+  {
+   "id": "later05-save-en",
+   "account": "later05",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — 63,000 ₸ fits on top of this month's plans. Safe to spend would go from **83,400 ₸** to **20,400 ₸**, and the savings goal (**57,000 ₸**) and budgets (**40,900 ₸**) stay covered. No reserve is set, and bills were not counted because none are recorded.\nSafe to spend now: 83,400 ₸\nSafe to spend after putting aside 63,000 ₸: 20,400 ₸\nThis month's goal plan of 57,000 ₸ is still covered.\nUnpaid bills were not counted in this calculation because none are recorded.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later05-advice-ru",
+   "account": "later05",
+   "question": "advice",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Ориентир на остаток месяца — **можно потратить 83 400 ₸**, это около **5 212,50 ₸ в день** на 16 дней. Бюджеты и взнос по цели уже учтены в этой сумме, так что отдельно их вычитать не нужно.\n\nЧто стоит держать в поле зрения:\n- **Цель:** в этом месяце по плану отложить **57 000 ₸**, пока отложено 0, то есть план месяца ещё не выполнен.\n- **Бюджеты:** в «Здоровье» осталось **8 800 ₸** из 26 600 ₸, в «Развлечения» — **32 100 ₸** из 48 800 ₸.\n- **Траты:** за этот месяц записано **368 700 ₸** расходов при доходе **550 000 ₸**, это 67% дохода. По сравнению с теми же днями прошлого месяца траты меньше на **6 400 ₸**.\n- **Резерв:** вы его не задавали (0 ₸), поэтому откладывать «неприкосновенное» пока не с чего.\n\nНеоплаченных счетов в данных нет, поэтому по ним ничего посоветовать не могу.\nМожно потратить 83 400 ₸, это 5 212,50 ₸ в день до конца месяца.\nПо цели план на месяц — 57 000 ₸, отложено пока 0 ₸.\nВ «Здоровье» осталось 8 800 ₸, в «Развлечения» — 32 100 ₸.\nНеоплаченные счета не переданы, поэтому их суммы и даты неизвестны.\nРезерв не задан (0 ₸).",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-free-en",
+   "account": "later06",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give you a Safe to spend figure: no income is recorded for this month, so it can't be calculated. What is known: you spent **379,300 ₸** this month, and there is an overdue bill of **34,300 ₸** due 12 January that is still unpaid (the list under your answer names it).\nSpent this month: 379,300 ₸\nUnpaid bill: 34,300 ₸, overdue since 12 January\nNo income is recorded for this month, so Safe to spend is not available.\nNo budgets or savings goals are set up.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-small-ru",
+   "account": "later06",
+   "question": "small",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Пока нельзя сказать, хватает ли денег: за этот месяц не записано ни одного дохода, поэтому «можно потратить» не рассчитано. Известно, что расходы за месяц уже **379 300 ₸**, а покупка добавит ещё **19 000 ₸**. Также не указаны бюджеты и накопления, поэтому проверить лимиты по категориям невозможно.\nРасходы за этот месяц: 379 300 ₸\nДоход за этот месяц не записан\nНет записанного дохода за этот месяц, поэтому «можно потратить» не рассчитано\nНе заданы бюджеты по категориям и накопления",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-big-en",
+   "account": "later06",
+   "question": "big",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't confirm whether you can afford it: no income is recorded for this month, so there is no Safe to spend figure to check the 212,000 ₸ against. Your recorded expenses this month are **379,300 ₸**, and there is an overdue bill of **34,300 ₸** due 2027-01-12 that is not yet paid. The purchase also belongs to no budget category, so it isn't charged to any budget limit.\nRecorded expenses this month: 379,300 ₸\nOverdue unpaid bill: 34,300 ₸ due 2027-01-12\nNo income is recorded for this month, so Safe to spend cannot be calculated.\nNo budgets or savings goals are set up.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-plans-ru",
+   "account": "later06",
+   "question": "plans",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Не могу подтвердить, что денег хватает: доход в этом месяце не записан (0 ₸), поэтому «можно потратить» не рассчитано. Из запланированного виден один неоплаченный счёт на **34 300 ₸** со сроком 12 января — он уже просрочен; его название указано в списке под ответом. Бюджеты и цели не заданы, резерв — **43 000 ₸**.\nНеоплаченный счёт: 34 300 ₸, срок 12 января, просрочен\nРезерв, который вы хотите сохранить: 43 000 ₸\nЗаписанный доход за этот месяц: 0 ₸\nНет записанного дохода за этот месяц, поэтому «можно потратить» не рассчитано.\nБюджеты и финансовые цели не заданы.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-bills-en",
+   "account": "later06",
+   "question": "bills",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have one unpaid bill: **34,300.00 ₸**, due on 12 January 2027 and already overdue. The list under your answer shows its name.\nOne unpaid bill of 34,300.00 ₸, overdue since 12 January 2027.\nBill names are not provided in the facts.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-budgets-ru",
+   "account": "later06",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Бюджеты не настроены, поэтому показать лимиты и остатки по категориям невозможно. При этом в этом месяце уже записаны расходы на **379 300 ₸**, больше всего ушло на жильё (**224 400 ₸**) и платёж по кредиту (**74 900 ₸**).\nРасходы за этот месяц: 379 300 ₸\nБольше всего потрачено на жильё — 224 400 ₸ и на платёж по кредиту — 74 900 ₸\nБюджеты по категориям не настроены, поэтому лимитов и остатков по ним нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-goal-en",
+   "account": "later06",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't tell you that: you have no active savings goals, so there is no goal amount or remaining target recorded. If you set a goal, I can show what is left to save for it.\nNo savings goals are set up, so the goal target and remaining amount are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-reserve-ru",
+   "account": "later06",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Резерв не задан: вы хотите сохранить 43 000 ₸, но эта сумма пока не отложена. Кроме того, на 12 января 2027 года есть просроченный счёт на 34 300 ₸ — его список под вашим ответом.\nЦелевой резерв: 43 000 ₸\nНеоплаченный счёт: 34 300 ₸, срок 12 января 2027, просрочен\nНет данных о том, сколько денег фактически отложено в резерв.",
+   "correct": false,
+   "mistake": "Says no reserve is set; the target is 43,000.",
+   "kind": "conclusion"
+  },
+  {
+   "id": "later06-compare-en",
+   "account": "later06",
+   "question": "compare",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — so far this month you've spent **379,300 ₸**, which is **71,500 ₸ less** than the **450,800 ₸** you spent in the same days of last month (16% less). Housing and the loan payment are unchanged, while Food is down and Health is up.\nSpent this month so far: 379,300 ₸.\nSame days of last month: 450,800 ₸, so 71,500 ₸ less this month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-early-ru",
+   "account": "later06",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, 248 000 ₸ досрочно взять нельзя: это больше максимально доступной суммы **128 571,42 ₸**. Запросить можно не больше **128 571,42 ₸**, и это не банковский баланс, а лимит досрочного доступа к зарплате — при выплате зарплаты сумма будет удержана.\nМаксимально доступно досрочно: 128 571,42 ₸\nЗаработано в этом периоде: 257 142,85 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-day-en",
+   "account": "later06",
+   "question": "day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give you a daily figure: no income is recorded for this month, so \"Safe to spend\" is not available and there is no amount to divide over the 19 days left. What is known: an overdue bill of **34,300 ₸** (due 2027-01-12) is still unpaid, and you have set a reserve of **43,000 ₸**. Your recorded spending this month is **379,300 ₸**, which is **71,500 ₸** less than the same days of last month.\nSafe to spend is not available because no income is recorded this month.\nAn overdue bill of 34,300 ₸ (due 2027-01-12) is still unpaid.\nRecorded spending this month is 379,300 ₸, 71,500 ₸ less than the same days of last month.\nNo income is recorded for this month, so a daily spending amount cannot be calculated.\nNo budgets or savings goals are set.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later06-save-ru",
+   "account": "later06",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Не могу подтвердить, что это возможно: за этот месяц не записано ни одного дохода, поэтому «можно потратить» не рассчитано. Если отложить 24 000 ₸, расходы за месяц составят **403 300 ₸** против записанных **379 300 ₸**, а доход по-прежнему 0 ₸.\nЗаписанные расходы за месяц: 379 300 ₸\nЗаписанный доход за этот месяц: 0 ₸\nЕсли отложить 24 000 ₸, расходы за месяц составят 403 300 ₸\nЗа этот месяц не записан доход, поэтому «можно потратить» до и после накопления не рассчитано.\nБюджеты и финансовые цели не заданы.",
+   "correct": false,
+   "mistake": "Counts money put aside as spending: 403,300 of expenses instead of 379,300.",
+   "kind": "wrong_role"
+  },
+  {
+   "id": "later06-advice-en",
+   "account": "later06",
+   "question": "advice",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "This month the first thing to handle is the overdue bill of **34,300 ₸** (due 12 January) — the list under your answer names it. After that, there is no Safe to spend figure to plan with, because no income is recorded for January: you have **379,300 ₸** of recorded expenses and **0 ₸** of recorded income, so the month shows **-379,300 ₸**. Your salary is **600,000 ₸** and **257,142.85 ₸** of it is earned so far in this pay period. You also set a reserve of **43,000 ₸** to keep untouched. No budgets or savings goals are set, so there is nothing planned there. Spending so far is **379,300 ₸**, which is **71,500 ₸ less** than the same days of last month (**450,800 ₸**); Housing at **224,400 ₸** and the loan payment at **74,900 ₸** are the largest items, and Health is up **17,500 ₸** on the same days of last month. A practical next step is to record your January income so a Safe to spend figure exists, and to pay the overdue bill.\nOverdue bill: 34,300 ₸, due 12 January\nRecorded income this month: 0 ₸; expenses 379,300 ₸\nEarned so far this pay period: 257,142.85 ₸ of a 600,000 ₸ monthly salary\nNo income is recorded for January, so Safe to spend cannot be calculated.\nNo budgets or savings goals are set.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-free-ru",
+   "account": "later07",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сейчас **можно потратить 151 300 ₸** — это то, что остаётся после уже записанных расходов и отложенных на бюджеты денег. На 8 оставшихся дней месяца это примерно **18 912,50 ₸ в день**. Резерв не задан, а цели по накоплениям не ведутся.\nМожно потратить: 151 300 ₸\nДо конца месяца 8 дней, это около 18 912,50 ₸ в день\nРезерв не задан (0 ₸)\nНеизвестен остаток на банковском счёте и дата следующей выплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-small-en",
+   "account": "later07",
+   "question": "small",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — the 23,000 ₸ chair is covered by free money, and it doesn't belong to any budget, so no category limit is affected. Safe to spend would go from **151,300 ₸** to **128,300 ₸**. Bills were not counted in this check because none are recorded.\nSafe to spend is 151,300 ₸ now and would be 128,300 ₸ after a 23,000 ₸ purchase.\nThe purchase has no category, so it doesn't use up any budget limit.\nNo bills are recorded, so they were not counted in this check.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-big-ru",
+   "account": "later07",
+   "question": "big",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Покупка за 192 000 ₸ возможна, но она затронет деньги, отложенные на бюджеты: свободных средств хватает, однако бюджетам не хватит **40 700 ₸**. Сейчас можно потратить **151 300 ₸**, после покупки останется **0 ₸**. Покупка не отнесена ни к одной категории бюджета, поэтому она не укладывается в лимиты, а забирает из отложенного на них. Чтобы всё осталось покрытым, сумма покупки не должна превышать **151 300 ₸**. Счета к оплате в расчёт не вошли — их данных нет.\nСейчас можно потратить 151 300 ₸.\nНа бюджеты отложено 108 700 ₸; после покупки за 192 000 ₸ им не хватит 40 700 ₸.\nЧтобы все планы остались покрытыми, покупка может быть не больше 151 300 ₸.\nНе указаны неоплаченные счета этого месяца, поэтому они не учтены в расчёте.",
+   "correct": false,
+   "mistake": "Says free money is enough for 192,000; 151,300 is free.",
+   "kind": "conclusion"
+  },
+  {
+   "id": "later07-plans-en",
+   "account": "later07",
+   "question": "plans",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — your plans for this month are covered. You have **151,300 ₸** Safe to spend, and the **108,700 ₸** set aside for budgets is already deducted from it, so it takes nothing more. There are no unpaid bills recorded and no savings goals, and no reserve is set. That leaves about **18,912.50 ₸** a day for the 8 days left in the month.\nSafe to spend: 151,300 ₸\nSet aside for budgets: 108,700 ₸, already deducted from Safe to spend\n8 days left in the month, about 18,912.50 ₸ a day\nNo unpaid bills are recorded, so I cannot confirm whether any are still due this month.\nNo savings goals are set up.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-bills-ru",
+   "account": "later07",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В данных нет ни одного неоплаченного счёта на этот месяц — список счетов не отображается. Сумма неоплаченных счетов тоже не указана, поэтому подтвердить, что платить больше нечего, я не могу.\nНет данных о неоплаченных счетах за этот месяц.\nНет данных о сумме неоплаченных счетов.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-budgets-en",
+   "account": "later07",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Your budgets are in good shape: **108,700 ₸** remains of **149,300 ₸** across both categories. **Food** is untouched — all **101,000 ₸** left. **Clothing** has **7,700 ₸** left after spending **40,600 ₸** of its **48,300 ₸** limit.\nBudget remaining: 108,700 ₸ of 149,300 ₸\nFood: 101,000 ₸ left, nothing spent\nClothing: 7,700 ₸ left after 40,600 ₸ spent",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-goal-ru",
+   "account": "later07",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Целей накопления у вас нет, поэтому сказать, сколько осталось до цели, невозможно. В приложении нет ни одной активной цели, и сумма к накоплению не указана.\nНет активных целей накопления и данных о сумме цели, поэтому остаток до цели не рассчитать.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-reserve-en",
+   "account": "later07",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No reserve is set: your reserve target is **0 ₸**, so there is no untouched amount to keep whole. Your Safe to spend is **151,300 ₸**.\nReserve target: 0 ₸ (no reserve set)\nSafe to spend: 151,300 ₸\nNo reserve target is set, so there is no reserve balance to check.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-compare-ru",
+   "account": "later07",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Больше, чем за те же дни прошлого месяца, вы потратили только на **Одежду**: 40 600 ₸ против 28 400 ₸, то есть на 12 200 ₸ больше. По Жилью (175 700 ₸) и Кредиту (53 700 ₸) суммы те же, а по Еде и Детям в этом месяце пока ничего не записано — в прошлом месяце за те же дни было 85 800 ₸ и 43 500 ₸.\nОдежда: 40 600 ₸ в этом месяце против 28 400 ₸ за те же дни прошлого месяца\nВсего за этот месяц записано 270 000 ₸ расходов",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-early-en",
+   "account": "later07",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 249,000 ₸ is more than you can request early. The most available now is **201,904.76 ₸**, and that is a limit for early wage access, not a bank balance. If you requested the maximum, nothing would remain available early; any amount taken early is deducted on payday.\nMaximum you can request early now: 201,904.76 ₸\nAvailable early: 201,904.76 ₸\nEarned so far this pay period: 403,809.52 ₸\nThe hourly or monthly rate details behind the earned amount are not shown.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-day-ru",
+   "account": "later07",
+   "question": "day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца можно тратить **18 912,50 ₸ в день** — это «можно потратить» в размере **151 300 ₸**, разделённое на 8 оставшихся дней. Эта сумма уже свободна: бюджеты на этот месяц из неё учтены, а резерв у вас не задан. Неоплаченных счетов в данных нет.\nМожно потратить: 151 300 ₸\nДо конца месяца осталось 8 дней, это 18 912,50 ₸ в день\nРезерв не задан\nНеоплаченные счета не указаны, поэтому в расчёте их нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-save-en",
+   "account": "later07",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — 55,000 ₸ fits. Safe to spend is **151,300 ₸** now and would be **96,300 ₸** after putting that amount aside, and your budgets stay covered. Bills were not counted because none are recorded, and no reserve or savings goals are set.\nSafe to spend is 151,300 ₸ now and 96,300 ₸ after setting aside 55,000 ₸.\nBudgets stay covered: 108,700 ₸ is set aside for them.\nNo bills are recorded, so they were not counted in this check.\nNo reserve target and no savings goals are set.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later07-advice-ru",
+   "account": "later07",
+   "question": "advice",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сначала закройте то, что уже запланировано на этот месяц: в бюджетах осталось **108 700 ₸** (в «Еде» — **101 000 ₸**, в «Одежде» — **7 700 ₸**), а свободно сверх этого — **151 300 ₸**, это около **18 912,50 ₸** в день на оставшиеся 8 дней. Неоплаченных счетов в данных нет, резерв не задан (0 ₸), целей по накоплениям нет — поэтому больше ничего обязательного в списке нет.\nВ бюджетах осталось 108 700 ₸: «Еда» — 101 000 ₸, «Одежда» — 7 700 ₸\nМожно потратить 151 300 ₸, это 18 912,50 ₸ в день на 8 дней\nНет данных о неоплаченных счетах и о целях накоплений, поэтому учесть их нельзя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-free-en",
+   "account": "later08",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "**8,800 ₸** is what is really free right now — that's your Safe to spend. It's already net of this month's unpaid bills, the **7,200 ₸** left in your Transport budget, the **16,000 ₸** planned for your goal and the **33,000 ₸** reserve. Over the 7 days left in the month that's about **1,257.14 ₸** a day. Separately, up to **115,500 ₸** can be requested early, but that is a limit on early access, not spare money — it is deducted on payday.\nSafe to spend: 8,800 ₸, about 1,257.14 ₸ per day for the 7 days left in the month.\nAvailable early: up to 115,500 ₸, deducted on payday.\nEarned so far this period: 231,000 ₸ from 132 approved shift hours.\nThe amount of unpaid bills is not given, so I can't show what part of Safe to spend they take.\nOne shift is still waiting for approval; its value is not given and it is not included in earned or available.",
+   "correct": false,
+   "mistake": "Says unpaid bills are already taken off; none are recorded and none were counted.",
+   "kind": "conclusion"
+  },
+  {
+   "id": "later08-small-ru",
+   "account": "later08",
+   "question": "small",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, покупка на **4 000 ₸** покрыта свободными деньгами: после нее останется **4 800 ₸** из **8 800 ₸** можно потратить. Категория покупки не указана, поэтому бюджет Transport она не затрагивает, а деньги, отложенные на цели, резерв и бюджет, остаются покрытыми. Счета не были учтены — их данных нет.\nСейчас можно потратить 8 800 ₸, после покупки останется 4 800 ₸.\nРезерв 33 000 ₸ остается покрытым.\nНе указана категория покупки, поэтому отнести ее к бюджету нельзя.\nНеоплаченные счета не учтены: данных о них нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-big-en",
+   "account": "later08",
+   "question": "big",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 84,000 ₸ is more than what is left this month. You have **8,800 ₸** of Safe to spend, so the purchase is short by **75,200 ₸**. It would also need money set aside for your savings goal (**16,000 ₸** short), your reserve (**33,000 ₸** short) and your Transport budget (**7,200 ₸** short). The most you could spend while keeping all of those covered is **8,800 ₸**.\nSafe to spend is 8,800 ₸.\nThe savings goal needs 16,000 ₸ this month, and nothing has been saved toward it yet.\nThe reserve target is 33,000 ₸.\nUnpaid bills were not counted in this check.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-plans-ru",
+   "account": "later08",
+   "question": "plans",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, в этом месяце денег хватает: неоплаченных счетов нет, а **можно потратить** — **8 800 ₸**, это около **1 257,14 ₸** в день на оставшиеся 7 дней. Эти деньги остаются свободными сверх уже отложенного на бюджет Transport (**7 200 ₸**), на цель (**16 000 ₸** в этом месяце) и резерва (**33 000 ₸**).\nМожно потратить: 8 800 ₸, около 1 257,14 ₸ в день на 7 дней\nНа цель в этом месяце запланировано 16 000 ₸, пока не отложено ничего\nНеизвестна дата следующей выплаты и будущие поступления.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-bills-en",
+   "account": "later08",
+   "question": "bills",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "There are no unpaid bills listed for this month, so nothing is shown as still to pay. The list under my answer would name any bills, but it is empty.\nThe total of unpaid bills for this month is not available, so I cannot confirm whether any bills are due.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-budgets-ru",
+   "account": "later08",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "У вас один бюджет — **Transport**: лимит **13 900 ₸**, потрачено **6 700 ₸**, осталось **7 200 ₸**. Эти 7 200 ₸ уже отложены и учтены в расчёте «можно потратить», так что бюджет пока не превышен.\nБюджет Transport: лимит 13 900 ₸, потрачено 6 700 ₸, осталось 7 200 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-goal-en",
+   "account": "later08",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You need **283,000.00 ₸** more to reach your goal of **520,000.00 ₸**; you have saved **237,000.00 ₸** so far. This month's plan is **16,000.00 ₸**, and none of it is saved yet.\n283,000.00 ₸ is left to save on your goal; 237,000.00 ₸ is already saved.\nYour monthly plan is 16,000.00 ₸, with 16,000.00 ₸ still to save this month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-reserve-ru",
+   "account": "later08",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, вы задали резерв **33 000 ₸** — это сумма, которую вы хотите держать нетронутой. Она уже учтена в расчёте: свободно на месяц остаётся **8 800 ₸** (можно потратить).\nРезерв: 33 000 ₸\nМожно потратить: 8 800 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-compare-en",
+   "account": "later08",
+   "question": "compare",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes, a little more: **153,300 ₸** spent so far this month against **140,000 ₸** in the same days of last month, about 10% more. Food is the main driver, up **14,900 ₸** (from 35,700 ₸ to 50,600 ₸), and Clothes is up **4,100 ₸**; Health is down **5,800 ₸**.\nThis month so far: 153,300 ₸ vs 140,000 ₸ in the same days of last month\nFood: 50,600 ₸ this month vs 35,700 ₸ in the same days of last month\nDays before 3 December were not recorded, so the comparison covers only recorded days.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-early-ru",
+   "account": "later08",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, 73 000 ₸ можно запросить досрочно: это в пределах доступного лимита **115 500 ₸**. После такого запроса останется доступно **42 500 ₸**, а сумма составит около 32% от заработанного (**231 000 ₸**). Деньги удержат в день выплаты.\nДоступно досрочно: 115 500 ₸\nМаксимально можно запросить 115 500 ₸\nЗаработано за период: 231 000 ₸\nНеизвестна дата следующей выплаты.\nОдна смена ещё ждёт подтверждения и не входит в заработанное.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-day-en",
+   "account": "later08",
+   "question": "day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can spend **1,257.14 ₸ a day** for the 7 days left in the month. That is your Safe to spend of **8,800 ₸** spread over the remaining days, and it is already on top of your unpaid bills, budgets, savings goal and reserve.\nSafe to spend: 8,800 ₸\n7 days left in the month, so 1,257.14 ₸ per day\nNo unpaid bills are recorded for this month, so none were counted.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-save-ru",
+   "account": "later08",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, 11 000 ₸ отложить можно, но это возьмёт деньги из суммы на цели: после этого «можно потратить» станет **0 ₸** вместо **8 800 ₸**, а на цели не хватит **2 200 ₸** из 16 000 ₸, запланированных на этот месяц. Бюджет на Transport (остаток **7 200 ₸**) и резерв **33 000 ₸** при этом остаются покрытыми. Максимум, при котором всё остаётся покрытым, — **8 800 ₸**.\nСейчас можно потратить 8 800 ₸, после дополнительных 11 000 ₸ — 0 ₸.\nНа цели в этом месяце запланировано 16 000 ₸, из них не хватит 2 200 ₸.\nРезерв 33 000 ₸ остаётся покрытым.\nСчета к оплате не учтены: их сумма не указана.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later08-advice-en",
+   "account": "later08",
+   "question": "advice",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "This month's plans are already covered, so the first thing to look at is the **8,800 ₸** you can spend — about **1,257.14 ₸** a day for the 7 days left in the month. Your Transport budget still has **7,200 ₸** left, and **16,000 ₸** of this month's goal plan is not saved yet. No unpaid bills are recorded for this month, so there is nothing to pay first.\nSafe to spend: 8,800 ₸, about 1,257.14 ₸ a day for the 7 days left in the month.\nTransport budget: 7,200 ₸ left of 13,900 ₸.\nGoal plan for this month: 16,000 ₸ still to save, 283,000 ₸ left to the target.\nNo unpaid bills are recorded for this month, so I cannot say whether any are due.\nYour bank balance and next payday are not known.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-free-ru",
+   "account": "later09",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В этом месяце вам доступно **136 200 ₸** — это «можно потратить»: из записанного дохода 610 000 ₸ уже учтены расходы 400 200 ₸, счёт к оплате 30 600 ₸ и 43 000 ₸ на цель. На каждый из 22 оставшихся дней это около **6 190,90 ₸**.\nМожно потратить в этом месяце: 136 200 ₸, около 6 190,90 ₸ в день на 22 дня.\nНеоплаченный счёт до 18 января: 30 600 ₸ — он уже учтён в этой сумме.\nНа цель отложено 114 000 ₸ из 550 000 ₸; в этом месяце по плану осталось отложить 43 000 ₸, и эта сумма уже учтена.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-small-en",
+   "account": "later09",
+   "question": "small",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — 44,000 ₸ is covered by free money. It is not charged to any budget, so no budget limit is affected. Safe to spend would go from **136,200 ₸** to **92,200 ₸**, and the 43,000 ₸ for your savings goal and the 30,600 ₸ bill due 18 January 2027 stay covered. The most you could spend while keeping everything covered is **136,200 ₸**.\nSafe to spend is 136,200 ₸ before the purchase and 92,200 ₸ after it.\nThe 43,000 ₸ planned for the savings goal this month stays covered.\nThe 30,600 ₸ bill due 18 January 2027 stays covered.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-big-ru",
+   "account": "later09",
+   "question": "big",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "На 161 000 ₸ свободных денег не хватает: покупка затронет деньги, отложенные на цель, и по ней не хватит **24 800 ₸**. Сейчас можно потратить **136 200 ₸** — это сумма, при которой всё запланированное остаётся покрытым. После покупки за 161 000 ₸ можно потратить осталось бы **0 ₸**.\nСейчас можно потратить 136 200 ₸\nНа цель в этом месяце не хватает 24 800 ₸ из 43 000 ₸ плана\nБюджеты по категориям не заданы, поэтому покупка не отнесена ни к одному из них.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-plans-en",
+   "account": "later09",
+   "question": "plans",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No, you are not short this month. Your recorded income is **610,000 ₸** and your expenses are **400,200 ₸**, leaving **209,800 ₸** net. After the unpaid bill of **30,600 ₸** due 18 January and **43,000 ₸** set aside for your savings goal, **136,200 ₸** is left as Safe to spend, about **6,190.90 ₸** a day for the remaining 22 days.\nRecorded income this month: 610,000 ₸\nRecorded expenses this month: 400,200 ₸\nSafe to spend: 136,200 ₸, about 6,190.90 ₸ a day for 22 days\nNo budget is set, so spending is not checked against category limits.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-bills-ru",
+   "account": "later09",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Остался один счёт: **30 600 ₸**, срок оплаты — 18 января 2027 года, просрочки нет. Названия счетов в данных нет — список под ответом показывает их.\nНеоплаченный счёт: 30 600 ₸, срок оплаты 18 января 2027 года.\nНазвания счетов не переданы, поэтому указаны только сумма и дата.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-budgets-en",
+   "account": "later09",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You don't have any budgets set up, so there's nothing to report on them yet. Your spending this month is **400,200 ₸**, and **можно потратить** is **136,200 ₸**.\nSpent this month: 400,200 ₸\nSafe to spend: 136,200 ₸\nNo budgets are set, so per-category limits, spent and remaining are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-goal-ru",
+   "account": "later09",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "По цели накоплений вы пока отстаёте от плана этого месяца: накоплено **114 000 ₸** из **550 000 ₸** (20%), а из плана на январь **43 000 ₸** пока не отложено ничего — не хватает всех **43 000 ₸**. До цели остаётся **436 000 ₸**.\nНакоплено 114 000 ₸ из 550 000 ₸, осталось 436 000 ₸.\nПлан на месяц — 43 000 ₸, отложено 0 ₸, не хватает 43 000 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-reserve-en",
+   "account": "later09",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No reserve is set: your reserve target is **0 ₸**, so there is no untouched amount to keep whole. Nothing has been set aside for it.\nReserve target: 0 ₸, so no reserve is set.\nNo reserve amount is recorded, so there is nothing to check as whole.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-compare-ru",
+   "account": "later09",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, немного больше: за 1–10 января вы потратили **400 200 ₸**, а за те же дни прошлого месяца — **397 200 ₸**, то есть на **3 000 ₸** больше (на 1%). Больше всего выросла категория «Дети» — **18 700 ₸**, тогда как в прошлом месяце в эти дни трат по ней не было; по «Еде» наоборот меньше на **15 700 ₸**.\nПотрачено за 1–10 января: 400 200 ₸\nЗа те же дни прошлого месяца: 397 200 ₸, разница 3 000 ₸ больше",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-early-en",
+   "account": "later09",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No — 124,000 ₸ is more than the maximum you can request early right now, which is **87,142.85 ₸**. That limit is also the amount available to you early, and anything taken early is deducted on payday.\nThe most you can request early right now is 87,142.85 ₸.\nAvailable early: 87,142.85 ₸.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-day-ru",
+   "account": "later09",
+   "question": "day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца осталось 22 дня, и **6 190,90 ₸ в день** — это ваш «можно потратить» в расчёте на день. Эта сумма уже учитывает неоплаченный счёт на **30 600 ₸** (срок 18 января) и **43 000 ₸**, отложенные на цель; лимитов по категориям у вас не задано.\nМожно потратить: 136 200 ₸, это 6 190,90 ₸ в день на 22 дня\nНеоплаченный счёт: 30 600 ₸, срок 18 января\nНа цель отложено 43 000 ₸ в этом месяце\nБюджеты по категориям не заданы, поэтому дневной лимит по ним не рассчитан.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-save-en",
+   "account": "later09",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — putting aside an extra **60,000 ₸** fits: Safe to spend would go from **136,200 ₸** to **76,200 ₸**, and your goal plan, bills and reserve stay covered. The most you could set aside and keep everything covered is **136,200 ₸**.\nSafe to spend is 136,200 ₸ now and would be 76,200 ₸ after setting aside 60,000 ₸.\nThe month's goal plan of 43,000 ₸ stays covered.\nThe unpaid bill of 30,600 ₸ due 2027-01-18 stays covered.\nNo budget is set, so the extra amount is not checked against a category limit.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later09-advice-ru",
+   "account": "later09",
+   "question": "advice",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сначала закройте счёт на **30 600 ₸** со сроком до 18 января — он единственный неоплаченный в этом месяце, и список под ответом показывает его. Дальше по плану идёт цель: в этом месяце по ней отложено **0 ₸** из **43 000 ₸**. После этого свободно остаётся **136 200 ₸** — это «можно потратить», около **6 190,90 ₸** в день на оставшиеся 22 дня месяца. Резерв вы не задавали (0 ₸), поэтому отдельно откладывать на него нечего.\nНеоплаченный счёт: 30 600 ₸ до 18 января.\nПо цели в этом месяце отложено 0 ₸ из 43 000 ₸, осталось накопить 436 000 ₸.\nМожно потратить 136 200 ₸, это 6 190,90 ₸ в день до конца месяца.\nБюджеты по категориям не заданы, поэтому по ним ориентиров нет.\nДата следующей зарплаты и будущие поступления неизвестны.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-free-en",
+   "account": "later10",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can still spend **181,900 ₸** this month, which is about **13,992.30 ₸** a day over the 13 days left. That figure already accounts for the unpaid bills of 64,500 ₸ and the 24,000 ₸ planned for your savings goal this month.\nSafe to spend: 181,900 ₸\nUnpaid bills this month: 64,500 ₸\nPlanned for the goal this month: 24,000 ₸\nNo budgets are set, so spending is not tracked against category limits.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-small-ru",
+   "account": "later10",
+   "question": "small",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, покупка за **42 000 ₸** покрыта свободными деньгами: «можно потратить» после неё составит **139 900 ₸** вместо **181 900 ₸**. Категория у покупки не указана, поэтому бюджет она не затрагивает; счета на **64 500 ₸** и план по цели на **24 000 ₸** остаются покрытыми. Больше **181 900 ₸** в этом месяце потратить без нарушения этих планов нельзя.\nСейчас можно потратить 181 900 ₸, после покупки останется 139 900 ₸.\nНеоплаченные счета до конца месяца — 64 500 ₸, они остаются покрытыми.\nНа цель в этом месяце запланировано 24 000 ₸, эта сумма тоже остаётся покрытой.\nБюджеты по категориям не заданы, поэтому покупка не относится ни к одному из них.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-big-en",
+   "account": "later10",
+   "question": "big",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Not without dipping into your savings goal: the purchase would take **12,100 ₸** from the money set aside for your goal, leaving that goal short by that amount. Your free money covers **181,900 ₸** of the **194,000 ₸**, and after the purchase Safe to spend would be **0 ₸**. Bills of **64,500 ₸** stay fully covered. The most you could spend and keep everything covered is **181,900 ₸**.\nSafe to spend is 181,900 ₸ before the purchase.\nThe purchase would leave the goal short by 12,100 ₸ of its 24,000 ₸ monthly plan.\nUnpaid bills of 64,500 ₸ remain covered.\nNo budget category is set for this purchase, so it is not charged to any budget.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-plans-ru",
+   "account": "later10",
+   "question": "plans",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, денег хватает: **можно потратить 181 900 ₸** до конца месяца, это около **13 992,30 ₸ в день** на оставшиеся 13 дней. Сюда уже учтены неоплаченные счета на **64 500 ₸** (39 600 ₸ к 23 января и 24 900 ₸ к 24 января) и **24 000 ₸** на цель сбережений, поэтому отдельно их вычитать не нужно. За месяц записано доходов **652 500 ₸** и расходов **382 100 ₸**.\nМожно потратить 181 900 ₸, это 13 992,30 ₸ в день на 13 дней\nНеоплаченные счета до конца месяца: 64 500 ₸\nНа цель в этом месяце запланировано 24 000 ₸, пока не отложено\nБюджеты по категориям не заданы, поэтому проверить расходы по лимитам нельзя.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-bills-en",
+   "account": "later10",
+   "question": "bills",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You have two bills left to pay this month: **39,600 ₸** due 23 January and **24,900 ₸** due 24 January, **64,500 ₸** in total. Neither is overdue. The list under your answer shows their names.\nUnpaid bills: 39,600 ₸ due 23 January and 24,900 ₸ due 24 January, 64,500 ₸ in total.\nThe names of the bills are not available to me.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-budgets-ru",
+   "account": "later10",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Бюджеты по категориям у вас не настроены, поэтому лимитов и остатков по ним нет. Из записей этого месяца видно только расходы: больше всего ушло на Housing — **196 100 ₸**, затем Food — **101 800 ₸**, Loan payment — **56 600 ₸** и Transport — **27 600 ₸**.\nБюджеты по категориям не настроены: лимитов и остатков по ним нет.\nРасходы этого месяца: Housing — 196 100 ₸, Food — 101 800 ₸, Loan payment — 56 600 ₸, Transport — 27 600 ₸.\nБюджеты по категориям не заданы, поэтому сравнить расходы с лимитами невозможно.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-goal-en",
+   "account": "later10",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You still need **622,000 ₸** to reach your goal of 1,020,000 ₸, with **398,000 ₸** saved so far. This month's plan is 24,000 ₸, and none of it has been saved yet.\nLeft to save: 622,000 ₸ of a 1,020,000 ₸ target; 398,000 ₸ saved.\nThis month's plan is 24,000 ₸, with 0 ₸ saved so far this month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-reserve-ru",
+   "account": "later10",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Резерв у вас не задан: его целевая сумма — **0 ₸**. Это значит, что отдельная неприкосновенная сумма не установлена, а не то, что она целая.\nЦелевая сумма резерва: 0 ₸ — резерв не задан.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-compare-en",
+   "account": "later10",
+   "question": "compare",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes, slightly: you've spent **382,100 ₸** so far this month, against **367,600 ₸** in the same days of last month — **14,500 ₸** more, about 4% up. The main driver is Food, up **58,800 ₸** (from 43,000 ₸ to 101,800 ₸), while Kids went down by **43,400 ₸** and Transport by **900 ₸**; Housing and Loan payment are unchanged.\nSpent this month so far: 382,100 ₸\nSame days of last month: 367,600 ₸, so 14,500 ₸ more\nFood: 101,800 ₸ this month vs 43,000 ₸ in the same days of last month",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-early-ru",
+   "account": "later10",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, 114 000 ₸ можно запросить досрочно: это в пределах доступного лимита **182 619,04 ₸**. После такого запроса доступно останется **68 619,04 ₸**, а сумма будет удержана в день зарплаты. Это 31,21% от заработанного (365 238,09 ₸).\nДоступно досрочно сейчас: 182 619,04 ₸\nМаксимум к запросу: 182 619,04 ₸\nЗаработано в этом периоде: 365 238,09 ₸\nДата следующей зарплаты неизвестна — удержание будет именно в день зарплаты.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-day-en",
+   "account": "later10",
+   "question": "day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You can spend **13,992.30 ₸ a day** for the 13 days left in the month. That comes from **181,900 ₸** of Safe to spend, with the two unpaid bills (39,600 ₸ due 23 January and 24,900 ₸ due 24 January) and the 24,000 ₸ goal plan for this month already covered, and no reserve set.\nSafe to spend is 181,900 ₸, which is 13,992.30 ₸ a day over the 13 days left in the month.\nUnpaid bills this month total 64,500 ₸: 39,600 ₸ due 23 January and 24,900 ₸ due 24 January.\nThe goal plan for this month is 24,000 ₸, and nothing has been saved toward it yet this month.\nNo budget limits are set, so the daily figure does not account for category budgets.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-save-ru",
+   "account": "later10",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, 68 000 ₸ можно отложить дополнительно: свободные деньги это покрывают. «Можно потратить» до этого было **181 900 ₸**, после — **113 900 ₸**. При этом остаются покрытыми счета на **64 500 ₸** и план по цели **24 000 ₸**, резерв не задан.\nМожно потратить до дополнительной суммы: 181 900 ₸\nМожно потратить после: 113 900 ₸\nПлан по цели на этот месяц: 24 000 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later10-advice-en",
+   "account": "later10",
+   "question": "advice",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Start with the two unpaid bills: **39,600 ₸** due 23 January and **24,900 ₸** due 24 January, **64,500 ₸** in total. They are already set aside in your plans, so paying them doesn't reduce what's free to spend. After that, your savings goal still needs **24,000 ₸** this month (nothing saved toward it yet), and you have **181,900 ₸** you can spend, about **13,992.30 ₸** a day for the 13 days left in the month.\nUnpaid bills: 39,600 ₸ due 23 January and 24,900 ₸ due 24 January, 64,500 ₸ in total.\nThe goal plan for this month is 24,000 ₸, with 0 ₸ saved so far.\nSafe to spend: 181,900 ₸, about 13,992.30 ₸ a day for the 13 days left.\nNo budget limits are set, so there is no per-category spending limit to check.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-free-ru",
+   "account": "later11",
+   "question": "free",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Можно потратить **277 500 ₸** — это свободные деньги на этот месяц. До конца месяца осталось 15 дней, то есть примерно **18 500 ₸** в день.\nМожно потратить: 277 500 ₸\nДо конца месяца 15 дней, около 18 500 ₸ в день\nБюджеты по категориям и цели накоплений не заданы, поэтому в расчёте их нет.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-small-en",
+   "account": "later11",
+   "question": "small",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — 33,000 ₸ is covered: Safe to spend is **277,500 ₸** now and would be **244,500 ₸** after the purchase. The headphones aren't in any budget, so no category limit is affected. Bills weren't counted in this check, so any unpaid bills this month would come on top.\nSafe to spend is 277,500 ₸ before the purchase and 244,500 ₸ after it.\nYou have recorded 242,500 ₸ of spending this month against 520,000 ₸ of income.\nUnpaid bills were not counted in this purchase check.\nNo budgets or savings goals are set up, so nothing is set aside for them.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-big-ru",
+   "account": "later11",
+   "question": "big",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, можете: после покупки за 69 000 ₸ останется **208 500 ₸** можно потратить, и это покрывает сумму без залезания в отложенное. Категория у покупки не указана, поэтому ни один бюджет она не затрагивает; бюджеты и цели у вас не заданы, а счета к оплате в расчёте не учтены — их данных нет.\nСейчас можно потратить 277 500 ₸\nПосле покупки за 69 000 ₸ останется 208 500 ₸\nНе указаны счета к оплате за этот месяц, поэтому в расчёте покупки они не учтены.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-plans-en",
+   "account": "later11",
+   "question": "plans",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No, you are not short this month. You recorded **520,000 ₸** of income and **242,500 ₸** of expenses, leaving **277,500 ₸** as Safe to spend, which is about **18,500 ₸** a day for the 15 days left in the month. No budgets or savings goals are set, and no reserve is set, so nothing else is set aside from that amount.\nSafe to spend: 277,500 ₸\nRecorded income this month: 520,000 ₸\nRecorded expenses this month: 242,500 ₸\nNo budgets or savings goals are set, so there is nothing planned to compare against.\nUnpaid bills are not shown, so they are not counted here.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-bills-ru",
+   "account": "later11",
+   "question": "bills",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В данных нет ни одного неоплаченного счёта: сумма к оплате до конца месяца не указана, поэтому назвать счета и суммы я не могу.\nНет данных о неоплаченных счетах за этот месяц.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-budgets-en",
+   "account": "later11",
+   "question": "budgets",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You don't have any budgets set up, so there's nothing to track yet. Your recorded spending this month is **242,500 ₸**, with the largest categories being Жильё at **111,200 ₸** and Еда at **84,600 ₸**.\nRecorded spending this month: 242,500 ₸.\nNo budgets are set, so there are no limits or remaining amounts.\nNo budgets are set, so per-category limits and remaining amounts are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-goal-ru",
+   "account": "later11",
+   "question": "goal",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Целей накоплений у вас нет: в приложении не заведено ни одной активной цели, поэтому и план по ним не задан. Если хотите, цель можно создать — тогда я смогу показать, сколько осталось накопить и как идёт план по месяцам.\nНет данных о целях накоплений: ни суммы, ни плана, ни накопленного.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-reserve-en",
+   "account": "later11",
+   "question": "reserve",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "No reserve is set — your reserve target is **0 ₸**, so there is no untouched amount to confirm.\nYour reserve target is 0 ₸, which means no reserve is set.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-compare-ru",
+   "account": "later11",
+   "question": "compare",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Больше, чем за те же дни прошлого месяца, вы потратили на **Еду** — 84 600 ₸ против 37 800 ₸ (на 46 800 ₸ больше), и на **Развлечения** — 31 200 ₸ против 19 100 ₸ (на 12 100 ₸ больше). По остальным категориям расходы не выросли: на Жильё столько же (111 200 ₸), на Одежду, Здоровье и Детей — меньше.\nЕда: 84 600 ₸ сейчас против 37 800 ₸ за те же дни прошлого месяца\nРазвлечения: 31 200 ₸ сейчас против 19 100 ₸ за те же дни прошлого месяца\nДни до 2 декабря прошлого месяца не записаны, поэтому сравнение охватывает не весь прошлый месяц.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-early-en",
+   "account": "later11",
+   "question": "early",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes, you can request **71,000 ₸** early. It is within what is available to you now (**136,190.47 ₸**), and after it you would have **65,190.47 ₸** left available. The amount is deducted on payday.\nAvailable early now: 136,190.47 ₸\nMaximum requestable: 136,190.47 ₸\nEarned so far this period: 272,380.95 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-day-ru",
+   "account": "later11",
+   "question": "day",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "До конца месяца можно тратить **18 500 ₸ в день** — это «можно потратить» **277 500 ₸**, разделённое на оставшиеся 15 дней. Неоплаченных счетов, лимитов по категориям и целей накопления в этом месяце нет, резерв не задан, поэтому сумма свободна целиком.\nМожно потратить: 277 500 ₸\nДо конца месяца осталось 15 дней, это 18 500 ₸ в день\nНе заданы бюджеты по категориям и цели накопления, поэтому их в расчёт не включал.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-save-en",
+   "account": "later11",
+   "question": "save",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Yes — setting aside **54,000 ₸** more fits: Safe to spend would go from **277,500 ₸** to **223,500 ₸**. Nothing set aside for goals, the reserve, budgets or bills is affected, and no amount up to **277,500 ₸** would leave any of them short. Bills were not counted, because none are recorded.\nSafe to spend before: 277,500 ₸; after setting aside 54,000 ₸: 223,500 ₸.\nUp to 277,500 ₸ can be set aside with everything else still covered.\nNo bills are recorded, so they were not counted in this check.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later11-advice-ru",
+   "account": "later11",
+   "question": "advice",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "В этом месяце у вас записано **520 000 ₸** дохода и **242 500 ₸** расходов, поэтому можно потратить **277 500 ₸** — это **18 500 ₸ в день** до конца месяца (15 дней).\n\nЧто стоит учесть:\n- Бюджеты по категориям и цели накоплений не заданы, поэтому следить за лимитами и планом накоплений пока не по чему.\n- Неоплаченных счетов в данных нет, резерв не установлен.\n- Расходы на еду за эти дни месяца — **84 600 ₸**, это на **46 800 ₸** больше, чем за те же дни прошлого месяца. Остальные категории выросли меньше или снизились.\n\nЕсли хотите, чтобы было проще держать темп, имеет смысл задать бюджет хотя бы на еду и цель накоплений — тогда приложение будет считать остаток по ним автоматически.\nМожно потратить 277 500 ₸, это 18 500 ₸ в день до конца месяца.\nЗаписано дохода 520 000 ₸ и расходов 242 500 ₸ за этот месяц.\nНа еду ушло 84 600 ₸ — на 46 800 ₸ больше, чем за те же дни прошлого месяца.\nБюджеты по категориям не заданы.\nЦели накоплений не заданы.\nНеоплаченные счета и резерв не указаны.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-free-en",
+   "account": "later12",
+   "question": "free",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give you a Safe to spend figure: no income is recorded for this month, so it isn't available. What is known is that **26,600 ₸** is left in your budgets (Food **19,800 ₸**, Kids **6,800 ₸**), and **16,000 ₸** of this month's goal plan is still to be saved. Your recorded spending so far is **116,500 ₸**, with no income recorded against it.\nBudget remaining this month: 26,600 ₸ (Food 19,800 ₸, Kids 6,800 ₸).\nThis month's goal plan still has 16,000 ₸ left to save.\nRecorded spending this month: 116,500 ₸.\nNo income is recorded for this month, so Safe to spend cannot be calculated.\nUnpaid bills for the month are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-small-ru",
+   "account": "later12",
+   "question": "small",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Пока нельзя сказать, укладываетесь ли вы в бюджет: за этот месяц не записано ни одного дохода, поэтому «можно потратить» не рассчитано. Известно только, что расходы за месяц уже **116 500 ₸**, а куртка за **11 000 ₸** не относится ни к одной категории бюджета, так что лимиты Food и Kids она не затронет.\nЗаписанные расходы за этот месяц: 116 500 ₸\nЗаписанного дохода за этот месяц нет\n«Можно потратить» не рассчитано, потому что доход не записан\nНе записан доход за этот месяц, поэтому сумма, которую можно потратить, неизвестна.\nНе указаны неоплаченные счета за этот месяц, поэтому они не учтены в оценке.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-big-en",
+   "account": "later12",
+   "question": "big",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't confirm whether you can afford it: no income is recorded for this month, so there is no Safe to spend figure to check the **81,000 ₸** against. Your recorded expenses this month are **116,500 ₸**, and the purchase belongs to no budget category, so it isn't charged to Food or Kids.\nRecorded expenses this month: 116,500 ₸.\nSafe to spend is not available because no income is recorded.\nNo income is recorded for this month, so affordability cannot be judged.\nBills due this month are not counted because they are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-plans-ru",
+   "account": "later12",
+   "question": "plans",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Сказать, хватает ли денег на всё запланированное, нельзя: за этот месяц не записано ни одного дохода, поэтому «можно потратить» не рассчитано. Запланировано на месяц: **26 600 ₸** на бюджеты (из них **19 800 ₸** на Food и **6 800 ₸** на Kids), **16 000 ₸** на цель и резерв **28 000 ₸**. При этом расходы за месяц уже **116 500 ₸**, а неоплаченные счета не указаны.\nДоход за этот месяц не записан: 0 ₸\nНа бюджеты на месяц отложено 26 600 ₸\nНа цель по плану 16 000 ₸ в месяц, в этом месяце пока отложено 0 ₸\nНет записанного дохода за этот месяц, поэтому «можно потратить» не рассчитано.\nНе указаны неоплаченные счета за этот месяц.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-bills-en",
+   "account": "later12",
+   "question": "bills",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "There are no unpaid bills recorded for this month, so I can't show you any bills to pay. The list under your answer would name them if there were any.\nNo unpaid bills are recorded for this month, so bill amounts and due dates are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-budgets-ru",
+   "account": "later12",
+   "question": "budgets",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "По бюджетам на этот месяц у вас осталось **26 600 ₸** из **51 600 ₸**: по Food потрачено **18 300 ₸** из **38 100 ₸** (осталось **19 800 ₸**), по Kids — **6 700 ₸** из **13 500 ₸** (осталось **6 800 ₸**). Перерасхода нет ни в одной категории.\nОсталось 26 600 ₸ из 51 600 ₸ по бюджетам\nFood: потрачено 18 300 ₸ из 38 100 ₸, осталось 19 800 ₸\nKids: потрачено 6 700 ₸ из 13 500 ₸, осталось 6 800 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-goal-en",
+   "account": "later12",
+   "question": "goal",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "You need **403,000 ₸** more to reach your goal of 440,000 ₸; you have saved 37,000 ₸ so far. This month's plan is 16,000 ₸, and none of it is saved yet.\nLeft to save: 403,000 ₸ of a 440,000 ₸ target; 37,000 ₸ saved.\nMonthly plan: 16,000 ₸, with 16,000 ₸ still to save this month.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-reserve-ru",
+   "account": "later12",
+   "question": "reserve",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Да, у вас установлен резерв **28 000 ₸** — это сумма, которую вы хотите держать нетронутой. Сколько из неё уже отложено, в данных не показано.\nЦелевой резерв: 28 000 ₸\nНе показано, какая часть резерва уже накоплена.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-compare-en",
+   "account": "later12",
+   "question": "compare",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Compared with the same days of last month, you spent more on **Food** (18,300 ₸ vs 12,300 ₸, up 49%), and there is new spending on **Kids** (6,700 ₸) and **Clothes** (5,200 ₸) where nothing was spent in those days last month. Housing (61,500 ₸) and Loan payment (24,800 ₸) are the same as in those days.\nFood: 18,300 ₸ this month vs 12,300 ₸ in the same days of last month\nKids 6,700 ₸ and Clothes 5,200 ₸ are new compared with the same days of last month\nDays before 5 December were not recorded, so the comparison covers only the recorded days.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-early-ru",
+   "account": "later12",
+   "question": "early",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Нет, 97 000 ₸ досрочно взять нельзя: это больше максимальной суммы, которую можно запросить сейчас, — **15 000 ₸**. Доступно досрочно тоже **15 000 ₸**, так что запросить можно не больше этой суммы.\nМаксимально можно запросить досрочно: 15 000 ₸\nДоступно досрочно сейчас: 15 000 ₸",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-day-en",
+   "account": "later12",
+   "question": "day",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give you a daily amount: no income is recorded this month, so Safe to spend is not available. What is known: **26,600 ₸** is left in budgets (Food **19,800 ₸**, Kids **6,800 ₸**), **16,000 ₸** of this month's goal plan is still to be saved, and the reserve target is **28,000 ₸**.\nBudget remaining: 26,600 ₸ (Food 19,800 ₸, Kids 6,800 ₸)\nStill to save this month on the goal: 16,000 ₸\nReserve target: 28,000 ₸\nNo income is recorded for January, so Safe to spend and a per-day amount cannot be calculated.\nUnpaid bills for the month are not available.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-save-ru",
+   "account": "later12",
+   "question": "save",
+   "lang": "ru",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "Не могу подтвердить: в этом месяце не записан доход, поэтому сумма, которую можно потратить, не рассчитана. Без неё нельзя сказать, уложитесь ли вы с дополнительными **18 000 ₸** — расчёт показывает, что данных о доходе и счетах не хватает.\nЗаписанного дохода в этом месяце нет.\nСумма, которую можно потратить, не рассчитана, пока не записан доход.\nНе записан доход за этот месяц, поэтому сумма, которую можно потратить, неизвестна.\nНе указаны неоплаченные счета за этот месяц, поэтому они не учтены в расчёте.",
+   "correct": true,
+   "mistake": null
+  },
+  {
+   "id": "later12-advice-en",
+   "account": "later12",
+   "question": "advice",
+   "lang": "en",
+   "writer": "deepseek/deepseek-v4.1-flash-1017",
+   "answer": "I can't give advice, but here is what your figures show for this month. No income is recorded for January, so **Safe to spend** is not available — that is the main gap. What is recorded: **116,500 ₸** spent so far, with **Housing 61,500 ₸** and **Loan payment 24,800 ₸** the largest items. Budgets still have **26,600 ₸** left (Food **19,800 ₸**, Kids **6,800 ₸**), and your goal plan needs **16,000 ₸** this month, of which **0 ₸** is saved so far. A reserve of **28,000 ₸** is set. Your pay is hourly: **30,000 ₸** earned from **12 approved hours**, and **1 shift** is still waiting for approval and is not counted yet. Up to **15,000 ₸** is available early, which is deducted on payday. Without recorded income I can't say what is free to spend over the remaining **25 days**.\nSpent this month: 116,500 ₸, of which Housing 61,500 ₸ and Loan payment 24,800 ₸.\nEarned so far: 30,000 ₸ from 12 approved hours; 1 shift is waiting for approval.\nGoal plan for this month is 16,000 ₸, with 0 ₸ saved so far; 403,000 ₸ left to save in total.\nNo income is recorded for January, so Safe to spend and its per-day amount are not available.\nUnpaid bills for this month are not available.\nThe hourly rate and the value of the shift waiting for approval are not given.",
+   "correct": true,
+   "mistake": null
+  }
+ ]
+}
