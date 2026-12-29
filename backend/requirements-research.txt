@@ -1,0 +1,5 @@
+# Only for scripts/benchmark_real.py. The product itself does not need these.
+-r requirements.txt
+numpy==2.5.1
+pandas==3.0.5
+scikit-learn==1.9.0
